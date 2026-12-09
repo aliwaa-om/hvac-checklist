@@ -57,7 +57,7 @@ body{background:#fff}.psg{display:grid;grid-template-columns:repeat(4,1fr);gap:8
 <div id="print"></div>
 <script>
 {
-const API=(new URLSearchParams(location.search).get('api'))||'__API_URL__';
+const API=(new URLSearchParams(location.search).get('api'))||'https://script.google.com/macros/s/AKfycbwLxL4cPxth2_oRBgSs5KWAmfk0QmL8vULAvGeA8Pw0GkvKRhwz73-rKIJ5Ofg4Fg0e/exec';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
