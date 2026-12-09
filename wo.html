@@ -89,7 +89,15 @@ async function viewLogin(){
   <label class="f">Name</label><select id="un"><option value="">—</option>${j.staff.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} · ${esc(ROLE[s.role]||s.role)}</option>`).join('')}</select>
   <label class="f">PIN</label><input id="pn" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6">
   <label style="display:flex;gap:8px;align-items:center;margin:10px 0;font-size:14px"><input type="checkbox" id="rm" checked style="width:auto"> Keep me signed in on this phone</label>
-  <div id="msg"></div><button class="btn" id="go">Sign in</button></div>`;
+  <div id="msg"></div><button class="btn" id="go">Sign in</button>
+  <button class="lnk" id="fg" style="display:block;margin:14px auto 2px;background:none;border:0;color:var(--blue,#1d3b5c);text-decoration:underline;font-size:14px;cursor:pointer">Forgot PIN? · نسيت الرقم السري؟</button></div>`;
+  $('#fg').onclick=async()=>{const uid=$('#un').value;if(!uid){$('#msg').innerHTML='<div class="err">Choose your name first, then tap "Forgot PIN?".<br>اختر اسمك أولاً</div>';return}
+    $('#msg').innerHTML='<p class="sub">Sending…</p>';const r=await api({action:'forgot',uid},true);
+    if(!r.ok){$('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
+    if(r.self){$('#msg').innerHTML='<div class="ok">Open the database sheet (tab Staff) and set a new PIN in the pin column.<br>افتح الجدول، تبويب Staff، واكتب رقم جديد في عمود pin.</div>';return}
+    const me=(D.staff.find(s=>s.id===uid)||{}).name||'';
+    const t=encodeURIComponent(`Hello ${r.eng.name}, this is ${me}. I forgot my PIN for the Work Orders app. Please reset it.\nالسلام عليكم، نسيت الرقم السري لتطبيق أوامر العمل، أرجو إعادة تعيينه.`);
+    $('#msg').innerHTML=`<div class="ok">${esc(r.eng.name)} has been notified. He will give you a new PIN.<br>تم إشعار ${esc(r.eng.name)}، وبيعطيك رقم سري جديد.</div><a class="btn" style="background:#1f8f4e;margin-top:8px" href="https://wa.me/${esc(r.eng.phone)}?text=${t}" target="_blank">Message him on WhatsApp</a>`};
   $('#go').onclick=async()=>{AUTH={uid:$('#un').value,pin:$('#pn').value};const r=await api({action:'load'});
     if(!r.ok){AUTH=null;$('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
     if($('#rm').checked)store.set('om_auth',JSON.stringify(AUTH));TAB='orders';FIL='mine';render()};
@@ -232,7 +240,7 @@ async function viewItem(code){const i=D.items.find(x=>x.code===code);if(!i)retur
 function viewMore(){const isEng=ME.role==='engineer';
   $('#app').innerHTML=`<h1>More</h1><div class="card"><b>${esc(ME.name)}</b><p class="sub" style="margin:2px 0 8px">${esc(ROLE[ME.role])}</p>
   <label class="f">Change my PIN (4-6 digits)</label><div class="row"><input id="np" type="password" inputmode="numeric" maxlength="6"><button class="btn sm" id="npb" style="flex:0 0 auto">Save</button></div><div id="msg"></div></div>
-  ${isEng?`<h2>Team</h2>${D.staff.map(s=>`<div class="it"><div><b>${esc(s.name)}</b><div class="sub" style="margin:0;font-size:12px">${esc(ROLE[s.role]||s.role)} ${s.trade?'· '+esc(s.trade):''} ${s.phone?'· '+esc(s.phone):''}</div></div></div>`).join('')}
+  ${isEng?`<h2>Team</h2>${D.staff.map(s=>`<div class="it"><div><b>${esc(s.name)}</b><div class="sub" style="margin:0;font-size:12px">${esc(ROLE[s.role]||s.role)} ${s.trade?'· '+esc(s.trade):''} ${s.phone?'· '+esc(s.phone):''}</div></div>${s.id!==ME.id?`<button class="btn sm sec" data-rp="${esc(s.id)}" style="flex:0 0 auto">Reset PIN</button>`:''}</div><div class="row" id="rp_${esc(s.id)}" style="display:none;margin:-4px 0 10px"><input type="password" inputmode="numeric" maxlength="6" placeholder="New PIN (4-6 digits)"><button class="btn sm" data-rps="${esc(s.id)}" style="flex:0 0 auto">Save</button></div>`).join('')}<div id="msg4"></div>
   <div class="card"><b>Add team member</b><label class="f">Name</label><input id="sn"><div class="row"><div><label class="f">Role</label><select id="sr">${Object.keys(ROLE).map(r=>`<option value="${r}">${ROLE[r]}</option>`).join('')}</select></div><div><label class="f">Trade</label><select id="st"><option value="">—</option>${(D.cfg.trades||[]).map(x=>`<option>${esc(x)}</option>`).join('')}</select></div></div>
   <div class="row"><div><label class="f">WhatsApp (966…)</label><input id="sp" inputmode="tel"></div><div><label class="f">PIN</label><input id="spn" inputmode="numeric" maxlength="6"></div></div><div id="msg3"></div><button class="btn" id="sb" style="margin-top:10px">Add</button></div>`:''}
   <a class="btn sec" href="./" style="margin-top:10px">Daily / Monthly HVAC checklist</a>
@@ -240,6 +248,9 @@ function viewMore(){const isEng=ME.role==='engineer';
   $('#app').onclick=null;
   $('#npb').onclick=async()=>{const r=await api({action:'my_pin',newpin:$('#np').value});if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;AUTH.pin=$('#np').value;if(store.get('om_auth'))store.set('om_auth',JSON.stringify(AUTH));$('#msg').innerHTML='<div class="ok">PIN changed.</div>'};
   $('#lo').onclick=()=>{store.del('om_auth');AUTH=null;ME=null;render()};
+  document.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{const r=$('#rp_'+b.dataset.rp);r.style.display=r.style.display==='none'?'flex':'none'});
+  document.querySelectorAll('[data-rps]').forEach(b=>b.onclick=async()=>{const id=b.dataset.rps,v=$('#rp_'+id+' input').value;const r=await api({action:'staff_save',id,newpin:v});
+    $('#msg4').innerHTML=r.ok?`<div class="ok">PIN reset for ${esc((D.staff.find(s=>s.id===id)||{}).name||id)}. Send it to him privately.</div>`:`<div class="err">${esc(r.error)}</div>`;if(r.ok){$('#rp_'+id).style.display='none';$('#rp_'+id+' input').value=''}});
   if($('#sb'))$('#sb').onclick=async()=>{const r=await api({action:'staff_save',name:$('#sn').value.trim(),role:$('#sr').value,trade:$('#st').value,phone:$('#sp').value.replace(/\D/g,''),newpin:$('#spn').value});if(!r.ok)return $('#msg3').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewMore()}}
 
 /* ---------- print ---------- */
