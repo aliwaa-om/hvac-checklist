@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HVAC E-Checklist · AL-Iwaa</title>
+<style>
+/* VOICE clinical, calm. IDEA a hospital maintenance log on a clipboard. PICTURE the form itself.
+COLOUR navy #1b3a5c on white, red only for faults. TYPE system sans. LAYOUT one calm column, sticky progress. */
+:root{--navy:#1b3a5c;--ink:#111;--mut:#5b6672;--line:#c9d1da;--soft:#eef2f6;--red:#c62828;--green:#1e7d3a;--amber:#b8860b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f4f6f8;color:var(--ink);font:16px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:760px;margin:0 auto;padding:0 12px 120px}
+header.top{background:#fff;border-bottom:3px solid var(--navy);padding:10px 12px}
+.logos{display:flex;justify-content:space-between;align-items:center;max-width:760px;margin:0 auto}
+.logos>span:not(.mid){display:flex;gap:4px;flex:none}.logos img{height:30px}
+.logos .mid{text-align:center;font-size:12px;color:var(--mut)}.logos .mid b{display:block;color:var(--navy);font-size:14px}
+h1{font-size:21px;color:var(--navy);margin:16px 0 4px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+.btn{appearance:none;border:0;border-radius:8px;background:var(--navy);color:#fff;font:600 16px/1 inherit;padding:14px 16px;min-height:48px;cursor:pointer;width:100%}
+.btn.sec{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+.btn.red{background:var(--red)}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+label.f{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input[type=text],input[type=date],input[type=month],input[type=number],textarea,select{width:100%;font:16px inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+textarea{min-height:60px}
+.seg{display:inline-flex;border:1.5px solid var(--navy);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;color:var(--navy);font:600 14px inherit;padding:9px 12px;min-width:52px;min-height:40px}
+.seg button+button{border-left:1.5px solid var(--navy)}
+.seg button.on{background:var(--navy);color:#fff}
+.seg button.on.bad{background:var(--red)}
+.unit{background:#fff;border:1px solid var(--line);border-left:5px solid var(--line);border-radius:8px;padding:10px;margin:8px 0}
+.unit.done{border-left-color:var(--green)}.unit.flag{border-left-color:var(--red)}
+.uh{display:flex;justify-content:space-between;gap:8px;font-weight:700;color:var(--navy)}
+.uh small{font-weight:500;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 10px;margin-top:8px}
+.grid .k{font-size:12px;color:var(--mut);display:block;margin-bottom:3px}
+.gh{position:sticky;top:58px;z-index:2;background:var(--navy);color:#fff;font-weight:700;padding:8px 10px;border-radius:6px;margin-top:18px;font-size:14px}
+.bar{position:sticky;top:0;z-index:3;background:#f4f6f8;padding:8px 0}
+.prog{height:8px;background:#dfe5eb;border-radius:4px;overflow:hidden}.prog i{display:block;height:100%;background:var(--green);width:0}
+.ptxt{font-size:13px;color:var(--mut);margin-top:4px;display:flex;justify-content:space-between}
+.foot{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.foot .in{max-width:760px;margin:0 auto;display:flex;gap:8px}
+.steps{display:flex;gap:4px;margin:10px 0}
+.steps div{flex:1;text-align:center;font-size:11px;padding:6px 2px;border-radius:6px;background:#e3e8ee;color:var(--mut)}
+.steps div.ok{background:#dcefe2;color:var(--green);font-weight:700}.steps div.now{background:var(--navy);color:#fff;font-weight:700}
+.note{background:#fff7e0;border:1px solid #e6c766;border-radius:8px;padding:10px;font-size:14px}
+.err{background:#fdecec;border:1px solid #e9a3a3;color:#8a1f1f;border-radius:8px;padding:10px;font-size:14px}
+table.rv{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+table.rv th,table.rv td{border:1px solid var(--line);padding:5px 6px;text-align:left}
+table.rv th{background:var(--soft);color:var(--navy)}
+td.bad,.bad{color:var(--red);font-weight:700}
+.scroll{overflow-x:auto}
+canvas.pad{width:100%;height:170px;border:1.5px dashed var(--navy);border-radius:8px;background:#fff;touch-action:none;display:block}
+.sigimg{max-height:70px;max-width:220px;display:block}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;display:none;z-index:9;max-width:90%}
+details.u summary{list-style:none;cursor:pointer}details.u summary::-webkit-details-marker{display:none}
+.task{border-top:1px solid var(--soft);padding:8px 0}
+.task b{font-size:14px}
+.hidden{display:none!important}
+#print{display:none}
+</style>
+<style>
+@media print{
+body{background:#fff}body>*:not(#print){display:none!important}#print{display:block!important}
+#print{font:9pt Arial,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pp{page-break-after:always;display:flex;flex-direction:column}.pp:last-child{page-break-after:auto}
+.pp.daily{height:190mm}.pp.monthly{height:278mm}
+.ph{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1b3a5c;padding-bottom:4px}
+.ph img{height:44px;margin-right:8px}.pm{text-align:center;font-size:8.5pt;color:#333}.pm b{display:block;font-size:11pt;color:#1b3a5c}
+.pt{display:flex;border:1.5px solid #1b3a5c;margin:6px 0}.pt h2{margin:0;flex:1;background:#1b3a5c;color:#fff;font-size:11.5pt;padding:6px 9px;display:flex;align-items:center}
+.pmeta{display:grid;grid-template-columns:auto auto;font-size:7.5pt}.pmeta div{padding:2px 7px;border-left:1px solid #9aa5b1;border-bottom:1px solid #d5dbe2}.pmeta b{color:#1b3a5c}
+table.pinfo,table.pt2{width:100%;border-collapse:collapse}
+.pinfo td,.pt2 td,.pt2 th{border:1px solid #8d99a6;padding:2px 4px;text-align:center;font-size:8pt;height:17px}
+.pinfo td.k{background:#e9eef3;color:#1b3a5c;font-weight:700;white-space:nowrap}
+.pt2 th{background:#1b3a5c;color:#fff;font-size:7.8pt}.pt2 tr.g td{background:#dfe6ee;color:#1b3a5c;font-weight:700;text-align:left}
+.pp.monthly .pt2 td{height:19px}.pp.daily .pt2 td{height:21px}
+.bad{color:#c62828;font-weight:700}
+.pbot{margin-top:auto}.psg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:8px}
+.psg>div{border:1px solid #8d99a6}.psg .t{background:#1b3a5c;color:#fff;text-align:center;font-weight:700;padding:3px;font-size:8pt}
+.psg .l{padding:3px 7px;font-size:8pt;min-height:18px}.psg .sg{display:flex;align-items:center;gap:6px;min-height:40px}.psg .sg img{max-height:38px;max-width:150px}
+.pf{display:flex;justify-content:space-between;font-size:7pt;color:#555;border-top:1px solid #c9d1da;margin-top:5px;padding-top:2px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="logos"><span><img data-logo="sraco" alt="SRACO"> <img data-logo="vis" alt="Vision 2030"></span><span class="mid"><b>SRACO Company</b>AL-Iwaa Project · Mechanical Dept.</span><span><img data-logo="moh" alt="MOH"> <img data-logo="jhc" alt="Jazan Health Cluster"></span></div></header>
+<main class="wrap" id="app"><p class="sub" style="margin-top:20px">Loading…</p></main>
+<div class="foot hidden" id="foot"><div class="in" id="footin"></div></div>
+<div class="toast" id="toast"></div>
+<div id="print"></div>
+<script id="assets" type="application/json">[{"c":"ASSET-CC-001","b":"Shelter Center","l":"GF Reception","t":"Concealed A/C"},{"c":"ASSET-CC-002","b":"Shelter Center","l":"Emergency Corridor","t":"Concealed A/C"},{"c":"ASSET-CC-003","b":"Shelter Center","l":"Emergency Department","t":"Concealed A/C"},{"c":"ASSET-CC-004","b":"Shelter Center","l":"1st F Reception","t":"Concealed A/C"},{"c":"ASSET-CC-005","b":"Shelter Center","l":"General Ward A - Room 1","t":"Concealed A/C"},{"c":"ASSET-CC-006","b":"Shelter Center","l":"General Ward A - Room 2","t":"Concealed A/C"},{"c":"ASSET-CC-007","b":"Shelter Center","l":"General Ward B - Room 1","t":"Concealed A/C"},{"c":"ASSET-CC-008","b":"Shelter Center","l":"General Ward B - Room 2","t":"Concealed A/C"},{"c":"ASSET-CC-009","b":"Shelter Center","l":"Isolation ER","t":"Concealed A/C"},{"c":"ASSET-CC-010","b":"Shelter Center","l":"Isolation Room 1","t":"Concealed A/C"},{"c":"ASSET-CC-011","b":"Shelter Center","l":"Isolation Room 2","t":"Concealed A/C"},{"c":"ASSET-CC-012","b":"Shelter Center","l":"Isolation Room 3","t":"Concealed A/C"},{"c":"ASSET-CC-013","b":"Shelter Center","l":"MDR Room 1","t":"Concealed A/C"},{"c":"ASSET-CC-014","b":"Shelter Center","l":"MDR Room 2","t":"Concealed A/C"},{"c":"ASSET-CC-015","b":"Shelter Center","l":"Isolation Corridor 1","t":"Concealed A/C"},{"c":"ASSET-CC-016","b":"Shelter Center","l":"Isolation Corridor 2","t":"Concealed A/C"},{"c":"ASSET-CC-017","b":"Shariyan","l":"Shariyan Main Hall","t":"Concealed A/C"},{"c":"ASSET-CC-018","b":"Shariyan","l":"Blood Donation Room","t":"Concealed A/C"},{"c":"ASSET-PKG-001","b":"Hospitality Building","l":"Roof / Main Facility - Unit 1","t":"Inverter Package A/C"},{"c":"ASSET-PKG-002","b":"Hospitality Building","l":"Roof / Main Facility - Unit 2","t":"Inverter Package A/C"},{"c":"ASSET-SP-001","b":"Shelter Center","l":"Radiology Department","t":"Split A/C"},{"c":"ASSET-SP-002","b":"Shelter Center","l":"Dental Clinic","t":"Split A/C"},{"c":"ASSET-SP-003","b":"Shelter Center","l":"Clinic 1","t":"Split A/C"},{"c":"ASSET-SP-004","b":"Shelter Center","l":"Clinic 2","t":"Split A/C"},{"c":"ASSET-SP-005","b":"Shelter Center","l":"Medical Reports","t":"Split A/C"},{"c":"ASSET-SP-006","b":"Shelter Center","l":"Laboratory","t":"Split A/C"},{"c":"ASSET-SP-007","b":"Shelter Center","l":"Laboratory","t":"Split A/C"},{"c":"ASSET-SP-008","b":"Shelter Center","l":"Pharmacy","t":"Split A/C"},{"c":"ASSET-SP-009","b":"Shelter Center","l":"1st F Women's Lounge","t":"Split A/C"},{"c":"ASSET-SP-010","b":"Shelter Center","l":"1st F Tretment Room","t":"Split A/C"},{"c":"ASSET-SP-011","b":"Shelter Center","l":"Isolation Dept - Room 1","t":"Split A/C"},{"c":"ASSET-SP-012","b":"Shelter Center","l":"Isolation Dept - Room 2","t":"Split A/C"},{"c":"ASSET-SP-013","b":"Shelter Center","l":"Isolation Reception","t":"Split A/C"},{"c":"ASSET-SP-014","b":"Shariyan","l":"Doctor's Room","t":"Split A/C"},{"c":"ASSET-SP-015","b":"Shariyan","l":"Equipment Room","t":"Split A/C"},{"c":"ASSET-SP-016","b":"Shariyan","l":"Samples Room","t":"Split A/C"},{"c":"ASSET-SP-017","b":"Shariyan","l":"Men's Lounge","t":"Split A/C"},{"c":"ASSET-SP-018","b":"Shariyan","l":"Women's Lounge","t":"Split A/C"},{"c":"ASSET-SP-019","b":"Shariyan","l":"Lounge Corridor","t":"Split A/C"},{"c":"ASSET-SP-020","b":"Court Building","l":"Cholera Clinic","t":"Split A/C"},{"c":"ASSET-SP-021","b":"Court Building","l":"Examination Room","t":"Split A/C"},{"c":"ASSET-SP-022","b":"Court Building","l":"Medical Reports","t":"Split A/C"},{"c":"ASSET-SP-023","b":"Court Building","l":"Medical Reports","t":"Split A/C"},{"c":"ASSET-SP-024","b":"Court Building","l":"Director Room","t":"Split A/C"},{"c":"ASSET-SP-025","b":"Court Building","l":"Director Room","t":"Split A/C"},{"c":"ASSET-SP-026","b":"Court Building","l":"Office Hall","t":"Split A/C"},{"c":"ASSET-SP-027","b":"Court Building","l":"Office Hall","t":"Split A/C"}]</script>
+<script id="logos" type="application/json">{"sraco":"logos/sraco.jpg","vis":"logos/vision2030.jpg","moh":"logos/moh.jpg","jhc":"logos/jazan-health-cluster.jpg"}</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ASSETS=JSON.parse($('#assets').textContent);
+const LOGOS=JSON.parse($('#logos').textContent);
+document.querySelectorAll('img[data-logo]').forEach(i=>{i.onerror=()=>i.style.display='none';i.src=LOGOS[i.dataset.logo]});
+const ROLES=[
+{k:'tech',t:'Technician',n:''},
+{k:'eng',t:'Mechanical Engineer',n:'Eng. Mohammed Awaji'},
+{k:'sm',t:'Site Manager',n:'Eng. Mohammed Matrabi'},
+{k:'moh',t:'MOH Engineer',n:'Eng. Ahmed Daghriri'}];
+const TASKS=['Visual Inspection for all components','Filter Inspection (clean / replace)','Decorative Cover Cleaning Check','Fan Motor Inspection','Blower Inspection','Drain Line Inspection','Compressor Operation Check','Outdoor Unit Checking'];
+const FORMS={daily:{no:'AIW-HVAC-F01',title:'Daily HVAC Operational Checklist & Log Sheet'},monthly:{no:'AIW-HVAC-F02',title:'Monthly Preventive Maintenance Checklist — Split A/C'}};
+const SPLIT=ASSETS.filter(a=>a.t==='Split A/C');
+const DGROUPS=[['Shelter Center','Concealed A/C','Shelter Center — Concealed A/C'],['Shelter Center','Split A/C','Shelter Center — Split A/C'],['Hospitality Building',null,'Hospitality Building — Package A/C'],['Court Building',null,'Court Building — Split A/C'],['Shariyan',null,'Shariyan']];
+const grpAssets=g=>ASSETS.filter(a=>a.b===g[0]&&(!g[1]||a.t===g[1]));
+
+let S=null;
+/* ---------- link transport: state lives in the URL after #d= ---------- */
+const b64u=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ub64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const s=atob(t);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+async function pipe(u8,stream){return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer())}
+async function encodeState(){const raw=new TextEncoder().encode(JSON.stringify(S));
+if(window.CompressionStream){try{return 'z'+b64u(await pipe(raw,new CompressionStream('deflate-raw')))}catch(e){}}return 'u'+b64u(raw)}
+async function decodeState(t){const k=t[0],u=ub64(t.slice(1));const raw=k==='z'?await pipe(u,new DecompressionStream('deflate-raw')):u;return JSON.parse(new TextDecoder().decode(raw))}
+const baseURL=()=>location.href.split('#')[0];
+async function makeLink(){const d=await encodeState();const url=baseURL()+'#d='+d;try{history.replaceState(null,'','#d='+d)}catch(e){}return url}
+const SIGC={};
+function sigURL(s){if(!s)return '';if(s.img)return s.img;const key=s.b;if(SIGC[key])return SIGC[key];
+const c=document.createElement('canvas');c.width=s.w;c.height=s.h;const x=c.getContext('2d');const im=x.createImageData(s.w,s.h);const bits=ub64(s.b);
+for(let i=0;i<s.w*s.h;i++)if(bits[i>>3]&(128>>(i&7))){im.data[i*4]=20;im.data[i*4+1]=40;im.data[i*4+2]=135;im.data[i*4+3]=255}
+x.putImageData(im,0,0);return SIGC[key]=c.toDataURL('image/png')}
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const draftKey=()=>'hvac_draft_'+S.form;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const now=()=>{const d=new Date();return today()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
+
+function fresh(form){
+const s={v:1,form,stage:0,tech:'',date:today(),shift:'',month:today().slice(0,7),rows:{},units:{},sig:{},history:[],returned:''};
+if(form==='daily')ASSETS.forEach(a=>s.rows[a.c]={p:'',rt:'',st:'',nz:'',lk:'',s:'',rm:''});
+else SPLIT.forEach(a=>s.units[a.c]={date:'',t:TASKS.map(()=>({s:'',d:'',r:''})),rm:''});
+return s;
+}
+function saveDraft(){if(S&&S.stage===0)store.set(draftKey(),JSON.stringify(S))}
+function fp(){ // fingerprint of the inspection data
+const str=JSON.stringify([S.form,S.tech,S.date,S.shift,S.month,S.rows,S.units]);
+let h=0x811c9dc5;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}
+return h.toString(16).toUpperCase().padStart(8,'0');
+}
+const rowDone=r=>r.p&&r.nz&&r.lk&&r.s&&(r.p==='OFF'||(r.rt!==''&&r.st!==''));
+const rowFlag=r=>r.s==='NO'||r.nz==='Yes'||r.lk==='Yes';
+const unitDone=u=>u.date&&u.t.every(x=>x.s);
+const unitFlag=u=>u.t.some(x=>x.s==='NO');
+function progress(){
+if(S.form==='daily'){const v=Object.values(S.rows);return [v.filter(rowDone).length,v.length]}
+const v=Object.values(S.units);return [v.filter(unitDone).length,v.length];
+}
+
+/* ---------- views ---------- */
+function stepsHTML(){
+const labels=['Technician','Engineer','Site Mgr','MOH','Done'];
+return '<div class="steps">'+labels.map((l,i)=>`<div class="${i<S.stage?'ok':i===S.stage?'now':''}">${i<S.stage?'✓ ':''}${l}</div>`).join('')+'</div>';
+}
+function setFoot(html){$('#foot').classList.toggle('hidden',!html);$('#footin').innerHTML=html||''}
+
+function viewHome(){
+setFoot('');
+const dd=store.get('hvac_draft_daily'),md=store.get('hvac_draft_monthly');
+$('#app').innerHTML=`<h1>HVAC Electronic Checklist</h1><p class="sub">Choose the form to fill. Your answers are saved on this phone as you go.</p>
+<div class="card"><b style="color:var(--navy)">Daily Operational Checklist</b><p class="sub" style="margin:4px 0 10px">${ASSETS.length} units · all buildings · ${FORMS.daily.no}</p>
+<div class="row"><button class="btn" data-go="daily">${dd?'Continue draft':'Start daily check'}</button>${dd?'<button class="btn sec" data-new="daily">New</button>':''}</div></div>
+<div class="card"><b style="color:var(--navy)">Monthly PM Checklist — Split A/C</b><p class="sub" style="margin:4px 0 10px">${SPLIT.length} split units · ${FORMS.monthly.no}</p>
+<div class="row"><button class="btn" data-go="monthly">${md?'Continue draft':'Start monthly check'}</button>${md?'<button class="btn sec" data-new="monthly">New</button>':''}</div></div>
+<p class="sub" style="font-size:13px">Steps: Technician fills and signs → Mechanical Engineer approves → Site Manager → MOH Engineer. Each person taps one button to send the link to the next one on WhatsApp.</p>`;
+$('#app').onclick=e=>{
+const g=e.target.dataset.go,n=e.target.dataset.new;
+if(g){const d=store.get('hvac_draft_'+g);S=d?JSON.parse(d):fresh(g);render()}
+if(n){if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent='Tap again to clear draft';return}store.del('hvac_draft_'+n);S=fresh(n);render()}
+};
+}
+
+function seg(path,opts,val){return `<span class="seg">${opts.map(o=>`<button type="button" data-p="${path}" data-v="${o}" class="${val===o?'on':''}${val===o&&(o==='NO'||o==='OFF'&&false||(o==='Yes'&&/\.(nz|lk)$/.test(path)))?' bad':''}">${o}</button>`).join('')}</span>`}
+
+function viewFill(){
+const F=FORMS[S.form];
+let h=`<h1>${esc(F.title)}</h1><p class="sub">${F.no} · Rev. 00</p>${stepsHTML()}`;
+if(S.returned)h+=`<div class="note"><b>Returned by the engineer:</b> ${esc(S.returned)}</div>`;
+h+=`<div class="bar"><div class="prog"><i id="pg"></i></div><div class="ptxt"><span id="pt"></span><span id="pf"></span></div></div>`;
+h+=`<div class="card"><div class="row"><div><label class="f">Technician name</label><input type="text" data-f="tech" value="${esc(S.tech)}" placeholder="Full name"></div>`;
+if(S.form==='daily')h+=`<div><label class="f">Date</label><input type="date" data-f="date" value="${esc(S.date)}"></div></div><label class="f">Shift</label>${seg('shift',['Day','Night'],S.shift)}`;
+else h+=`<div><label class="f">Month</label><input type="month" data-f="month" value="${esc(S.month)}"></div></div>`;
+h+=`</div>`;
+if(S.form==='daily'){
+DGROUPS.forEach(g=>{const list=grpAssets(g);if(!list.length)return;
+h+=`<div class="gh">${esc(g[2])} · ${list.length}</div>`;
+list.forEach(a=>{const r=S.rows[a.c];const P='rows.'+a.c;
+h+=`<div class="unit ${rowFlag(r)?'flag':rowDone(r)?'done':''}" id="u_${a.c}"><div class="uh"><span>${esc(a.l)}</span><small>${esc(a.c.replace('ASSET-',''))} · ${esc(a.t)}</small></div>
+<div class="grid"><div><span class="k">Unit power</span>${seg(P+'.p',['ON','OFF'],r.p)}</div>
+<div><span class="k">Room / Set temp °C</span><div class="row"><input type="number" inputmode="decimal" data-f="${P}.rt" value="${esc(r.rt)}" placeholder="Room"><input type="number" inputmode="decimal" data-f="${P}.st" value="${esc(r.st)}" placeholder="Set"></div></div>
+<div><span class="k">Abnormal noise / vibration</span>${seg(P+'.nz',['Yes','No'],r.nz)}</div>
+<div><span class="k">Water leakage</span>${seg(P+'.lk',['Yes','No'],r.lk)}</div>
+<div><span class="k">Status</span>${seg(P+'.s',['OK','NO'],r.s)}</div>
+<div><span class="k">Remarks</span><input type="text" data-f="${P}.rm" value="${esc(r.rm)}"></div></div></div>`;});
+});
+} else {
+SPLIT.forEach((a,i)=>{const u=S.units[a.c];const P='units.'+a.c;
+h+=`<details class="u unit ${unitFlag(u)?'flag':unitDone(u)?'done':''}" id="u_${a.c}" ${S._open===a.c?'open':''}><summary><div class="uh"><span>${i+1}. ${esc(a.l)}</span><small>${esc(a.c.replace('ASSET-',''))} · ${esc(a.b)} ${unitDone(u)?'✓':'›'}</small></div></summary>
+<label class="f">Inspection date</label><input type="date" data-f="${P}.date" value="${esc(u.date)}">
+${TASKS.map((t,j)=>`<div class="task"><b>${j+1}. ${esc(t)}</b><div style="margin:6px 0">${seg(P+'.t.'+j+'.s',['OK','NO','N/A'],u.t[j].s)}</div>
+<div class="row"><input type="text" data-f="${P}.t.${j}.d" value="${esc(u.t[j].d)}" placeholder="Finding"><input type="text" data-f="${P}.t.${j}.r" value="${esc(u.t[j].r)}" placeholder="Recommendation"></div></div>`).join('')}
+<label class="f">Remarks</label><textarea data-f="${P}.rm">${esc(u.rm)}</textarea></details>`;
+});
+}
+h+=`<div class="card" id="signbox"><b style="color:var(--navy)">Technician signature</b><p class="sub" style="margin:4px 0 8px">Sign with your finger, then press Submit.</p>${padHTML('tech')}</div><div id="msg"></div>`;
+$('#app').innerHTML=h;
+setFoot(`<button class="btn sec" id="home" style="flex:0 0 90px">Home</button><button class="btn" id="submit">Submit &amp; send to engineer</button>`);
+upd();
+bindPad('tech');
+$('#home').onclick=()=>{saveDraft();S=null;viewHome()};
+$('#submit').onclick=submitTech;
+$('#app').onclick=e=>{const b=e.target.closest('button[data-p]');if(!b)return;setv(b.dataset.p,getv(b.dataset.p)===b.dataset.v?'':b.dataset.v);
+b.parentNode.querySelectorAll('button').forEach(x=>{const on=getv(b.dataset.p)===x.dataset.v;x.classList.toggle('on',on);x.classList.toggle('bad',on&&(x.dataset.v==='NO'||(x.dataset.v==='Yes'&&/\.(nz|lk)$/.test(b.dataset.p))))});
+upd(b)};
+$('#app').oninput=e=>{const f=e.target.dataset.f;if(f){setv(f,e.target.value);upd(e.target)}};
+$('#app').addEventListener('toggle',e=>{if(e.target.open)S._open=e.target.id.slice(2)},true);
+}
+function getv(p){return p.split('.').reduce((o,k)=>o==null?o:o[k],S)}
+function setv(p,v){const k=p.split('.');const last=k.pop();k.reduce((o,x)=>o[x],S)[last]=v;saveDraft()}
+function upd(el){
+const [d,n]=progress();$('#pg').style.width=(100*d/n)+'%';$('#pt').textContent=d+' of '+n+' units complete';
+const fl=S.form==='daily'?Object.values(S.rows).filter(rowFlag).length:Object.values(S.units).filter(unitFlag).length;
+$('#pf').innerHTML=fl?`<span class="bad">${fl} with issues</span>`:'';
+const u=el&&el.closest&&el.closest('.unit');
+if(u){const c=u.id.slice(2);const o=S.form==='daily'?S.rows[c]:S.units[c];const fd=S.form==='daily'?rowDone:unitDone,ff=S.form==='daily'?rowFlag:unitFlag;
+u.classList.toggle('done',!!fd(o)&&!ff(o));u.classList.toggle('flag',!!ff(o));}
+}
+
+/* ---------- signature pad ---------- */
+const PADS={};
+function padHTML(k){const saved=store.get('hvac_sig_'+k);return `<canvas class="pad" id="pad_${k}"></canvas>
+<div class="row" style="margin-top:8px"><button type="button" class="btn sec" data-clear="${k}">Clear</button>
+<label class="btn sec" style="text-align:center">Load image<input type="file" accept="image/*" data-load="${k}" hidden></label>
+${saved?`<button type="button" class="btn sec" data-saved="${k}">Use my saved</button>`:''}</div>
+<label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-top:8px"><input type="checkbox" id="keep_${k}" ${saved?'checked':''}> Remember my signature on this phone</label>`}
+function bindPad(k){
+const c=$('#pad_'+k);const r=c.getBoundingClientRect();c.width=r.width*2;c.height=r.height*2;const x=c.getContext('2d');
+x.lineWidth=5;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#14286f';
+const st={c,x,ink:false,img:null};PADS[k]=st;let down=false,lx=0,ly=0;
+const pos=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)*2,(e.clientY-b.top)*2]};
+c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);[lx,ly]=pos(e);if(st.img){x.clearRect(0,0,c.width,c.height);st.img=null}};
+c.onpointermove=e=>{if(!down)return;const[nx,ny]=pos(e);x.beginPath();x.moveTo(lx,ly);x.lineTo(nx,ny);x.stroke();lx=nx;ly=ny;st.ink=true};
+c.onpointerup=c.onpointercancel=()=>down=false;
+const box=c.parentNode;
+box.addEventListener('click',e=>{
+if(e.target.dataset.clear===k){x.clearRect(0,0,c.width,c.height);st.ink=false;st.img=null}
+if(e.target.dataset.saved===k)drawImg(st,store.get('hvac_sig_'+k));
+});
+const fi=box.querySelector(`[data-load="${k}"]`);fi.onchange=()=>{const f=fi.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>drawImg(st,rd.result);rd.readAsDataURL(f)};
+}
+function drawImg(st,src){const im=new Image();im.onload=()=>{const{c,x}=st;x.clearRect(0,0,c.width,c.height);const s=Math.min(c.width/im.width,c.height/im.height)*.9;const w=im.width*s,h=im.height*s;x.drawImage(im,(c.width-w)/2,(c.height-h)/2,w,h);st.img=src;st.ink=true};im.src=src}
+function padData(k){ // trimmed, downscaled PNG
+const st=PADS[k];if(!st||!st.ink)return null;const{c,x}=st;const d=x.getImageData(0,0,c.width,c.height).data;
+let a=c.width,b=c.height,m=0,n=0;for(let yy=0;yy<c.height;yy+=2)for(let xx=0;xx<c.width;xx+=2)if(d[(yy*c.width+xx)*4+3]>20){if(xx<a)a=xx;if(xx>m)m=xx;if(yy<b)b=yy;if(yy>n)n=yy}
+if(m<=a)return null;a=Math.max(0,a-6);b=Math.max(0,b-6);m=Math.min(c.width,m+6);n=Math.min(c.height,n+6);
+const sc=Math.min(1,320/(m-a),110/(n-b));const o=document.createElement('canvas');o.width=Math.max(1,Math.round((m-a)*sc));o.height=Math.max(1,Math.round((n-b)*sc));
+const ox=o.getContext('2d');ox.drawImage(c,a,b,m-a,n-b,0,0,o.width,o.height);
+if(!st.img){const keep=$('#keep_'+k);if(keep&&keep.checked)store.set('hvac_sig_'+k,o.toDataURL('image/png'))}
+else{const keep=$('#keep_'+k);if(keep)keep.checked?store.set('hvac_sig_'+k,st.img):store.del('hvac_sig_'+k)}
+const p=ox.getImageData(0,0,o.width,o.height).data;const bits=new Uint8Array(Math.ceil(o.width*o.height/8));
+for(let i=0;i<o.width*o.height;i++)if(p[i*4+3]>70)bits[i>>3]|=128>>(i&7);
+return {w:o.width,h:o.height,b:b64u(bits)};
+}
+
+/* ---------- submit / approve ---------- */
+function showErr(m,id){$('#msg').innerHTML=`<div class="err">${m}</div>`;const el=id&&$('#'+id);(el||$('#msg')).scrollIntoView({behavior:'smooth',block:'center'})}
+function submitTech(){
+if(!S.tech.trim())return showErr('Please write your name.');
+if(S.form==='daily'){if(!S.date)return showErr('Please choose the date.');if(!S.shift)return showErr('Please choose the shift.');
+const miss=ASSETS.find(a=>!rowDone(S.rows[a.c]));if(miss)return showErr('Not finished: '+esc(miss.l)+' ('+esc(miss.c)+'). Fill power, temperatures, noise, leakage and status.','u_'+miss.c);}
+else{if(!S.month)return showErr('Please choose the month.');const miss=SPLIT.find(a=>!unitDone(S.units[a.c]));if(miss){S._open=miss.c;const d=$('#u_'+miss.c);if(d)d.open=true;return showErr('Not finished: '+esc(miss.l)+' ('+esc(miss.c)+'). Fill the date and all 8 states.','u_'+miss.c)}}
+const img=padData('tech');if(!img)return showErr('Please sign in the box.','signbox');
+S.sig.tech=Object.assign({name:S.tech.trim(),at:now()},img);S.fp=fp();S.stage=1;S.returned='';delete S._open;
+S.history.push({at:now(),who:S.tech.trim(),act:'Submitted'});
+store.del(draftKey());JUST=true;render();
+}
+function approve(role){
+const R=ROLES.find(r=>r.k===role);const name=($('#sname').value||'').trim();
+if(!name)return showErr('Please write your name.');
+const img=padData(role);if(!img)return showErr('Please sign in the box.','signbox');
+S.sig[role]=Object.assign({name,at:now(),note:($('#snote').value||'').trim(),fp:fp()},img);S.stage++;
+S.history.push({at:now(),who:name,act:'Approved as '+R.t});JUST=true;render();
+}
+function returnToTech(){
+const note=($('#snote').value||'').trim();if(!note)return showErr('Write the reason in the comment box first.');
+S.history.push({at:now(),who:($('#sname').value||'Engineer').trim(),act:'Returned: '+note});
+S.returned=note;S.stage=0;S.sig={};delete S.fp;JUST=true;render();
+}
+function reviewTable(){
+if(S.form==='daily'){
+return `<div class="scroll"><table class="rv"><tr><th>Unit</th><th>Power</th><th>Room/Set</th><th>Noise</th><th>Leak</th><th>Status</th><th>Remarks</th></tr>${
+ASSETS.map(a=>{const r=S.rows[a.c];return `<tr><td>${esc(a.l)}<br><small style="color:var(--mut)">${esc(a.c.replace('ASSET-',''))}</small></td><td>${esc(r.p)}</td><td>${r.p==='ON'?esc(r.rt)+' / '+esc(r.st):'—'}</td><td class="${r.nz==='Yes'?'bad':''}">${esc(r.nz)}</td><td class="${r.lk==='Yes'?'bad':''}">${esc(r.lk)}</td><td class="${r.s==='NO'?'bad':''}">${esc(r.s)}</td><td>${esc(r.rm)}</td></tr>`}).join('')}</table></div>`;
+}
+return SPLIT.map((a,i)=>{const u=S.units[a.c];const bad=u.t.map((x,j)=>x.s==='NO'?TASKS[j]:null).filter(Boolean);
+return `<details class="u unit ${bad.length?'flag':'done'}"><summary><div class="uh"><span>${i+1}. ${esc(a.l)}</span><small>${esc(u.date)} ${bad.length?'<span class="bad">'+bad.length+' NO</span>':'all OK'}</small></div></summary>
+<table class="rv" style="margin-top:8px"><tr><th>Task</th><th>State</th><th>Finding</th><th>Recommendation</th></tr>${u.t.map((x,j)=>`<tr><td>${esc(TASKS[j])}</td><td class="${x.s==='NO'?'bad':''}">${esc(x.s)}</td><td>${esc(x.d)}</td><td>${esc(x.r)}</td></tr>`).join('')}</table>${u.rm?`<p style="font-size:14px"><b>Remarks:</b> ${esc(u.rm)}</p>`:''}</details>`}).join('');
+}
+function viewReview(){
+const F=FORMS[S.form];const role=ROLES[S.stage];const done=S.stage>=4;
+const fl=S.form==='daily'?ASSETS.filter(a=>rowFlag(S.rows[a.c])).length:SPLIT.filter(a=>unitFlag(S.units[a.c])).length;
+const ok=S.fp===fp();
+let h=`<h1>${esc(F.title)}</h1><p class="sub">${F.no} · ${S.form==='daily'?esc(S.date)+' · '+esc(S.shift)+' shift':'Month '+esc(S.month)} · Technician: ${esc(S.tech)}</p>${stepsHTML()}
+<div class="card"><div class="row"><div><b style="font-size:22px;color:var(--navy)">${S.form==='daily'?ASSETS.length:SPLIT.length}</b><br><span class="sub">units checked</span></div><div><b style="font-size:22px;color:${fl?'var(--red)':'var(--green)'}">${fl}</b><br><span class="sub">units with issues</span></div><div><b style="font-size:15px;color:${ok?'var(--green)':'var(--red)'}">${ok?'✓ Unchanged':'⚠ Changed'}</b><br><span class="sub">data since submit (${esc(S.fp||'')})</span></div></div></div>
+${reviewTable()}
+<div class="card"><b style="color:var(--navy)">Signatures</b>${ROLES.map(r=>{const s=S.sig[r.k];return `<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--soft);padding:8px 0;align-items:center"><div><b style="font-size:14px">${r.t}</b><br><small>${s?esc(s.name)+' · '+esc(s.at):'Pending'}</small>${s&&s.note?`<br><small>Comment: ${esc(s.note)}</small>`:''}</div>${s?`<img class="sigimg" src="${esc(sigURL(s))}" alt="">`:''}</div>`}).join('')}</div>`;
+if(!done){
+h+=`<div class="card" id="signbox"><b style="color:var(--navy)">Approve as ${role.t}</b><label class="f">Name</label><input type="text" id="sname" value="${esc(role.n)}">
+<label class="f">Comment (optional${role.k==='eng'?', required to return':''})</label><input type="text" id="snote">
+<p class="sub" style="margin:10px 0 6px">Signature</p>${padHTML(role.k)}</div><div id="msg"></div>`;
+} else h+=`<div class="note">Fully approved. Use <b>PDF</b> to save or print the final form.</div>`;
+$('#app').innerHTML=h;$('#app').onclick=null;$('#app').oninput=null;
+if(!done){bindPad(role.k);
+setFoot(`${role.k==='eng'?'<button class="btn red" id="ret" style="flex:0 0 96px">Return</button>':''}<button class="btn sec" id="pdf" style="flex:0 0 74px">PDF</button><button class="btn" id="ok">Approve &amp; send</button>`);
+$('#ok').onclick=()=>approve(role.k);const rt=$('#ret');if(rt)rt.onclick=returnToTech;
+} else setFoot(`<button class="btn sec" id="share">Send to Eng. Awaji</button><button class="btn" id="pdf">PDF</button>`);
+$('#pdf').onclick=printPDF;const sh=$('#share');if(sh)sh.onclick=()=>{JUST=true;render()};
+}
+let JUST=false;
+const WORKMAIL='Mawaji@sraco.com.sa';
+const subj=()=>(S.form==='daily'?'HVAC Daily Checklist '+S.date:'HVAC Monthly Checklist '+S.month)+' - Approved';
+const mailto=()=>'mailto:'+WORKMAIL+'?subject='+encodeURIComponent(subj())+'&body='+encodeURIComponent('Final approved copy (open the link, then PDF): '+(LINK||'')+'\nTechnician: '+S.tech+'\nApproved by: '+['eng','sm','moh'].map(k=>S.sig[k]?S.sig[k].name+' ('+S.sig[k].at+')':'').join(', ')+'\nData ref: '+(S.fp||''));
+const PHONE={awaji:'966557645542',matrabi:'966531232393',daghriri:'966535652556'};
+function nextHop(){
+const what=S.form==='daily'?'تشيك HVAC اليومي بتاريخ '+S.date:'تشيك HVAC الشهري لشهر '+S.month;
+const whatEn=S.form==='daily'?'HVAC daily checklist '+S.date:'HVAC monthly checklist '+S.month;
+if(S.stage===0)return{to:'the technician',ph:'',msg:'Checklist returned for correction: '+S.returned+'. Link:'};
+if(S.stage===1)return{to:'Eng. Mohammed Awaji',ph:PHONE.awaji,msg:'Dear Eng. Mohammed, the '+whatEn+' is ready for your approval. Link:'};
+if(S.stage===2)return{to:'Eng. Mohammed Matrabi',ph:PHONE.matrabi,msg:'يعطيك العافية م. محمد، أرسلت لك '+what+' بعد اعتمادي، أرجو مراجعته واعتماده. الرابط:'};
+if(S.stage===3)return{to:'Eng. Ahmed Daghriri',ph:PHONE.daghriri,msg:'يعطيك العافية م. أحمد، أرسلت لك '+what+'، معتمد من م. محمد عواجي وم. محمد مطربي، نأمل اعتمادك. الرابط:'};
+return{to:'Eng. Mohammed Awaji',ph:PHONE.awaji,msg:'م. محمد، تم اعتماد '+what+' بشكل نهائي من م. أحمد دغريري. النسخة المعتمدة على الرابط:'};
+}
+let LINK='';
+async function viewNext(){
+const n=nextHop();
+$('#app').onclick=null;$('#app').oninput=null;setFoot('');
+$('#app').innerHTML=`<h1 style="margin-top:22px">${S.stage===0?'Returned to technician':S.stage>=4?'✓ Fully approved':'✓ Done. Send it on'}</h1>${stepsHTML()}<p class="sub">Preparing the link…</p>`;
+LINK=await makeLink();
+const text=n.msg+'\n'+LINK;
+const wa=(n.ph?'https://wa.me/'+n.ph:'https://wa.me/')+'?text='+encodeURIComponent(text);
+$('#app').innerHTML=`<h1 style="margin-top:22px">${S.stage===0?'Returned to technician':S.stage>=4?'✓ Fully approved':'✓ Done. Send it on'}</h1>${stepsHTML()}
+<div class="card"><p class="sub" style="margin:0 0 4px">Next: send to</p><b style="font-size:20px;color:var(--navy)">${esc(n.to)}</b>${n.ph?`<p class="sub" style="margin:4px 0 0">WhatsApp +${esc(n.ph)}</p>`:''}
+<a class="btn" style="display:block;text-align:center;text-decoration:none;line-height:20px;margin-top:12px;background:#1f8f4e" href="${esc(wa)}" target="_blank" rel="noopener">Send on WhatsApp${n.ph?' to '+esc(n.to):''}</a>
+<p class="sub" style="margin:10px 0 0;font-size:13px">WhatsApp opens with the message and the link ready. Just press send.</p></div>
+<div class="card"><b>Message</b><p class="sub" style="margin:4px 0 10px" dir="auto">${esc(n.msg)}</p><button class="btn sec" id="cp">Copy link</button></div>
+${S.stage>=4?`<div class="card"><b>Email the final copy to work</b><p class="sub" style="margin:4px 0 10px">To: ${esc(WORKMAIL)}. Tap PDF to save the final PDF and attach it.</p><a class="btn sec" style="display:block;text-align:center;text-decoration:none;line-height:20px" href="${esc(mailto())}">Open email to ${esc(WORKMAIL)}</a><p class="sub" style="margin:8px 0 0;font-size:13px">Subject: ${esc(subj())}</p></div>`:''}`;
+setFoot(`<button class="btn sec" id="back">View form</button><button class="btn" id="pdf2">PDF</button>`);
+$('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(LINK);toast('Link copied')}catch(e){prompt('Copy this link:',LINK)}};
+$('#back').onclick=()=>{JUST=false;render()};$('#pdf2').onclick=printPDF;
+}
+function render(){window.scrollTo(0,0);if(!S)return viewHome();if(JUST)return viewNext();S.stage===0?viewFill():viewReview()}
+
+/* ---------- PDF (print) ---------- */
+function printHeader(F,period){return `<div class="ph"><span><img src="${LOGOS.sraco}"><img src="${LOGOS.vis}"></span><span class="pm"><b>SRACO Company</b>AL-Iwaa Project · Mechanical Department · HVAC Section</span><span><img src="${LOGOS.moh}"><img src="${LOGOS.jhc}"></span></div>
+<div class="pt"><h2>${esc(F.title)}</h2><div class="pmeta"><div><b>Form No:</b> ${F.no}</div><div><b>Rev:</b> 00</div><div><b>Period:</b> ${esc(period)}</div><div><b>Effective Date:</b> Dec 2026</div></div></div>`}
+function printSign(){return `<div class="psg">${ROLES.slice(1).map(r=>{const s=S.sig[r.k];return `<div><div class="t">${r.t.toUpperCase()}</div><div class="l">Name: ${esc(s?s.name:r.n)}</div><div class="l sg">Signature: ${s?`<img src="${esc(sigURL(s))}">`:''}</div><div class="l">Date: ${esc(s?s.at:'')}</div></div>`}).join('')}</div>`}
+function printFoot(F,i,n){return `<div class="pf"><span>${F.no} · Rev. 00 · Data ref ${esc(S.fp||'')}</span><span>Technician: ${esc(S.tech)}${S.sig.tech?' · signed '+esc(S.sig.tech.at):''}</span><span>Page ${i} of ${n}</span></div>`}
+function printPDF(){
+const F=FORMS[S.form];let pages=[];
+if(S.form==='daily'){
+const P=[[DGROUPS[0]],[DGROUPS[1],DGROUPS[2]],[DGROUPS[3],DGROUPS[4]]];
+pages=P.map(gs=>`<table class="pt2"><tr><th style="width:12%">Asset Code</th><th style="width:17%">Location / Department</th><th style="width:11%">System Type</th><th>Power</th><th>Room °C</th><th>Set °C</th><th>Noise / Vibration</th><th>Leakage</th><th>Status</th><th style="width:16%">Remarks</th></tr>${
+gs.map(g=>`<tr class="g"><td colspan="10">${esc(g[2].toUpperCase())} · ${grpAssets(g).length} UNITS</td></tr>`+grpAssets(g).map(a=>{const r=S.rows[a.c];return `<tr><td>${esc(a.c)}</td><td style="text-align:left">${esc(a.l)}</td><td>${esc(a.t)}</td><td>${esc(r.p)}</td><td>${r.p==='ON'?esc(r.rt):'—'}</td><td>${r.p==='ON'?esc(r.st):'—'}</td><td class="${r.nz==='Yes'?'bad':''}">${esc(r.nz)}</td><td class="${r.lk==='Yes'?'bad':''}">${esc(r.lk)}</td><td class="${r.s==='NO'?'bad':''}">${esc(r.s)}</td><td style="text-align:left">${esc(r.rm)}</td></tr>`}).join('')).join('')}</table>`);
+pages=pages.map(t=>`<table class="pinfo"><tr><td class="k">Date</td><td>${esc(S.date)}</td><td class="k">Shift</td><td>${esc(S.shift)}</td><td class="k">Technician</td><td>${esc(S.tech)}</td><td class="k">Engineer</td><td>Eng. Mohammed Awaji</td></tr></table>`+t);
+} else {
+for(let i=0;i<SPLIT.length;i+=3)pages.push(SPLIT.slice(i,i+3).map((a,j)=>{const u=S.units[a.c];return `<table class="pinfo"><tr><td class="k">Unit ${i+j+1} / ${SPLIT.length}</td><td><b>${esc(a.c)}</b></td><td class="k">Building</td><td>${esc(a.b)}</td><td class="k">Department</td><td><b>${esc(a.l)}</b></td></tr><tr><td class="k">Date</td><td>${esc(u.date)}</td><td class="k">Tech Name</td><td colspan="3">${esc(S.tech)}</td></tr></table>
+<table class="pt2"><tr><th style="width:6%">No.</th><th style="width:34%">Maintenance Task</th><th>Description / Finding</th><th style="width:10%">State</th><th>Recommendations</th></tr>${u.t.map((x,k)=>`<tr><td>${k+1}</td><td style="text-align:left">${esc(TASKS[k])}</td><td style="text-align:left">${esc(x.d)}</td><td class="${x.s==='NO'?'bad':''}">${esc(x.s)}</td><td style="text-align:left">${esc(x.r)}</td></tr>`).join('')}<tr><td colspan="5" style="text-align:left"><b>Remarks:</b> ${esc(u.rm)}</td></tr></table>`}).join('<div style="height:7px"></div>'));
+}
+const period=S.form==='daily'?'Daily':new Date(S.month+'-15').toLocaleString('en-US',{month:'long',year:'numeric'});
+$('#print').innerHTML=`<style>@page{size:A4 ${S.form==='daily'?'landscape':'portrait'};margin:8mm 9mm}</style>`+pages.map((p,i)=>`<section class="pp ${S.form}">${printHeader(F,period)}${p}<div class="pbot">${printSign()}${printFoot(F,i+1,pages.length)}</div></section>`).join('');
+setTimeout(()=>window.print(),60);
+}
+(async()=>{const h=location.hash;
+if(h.startsWith('#d=')){try{S=await decodeState(h.slice(3))}catch(e){$('#app').innerHTML='<div class="err" style="margin-top:20px">This link is incomplete or damaged. Ask the sender to send it again.</div>';return}}
+render()})();
+}
+</script>
+</body>
+</html>
