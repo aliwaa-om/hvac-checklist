@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work Orders & Warehouse · AL-Iwaa</title>
+<style>
+:root{--navy:#1b3a5c;--ink:#111;--mut:#5b6672;--line:#c9d1da;--soft:#eef2f6;--red:#c62828;--green:#1e7d3a;--amber:#b26a00}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f4f6f8;color:var(--ink);font:16px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+header.top{background:#fff;border-bottom:3px solid var(--navy);padding:8px 12px}
+.logos{display:flex;justify-content:space-between;align-items:center;max-width:760px;margin:0 auto}
+.logos img{height:34px}.logos .mid{text-align:center;font-size:12px;color:var(--mut)}.logos .mid b{display:block;color:var(--navy);font-size:14px}
+.wrap{max-width:760px;margin:0 auto;padding:0 12px 96px}
+h1{font-size:20px;color:var(--navy);margin:16px 0 6px}h2{font-size:16px;color:var(--navy);margin:14px 0 6px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+.btn{appearance:none;border:0;border-radius:8px;background:var(--navy);color:#fff;font:600 15px/1.1 inherit;padding:12px 14px;min-height:46px;cursor:pointer;width:100%;text-align:center;text-decoration:none;display:block}
+.btn.sec{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}.btn.red{background:var(--red)}.btn.grn{background:#1f8f4e}
+.btn.sm{min-height:36px;padding:8px 10px;font-size:14px;width:auto;display:inline-block}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+label.f{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+input,select,textarea{width:100%;font:16px inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+textarea{min-height:70px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0}.chip{flex:none;border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:20px;padding:7px 12px;font:600 13px inherit}.chip.on{background:var(--navy);color:#fff}
+.wo{background:#fff;border:1px solid var(--line);border-left:5px solid var(--navy);border-radius:8px;padding:10px;margin:8px 0;cursor:pointer}
+.wo .h{display:flex;justify-content:space-between;gap:8px;font-weight:700;color:var(--navy)}.wo .d{margin:4px 0;font-size:15px}.wo .m{font-size:13px;color:var(--mut)}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--soft);color:var(--navy);white-space:nowrap}
+.b-new{background:#e3f0ff}.b-assigned,.b-in_progress{background:#fff2cc;color:#7a5200}.b-eng_review,.b-sm_review,.b-moh_review{background:#efe4ff;color:#4b2a85}.b-closed{background:#dcefe2;color:var(--green)}.b-cancelled{background:#eee;color:#666}
+.p-Emergency{border-left-color:var(--red)}.p-High{border-left-color:var(--amber)}
+.it{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;margin:6px 0;cursor:pointer}
+.it .q{font-weight:800;font-size:18px;color:var(--navy);text-align:right;white-space:nowrap}.it.low{border-color:#e9a3a3;background:#fff7f7}.it.low .q{color:var(--red)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}.kv b{color:var(--mut);font-weight:600}
+table.t{width:100%;border-collapse:collapse;font-size:13px;background:#fff}table.t th,table.t td{border:1px solid var(--line);padding:5px 6px;text-align:left}table.t th{background:var(--soft);color:var(--navy)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.nav button{flex:1;border:0;background:#fff;color:var(--mut);font:600 12px inherit;padding:10px 0 8px}.nav button b{display:block;font-size:20px;line-height:1}.nav button.on{color:var(--navy)}
+.err{background:#fdecec;border:1px solid #e9a3a3;color:#8a1f1f;border-radius:8px;padding:10px;font-size:14px;margin:8px 0}
+.ok{background:#e7f5ec;border:1px solid #9fd3b1;color:#1d5c33;border-radius:8px;padding:10px;font-size:14px;margin:8px 0}
+canvas.pad{width:100%;height:150px;border:1.5px dashed var(--navy);border-radius:8px;background:#fff;touch-action:none;display:block}
+.sigimg{max-height:56px;max-width:180px}
+.load{position:fixed;inset:0;background:rgba(255,255,255,.6);display:none;align-items:center;justify-content:center;z-index:9;font-weight:700;color:var(--navy)}
+.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.stat div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}.stat b{display:block;font-size:20px;color:var(--navy)}.stat span{font-size:11px;color:var(--mut)}
+#print{display:none}
+@media print{body>*:not(#print){display:none!important}#print{display:block!important;font:10pt Arial,sans-serif}
+@page{size:A4;margin:10mm}.ph{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1b3a5c;padding-bottom:6px}.ph img{height:46px}
+.pt{background:#1b3a5c;color:#fff;font-weight:700;font-size:13pt;padding:6px 10px;margin:8px 0}
+table.pk{width:100%;border-collapse:collapse;margin:6px 0}table.pk td,table.pk th{border:1px solid #8d99a6;padding:5px 7px;font-size:9.5pt;text-align:left;vertical-align:top}table.pk th,.k{background:#e9eef3;color:#1b3a5c;font-weight:700}
+body{background:#fff}.psg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.psg>div{border:1px solid #8d99a6;font-size:8.5pt;min-height:90px}.psg .tt{background:#1b3a5c;color:#fff;text-align:center;font-weight:700;padding:3px}.psg img{max-height:40px;max-width:120px;display:block;margin:4px}.psg p{margin:3px 6px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="logos"><img src="logos/sraco.jpg" alt="SRACO" onerror="this.style.visibility='hidden'"><span class="mid"><b>Work Orders & Warehouse</b>AL-Iwaa Project · O&M</span><img src="logos/jazan-health-cluster.jpg" alt="Jazan Health Cluster" onerror="this.style.visibility='hidden'"></div></header>
+<main class="wrap" id="app"><p class="sub" style="margin-top:20px">Loading…</p></main>
+<nav class="nav" id="nav" style="display:none"></nav>
+<div class="load" id="load">Please wait…</div>
+<div id="print"></div>
+<script>
+{
+const API=(new URLSearchParams(location.search).get('api'))||'__API_URL__';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const ROLE={technician:'Technician',engineer:'Mechanical Engineer',site_manager:'Site Manager',moh:'MOH Engineer'};
+const ST={new:'New',assigned:'Assigned',in_progress:'In progress',eng_review:'Engineer review',sm_review:'Site Manager review',moh_review:'MOH review',closed:'Closed',cancelled:'Cancelled'};
+const NEXT={eng_review:'engineer',sm_review:'site_manager',moh_review:'moh'};
+let D={staff:[],cfg:{},items:[],wos:[]},ME=null,AUTH=null,TAB='orders',FIL='mine',WTAB={cat:'Consumable',trade:'All',q:''};
+
+async function api(q,quiet){
+  if(!quiet)$('#load').style.display='flex';
+  try{const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({},AUTH||{},q))});const j=await r.json();
+    if(j.ok&&j.items){D.items=j.items;D.wos=j.wos;D.staff=j.staff;D.cfg=j.cfg;ME=j.me}
+    return j}catch(e){return{ok:false,error:'Connection problem. Check internet and try again.'}}
+  finally{$('#load').style.display='none'}
+}
+function nav(){const n=$('#nav');n.style.display=ME?'flex':'none';if(!ME)return;
+  const t=[['orders','📋','Orders'],['wh','📦','Warehouse'],['new','➕','New order'],['more','⚙️','More']];
+  n.innerHTML=t.map(x=>`<button data-tab="${x[0]}" class="${TAB===x[0]?'on':''}"><b>${x[1]}</b>${x[2]}</button>`).join('');
+  n.onclick=e=>{const b=e.target.closest('button');if(!b)return;TAB=b.dataset.tab;render()}}
+function render(){nav();window.scrollTo(0,0);if(!ME)return viewLogin();({orders:viewOrders,wh:viewWH,new:viewNew,more:viewMore})[TAB]()}
+
+/* ---------- login ---------- */
+async function viewLogin(){
+  const app=$('#app');app.innerHTML='<p class="sub" style="margin-top:20px">Loading…</p>';
+  const j=await api({action:'staff'},true);
+  if(!j.ok){app.innerHTML=`<div class="err" style="margin-top:20px">${esc(j.error)}</div><button class="btn" id="rt">Try again</button>`;$('#rt').onclick=viewLogin;return}
+  D.staff=j.staff;D.cfg=j.cfg;
+  app.innerHTML=`<h1>Sign in</h1><p class="sub">Choose your name and enter your PIN.</p><div class="card">
+  <label class="f">Name</label><select id="un"><option value="">—</option>${j.staff.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} · ${esc(ROLE[s.role]||s.role)}</option>`).join('')}</select>
+  <label class="f">PIN</label><input id="pn" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6">
+  <label style="display:flex;gap:8px;align-items:center;margin:10px 0;font-size:14px"><input type="checkbox" id="rm" checked style="width:auto"> Keep me signed in on this phone</label>
+  <div id="msg"></div><button class="btn" id="go">Sign in</button></div>`;
+  $('#go').onclick=async()=>{AUTH={uid:$('#un').value,pin:$('#pn').value};const r=await api({action:'load'});
+    if(!r.ok){AUTH=null;$('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
+    if($('#rm').checked)store.set('om_auth',JSON.stringify(AUTH));TAB='orders';FIL='mine';render()};
+}
+
+/* ---------- orders ---------- */
+const mineNeeds=w=>{if(!ME)return false;const r=ME.role;
+  if(r==='technician')return w.tech===ME.name&&['assigned','in_progress'].includes(w.status);
+  if(r==='engineer')return w.status==='new'||w.status==='eng_review'||(w.tech===ME.name&&['assigned','in_progress'].includes(w.status));
+  if(r==='site_manager')return w.status==='sm_review';if(r==='moh')return w.status==='moh_review';return false};
+function woCard(w){return `<div class="wo p-${esc(w.priority)}" data-no="${esc(w.no)}"><div class="h"><span>${esc(w.no)}</span><span class="badge b-${esc(w.status)}">${esc(ST[w.status]||w.status)}</span></div>
+  <div class="d">${esc(w.desc)}</div><div class="m">${esc(w.building)}${w.location?' · '+esc(w.location):''} · ${esc(w.trade)} · ${esc(w.priority)}${w.tech?' · 👷 '+esc(w.tech):''}</div></div>`}
+function viewOrders(){
+  const W=D.wos.filter(w=>w.status!=='cancelled');
+  const sets={mine:D.wos.filter(mineNeeds),open:W.filter(w=>w.status!=='closed'),closed:W.filter(w=>w.status==='closed'),all:D.wos};
+  const cnt=k=>sets[k].length;const list=sets[FIL];
+  const open=sets.open.length,rev=W.filter(w=>/review/.test(w.status)).length,low=D.items.filter(i=>+i.qty<=+i.min).length;
+  $('#app').innerHTML=`<h1>Work orders</h1><p class="sub">Signed in as <b>${esc(ME.name)}</b> · ${esc(ROLE[ME.role])}</p>
+  <div class="stat"><div><b>${open}</b><span>Open</span></div><div><b>${rev}</b><span>In approval</span></div><div><b>${cnt('closed')}</b><span>Closed</span></div><div><b style="color:${low?'var(--red)':''}">${low}</b><span>Low stock</span></div></div>
+  <div class="chips" style="margin-top:8px">${[['mine','Needs my action'],['open','All open'],['closed','Closed'],['all','All']].map(c=>`<button class="chip ${FIL===c[0]?'on':''}" data-f="${c[0]}">${c[1]} (${cnt(c[0])})</button>`).join('')}</div>
+  <button class="btn sec sm" id="rf" style="margin:4px 0">↻ Refresh</button>
+  ${list.length?list.map(woCard).join(''):'<div class="card sub">Nothing here.</div>'}`;
+  $('#app').onclick=e=>{const c=e.target.closest('[data-f]');if(c){FIL=c.dataset.f;return viewOrders()}const w=e.target.closest('[data-no]');if(w)viewWO(w.dataset.no)};
+  $('#rf').onclick=async()=>{await api({action:'load'});viewOrders()};
+}
+const person=role=>D.staff.find(s=>s.role===role);
+function sigBlock(k,t){return `<div class="card" id="signbox"><b style="color:var(--navy)">${t}</b>${padHTML(k)}</div>`}
+function viewWO(no){
+  const w=D.wos.find(x=>x.no===no);if(!w)return viewOrders();
+  const isTech=w.tech===ME.name,isEng=ME.role==='engineer';
+  let act='';
+  if(isEng&&['new','assigned','in_progress'].includes(w.status))act+=`<div class="card"><b>Assign technician</b><div class="row" style="margin-top:6px"><select id="as">${techOpts(w.tech)}</select><button class="btn sm" id="asb">Assign</button></div></div>`;
+  if((isTech||isEng)&&w.status==='assigned')act+=`<button class="btn" id="stb">▶ Start work</button>`;
+  if((isTech||isEng)&&w.status==='in_progress')act+=completeForm(w);
+  if(NEXT[w.status]===ME.role)act+=`${sigBlock('ap','Approve as '+ROLE[ME.role])}<label class="f">Comment (required to return)</label><input id="apn"><div id="msg"></div><div class="row" style="margin-top:8px"><button class="btn red" id="rtb" style="flex:0 0 110px">Return</button><button class="btn" id="apb">Approve</button></div>`;
+  if(isEng&&!['closed','cancelled'].includes(w.status))act+=`<button class="btn sec" id="cnb" style="margin-top:10px">Cancel work order</button>`;
+  $('#app').innerHTML=`<p style="margin:12px 0 0"><button class="btn sec sm" id="bk">← Back</button></p>
+  <h1>${esc(w.no)} <span class="badge b-${esc(w.status)}">${esc(ST[w.status])}</span></h1>
+  <div class="card"><div style="font-size:17px;margin-bottom:8px">${esc(w.desc)}</div><div class="kv">
+  <b>Building</b><span>${esc(w.building)}</span><b>Location</b><span>${esc(w.location)||'—'}</span><b>Asset</b><span>${esc(w.asset)||'—'}</span>
+  <b>Trade</b><span>${esc(w.trade)}</span><b>Type</b><span>${esc(w.type)}</span><b>Priority</b><span>${esc(w.priority)}</span>
+  <b>Technician</b><span>${esc(w.tech)||'—'}</span><b>Created</b><span>${esc(w.created)} · ${esc(w.by)}</span>
+  ${w.started?`<b>Started</b><span>${esc(w.started)}</span>`:''}${w.completed?`<b>Completed</b><span>${esc(w.completed)}</span>`:''}</div></div>
+  ${w.work_done?`<div class="card"><b>Work performed</b><p style="margin:4px 0">${esc(w.work_done)}</p>${w.root_cause?`<b>Root cause</b><p style="margin:4px 0">${esc(w.root_cause)}</p>`:''}
+  ${(w.parts||[]).length?`<table class="t"><tr><th>Code</th><th>Item</th><th>Qty</th></tr>${w.parts.map(p=>`<tr><td>${esc(p.code)}</td><td>${esc(p.name)}</td><td>${esc(p.qty)} ${esc(p.unit)}</td></tr>`).join('')}</table>`:'<p class="sub">No parts used.</p>'}</div>`:''}
+  ${sigsHTML(w)}<div id="act">${act}</div><div id="msg2"></div>
+  <details class="card"><summary><b>History</b></summary>${(w.history||[]).map(h=>`<p class="sub" style="margin:4px 0">${esc(h.at)} · <b>${esc(h.by)}</b> · ${esc(h.act)}</p>`).join('')}</details>
+  <button class="btn sec" id="pdf" style="margin-top:8px">🖨 Print / PDF</button>`;
+  $('#app').onclick=null;
+  $('#bk').onclick=()=>viewOrders();$('#pdf').onclick=()=>printWO(w);
+  const go=async(q,next)=>{const r=await api(Object.assign({no:w.no},q));if(!r.ok){($('#msg')||$('#msg2')).innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
+    if(next)return afterAct(w.no,next);viewWO(w.no)};
+  if($('#asb'))$('#asb').onclick=()=>go({action:'wo_assign',tech:$('#as').value},'tech');
+  if($('#stb'))$('#stb').onclick=()=>go({action:'wo_start'});
+  if($('#cnb'))$('#cnb').onclick=()=>{const n=prompt('Reason for cancelling?');if(n!==null)go({action:'wo_cancel',note:n})};
+  if($('#apb')){bindPad('ap');$('#apb').onclick=()=>{const s=padData('ap');if(!s)return $('#msg').innerHTML='<div class="err">Please sign first.</div>';go({action:'wo_approve',sig:Object.assign({name:ME.name,at:''},s),note:$('#apn').value},'approve')};
+    $('#rtb').onclick=()=>go({action:'wo_return',note:$('#apn').value},'return')}
+  if($('#cpb'))bindComplete(w,go);
+}
+function techOpts(cur){const t=D.staff.filter(s=>s.role==='technician'||s.role==='engineer');return t.map(s=>`<option ${s.name===cur?'selected':''}>${esc(s.name)}</option>`).join('')}
+function sigsHTML(w){const S=w.sigs||{};const L=[['tech','Technician'],['eng','Mechanical Engineer'],['sm','Site Manager'],['moh','MOH Engineer']];
+  if(!Object.keys(S).length)return '';return `<div class="card"><b style="color:var(--navy)">Signatures</b>${L.map(([k,t])=>`<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--soft);padding:6px 0"><span><b style="font-size:14px">${t}</b><br><small>${S[k]?esc(S[k].name)+' · '+esc(S[k].at||''):'Pending'}</small></span>${S[k]?`<img class="sigimg" src="${sigURL(S[k])}">`:''}</div>`).join('')}</div>`}
+function completeForm(w){return `<div class="card"><b style="color:var(--navy)">Complete the work</b>
+  <label class="f">Work performed *</label><textarea id="wd">${esc(w.work_done||'')}</textarea>
+  <label class="f">Root cause</label><input id="rc" value="${esc(w.root_cause||'')}">
+  <label class="f">Parts / materials used from warehouse</label>
+  <div class="row"><select id="pi" style="flex:3">${partOpts(w.trade)}</select><input id="pq" type="number" inputmode="decimal" min="0" step="any" placeholder="Qty" style="flex:1"><button class="btn sm" id="pa" style="flex:0 0 auto">Add</button></div>
+  <div id="pl"></div></div>${sigBlock('tech','Technician signature')}<div id="msg"></div><button class="btn" id="cpb">✓ Complete & send to engineer</button>`}
+function partOpts(trade){const its=D.items.slice().sort((a,b)=>(a.trade===trade?0:1)-(b.trade===trade?0:1)||String(a.name).localeCompare(b.name));
+  return '<option value="">Choose item…</option>'+its.map(i=>`<option value="${esc(i.code)}">${esc(i.name)} · ${esc(i.code)} (stock ${esc(i.qty)} ${esc(i.unit)})</option>`).join('')}
+function bindComplete(w,go){let parts=(w.parts||[]).map(p=>({code:p.code,qty:p.qty}));
+  const draw=()=>{$('#pl').innerHTML=parts.length?`<table class="t" style="margin-top:6px"><tr><th>Item</th><th>Qty</th><th></th></tr>${parts.map((p,i)=>{const it=D.items.find(x=>x.code===p.code)||{};return `<tr><td>${esc(it.name||p.code)}</td><td>${esc(p.qty)} ${esc(it.unit||'')}</td><td><button class="btn sec sm" data-rm="${i}">✕</button></td></tr>`}).join('')}</table>`:'<p class="sub" style="margin:6px 0">No parts added.</p>'};draw();
+  $('#pa').onclick=()=>{const c=$('#pi').value,q=+$('#pq').value;if(!c||!(q>0))return;const ex=parts.find(p=>p.code===c);ex?ex.qty+=q:parts.push({code:c,qty:q});$('#pq').value='';draw()};
+  $('#pl').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){parts.splice(+b.dataset.rm,1);draw()}};
+  bindPad('tech');$('#cpb').onclick=()=>{const s=padData('tech');if(!$('#wd').value.trim())return $('#msg').innerHTML='<div class="err">Write the work performed.</div>';if(!s)return $('#msg').innerHTML='<div class="err">Please sign first.</div>';
+    go({action:'wo_complete',work_done:$('#wd').value.trim(),root_cause:$('#rc').value.trim(),parts,sig:Object.assign({name:ME.name,at:new Date().toISOString().slice(0,16).replace('T',' ')},s)},'complete')}}
+function afterAct(no,kind){const w=D.wos.find(x=>x.no===no);let to=null,msg='';
+  if(kind==='tech'){to=D.staff.find(s=>s.name===w.tech);msg=`New work order ${no} assigned to you: ${w.desc}. Open: `}
+  else if(kind==='complete'||kind==='approve'){const r=NEXT[w.status];to=r?person(r):person('engineer');msg=w.status==='closed'?`Work order ${no} is approved and closed. `:`Work order ${no} is waiting for your approval. Open: `}
+  else if(kind==='return'){to=D.staff.find(s=>s.name===w.tech);msg=`Work order ${no} was returned: ${(w.history.slice(-1)[0]||{}).act}. Open: `}
+  const link=location.href.split('?')[0].split('#')[0];
+  $('#app').innerHTML=`<h1 style="margin-top:20px">✓ Saved</h1><div class="ok">${esc(no)} · ${esc(ST[w.status])}</div>
+  ${to&&to.phone?`<div class="card"><p class="sub" style="margin:0 0 6px">Let the next person know</p><b style="font-size:18px;color:var(--navy)">${esc(to.name)}</b>
+  <a class="btn grn" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${esc(String(to.phone).replace(/\D/g,''))}?text=${encodeURIComponent(msg+link)}">Send on WhatsApp</a></div>`:''}
+  <button class="btn sec" id="vw">View work order</button><button class="btn sec" id="ls" style="margin-top:8px">Back to list</button>`;
+  $('#vw').onclick=()=>viewWO(no);$('#ls').onclick=()=>viewOrders()}
+
+/* ---------- new order ---------- */
+function viewNew(){const c=D.cfg,isEng=ME.role==='engineer';const opt=a=>(a||[]).map(x=>`<option>${esc(x)}</option>`).join('');
+  $('#app').innerHTML=`<h1>New work order</h1><div class="card">
+  <label class="f">Problem description *</label><textarea id="ds" placeholder="e.g. Split AC not cooling"></textarea>
+  <div class="row"><div><label class="f">Building</label><select id="bd">${opt(c.buildings)}</select></div><div><label class="f">Location / room</label><input id="lc"></div></div>
+  <div class="row"><div><label class="f">Trade</label><select id="tr">${opt(c.trades)}</select></div><div><label class="f">Asset code</label><input id="ac" placeholder="optional"></div></div>
+  <div class="row"><div><label class="f">Type</label><select id="ty"><option>Corrective</option><option>Preventive</option><option>Emergency</option><option>Inspection</option></select></div>
+  <div><label class="f">Priority</label><select id="pr"><option>Medium</option><option>High</option><option>Emergency</option><option>Low</option></select></div></div>
+  ${isEng?`<label class="f">Assign to</label><select id="tc"><option value="">Assign later</option>${techOpts('')}</select>`:''}
+  <div id="msg"></div><button class="btn" id="sv" style="margin-top:12px">Create work order</button></div>`;
+  $('#app').onclick=null;
+  $('#sv').onclick=async()=>{const q={action:'wo_create',desc:$('#ds').value.trim(),building:$('#bd').value,location:$('#lc').value.trim(),trade:$('#tr').value,asset:$('#ac').value.trim(),type:$('#ty').value,priority:$('#pr').value,tech:isEng?$('#tc').value:''};
+    if(!q.desc)return $('#msg').innerHTML='<div class="err">Write the problem description.</div>';
+    const r=await api(q);if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;TAB='orders';nav();q.tech?afterAct(r.res.no,'tech'):viewWO(r.res.no)}}
+
+/* ---------- warehouse ---------- */
+function viewWH(){const isEng=ME.role==='engineer',c=D.cfg;
+  const list=D.items.filter(i=>i.category===WTAB.cat&&(WTAB.trade==='All'||i.trade===WTAB.trade)&&(!WTAB.q||(i.name+' '+i.code).toLowerCase().includes(WTAB.q.toLowerCase())));
+  $('#app').innerHTML=`<h1>Warehouse</h1>
+  <div class="chips">${(c.categories||['Consumable','Spare Part']).map(x=>`<button class="chip ${WTAB.cat===x?'on':''}" data-cat="${esc(x)}">${esc(x==='Consumable'?'Consumables':'Spare parts')}</button>`).join('')}</div>
+  <div class="chips">${['All'].concat(c.trades||[]).map(x=>`<button class="chip ${WTAB.trade===x?'on':''}" data-tr="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+  <input id="sq" placeholder="Search name or code" value="${esc(WTAB.q)}" style="margin:6px 0">
+  ${isEng?`<button class="btn" id="ad">➕ Add item</button>`:''}
+  <div id="il">${list.length?list.map(i=>`<div class="it ${+i.qty<=+i.min?'low':''}" data-code="${esc(i.code)}"><div><b>${esc(i.name)}</b><div class="sub" style="margin:0;font-size:12px">${esc(i.code)} · ${esc(i.trade)}${i.location?' · '+esc(i.location):''}${+i.qty<=+i.min?' · LOW':''}</div></div><div class="q">${esc(i.qty)}<div class="sub" style="margin:0;font-size:12px">${esc(i.unit)} (min ${esc(i.min)})</div></div></div>`).join(''):'<div class="card sub">No items yet.</div>'}</div>`;
+  $('#app').onclick=e=>{const a=e.target.closest('[data-cat]');if(a){WTAB.cat=a.dataset.cat;return viewWH()}const t=e.target.closest('[data-tr]');if(t){WTAB.trade=t.dataset.tr;return viewWH()}const it=e.target.closest('[data-code]');if(it)viewItem(it.dataset.code)};
+  $('#sq').oninput=e=>{WTAB.q=e.target.value;clearTimeout(viewWH.t);viewWH.t=setTimeout(()=>{viewWH();const s=$('#sq');s.focus();s.setSelectionRange(s.value.length,s.value.length)},400)};
+  if($('#ad'))$('#ad').onclick=()=>itemForm()}
+function itemForm(it){const c=D.cfg;const opt=(a,v)=>(a||[]).map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');it=it||{category:WTAB.cat,trade:WTAB.trade==='All'?'':WTAB.trade};
+  $('#app').innerHTML=`<p style="margin:12px 0 0"><button class="btn sec sm" id="bk">← Back</button></p><h1>${it.code?'Edit item':'Add item'}</h1><div class="card">
+  <label class="f">Item name *</label><input id="nm" value="${esc(it.name||'')}">
+  <div class="row"><div><label class="f">Category</label><select id="ct">${opt(c.categories,it.category)}</select></div><div><label class="f">Trade</label><select id="tr">${opt(c.trades,it.trade)}</select></div></div>
+  <div class="row"><div><label class="f">Unit</label><input id="un" value="${esc(it.unit||'pcs')}" placeholder="pcs, m, kg, L"></div><div><label class="f">Min stock</label><input id="mn" type="number" inputmode="decimal" value="${esc(it.min??0)}"></div></div>
+  ${it.code?'':`<label class="f">Opening balance</label><input id="qt" type="number" inputmode="decimal" value="0">`}
+  <label class="f">Store location</label><input id="lo" value="${esc(it.location||'')}" placeholder="e.g. Shelf A3">
+  <div id="msg"></div><button class="btn" id="sv" style="margin-top:12px">Save</button></div>`;
+  $('#app').onclick=null;$('#bk').onclick=()=>it.code?viewItem(it.code):viewWH();
+  $('#sv').onclick=async()=>{const r=await api({action:'item_save',code:it.code||'',name:$('#nm').value.trim(),category:$('#ct').value,trade:$('#tr').value,unit:$('#un').value.trim(),min:+$('#mn').value||0,qty:it.code?undefined:(+$('#qt').value||0),location:$('#lo').value.trim()});
+    if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewItem(r.res.code)}}
+async function viewItem(code){const i=D.items.find(x=>x.code===code);if(!i)return viewWH();const isEng=ME.role==='engineer';
+  $('#app').innerHTML=`<p style="margin:12px 0 0"><button class="btn sec sm" id="bk">← Back</button></p><h1>${esc(i.name)}</h1>
+  <div class="card"><div class="kv"><b>Code</b><span>${esc(i.code)}</span><b>Category</b><span>${esc(i.category)}</span><b>Trade</b><span>${esc(i.trade)}</span><b>Balance</b><span style="font-weight:800;color:${+i.qty<=+i.min?'var(--red)':'var(--navy)'}">${esc(i.qty)} ${esc(i.unit)}</span><b>Min stock</b><span>${esc(i.min)}</span><b>Location</b><span>${esc(i.location)||'—'}</span></div></div>
+  ${isEng?`<div class="card"><b>Receive stock</b><div class="row" style="margin-top:6px"><input id="iq" type="number" inputmode="decimal" placeholder="Qty"><input id="inn" placeholder="Note (PO / supplier)"><button class="btn sm" id="ib" style="flex:0 0 auto">Add</button></div>
+  <b style="display:block;margin-top:10px">Stock count (adjust)</b><div class="row" style="margin-top:6px"><input id="aq" type="number" inputmode="decimal" placeholder="Actual qty"><input id="an" placeholder="Reason"><button class="btn sec sm" id="ab" style="flex:0 0 auto">Set</button></div><div id="msg"></div>
+  <button class="btn sec" id="ed" style="margin-top:10px">Edit item</button></div>`:''}
+  <h2>Movements</h2><div id="mv" class="sub">Loading…</div>`;
+  $('#app').onclick=null;$('#bk').onclick=()=>viewWH();
+  const go=async q=>{const r=await api(Object.assign({code},q));if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewItem(code)};
+  if(isEng){$('#ib').onclick=()=>go({action:'stock_in',qty:+$('#iq').value,note:$('#inn').value});$('#ab').onclick=()=>go({action:'stock_adjust',qty:+$('#aq').value,note:$('#an').value});$('#ed').onclick=()=>itemForm(i)}
+  const r=await api({action:'moves',code},true);const m=(r.ok&&r.res.moves)||[];
+  if($('#mv'))$('#mv').innerHTML=m.length?`<table class="t"><tr><th>Date</th><th>Type</th><th>Qty</th><th>Bal.</th><th>WO / note</th></tr>${m.map(x=>`<tr><td>${esc(x.at)}</td><td>${esc(x.type)}</td><td style="color:${x.qty<0?'var(--red)':'var(--green)'}">${x.qty>0?'+':''}${esc(x.qty)}</td><td>${esc(x.balance)}</td><td>${esc(x.wo||'')} ${esc(x.note||'')}<br><small>${esc(x.by)}</small></td></tr>`).join('')}</table>`:'No movements yet.'}
+
+/* ---------- more ---------- */
+function viewMore(){const isEng=ME.role==='engineer';
+  $('#app').innerHTML=`<h1>More</h1><div class="card"><b>${esc(ME.name)}</b><p class="sub" style="margin:2px 0 8px">${esc(ROLE[ME.role])}</p>
+  <label class="f">Change my PIN (4-6 digits)</label><div class="row"><input id="np" type="password" inputmode="numeric" maxlength="6"><button class="btn sm" id="npb" style="flex:0 0 auto">Save</button></div><div id="msg"></div></div>
+  ${isEng?`<h2>Team</h2>${D.staff.map(s=>`<div class="it"><div><b>${esc(s.name)}</b><div class="sub" style="margin:0;font-size:12px">${esc(ROLE[s.role]||s.role)} ${s.trade?'· '+esc(s.trade):''} ${s.phone?'· '+esc(s.phone):''}</div></div></div>`).join('')}
+  <div class="card"><b>Add team member</b><label class="f">Name</label><input id="sn"><div class="row"><div><label class="f">Role</label><select id="sr">${Object.keys(ROLE).map(r=>`<option value="${r}">${ROLE[r]}</option>`).join('')}</select></div><div><label class="f">Trade</label><select id="st"><option value="">—</option>${(D.cfg.trades||[]).map(x=>`<option>${esc(x)}</option>`).join('')}</select></div></div>
+  <div class="row"><div><label class="f">WhatsApp (966…)</label><input id="sp" inputmode="tel"></div><div><label class="f">PIN</label><input id="spn" inputmode="numeric" maxlength="6"></div></div><div id="msg3"></div><button class="btn" id="sb" style="margin-top:10px">Add</button></div>`:''}
+  <a class="btn sec" href="./" style="margin-top:10px">Daily / Monthly HVAC checklist</a>
+  <button class="btn sec" id="lo" style="margin-top:8px">Sign out</button>`;
+  $('#app').onclick=null;
+  $('#npb').onclick=async()=>{const r=await api({action:'my_pin',newpin:$('#np').value});if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;AUTH.pin=$('#np').value;if(store.get('om_auth'))store.set('om_auth',JSON.stringify(AUTH));$('#msg').innerHTML='<div class="ok">PIN changed.</div>'};
+  $('#lo').onclick=()=>{store.del('om_auth');AUTH=null;ME=null;render()};
+  if($('#sb'))$('#sb').onclick=async()=>{const r=await api({action:'staff_save',name:$('#sn').value.trim(),role:$('#sr').value,trade:$('#st').value,phone:$('#sp').value.replace(/\D/g,''),newpin:$('#spn').value});if(!r.ok)return $('#msg3').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewMore()}}
+
+/* ---------- print ---------- */
+function printWO(w){const S=w.sigs||{};const L=[['tech','TECHNICIAN'],['eng','MECHANICAL ENGINEER'],['sm','SITE MANAGER'],['moh','MOH ENGINEER']];
+  $('#print').innerHTML=`<div class="ph"><img src="logos/sraco.jpg"><div style="text-align:center"><b style="color:#1b3a5c;font-size:13pt">SRACO Company</b><br>AL-Iwaa Project · Operation & Maintenance</div><img src="logos/jazan-health-cluster.jpg"></div>
+  <div class="pt">WORK ORDER ${esc(w.no)} — ${esc(ST[w.status]).toUpperCase()}</div>
+  <table class="pk"><tr><td class="k">Building</td><td>${esc(w.building)}</td><td class="k">Location</td><td>${esc(w.location)}</td></tr><tr><td class="k">Trade</td><td>${esc(w.trade)}</td><td class="k">Asset</td><td>${esc(w.asset)}</td></tr>
+  <tr><td class="k">Type</td><td>${esc(w.type)}</td><td class="k">Priority</td><td>${esc(w.priority)}</td></tr><tr><td class="k">Created</td><td>${esc(w.created)} · ${esc(w.by)}</td><td class="k">Technician</td><td>${esc(w.tech)}</td></tr>
+  <tr><td class="k">Started</td><td>${esc(w.started)}</td><td class="k">Completed</td><td>${esc(w.completed)}</td></tr></table>
+  <table class="pk"><tr><td class="k" style="width:22%">Problem</td><td>${esc(w.desc)}</td></tr><tr><td class="k">Work performed</td><td>${esc(w.work_done)}</td></tr><tr><td class="k">Root cause</td><td>${esc(w.root_cause)}</td></tr></table>
+  <table class="pk"><tr><th>Code</th><th>Item / material</th><th>Qty</th></tr>${(w.parts||[]).map(p=>`<tr><td>${esc(p.code)}</td><td>${esc(p.name)}</td><td>${esc(p.qty)} ${esc(p.unit)}</td></tr>`).join('')||'<tr><td colspan="3">No parts used</td></tr>'}</table>
+  <div class="psg">${L.map(([k,t])=>`<div><div class="tt">${t}</div><p>${S[k]?esc(S[k].name):''}</p>${S[k]?`<img src="${sigURL(S[k])}">`:''}<p>${S[k]?esc(S[k].at||''):''}</p></div>`).join('')}</div>`;
+  setTimeout(()=>window.print(),80)}
+
+/* ---------- signature pad (compact bitmap) ---------- */
+const b64u=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ub64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const s=atob(t);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+const SIGC={};function sigURL(s){if(!s||!s.b)return '';if(SIGC[s.b])return SIGC[s.b];const c=document.createElement('canvas');c.width=s.w;c.height=s.h;const x=c.getContext('2d');const im=x.createImageData(s.w,s.h);const bits=ub64(s.b);
+  for(let i=0;i<s.w*s.h;i++)if(bits[i>>3]&(128>>(i&7))){im.data[i*4]=20;im.data[i*4+1]=40;im.data[i*4+2]=135;im.data[i*4+3]=255}x.putImageData(im,0,0);return SIGC[s.b]=c.toDataURL('image/png')}
+const PADS={};
+function padHTML(k){const saved=store.get('om_sig_'+(ME&&ME.id));return `<canvas class="pad" id="pad_${k}"></canvas><div class="row" style="margin-top:6px"><button type="button" class="btn sec sm" data-clear="${k}">Clear</button>
+  <label class="btn sec sm">Load image<input type="file" accept="image/*" data-load="${k}" hidden></label>${saved?`<button type="button" class="btn sec sm" data-saved="${k}">Use my saved</button>`:''}</div>
+  <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:6px"><input type="checkbox" id="keep_${k}" ${saved?'checked':''} style="width:auto"> Remember my signature on this phone</label>`}
+function bindPad(k){const c=$('#pad_'+k);const r=c.getBoundingClientRect();c.width=r.width*2;c.height=r.height*2;const x=c.getContext('2d');x.lineWidth=5;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#14286f';
+  const st={c,x,ink:false,img:null};PADS[k]=st;let dn=false,lx=0,ly=0;const pos=e=>{const b=c.getBoundingClientRect();return[(e.clientX-b.left)*2,(e.clientY-b.top)*2]};
+  c.onpointerdown=e=>{dn=true;c.setPointerCapture(e.pointerId);[lx,ly]=pos(e);if(st.img){x.clearRect(0,0,c.width,c.height);st.img=null}};
+  c.onpointermove=e=>{if(!dn)return;const[nx,ny]=pos(e);x.beginPath();x.moveTo(lx,ly);x.lineTo(nx,ny);x.stroke();lx=nx;ly=ny;st.ink=true};c.onpointerup=c.onpointercancel=()=>dn=false;
+  const box=c.parentNode;box.addEventListener('click',e=>{if(e.target.dataset.clear===k){x.clearRect(0,0,c.width,c.height);st.ink=false;st.img=null}if(e.target.dataset.saved===k)drawImg(st,store.get('om_sig_'+ME.id))});
+  const fi=box.querySelector(`[data-load="${k}"]`);fi.onchange=()=>{const f=fi.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>drawImg(st,rd.result);rd.readAsDataURL(f)}}
+function drawImg(st,src){const im=new Image();im.onload=()=>{const{c,x}=st;x.clearRect(0,0,c.width,c.height);const s=Math.min(c.width/im.width,c.height/im.height)*.9;x.drawImage(im,(c.width-im.width*s)/2,(c.height-im.height*s)/2,im.width*s,im.height*s);st.img=src;st.ink=true};im.src=src}
+function padData(k){const st=PADS[k];if(!st||!st.ink)return null;const{c,x}=st;const d=x.getImageData(0,0,c.width,c.height).data;let a=c.width,b=c.height,m=0,n=0;
+  for(let yy=0;yy<c.height;yy+=2)for(let xx=0;xx<c.width;xx+=2)if(d[(yy*c.width+xx)*4+3]>20){if(xx<a)a=xx;if(xx>m)m=xx;if(yy<b)b=yy;if(yy>n)n=yy}if(m<=a)return null;
+  a=Math.max(0,a-6);b=Math.max(0,b-6);m=Math.min(c.width,m+6);n=Math.min(c.height,n+6);const sc=Math.min(1,320/(m-a),110/(n-b));const o=document.createElement('canvas');o.width=Math.max(1,Math.round((m-a)*sc));o.height=Math.max(1,Math.round((n-b)*sc));
+  const ox=o.getContext('2d');ox.drawImage(c,a,b,m-a,n-b,0,0,o.width,o.height);const keep=$('#keep_'+k);if(keep){keep.checked?store.set('om_sig_'+ME.id,st.img||o.toDataURL('image/png')):store.del('om_sig_'+ME.id)}
+  const p=ox.getImageData(0,0,o.width,o.height).data;const bits=new Uint8Array(Math.ceil(o.width*o.height/8));for(let i=0;i<o.width*o.height;i++)if(p[i*4+3]>70)bits[i>>3]|=128>>(i&7);
+  const t=new Date();return{w:o.width,h:o.height,b:b64u(bits),at:t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')}}
+
+/* ---------- boot ---------- */
+(async()=>{if(API.includes('__API'))return $('#app').innerHTML='<div class="err" style="margin-top:20px">The system is being set up. Try again later.</div>';
+  try{AUTH=JSON.parse(store.get('om_auth')||'null')}catch(e){}
+  if(AUTH){const r=await api({action:'load'});if(!r.ok){AUTH=null;store.del('om_auth')}}render()})();
+}
+</script>
+</body>
+</html>
