@@ -290,8 +290,11 @@ const R=ROLES.find(r=>r.k===role);const name=($('#sname').value||'').trim();
 if(!name)return showErr('Please write your name.');
 const img=padData(role);if(!img)return showErr('Please sign in the box.','signbox');
 S.sig[role]=Object.assign({name,at:now(),note:($('#snote').value||'').trim(),fp:fp()},img);S.stage++;
-S.history.push({at:now(),who:name,act:'Approved as '+R.t});JUST=true;render();
+S.history.push({at:now(),who:name,act:'Approved as '+R.t});if(role==='sm'||role==='moh')notifyAwaji(name,R.t);JUST=true;render();
 }
+const NTFY='https://ntfy.sh/aiw-hvac-3b19e36bc6ac';
+function notifyAwaji(name,title){const what=(S.form==='daily'?'Daily checklist '+S.date:'Monthly checklist '+S.month);
+try{fetch(NTFY,{method:'POST',body:'Approved by '+name+' ('+title+') - HVAC '+what+(S.stage>=4?' - FULLY APPROVED':''),headers:{'Title':'HVAC approval','Tags':'white_check_mark'}}).catch(()=>{})}catch(e){}}
 function returnToTech(){
 const note=($('#snote').value||'').trim();if(!note)return showErr('Write the reason in the comment box first.');
 S.history.push({at:now(),who:($('#sname').value||'Engineer').trim(),act:'Returned: '+note});
@@ -352,6 +355,7 @@ $('#app').innerHTML=`<h1 style="margin-top:22px">${S.stage===0?'Returned to tech
 <div class="card"><p class="sub" style="margin:0 0 4px">Next: send to</p><b style="font-size:20px;color:var(--navy)">${esc(n.to)}</b>${n.ph?`<p class="sub" style="margin:4px 0 0">WhatsApp +${esc(n.ph)}</p>`:''}
 <a class="btn" style="display:block;text-align:center;text-decoration:none;line-height:20px;margin-top:12px;background:#1f8f4e" href="${esc(wa)}" target="_blank" rel="noopener">Send on WhatsApp${n.ph?' to '+esc(n.to):''}</a>
 <p class="sub" style="margin:10px 0 0;font-size:13px">WhatsApp opens with the message and the link ready. Just press send.</p></div>
+${S.stage===3?`<div class="card"><b>Let Eng. Mohammed Awaji know</b><p class="sub" style="margin:4px 0 10px">Optional: tell him you approved.</p><a class="btn sec" style="display:block;text-align:center;text-decoration:none;line-height:20px" href="${esc('https://wa.me/'+PHONE.awaji+'?text='+encodeURIComponent('م. محمد، اعتمدت '+(S.form==='daily'?'تشيك HVAC اليومي بتاريخ '+S.date:'تشيك HVAC الشهري لشهر '+S.month)+' وأرسلته للمهندس أحمد دغريري.'))}" target="_blank" rel="noopener">Tell Eng. Awaji on WhatsApp</a></div>`:''}
 <div class="card"><b>Message</b><p class="sub" style="margin:4px 0 10px" dir="auto">${esc(n.msg)}</p><button class="btn sec" id="cp">Copy link</button></div>
 ${S.stage>=4?`<div class="card"><b>Email the final copy to work</b><p class="sub" style="margin:4px 0 10px">To: ${esc(WORKMAIL)}. Tap PDF to save the final PDF and attach it.</p><a class="btn sec" style="display:block;text-align:center;text-decoration:none;line-height:20px" href="${esc(mailto())}">Open email to ${esc(WORKMAIL)}</a><p class="sub" style="margin:8px 0 0;font-size:13px">Subject: ${esc(subj())}</p></div>`:''}`;
 setFoot(`<button class="btn sec" id="back">View form</button><button class="btn" id="pdf2">PDF</button>`);
