@@ -330,6 +330,7 @@ const ok=S.fp===fp();
 let h=`<h1>${esc(F.title)}</h1><p class="sub">${F.no} · ${S.form==='daily'?esc(S.date)+' · '+esc(S.shift)+' shift':'Month '+esc(S.month)} · Technician: ${esc(S.tech)}</p>${stepsHTML()}
 <div class="card"><div class="row"><div><b style="font-size:22px;color:var(--navy)">${S.form==='daily'?ASSETS.length:SPLIT.length}</b><br><span class="sub">units checked</span></div><div><b style="font-size:22px;color:${fl?'var(--red)':'var(--green)'}">${fl}</b><br><span class="sub">units with issues</span></div><div><b style="font-size:15px;color:${ok?'var(--green)':'var(--red)'}">${ok?'✓ Unchanged':'⚠ Changed'}</b><br><span class="sub">data since submit (${esc(S.fp||'')})</span></div></div></div>${sumCard()}
 ${reviewTable()}
+${woBox()}
 <div class="card"><b style="color:var(--navy)">Signatures</b>${ROLES.map(r=>{const s=S.sig[r.k];return `<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--soft);padding:8px 0;align-items:center"><div><b style="font-size:14px">${r.t}</b><br><small>${s?esc(s.name)+' · '+esc(s.at):'Pending'}</small>${s&&s.note?`<br><small>Comment: ${esc(s.note)}</small>`:''}</div>${s?`<img class="sigimg" src="${esc(sigURL(s))}" alt="">`:''}</div>`}).join('')}</div>`;
 if(!done){
 h+=`<div class="card" id="signbox"><b style="color:var(--navy)">Approve as ${role.t}</b><label class="f">Name</label><input type="text" id="sname" value="${esc(role.n)}">
@@ -341,7 +342,7 @@ if(!done){bindPad(role.k);
 setFoot(`${role.k==='eng'?'<button class="btn red" id="ret" style="flex:0 0 96px">Return</button>':''}<button class="btn sec" id="pdf" style="flex:0 0 74px">PDF</button><button class="btn" id="ok">Approve &amp; send</button>`);
 $('#ok').onclick=()=>approve(role.k);const rt=$('#ret');if(rt)rt.onclick=returnToTech;
 } else setFoot(`<button class="btn sec" id="share">Send to Eng. Awaji</button><button class="btn" id="pdf">PDF</button>`);
-$('#pdf').onclick=printPDF;const sh=$('#share');if(sh)sh.onclick=()=>{JUST=true;render()};
+bindWo();$('#pdf').onclick=printPDF;const sh=$('#share');if(sh)sh.onclick=()=>{JUST=true;render()};
 }
 let JUST=false;
 const WORKMAIL='Mawaji@sraco.com.sa';
@@ -366,6 +367,24 @@ if(S.stage===3)return{to:'Eng. Ahmed Daghriri',ph:PHONE.daghriri,msg:'يعطيك
 return{to:'Eng. Mohammed Awaji',ph:PHONE.awaji,msg:'م. محمد، تم اعتماد '+what+' بشكل نهائي من م. أحمد دغريري. النسخة المعتمدة على الرابط:'};
 }
 let LINK='';
+/* ---------- checklist issues -> Work Orders app (same server; uses the engineer's saved Work Orders sign-in on this phone) ---------- */
+function ckRef(){return S.form==='daily'?'Daily HVAC checklist '+S.date+(S.shift?' ('+S.shift+')':''):'Monthly Split A/C checklist '+S.month}
+function ckIssues(){
+if(S.form==='daily')return ASSETS.filter(a=>rowFlag(S.rows[a.c])).map(a=>{const r=S.rows[a.c];const pr=[r.p==='OFF'?'Power OFF':'',r.nz==='Yes'?'Noise / vibration':'',r.lk==='Yes'?'Leakage':'',r.s==='NO'?'Status NO':''].filter(Boolean);
+return{asset:a.c,loc:a.l,building:a.b,trade:'Mechanical',priority:r.lk==='Yes'?'High':'Medium',problem:a.t+': '+pr.join(', ')+(r.rm?'. Remarks: '+r.rm:'')}});
+return SPLIT.filter(a=>unitFlag(S.units[a.c])).map(a=>{const u=S.units[a.c];const t=u.t.map((x,j)=>x.s==='NO'?TASKS[j]+(x.d?' ('+x.d+')':'')+(x.r?' - recommended: '+x.r:''):null).filter(Boolean);
+return{asset:a.c,loc:a.l,building:a.b,trade:'Mechanical',priority:'Medium',problem:a.t+': '+t.join('; ')+(u.rm?'. Remarks: '+u.rm:'')}});
+}
+function woAuth(){try{const a=JSON.parse(localStorage.getItem('om_auth')||'null');return a&&a.uid&&a.pin?a:null}catch(e){return null}}
+function woBox(signHint){const L=ckIssues();if(S.stage<2||!L.length)return '';const A=woAuth();if(!A&&!signHint)return '';
+return `<div class="card" style="border-left:5px solid var(--navy)"><b style="color:var(--navy)">🛠 Work orders for the issues · أوامر عمل للملاحظات</b>
+<p class="sub" style="margin:4px 0 10px">${L.length} unit${L.length>1?'s':''} with issues. One work order per unit goes to the Work Orders app. A unit already sent from this checklist is not sent twice.</p>
+${A?`<button class="btn" id="mkwo">Create ${L.length} work order${L.length>1?'s':''}</button>`:`<a class="btn sec" style="display:block;text-align:center;text-decoration:none;line-height:20px" href="wo.html" target="_blank" rel="noopener">Sign in to Work Orders (engineer)</a><p class="sub" style="margin:8px 0 0;font-size:13px">Tick "Remember me" when you sign in, then open this checklist link again.</p>`}<div id="womsg"></div></div>`}
+function bindWo(){const b=$('#mkwo');if(!b)return;b.onclick=async()=>{const A=woAuth();b.disabled=true;b.textContent='Sending…';
+let r=null;try{r=await srv({action:'ck_wo',uid:A.uid,pin:A.pin,ref:ckRef(),items:ckIssues()},30000)}catch(e){}b.disabled=false;
+if(!r||!r.ok){b.textContent='Try again';$('#womsg').innerHTML=`<div class="err" style="margin-top:8px">${esc((r&&r.error)||'Connection problem. Try again.')}</div>`;return}
+const x=r.res||{},m=x.made||[],k=x.skip||[];b.style.display='none';
+$('#womsg').innerHTML=`<div class="note" style="margin-top:8px">${m.length?'✓ Created '+m.length+': '+m.map(esc).join(', '):''}${k.length?(m.length?'<br>':'')+'Already created before: '+k.map(esc).join(', '):''}<br><a href="wo.html" target="_blank" rel="noopener">Open Work Orders</a></div>`}}
 async function viewNext(){
 const n=nextHop();
 $('#app').onclick=null;$('#app').oninput=null;setFoot('');
@@ -379,10 +398,10 @@ $('#app').innerHTML=`<h1 style="margin-top:22px">${S.stage===0?'Returned to tech
 <p class="sub" style="margin:10px 0 0;font-size:13px">WhatsApp opens with the message and the link ready. Just press send.</p></div>
 ${S.stage===3?`<div class="card"><b>Let Eng. Mohammed Awaji know</b><p class="sub" style="margin:4px 0 10px">Optional: tell him you approved.</p><a class="btn sec" style="display:block;text-align:center;text-decoration:none;line-height:20px" href="${esc('https://wa.me/'+PHONE.awaji+'?text='+encodeURIComponent('م. محمد، اعتمدت '+(S.form==='daily'?'تشيك HVAC اليومي بتاريخ '+S.date:'تشيك HVAC الشهري لشهر '+S.month)+' وأرسلته للمهندس أحمد دغريري.'))}" target="_blank" rel="noopener">Tell Eng. Awaji on WhatsApp</a></div>`:''}
 <div class="card"><b>Message</b><p class="sub" style="margin:4px 0 10px" dir="auto">${esc(n.msg)}</p><button class="btn sec" id="cp">Copy link</button></div>
-${S.stage>=4?`<div class="card"><b>Email the final copy to work</b><p class="sub" style="margin:4px 0 10px">To: ${esc(WORKMAIL)}. Tap PDF to save the final PDF and attach it.</p><a class="btn sec" style="display:block;text-align:center;text-decoration:none;line-height:20px" href="${esc(mailto())}">Open email to ${esc(WORKMAIL)}</a><p class="sub" style="margin:8px 0 0;font-size:13px">Subject: ${esc(subj())}</p></div>`:''}`;
+${woBox(S.stage===2)}${S.stage>=4?`<div class="card"><b>Email the final copy to work</b><p class="sub" style="margin:4px 0 10px">To: ${esc(WORKMAIL)}. Tap PDF to save the final PDF and attach it.</p><a class="btn sec" style="display:block;text-align:center;text-decoration:none;line-height:20px" href="${esc(mailto())}">Open email to ${esc(WORKMAIL)}</a><p class="sub" style="margin:8px 0 0;font-size:13px">Subject: ${esc(subj())}</p></div>`:''}`;
 setFoot(`<button class="btn sec" id="back">View form</button><button class="btn" id="pdf2">PDF</button>`);
 $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(LINK);toast('Link copied')}catch(e){prompt('Copy this link:',LINK)}};
-$('#back').onclick=()=>{JUST=false;render()};$('#pdf2').onclick=printPDF;
+$('#back').onclick=()=>{JUST=false;render()};$('#pdf2').onclick=printPDF;bindWo();
 }
 function render(){window.scrollTo(0,0);if(!S)return viewHome();if(JUST)return viewNext();S.stage===0?viewFill():viewReview()}
 

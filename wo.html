@@ -363,16 +363,70 @@ function viewMore(){const isEng=ME.role==='engineer';
   ${isEng?`<h2>Team</h2>${D.staff.map(s=>`<div class="it"><div><b>${esc(s.name)}</b><div class="sub" style="margin:0;font-size:12px">${esc(RN(s))} ${s.phone?'· '+esc(s.phone):''}</div></div>${s.id!==ME.id?`<button class="btn sm sec" data-rp="${esc(s.id)}" style="flex:0 0 auto">Reset PIN</button>`:''}</div><div class="row" id="rp_${esc(s.id)}" style="display:none;margin:-4px 0 10px"><input type="password" inputmode="numeric" maxlength="6" placeholder="New PIN (4-6 digits)"><button class="btn sm" data-rps="${esc(s.id)}" style="flex:0 0 auto">Save</button></div>`).join('')}<div id="msg4"></div>
   <div class="card"><b>Add team member</b><label class="f">Name</label><input id="sn"><div class="row"><div><label class="f">Role</label><select id="sr">${Object.keys(ROLE).map(r=>`<option value="${r}">${ROLE[r]}</option>`).join('')}</select></div><div><label class="f">Trade</label><select id="st"><option value="">—</option>${(D.cfg.trades||[]).map(x=>`<option>${esc(x)}</option>`).join('')}</select></div></div>
   <div class="row"><div><label class="f">WhatsApp (966…)</label><input id="sp" inputmode="tel"></div><div><label class="f">PIN</label><input id="spn" inputmode="numeric" maxlength="6"></div></div><div id="msg3"></div><button class="btn" id="sb" style="margin-top:10px">Add</button></div>`:''}
+  <button class="btn" id="rep" style="margin-top:10px">📊 Monthly report · التقرير الشهري</button>
   <a class="btn sec" href="./" style="margin-top:10px">Daily / Monthly HVAC checklist</a>
   <button class="btn sec" id="lo" style="margin-top:8px">Sign out</button>`;
   $('#app').onclick=null;
   $('#npb').onclick=async()=>{const r=await api({action:'my_pin',newpin:$('#np').value});if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;AUTH.pin=$('#np').value;if(store.get('om_auth'))store.set('om_auth',JSON.stringify(AUTH));$('#msg').innerHTML='<div class="ok">PIN changed.</div>'};
   $('#lo').onclick=()=>{store.del('om_auth');AUTH=null;ME=null;render()};
+  $('#rep').onclick=viewReport;
   $('#sqs').onclick=async()=>{const r=await api({action:'my_sq',sq:$('#sqq').value,sa:$('#sqa').value});if(!r.ok)return $('#msg5').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewMore();$('#app').insertAdjacentHTML('afterbegin','<div class="ok" style="margin-top:10px">Security question saved. · تم حفظ سؤال الأمان.</div>')};
   document.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{const r=$('#rp_'+b.dataset.rp);r.style.display=r.style.display==='none'?'flex':'none'});
   document.querySelectorAll('[data-rps]').forEach(b=>b.onclick=async()=>{const id=b.dataset.rps,v=$('#rp_'+id+' input').value;const r=await api({action:'staff_save',id,newpin:v});
     $('#msg4').innerHTML=r.ok?`<div class="ok">PIN reset for ${esc((D.staff.find(s=>s.id===id)||{}).name||id)}. Send it to him privately.</div>`:`<div class="err">${esc(r.error)}</div>`;if(r.ok){$('#rp_'+id).style.display='none';$('#rp_'+id+' input').value=''}});
   if($('#sb'))$('#sb').onclick=async()=>{const r=await api({action:'staff_save',name:$('#sn').value.trim(),role:$('#sr').value,trade:$('#st').value,phone:$('#sp').value.replace(/\D/g,''),newpin:$('#spn').value});if(!r.ok)return $('#msg3').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewMore()}}
+
+/* ---------- monthly report ---------- */
+let REP={month:'',x:null};
+const SLA={Emergency:1,High:3,Medium:7,Low:14};
+const pd=t=>t?new Date(String(t).replace(' ','T')):null;
+const dd=(a,b)=>(b-a)/864e5;
+function repData(m){const W=D.wos.filter(w=>String(w.created).slice(0,7)===m),now=new Date();
+  const live=w=>['new','assigned','in_progress'].includes(w.status),appr=w=>/review/.test(w.status);
+  const done=W.filter(w=>w.completed);const avg=done.length?done.reduce((t,w)=>t+dd(pd(w.created),pd(w.completed)),0)/done.length:null;
+  const over=D.wos.filter(w=>live(w)&&dd(pd(w.created),now)>(SLA[w.priority]||7)).sort((a,b)=>a.created<b.created?-1:1);
+  const grp=(L,f)=>{const g={};L.forEach(w=>{const k=f(w)||'—';g[k]=g[k]||{n:0,c:0,o:0};g[k].n++;if(w.status==='closed')g[k].c++;else if(w.status!=='cancelled')g[k].o++});return Object.entries(g).sort((a,b)=>b[1].n-a[1].n)};
+  const rep={};W.filter(w=>w.status!=='cancelled').forEach(w=>{const k=(w.asset||w.location||'').trim();if(!k)return;const key=w.building+' | '+k;(rep[key]=rep[key]||[]).push(w.no)});
+  const V=D.visits.filter(v=>String(v.date||v.created).slice(0,7)===m),Q=D.quotes.filter(q=>String(q.created).slice(0,7)===m);
+  return{W,n:W.length,closed:W.filter(w=>w.status==='closed').length,inAppr:W.filter(appr).length,open:W.filter(live).length,canc:W.filter(w=>w.status==='cancelled').length,avg,over,
+    byB:grp(W,w=>w.building),byT:grp(W,w=>w.type),byP:grp(W,w=>w.priority),byTr:grp(W,w=>w.trade),
+    repeat:Object.entries(rep).filter(x=>x[1].length>1).sort((a,b)=>b[1].length-a[1].length),
+    V,vIss:V.filter(v=>v.result==='Issues').length,Q,qApp:Q.filter(q=>q.status==='approved'),qPend:Q.filter(q=>/review/.test(q.status)),qRej:Q.filter(q=>q.status==='rejected')}}
+function repCk(m,x){if(!x)return{daily:[],mon:null};const daily=(x.checklists||[]).filter(c=>c.form==='daily').sort((a,b)=>a.period<b.period?-1:1);
+  return{daily,mon:(x.checklists||[]).filter(c=>c.form==='monthly')[0]||null}}
+const CKST=['Technician','Engineer review','Site Manager review','MOH review','Fully approved'];
+function repParts(x){const g={};((x&&x.moves)||[]).forEach(v=>{if(!['OUT','RETURN'].includes(v.type))return;const k=v.code;g[k]=g[k]||{name:v.name,q:0};g[k].q+=-(+v.qty||0)});return Object.entries(g).filter(e=>e[1].q>0).sort((a,b)=>b[1].q-a[1].q).slice(0,10)}
+function repHTML(m,pr){const R=repData(m),C=repCk(m,REP.x),P=repParts(REP.x),T=pr?'pk':'t';
+  const [y,mo]=m.split('-').map(Number),dim=new Date(y,mo,0).getDate(),today=new Date(),lastDay=(today.getFullYear()===y&&today.getMonth()+1===mo)?today.getDate():dim;
+  const days=new Set(C.daily.map(c=>c.period)),full=C.daily.filter(c=>c.stage>=4).length;
+  const tbl=(h,rows)=>`<table class="${T}"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.length?rows.join(''):`<tr><td colspan="${h.length}">None</td></tr>`}</table>`;
+  const kv=L=>`<table class="${T}">${L.map(([k,v])=>`<tr><th style="width:60%;text-align:left">${k}</th><td><b>${v}</b></td></tr>`).join('')}</table>`;
+  const g3=L=>L.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.n}</td><td>${v.c}</td><td>${v.o}</td></tr>`);
+  const H=(t)=>pr?`<div class="pt" style="font-size:11pt;padding:4px 8px">${t}</div>`:`<h2>${t}</h2>`;
+  return `${H('1. Work orders')}
+  ${kv([['Created this month',R.n],['Closed',R.closed],['Done, waiting for approval',R.inAppr],['Open (work not done yet)',R.open],['Cancelled',R.canc],['Average days to complete',R.avg==null?'—':R.avg.toFixed(1)]])}
+  ${H('2. By building')}${tbl(['Building','Created','Closed','Still open'],g3(R.byB))}
+  ${H('3. By type, priority and trade')}${tbl(['Type','Created','Closed','Still open'],g3(R.byT))}${tbl(['Priority','Created','Closed','Still open'],g3(R.byP))}${tbl(['Trade','Created','Closed','Still open'],g3(R.byTr))}
+  ${H('4. Overdue work orders (all months)')}<p class="sub" style="margin:2px 0 4px;font-size:12px">Not done within: Emergency 1 day · High 3 · Medium 7 · Low 14.</p>${tbl(['No.','Problem','Building','Priority','Days open','Technician'],R.over.map(w=>`<tr><td>${esc(w.no)}</td><td>${esc(String(w.desc).slice(0,70))}</td><td>${esc(w.building)}</td><td>${esc(w.priority)}</td><td>${Math.floor(dd(pd(w.created),new Date()))}</td><td>${esc(w.tech||'Not assigned')}</td></tr>`))}
+  ${H('5. Repeated faults (same unit or location, 2+ orders this month)')}${tbl(['Building | unit / location','Orders'],R.repeat.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.length}: ${v.map(esc).join(', ')}</td></tr>`))}
+  ${H('6. HVAC checklists')}${REP.x?tbl(['Checklist','Result'],[`<tr><td>Daily checklists</td><td>${days.size} of ${lastDay} days so far · ${full} fully approved${days.size<lastDay?` · <b style="color:var(--red)">${lastDay-days.size} day(s) missing</b>`:''}</td></tr>`,`<tr><td>Monthly Split A/C</td><td>${C.mon?esc(CKST[Math.min(C.mon.stage,4)])+' · '+esc(C.mon.tech):'<b style="color:var(--red)">Not started</b>'}</td></tr>`]):'<p class="sub">Loading…</p>'}
+  ${H('7. Subcontractor visits and quotations')}${kv([['Subcontractor visits',R.V.length],['Visits that found issues',R.vIss],['Quotations submitted',R.Q.length],['Quotations approved',R.qApp.length+(R.qApp.length?' · '+R.qApp.reduce((t,q)=>t+(+q.amount||0),0).toLocaleString('en')+' SAR':'')],['Waiting for approval',R.qPend.length],['Rejected',R.qRej.length]])}
+  ${H('8. Spare parts used (top 10)')}${REP.x?tbl(['Code','Item','Qty used'],P.map(([c,v])=>`<tr><td>${esc(c)}</td><td>${esc(v.name)}</td><td>${v.q}</td></tr>`)):'<p class="sub">Loading…</p>'}`}
+const monthName=m=>{const [y,mo]=m.split('-');return new Date(+y,+mo-1,1).toLocaleString('en',{month:'long',year:'numeric'})};
+async function viewReport(){if(!REP.month){const t=new Date();REP.month=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')}
+  const ms=[];{const t=new Date();for(let i=0;i<12;i++){const d=new Date(t.getFullYear(),t.getMonth()-i,1);ms.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}}
+  const draw=()=>{const R=repData(REP.month);$('#app').innerHTML=`<button class="btn sec sm" id="bk" style="margin-top:12px">← Back</button><h1>Monthly report · التقرير الشهري</h1>
+    <div class="row"><select id="rm">${ms.map(m=>`<option value="${m}" ${m===REP.month?'selected':''}>${monthName(m)}</option>`).join('')}</select><button class="btn sm" id="rpdf" style="flex:0 0 auto">PDF</button></div>
+    <div class="stat" style="margin-top:10px"><div><b>${R.n}</b><span>Created</span></div><div><b style="color:var(--green)">${R.closed}</b><span>Closed</span></div><div><b>${R.open+R.inAppr}</b><span>Not closed</span></div><div><b style="color:${R.over.length?'var(--red)':''}">${R.over.length}</b><span>Overdue</span></div></div>
+    ${repHTML(REP.month,false)}`;
+    $('#app').onclick=null;$('#bk').onclick=()=>{TAB='more';render()};$('#rm').onchange=e=>{REP.month=e.target.value;REP.x=null;load()};$('#rpdf').onclick=printReport};
+  const load=async()=>{draw();const r=await api({action:'report',month:REP.month},true);if(r.ok){REP.x=r.res;draw()}else $('#app').insertAdjacentHTML('beforeend',`<div class="err">${esc(r.error)}</div>`)};
+  REP.x=null;load()}
+function printReport(){const m=REP.month;
+  $('#print').innerHTML=`<div class="ph"><img src="logos/sraco.jpg"><div style="text-align:center"><b style="color:#1b3a5c;font-size:13pt">SRACO Company</b><br>AL-Iwaa Project · Operation & Maintenance</div><img src="logos/jazan-health-cluster.jpg"></div>
+  <div class="pt">MONTHLY O&M REPORT — ${esc(monthName(m).toUpperCase())}</div><p style="margin:2px 0 6px;font-size:9pt">Prepared by ${esc(ME.name)} · ${esc(new Date().toLocaleString('en-GB'))}</p>${repHTML(m,true)}
+  <div class="psg" style="grid-template-columns:repeat(3,1fr)">${['MECHANICAL ENGINEER','SITE MANAGER','MOH ENGINEER'].map(t=>`<div><div class="tt">${t}</div><p>Name:</p><p>Signature:</p><p>Date:</p></div>`).join('')}</div>`;
+  setTimeout(()=>window.print(),80)}
 
 /* ---------- print ---------- */
 function printWO(w){const S=w.sigs||{};const L=[['tech','TECHNICIAN'],['eng','ENGINEER'],['sm','SITE MANAGER'],['moh','MOH ENGINEER']];
