@@ -126,7 +126,7 @@ if(k==='z'){if(window.pako)raw=pako.inflateRaw(u);else raw=await pipe(u,new Deco
 return JSON.parse(new TextDecoder().decode(raw))}
 const baseURL=()=>location.href.split('#')[0].split('?')[0];
 /* short links: the checklist is stored on the O&M server and the link carries a 12-character key; falls back to the long link */
-const API='https://script.google.com/macros/s/AKfycbwLxL4cPxth2_oRBgSs5KWAmfk0QmL8vULAvGeA8Pw0GkvKRhwz73-rKIJ5Ofg4Fg0e/exec';
+const API='https://script.google.com/macros/s/AKfycbxji-qkm8OrsebwO_A-zgrhYgJfLMS7_PHA2GaMUIFiu6scgzgxXg1_1_aDooztDndU/exec';
 async function srv(q,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||15000);try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(q),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
 async function makeLink(){const d=await encodeState();
 try{const r=await srv({action:'ck_put',d,form:S.form,period:S.form==='daily'?S.date:S.month,stage:S.stage,tech:S.tech});
