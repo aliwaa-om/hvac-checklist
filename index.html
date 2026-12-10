@@ -400,7 +400,7 @@ ${S.stage===3?`<div class="card"><b>Let Eng. Mohammed Awaji know</b><p class="su
 <div class="card"><b>Message</b><p class="sub" style="margin:4px 0 10px" dir="auto">${esc(n.msg)}</p><button class="btn sec" id="cp">Copy link</button></div>
 ${woBox(S.stage===2)}${S.stage>=4?`<div class="card"><b>Email the final copy to work</b><p class="sub" style="margin:4px 0 10px">To: ${esc(WORKMAIL)}. Tap PDF to save the final PDF and attach it.</p><a class="btn sec" style="display:block;text-align:center;text-decoration:none;line-height:20px" href="${esc(mailto())}">Open email to ${esc(WORKMAIL)}</a><p class="sub" style="margin:8px 0 0;font-size:13px">Subject: ${esc(subj())}</p></div>`:''}`;
 setFoot(`<button class="btn sec" id="back">View form</button><button class="btn" id="pdf2">PDF</button>`);
-$('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(LINK);toast('Link copied')}catch(e){prompt('Copy this link:',LINK)}};
+$('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(LINK);toast('Link copied')}catch(e){if(!$('#cpl'))$('#cp').insertAdjacentHTML('afterend',`<input type="text" id="cpl" readonly value="${esc(LINK)}" style="margin-top:8px">`);$('#cpl').select();toast('Copy the link from the box')}};
 $('#back').onclick=()=>{JUST=false;render()};$('#pdf2').onclick=printPDF;bindWo();
 }
 function render(){window.scrollTo(0,0);if(!S)return viewHome();if(JUST)return viewNext();S.stage===0?viewFill():viewReview()}

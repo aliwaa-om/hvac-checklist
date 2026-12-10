@@ -147,7 +147,7 @@ function viewWO(no){
   if((isTech||isEng)&&w.status==='assigned')act+=`<button class="btn" id="stb">▶ Start work</button>`;
   if((isTech||isEng)&&w.status==='in_progress')act+=completeForm(w);
   if(NEXT[w.status]===ME.role)act+=`${sigBlock('ap','Approve as '+RN(ME))}<label class="f">Comment (required to return)</label><input id="apn"><div id="msg"></div><div class="row" style="margin-top:8px"><button class="btn red" id="rtb" style="flex:0 0 110px">Return</button><button class="btn" id="apb">Approve</button></div>`;
-  if(isEng&&!['closed','cancelled'].includes(w.status))act+=`<button class="btn sec" id="cnb" style="margin-top:10px">Cancel work order</button>`;
+  if(isEng&&!['closed','cancelled'].includes(w.status))act+=`<button class="btn sec" id="cnb" style="margin-top:10px">Cancel work order</button><div id="cnf" class="card" style="display:none"><b>Cancel ${esc(w.no)}?</b><p class="sub" style="margin:4px 0 6px">Any parts used go back to the warehouse.</p><label class="f">Reason</label><input type="text" id="cnr" placeholder="e.g. created by mistake"><div class="row" style="margin-top:10px"><button class="btn sec" id="cnx">Keep it</button><button class="btn red" id="cny">Cancel order</button></div></div>`;
   $('#app').innerHTML=`<p style="margin:12px 0 0"><button class="btn sec sm" id="bk">← Back</button></p>
   <h1>${esc(w.no)} <span class="badge b-${esc(w.status)}">${esc(ST[w.status])}</span></h1>
   <div class="card"><div style="font-size:17px;margin-bottom:8px">${esc(w.desc)}</div><div class="kv">
@@ -166,7 +166,7 @@ function viewWO(no){
     if(next)return afterAct(w.no,next);viewWO(w.no)};
   if($('#asb'))$('#asb').onclick=()=>go({action:'wo_assign',tech:$('#as').value},'tech');
   if($('#stb'))$('#stb').onclick=()=>go({action:'wo_start'});
-  if($('#cnb'))$('#cnb').onclick=()=>{const n=prompt('Reason for cancelling?');if(n!==null)go({action:'wo_cancel',note:n})};
+  if($('#cnb')){$('#cnb').onclick=()=>{$('#cnb').style.display='none';$('#cnf').style.display='block';$('#cnr').focus()};$('#cnx').onclick=()=>{$('#cnf').style.display='none';$('#cnb').style.display=''};$('#cny').onclick=()=>{const n=$('#cnr').value.trim();if(!n)return $('#msg2').innerHTML='<div class="err">Write the reason for cancelling.</div>';$('#cny').disabled=true;go({action:'wo_cancel',note:n})}}
   if($('#apb')){bindPad('ap');$('#apb').onclick=()=>{const s=padData('ap');if(!s)return $('#msg').innerHTML='<div class="err">Please sign first.</div>';go({action:'wo_approve',sig:Object.assign({name:ME.name,at:''},s),note:$('#apn').value},'approve')};
     $('#rtb').onclick=()=>go({action:'wo_return',note:$('#apn').value},'return')}
   if($('#cpb'))bindComplete(w,go);
