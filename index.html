@@ -124,8 +124,14 @@ if(window.CompressionStream){try{return 'z'+b64u(await pipe(raw,new CompressionS
 async function decodeState(t){try{t=decodeURIComponent(t)}catch(e){}t=t.replace(/[^A-Za-z0-9_\-]/g,'');const k=t[0],u=ub64(t.slice(1));let raw=u;
 if(k==='z'){if(window.pako)raw=pako.inflateRaw(u);else raw=await pipe(u,new DecompressionStream('deflate-raw'))}
 return JSON.parse(new TextDecoder().decode(raw))}
-const baseURL=()=>location.href.split('#')[0];
-async function makeLink(){const d=await encodeState();const url=baseURL()+'#d='+d;try{history.replaceState(null,'','#d='+d)}catch(e){}return url}
+const baseURL=()=>location.href.split('#')[0].split('?')[0];
+/* short links: the checklist is stored on the O&M server and the link carries a 12-character key; falls back to the long link */
+const API='https://script.google.com/macros/s/AKfycbwLxL4cPxth2_oRBgSs5KWAmfk0QmL8vULAvGeA8Pw0GkvKRhwz73-rKIJ5Ofg4Fg0e/exec';
+async function srv(q,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||15000);try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(q),signal:c.signal});return await r.json()}finally{clearTimeout(t)}}
+async function makeLink(){const d=await encodeState();
+try{const r=await srv({action:'ck_put',d,form:S.form,period:S.form==='daily'?S.date:S.month,stage:S.stage,tech:S.tech});
+if(r&&r.ok&&r.key){try{history.replaceState(null,'','?c='+r.key)}catch(e){}return baseURL()+'?c='+r.key}}catch(e){}
+const url=baseURL()+'#d='+d;try{history.replaceState(null,'',location.pathname+'#d='+d)}catch(e){}return url}
 const SIGC={};
 function sigURL(s){if(!s)return '';if(s.img)return s.img;const key=s.b;if(SIGC[key])return SIGC[key];
 const c=document.createElement('canvas');c.width=s.w;c.height=s.h;const x=c.getContext('2d');const im=x.createImageData(s.w,s.h);const bits=ub64(s.b);
@@ -400,7 +406,12 @@ const period=S.form==='daily'?'Daily':new Date(S.month+'-15').toLocaleString('en
 $('#print').innerHTML=`<style>@page{size:A4 ${S.form==='daily'?'landscape':'portrait'};margin:8mm 9mm}</style>`+pages.map((p,i)=>`<section class="pp ${S.form}">${printHeader(F,period)}${p}<div class="pbot">${printSign()}${printFoot(F,i+1,pages.length)}</div></section>`).join('');
 setTimeout(()=>window.print(),60);
 }
-(async()=>{const h=location.hash;
+(async()=>{const h=location.hash,ck=new URLSearchParams(location.search).get('c');
+if(ck&&!h.startsWith('#d=')){$('#app').innerHTML='<p class="sub" style="margin-top:30px;text-align:center">Opening checklist…</p>';let r=null;
+for(let i=0;i<2&&!(r&&r.ok);i++){try{r=await srv({action:'ck_get',k:ck},20000)}catch(e){r={ok:false,error:'No connection'}}}
+if(!r.ok){$('#app').innerHTML='<div class="err" style="margin-top:20px">Could not open this checklist: '+esc(r.error||'')+'. Check your internet and open the link again.<br><small>'+esc(ck)+'</small></div>';return}
+try{S=await decodeState(r.d)}catch(e){$('#app').innerHTML='<div class="err" style="margin-top:20px">This checklist could not be read. Ask the sender to send it again.</div>';return}
+return render()}
 if(h.startsWith('#d=')){try{S=await decodeState(h.slice(3))}catch(e){$('#app').innerHTML='<div class="err" style="margin-top:20px">This link is incomplete or damaged. Ask the sender to send it again.<br><small>'+esc((e&&e.message)||e)+' · '+h.length+'</small></div>';return}}
 render()})();
 }
