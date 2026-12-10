@@ -62,7 +62,12 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const ROLE={technician:'Technician',engineer:'Engineer',site_manager:'Site Manager',moh:'MOH Engineer'};
-const RN=s=>s&&s.role==='engineer'&&s.trade?s.trade+' Engineer':ROLE[s&&s.role]||'';
+const tradesOf=s=>String(s&&s.trade||'').split(/[|,]/).map(x=>x.trim()).filter(Boolean);
+const RN=s=>s&&s.role==='engineer'&&tradesOf(s).length?tradesOf(s).join(' / ')+' Engineer':ROLE[s&&s.role]||'';
+const TAR={HVAC:'تكييف',Mechanical:'ميكانيكا',Plumbing:'سباكة',Electrical:'كهرباء','Low Current':'تيار خفيف / إلكترونيات',Civil:'مدني',Carpentry:'نجارة'};
+/* engineers who cover the order's trade (all engineers if nobody covers it) */
+const engsFor=w=>{const e=D.staff.filter(s=>s.role==='engineer'),m=e.filter(s=>tradesOf(s).includes(w.trade));return m.length?m:e};
+const isMyTrade=w=>engsFor(w).some(s=>s.id===ME.id);
 const ST={new:'New',assigned:'Assigned',in_progress:'In progress',eng_review:'Engineer review',sm_review:'Site Manager review',moh_review:'MOH review',closed:'Closed',cancelled:'Cancelled'};
 const NEXT={eng_review:'engineer',sm_review:'site_manager',moh_review:'moh'};
 let D={staff:[],cfg:{},items:[],wos:[],visits:[],quotes:[]},ME=null,AUTH=null,TAB='orders',FIL='mine',WTAB={cat:'Consumable',trade:'All',q:''};
@@ -119,10 +124,10 @@ async function viewLogin(){
 /* ---------- orders ---------- */
 const mineNeeds=w=>{if(!ME)return false;const r=ME.role;
   if(r==='technician')return w.tech===ME.name&&['assigned','in_progress'].includes(w.status);
-  if(r==='engineer')return w.status==='new'||w.status==='eng_review'||(w.tech===ME.name&&['assigned','in_progress'].includes(w.status));
+  if(r==='engineer')return ((w.status==='new'||w.status==='eng_review')&&isMyTrade(w))||(w.tech===ME.name&&['assigned','in_progress'].includes(w.status));
   if(r==='site_manager')return w.status==='sm_review';if(r==='moh')return w.status==='moh_review';return false};
 function woCard(w){return `<div class="wo p-${esc(w.priority)}" data-no="${esc(w.no)}"><div class="h"><span>${esc(w.no)}</span><span class="badge b-${esc(w.status)}">${esc(ST[w.status]||w.status)}</span></div>
-  <div class="d">${esc(w.desc)}</div><div class="m">${esc(w.building)}${w.location?' · '+esc(w.location):''} · ${esc(w.trade)} · ${esc(w.priority)}${w.tech?' · 👷 '+esc(w.tech):''}</div></div>`}
+  <div class="d">${w.src==='request'?'📱 ':''}${(w.files||[]).length?'📎 ':''}${esc(w.desc)}</div><div class="m">${esc(w.building)}${w.location?' · '+esc(w.location):''} · ${esc(w.trade)} · ${esc(w.priority)}${w.tech?' · 👷 '+esc(w.tech):''}</div></div>`}
 function viewOrders(){
   const W=D.wos.filter(w=>w.status!=='cancelled');
   const sets={mine:D.wos.filter(mineNeeds),open:W.filter(w=>w.status!=='closed'),closed:W.filter(w=>w.status==='closed'),all:D.wos};
@@ -154,7 +159,9 @@ function viewWO(no){
   <b>Building</b><span>${esc(w.building)}</span><b>Location</b><span>${esc(w.location)||'—'}</span><b>Asset</b><span>${esc(w.asset)||'—'}</span>
   <b>Trade</b><span>${esc(w.trade)}</span><b>Type</b><span>${esc(w.type)}</span><b>Priority</b><span>${esc(w.priority)}</span>
   <b>Technician</b><span>${esc(w.tech)||'—'}</span><b>Created</b><span>${esc(w.created)} · ${esc(w.by)}</span>
-  ${w.started?`<b>Started</b><span>${esc(w.started)}</span>`:''}${w.completed?`<b>Completed</b><span>${esc(w.completed)}</span>`:''}</div></div>
+  ${w.started?`<b>Started</b><span>${esc(w.started)}</span>`:''}${w.completed?`<b>Completed</b><span>${esc(w.completed)}</span>`:''}</div>${filesHTML(w.files)}</div>
+  ${w.req_phone?`<div class="card"><b>📱 Requested by</b><p style="margin:4px 0">${esc(w.req_name)} · <span dir="ltr">${esc(w.req_phone)}</span></p>${ME.role==='engineer'?`<div class="row" style="margin-top:6px"><a class="btn sec sm" href="tel:${esc(w.req_phone)}">📞 Call</a><a class="btn grn sm" target="_blank" rel="noopener" href="https://wa.me/966${esc(String(w.req_phone).slice(1))}?text=${encodeURIComponent(reqMsg(w))}">${w.status==='closed'?'✓ Tell him it is fixed':'WhatsApp'}</a></div>`:''}</div>`:''}
+  ${w.pdf?`<div class="card"><b>🗄 Archive</b>${filesHTML([{id:w.pdf,name:w.no+' archive PDF'}])}</div>`:w.status==='closed'&&['engineer','moh'].includes(ME.role)?`<button class="btn sec sm" id="arb" style="margin:6px 0">🗄 Make archive PDF</button>`:''}
   ${w.work_done?`<div class="card"><b>Work performed</b><p style="margin:4px 0">${esc(w.work_done)}</p>${w.root_cause?`<b>Root cause</b><p style="margin:4px 0">${esc(w.root_cause)}</p>`:''}
   ${(w.parts||[]).length?`<table class="t"><tr><th>Code</th><th>Item</th><th>Qty</th></tr>${w.parts.map(p=>`<tr><td>${esc(p.code)}</td><td>${esc(p.name)}</td><td>${esc(p.qty)} ${esc(p.unit)}</td></tr>`).join('')}</table>`:'<p class="sub">No parts used.</p>'}</div>`:''}
   ${sigsHTML(w)}<div id="act">${act}</div><div id="msg2"></div>
@@ -167,9 +174,12 @@ function viewWO(no){
   if($('#asb'))$('#asb').onclick=()=>go({action:'wo_assign',tech:$('#as').value},'tech');
   if($('#stb'))$('#stb').onclick=()=>go({action:'wo_start'});
   if($('#cnb')){$('#cnb').onclick=()=>{$('#cnb').style.display='none';$('#cnf').style.display='block';$('#cnr').focus()};$('#cnx').onclick=()=>{$('#cnf').style.display='none';$('#cnb').style.display=''};$('#cny').onclick=()=>{const n=$('#cnr').value.trim();if(!n)return $('#msg2').innerHTML='<div class="err">Write the reason for cancelling.</div>';$('#cny').disabled=true;go({action:'wo_cancel',note:n})}}
-  if($('#apb')){bindPad('ap');$('#apb').onclick=()=>{const s=padData('ap');if(!s)return $('#msg').innerHTML='<div class="err">Please sign first.</div>';go({action:'wo_approve',sig:Object.assign({name:ME.name,at:''},s),note:$('#apn').value},'approve')};
+  if($('#apb')){bindPad('ap');$('#apb').onclick=async()=>{const s=padData('ap');if(!s)return $('#msg').innerHTML='<div class="err">Please sign first.</div>';const sig=Object.assign({name:ME.name,at:nowTxt()},s);let html='';if(w.status==='moh_review'){try{html=await archiveHTML(Object.assign({},w,{status:'closed',sigs:Object.assign({},w.sigs,{moh:sig})}))}catch(e){}}
+    go({action:'wo_approve',sig,note:$('#apn').value,html},'approve')};
     $('#rtb').onclick=()=>go({action:'wo_return',note:$('#apn').value},'return')}
   if($('#cpb'))bindComplete(w,go);
+  if($('#arb'))$('#arb').onclick=async()=>{const html=await archiveHTML(w);go({action:'wo_archive',html})};
+  bindFiles();
 }
 function techOpts(cur){const t=D.staff.filter(s=>s.role==='technician'||s.role==='engineer');return t.map(s=>`<option ${s.name===cur?'selected':''}>${esc(s.name)}</option>`).join('')}
 function sigsHTML(w){const S=w.sigs||{};const L=[['tech','Technician'],['eng','Engineer'],['sm','Site Manager'],['moh','MOH Engineer']];
@@ -190,7 +200,7 @@ function bindComplete(w,go){let parts=(w.parts||[]).map(p=>({code:p.code,qty:p.q
     go({action:'wo_complete',work_done:$('#wd').value.trim(),root_cause:$('#rc').value.trim(),parts,sig:Object.assign({name:ME.name,at:new Date().toISOString().slice(0,16).replace('T',' ')},s)},'complete')}}
 function afterAct(no,kind){const w=D.wos.find(x=>x.no===no);let to=null,msg='';
   if(kind==='tech'){to=D.staff.find(s=>s.name===w.tech);msg=`New work order ${no} assigned to you: ${w.desc}. Open: `}
-  else if(kind==='complete'||kind==='approve'){const r=NEXT[w.status];to=r?person(r):person('engineer');msg=w.status==='closed'?`Work order ${no} is approved and closed. `:`Work order ${no} is waiting for your approval. Open: `}
+  else if(kind==='complete'||kind==='approve'){const r=NEXT[w.status];to=r==='engineer'?engsFor(w)[0]:r?person(r):engsFor(w)[0];msg=w.status==='closed'?`Work order ${no} is approved and closed. `:`Work order ${no} is waiting for your approval. Open: `}
   else if(kind==='return'){to=D.staff.find(s=>s.name===w.tech);msg=`Work order ${no} was returned: ${(w.history.slice(-1)[0]||{}).act}. Open: `}
   const link=location.href.split('?')[0].split('#')[0];
   $('#app').innerHTML=`<h1 style="margin-top:20px">✓ Saved</h1><div class="ok">${esc(no)} · ${esc(ST[w.status])}</div>
@@ -204,14 +214,16 @@ function viewNew(){const c=D.cfg,isEng=ME.role==='engineer';const opt=a=>(a||[])
   $('#app').innerHTML=`<h1>New work order</h1><div class="card">
   <label class="f">Problem description *</label><textarea id="ds" placeholder="e.g. Split AC not cooling"></textarea>
   <div class="row"><div><label class="f">Building</label><select id="bd">${opt(c.buildings)}</select></div><div><label class="f">Location / room</label><input id="lc"></div></div>
-  <div class="row"><div><label class="f">Trade</label><select id="tr">${opt(c.trades)}</select></div><div><label class="f">Asset code</label><input id="ac" placeholder="optional"></div></div>
+  <div class="row"><div><label class="f">Trade</label><select id="tr">${(c.trades||[]).map(x=>`<option value="${esc(x)}">${esc(x)}${TAR[x]?' · '+TAR[x]:''}</option>`).join('')}</select></div><div><label class="f">Asset code</label><input id="ac" placeholder="optional"></div></div>
   <div class="row"><div><label class="f">Type</label><select id="ty"><option>Corrective</option><option>Preventive</option><option>Emergency</option><option>Inspection</option></select></div>
   <div><label class="f">Priority</label><select id="pr"><option>Medium</option><option>High</option><option>Emergency</option><option>Low</option></select></div></div>
+  ${fileInput('wf',true)}
   ${isEng?`<label class="f">Assign to</label><select id="tc"><option value="">Assign later</option>${techOpts('')}</select>`:''}
   <div id="msg"></div><button class="btn" id="sv" style="margin-top:12px">Create work order</button></div>`;
   $('#app').onclick=null;
   $('#sv').onclick=async()=>{const q={action:'wo_create',desc:$('#ds').value.trim(),building:$('#bd').value,location:$('#lc').value.trim(),trade:$('#tr').value,asset:$('#ac').value.trim(),type:$('#ty').value,priority:$('#pr').value,tech:isEng?$('#tc').value:''};
     if(!q.desc)return $('#msg').innerHTML='<div class="err">Write the problem description.</div>';
+    try{q.newfiles=await readFiles('wf',25,3)}catch(e){return $('#msg').innerHTML=`<div class="err">${esc(e.message)}</div>`}
     const r=await api(q);if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;TAB='orders';nav();q.tech?afterAct(r.res.no,'tech'):viewWO(r.res.no)}}
 
 /* ---------- warehouse ---------- */
@@ -254,7 +266,7 @@ async function viewItem(code){const i=D.items.find(x=>x.code===code);if(!i)retur
 const QST={sm_review:'Site Manager review',moh_review:'MOH review',approved:'Approved',rejected:'Rejected'};
 const QNEXT={sm_review:'site_manager',moh_review:'moh'};
 const SYS=()=>(D.cfg.systems||[]).map(x=>{const p=String(x).split(':');return{name:p[0].trim(),trade:(p[1]||'').trim()}});
-const mySys=()=>ME.role==='engineer'?SYS().filter(s=>s.trade===ME.trade):[];
+const mySys=()=>ME.role==='engineer'?SYS().filter(s=>tradesOf(ME).includes(s.trade)):[];
 const qWaiting=()=>(D.quotes||[]).filter(q=>QNEXT[q.status]===ME.role);
 const sar=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' SAR';
 let VF='All';
@@ -273,9 +285,9 @@ function viewVisits(){const sys=SYS(),W=qWaiting();
   $('#app').onclick=e=>{const f=e.target.closest('[data-vf]');if(f){VF=f.dataset.vf;return viewVisits()}const v=e.target.closest('[data-v]');if(v)return viewVisit(v.dataset.v);const q=e.target.closest('[data-q]');if(q)return viewQuote(q.dataset.q)};
   if($('#nv'))$('#nv').onclick=e=>{e.stopPropagation();visitForm()}}
 const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
-function fileInput(id){return `<label class="f">Attach files (PDF or photos, up to 5, 8 MB each)</label><input type="file" id="${id}" multiple accept="application/pdf,image/*"><div id="${id}_l" class="sub" style="margin:4px 0"></div>`}
-async function readFiles(id){const fs=[...($('#'+id).files||[])].slice(0,5),out=[];
-  for(const f of fs){let blob=f;if(/^image\//.test(f.type)&&f.size>1.5e6)blob=await shrink(f);if(blob.size>8*1024*1024)throw new Error(f.name+' is larger than 8 MB');
+function fileInput(id,media){return media?`<label class="f">Photos or a short video (up to 3, video up to 25 MB)</label><input type="file" id="${id}" multiple accept="image/*,video/*"><div id="${id}_l" class="sub" style="margin:4px 0"></div>`:`<label class="f">Attach files (PDF or photos, up to 5, 8 MB each)</label><input type="file" id="${id}" multiple accept="application/pdf,image/*"><div id="${id}_l" class="sub" style="margin:4px 0"></div>`}
+async function readFiles(id,max,n){max=max||8;const fs=[...($('#'+id).files||[])].slice(0,n||5),out=[];
+  for(const f of fs){let blob=f;if(/^image\//.test(f.type)&&f.size>1.5e6)blob=await shrink(f);if(blob.size>max*1024*1024)throw new Error(f.name+' is larger than '+max+' MB');
     const data=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(blob)});
     out.push({name:blob===f?f.name:f.name.replace(/\.\w+$/,'')+'.jpg',mime:blob.type||f.type,data})}return out}
 function shrink(f){return new Promise(ok=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1800/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>ok(b||f),'image/jpeg',.8)};im.onerror=()=>ok(f);im.src=URL.createObjectURL(f)})}
@@ -360,11 +372,15 @@ function viewMore(){const isEng=ME.role==='engineer';
   <p class="sub" style="margin:4px 0 6px;font-size:13px">If you forget your PIN, answer this to set a new one yourself. · لو نسيت رقمك تجاوب عليه وتغيره بنفسك.</p>
   <select id="sqq">${SQS.map(x=>`<option>${esc(x)}</option>`).join('')}</select>
   <label class="f">Answer · الجواب</label><input id="sqa" autocomplete="off"><div id="msg5"></div><button class="btn sm" id="sqs" style="margin-top:8px">${ME.has_sq?'Change':'Save'}</button></div>
-  ${isEng?`<h2>Team</h2>${D.staff.map(s=>`<div class="it"><div><b>${esc(s.name)}</b><div class="sub" style="margin:0;font-size:12px">${esc(RN(s))} ${s.phone?'· '+esc(s.phone):''}</div></div>${s.id!==ME.id?`<button class="btn sm sec" data-rp="${esc(s.id)}" style="flex:0 0 auto">Reset PIN</button>`:''}</div><div class="row" id="rp_${esc(s.id)}" style="display:none;margin:-4px 0 10px"><input type="password" inputmode="numeric" maxlength="6" placeholder="New PIN (4-6 digits)"><button class="btn sm" data-rps="${esc(s.id)}" style="flex:0 0 auto">Save</button></div>`).join('')}<div id="msg4"></div>
-  <div class="card"><b>Add team member</b><label class="f">Name</label><input id="sn"><div class="row"><div><label class="f">Role</label><select id="sr">${Object.keys(ROLE).map(r=>`<option value="${r}">${ROLE[r]}</option>`).join('')}</select></div><div><label class="f">Trade</label><select id="st"><option value="">—</option>${(D.cfg.trades||[]).map(x=>`<option>${esc(x)}</option>`).join('')}</select></div></div>
+  ${ME.topic?`<div class="card"><b>🔔 My notifications · إشعاراتي</b><p class="sub" style="margin:4px 0 6px;font-size:13px">Install the free <b>ntfy</b> app, tap <b>+</b> and subscribe to this topic. You will get a phone alert for work that is yours. · نزّل تطبيق ntfy واشترك في هذا الموضوع عشان توصلك تنبيهات شغلك.</p>
+  <input readonly value="${esc(ME.topic.split('/').pop())}" dir="ltr" onclick="this.select()"><a class="btn sec sm" style="margin-top:6px;display:inline-block" href="${esc(ME.topic)}" target="_blank" rel="noopener">Open in browser</a></div>`:''}
+  ${isEng?`<button class="btn sec" id="qrb" style="margin-top:4px">📱 Request link &amp; QR codes · رابط البلاغات</button>`:''}
+  ${isEng?`<h2>Team</h2>${D.staff.map(s=>`<div class="it"><div><b>${esc(s.name)}</b><div class="sub" style="margin:0;font-size:12px">${esc(RN(s))} ${s.phone?'· '+esc(s.phone):''}</div></div><div style="display:flex;gap:4px;flex:0 0 auto"><button class="btn sm sec" data-ed="${esc(s.id)}">Edit</button>${s.id!==ME.id?`<button class="btn sm sec" data-rp="${esc(s.id)}">PIN</button>`:''}</div></div><div class="row" id="rp_${esc(s.id)}" style="display:none;margin:-4px 0 10px"><input type="password" inputmode="numeric" maxlength="6" placeholder="New PIN (4-6 digits)"><button class="btn sm" data-rps="${esc(s.id)}" style="flex:0 0 auto">Save</button></div><div id="ed_${esc(s.id)}"></div>`).join('')}<div id="msg4"></div>
+  <div class="card"><b>Add team member</b><label class="f">Name</label><input id="sn"><label class="f">Role</label><select id="sr">${Object.keys(ROLE).map(r=>`<option value="${r}">${ROLE[r]}</option>`).join('')}</select>
+  <div id="st_box" style="display:none"><label class="f">Trades this engineer covers</label>${tradeChecks('st',[])}</div>
   <div class="row"><div><label class="f">WhatsApp (966…)</label><input id="sp" inputmode="tel"></div><div><label class="f">PIN</label><input id="spn" inputmode="numeric" maxlength="6"></div></div><div id="msg3"></div><button class="btn" id="sb" style="margin-top:10px">Add</button></div>`:''}
   <button class="btn" id="rep" style="margin-top:10px">📊 Monthly report · التقرير الشهري</button>
-  <a class="btn sec" href="./" style="margin-top:10px">Daily / Monthly HVAC checklist</a>
+  <a class="btn sec" href="./" style="margin-top:10px">📋 Checklists · التشيكات</a>
   <button class="btn sec" id="lo" style="margin-top:8px">Sign out</button>`;
   $('#app').onclick=null;
   $('#npb').onclick=async()=>{const r=await api({action:'my_pin',newpin:$('#np').value});if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;AUTH.pin=$('#np').value;if(store.get('om_auth'))store.set('om_auth',JSON.stringify(AUTH));$('#msg').innerHTML='<div class="ok">PIN changed.</div>'};
@@ -374,7 +390,39 @@ function viewMore(){const isEng=ME.role==='engineer';
   document.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{const r=$('#rp_'+b.dataset.rp);r.style.display=r.style.display==='none'?'flex':'none'});
   document.querySelectorAll('[data-rps]').forEach(b=>b.onclick=async()=>{const id=b.dataset.rps,v=$('#rp_'+id+' input').value;const r=await api({action:'staff_save',id,newpin:v});
     $('#msg4').innerHTML=r.ok?`<div class="ok">PIN reset for ${esc((D.staff.find(s=>s.id===id)||{}).name||id)}. Send it to him privately.</div>`:`<div class="err">${esc(r.error)}</div>`;if(r.ok){$('#rp_'+id).style.display='none';$('#rp_'+id+' input').value=''}});
-  if($('#sb'))$('#sb').onclick=async()=>{const r=await api({action:'staff_save',name:$('#sn').value.trim(),role:$('#sr').value,trade:$('#st').value,phone:$('#sp').value.replace(/\D/g,''),newpin:$('#spn').value});if(!r.ok)return $('#msg3').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewMore()}}
+  if($('#sr')){const sh=()=>$('#st_box').style.display=$('#sr').value==='engineer'?'block':'none';$('#sr').onchange=sh;sh()}
+  if($('#sb'))$('#sb').onclick=async()=>{const role=$('#sr').value;const r=await api({action:'staff_save',name:$('#sn').value.trim(),role,trade:role==='engineer'?checked('st'):'',phone:$('#sp').value.replace(/\D/g,''),newpin:$('#spn').value});if(!r.ok)return $('#msg3').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewMore()};
+  if($('#qrb'))$('#qrb').onclick=viewQR;
+  document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const id=b.dataset.ed,box=$('#ed_'+id);if(box.innerHTML)return box.innerHTML='';const m=D.staff.find(x=>x.id===id);
+    box.innerHTML=`<div class="card" style="margin-top:-4px"><label class="f">Name</label><input id="en_${esc(id)}" value="${esc(m.name)}"><label class="f">Role</label><select id="er_${esc(id)}">${Object.keys(ROLE).map(r=>`<option value="${r}" ${m.role===r?'selected':''}>${ROLE[r]}</option>`).join('')}</select>
+    <div id="et_box_${esc(id)}"><label class="f">Trades this engineer covers</label>${tradeChecks('et_'+id,tradesOf(m))}</div><label class="f">WhatsApp (966…)</label><input id="ep_${esc(id)}" inputmode="tel" value="${esc(m.phone)}">
+    ${id!==ME.id?`<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" id="ea_${esc(id)}" style="width:auto"> Remove from the team (can no longer sign in)</label>`:''}
+    <div id="em_${esc(id)}"></div><button class="btn sm" id="es_${esc(id)}" style="margin-top:8px">Save changes</button></div>`;
+    const tb=()=>$('#et_box_'+id).style.display=$('#er_'+id).value==='engineer'?'block':'none';$('#er_'+id).onchange=tb;tb();
+    $('#es_'+id).onclick=async()=>{const role=$('#er_'+id).value,q={action:'staff_save',id,name:$('#en_'+id).value.trim(),role,trade:role==='engineer'?checked('et_'+id):'',phone:$('#ep_'+id).value.replace(/\D/g,'')};if($('#ea_'+id)&&$('#ea_'+id).checked)q.active=false;
+      const r=await api(q);if(!r.ok)return $('#em_'+id).innerHTML=`<div class="err">${esc(r.error)}</div>`;viewMore()}})}
+const tradeChecks=(p,sel)=>`<div class="chips" style="flex-wrap:wrap">${(D.cfg.trades||[]).map((t,i)=>`<label class="chip" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" name="${p}" value="${esc(t)}" ${sel.includes(t)?'checked':''} style="width:auto">${esc(t)}</label>`).join('')}</div>`;
+const checked=p=>[...document.querySelectorAll(`input[name="${p}"]:checked`)].map(x=>x.value);
+
+/* ---------- public request link and building QR posters ---------- */
+const reqBase=()=>location.href.split('?')[0].split('#')[0].replace(/[^/]*$/,'')+'request.html';
+let QRLIB=null;function qrLib(){return QRLIB||(QRLIB=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';s.onload=()=>ok(window.qrcode);s.onerror=()=>{QRLIB=null;ko(new Error('Could not load the QR maker. Check internet.'))};document.head.appendChild(s)}))}
+const qrSVG=(q,t,px)=>{const x=q(0,'M');x.addData(unescape(encodeURIComponent(t)));x.make();return x.createSvgTag({cellSize:px||5,margin:2,scalable:true})};
+async function viewQR(){const L=[{n:'All buildings · كل المباني',u:reqBase()}].concat((D.cfg.buildings||[]).map(b=>({n:b+(BAR[b]?' · '+BAR[b]:''),b,u:reqBase()+'?b='+encodeURIComponent(b)})));
+  $('#app').innerHTML=`<button class="btn sec sm" id="bk" style="margin-top:12px">← Back</button><h1>Request link &amp; QR · رابط البلاغات</h1>
+  <p class="sub">Anyone in the hospital can report a problem from this link without signing in. Print a QR poster for each building and put it where staff can see it. The building QR fills the building for them.</p>
+  <div id="ql"><p class="sub">Making QR codes…</p></div><button class="btn" id="qp" style="margin-top:8px">🖨 Print posters (one page per building)</button>`;
+  $('#app').onclick=null;$('#bk').onclick=()=>{TAB='more';render()};
+  let q;try{q=await qrLib()}catch(e){return $('#ql').innerHTML=`<div class="err">${esc(e.message)}</div>`}
+  $('#ql').innerHTML=L.map(x=>`<div class="card" style="display:flex;gap:10px;align-items:center"><div style="width:96px;flex:0 0 96px">${qrSVG(q,x.u,3)}</div><div style="min-width:0"><b>${esc(x.n)}</b><p class="sub" style="margin:4px 0;font-size:12px;word-break:break-all" dir="ltr">${esc(x.u)}</p><button class="btn sec sm" data-cp="${esc(x.u)}">Copy link</button></div></div>`).join('');
+  $('#ql').onclick=async e=>{const b=e.target.closest('[data-cp]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent='Copied'}catch(x){b.textContent='Press and hold the link to copy'}};
+  $('#qp').onclick=async()=>{const a=await logoData('sraco.jpg'),c=await logoData('jazan-health-cluster.jpg');
+    $('#print').innerHTML=L.slice(1).map(x=>`<div style="page-break-after:always;text-align:center;padding-top:10mm"><div class="ph"><img src="${a}"><div style="text-align:center"><b style="color:#1b3a5c;font-size:14pt">SRACO Company</b><br>AL-Iwaa Project · Operation &amp; Maintenance</div><img src="${c}"></div>
+      <div style="font-size:30pt;font-weight:bold;color:#1b3a5c;margin-top:12mm" dir="rtl">بلّغ عن أي عطل</div><div style="font-size:18pt;margin:2mm 0 8mm">Report a maintenance problem</div>
+      <div style="width:120mm;margin:0 auto">${qrSVG(q,x.u,8)}</div>
+      <div style="font-size:22pt;font-weight:bold;margin-top:6mm">${esc(x.n)}</div><div style="font-size:14pt;margin-top:4mm" dir="rtl">امسح الكود بكاميرا الجوال، اكتب المشكلة وأرفق صورة</div><div style="font-size:12pt;color:#555">Scan with your phone camera, describe the problem and add a photo</div></div>`).join('');
+    setTimeout(()=>window.print(),120)}}
+const BAR={'Shelter Center':'الإيواء','Court Building':'المحكمة','Shariyan':'الشريان','Hospitality Building':'الضيافة'};
 
 /* ---------- monthly report ---------- */
 let REP={month:'',x:null};
@@ -427,6 +475,28 @@ function printReport(){const m=REP.month;
   <div class="pt">MONTHLY O&M REPORT — ${esc(monthName(m).toUpperCase())}</div><p style="margin:2px 0 6px;font-size:9pt">Prepared by ${esc(ME.name)} · ${esc(new Date().toLocaleString('en-GB'))}</p>${repHTML(m,true)}
   <div class="psg" style="grid-template-columns:repeat(3,1fr)">${['MECHANICAL ENGINEER','SITE MANAGER','MOH ENGINEER'].map(t=>`<div><div class="tt">${t}</div><p>Name:</p><p>Signature:</p><p>Date:</p></div>`).join('')}</div>`;
   setTimeout(()=>window.print(),80)}
+
+/* ---------- requester message and archive PDF ---------- */
+const nowTxt=()=>{const t=new Date(),z=n=>String(n).padStart(2,'0');return t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate())+' '+z(t.getHours())+':'+z(t.getMinutes())};
+function reqMsg(w){const d=String(w.desc).slice(0,60),bn=BAR[w.building]||w.building;
+  return w.status==='closed'?`السلام عليكم ${w.req_name}، بلاغك رقم ${w.no} (${d}) في ${bn} - ${w.location} تم إصلاحه وإغلاقه. شكراً لك على التبليغ. قسم الصيانة - مشروع الإيواء`
+    :`السلام عليكم ${w.req_name}، بخصوص بلاغك رقم ${w.no} (${d}) في ${bn} - ${w.location}: `}
+const LOGO={};async function logoData(f){if(LOGO[f])return LOGO[f];try{const b=await (await fetch('logos/'+f)).blob();LOGO[f]=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)})}catch(e){LOGO[f]=''}return LOGO[f]}
+/* plain tables and inline styles only: the server turns this HTML into the archive PDF */
+async function archiveHTML(w){const S=w.sigs||{},a=await logoData('sraco.jpg'),b=await logoData('jazan-health-cluster.jpg');
+  const td='border:1px solid #9aa5b1;padding:5px 7px;font-size:10pt;vertical-align:top',k=td+';background:#eef2f6;font-weight:bold;width:18%';
+  const kv=(L)=>`<table style="width:100%;border-collapse:collapse;margin-top:8px">${L.map(r=>`<tr>${r.map((c,i)=>`<td style="${i%2?td:k}">${i%2?esc(c):c}</td>`).join('')}</tr>`).join('')}</table>`;
+  const sig=(x,t)=>`<td style="${td};text-align:center;width:25%"><b style="font-size:9pt">${t}</b><br>${S[x]?esc(S[x].name)+'<br>'+(S[x].b?`<img src="${sigURL(S[x])}" style="height:45px">`:'')+'<br><span style="font-size:8pt">'+esc(S[x].at||'')+'</span>':'—'}</td>`;
+  return `<html><head><meta charset="utf-8"></head><body style="font-family:Arial,sans-serif;color:#111;margin:20px">
+  <table style="width:100%;border-bottom:3px solid #1b3a5c"><tr><td style="width:25%">${a?`<img src="${a}" style="height:50px">`:''}</td><td style="text-align:center"><b style="color:#1b3a5c;font-size:14pt">SRACO Company</b><br><span style="font-size:10pt">AL-Iwaa Project · Operation &amp; Maintenance</span></td><td style="width:25%;text-align:right">${b?`<img src="${b}" style="height:50px">`:''}</td></tr></table>
+  <div style="background:#1b3a5c;color:#fff;padding:6px 10px;margin-top:10px;font-weight:bold;font-size:12pt">WORK ORDER ${esc(w.no)} — CLOSED</div>
+  ${kv([['Building',w.building,'Location',w.location||'—'],['Trade',w.trade,'Asset',w.asset||'—'],['Type',w.type,'Priority',w.priority],['Created',w.created+' · '+w.by,'Technician',w.tech||'—'],['Started',w.started||'—','Completed',w.completed||'—']])}
+  ${w.req_phone?kv([['Requested by',w.req_name+' · '+w.req_phone,'Source','Maintenance request link']]):''}
+  ${kv([['Problem',w.desc],['Work performed',w.work_done||'—'],['Root cause',w.root_cause||'—']])}
+  <table style="width:100%;border-collapse:collapse;margin-top:8px"><tr><td style="${k};width:20%">Code</td><td style="${k};width:60%">Item / material</td><td style="${k};width:20%">Qty</td></tr>${(w.parts||[]).map(p=>`<tr><td style="${td}">${esc(p.code)}</td><td style="${td}">${esc(p.name)}</td><td style="${td}">${esc(p.qty)} ${esc(p.unit)}</td></tr>`).join('')||`<tr><td style="${td}" colspan="3">No parts used</td></tr>`}</table>
+  <table style="width:100%;border-collapse:collapse;margin-top:12px"><tr>${sig('tech','TECHNICIAN')}${sig('eng','ENGINEER')}${sig('sm','SITE MANAGER')}${sig('moh','MOH ENGINEER')}</tr></table>
+  <p style="font-size:8pt;color:#555;margin-top:10px">History: ${(w.history||[]).map(h=>esc(h.at+' '+h.by+': '+h.act)).join(' · ')}</p>
+  <p style="font-size:8pt;color:#555">Archived ${nowTxt()} from the AL-Iwaa O&amp;M system.</p></body></html>`}
 
 /* ---------- print ---------- */
 function printWO(w){const S=w.sigs||{};const L=[['tech','TECHNICIAN'],['eng','ENGINEER'],['sm','SITE MANAGER'],['moh','MOH ENGINEER']];

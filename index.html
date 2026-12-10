@@ -174,12 +174,16 @@ function setFoot(html){$('#foot').classList.toggle('hidden',!html);$('#footin').
 function viewHome(){
 setFoot('');
 const dd=store.get('hvac_draft_daily'),md=store.get('hvac_draft_monthly');
-$('#app').innerHTML=`<h1>HVAC Electronic Checklist</h1><p class="sub">Choose the form to fill. Your answers are saved on this phone as you go.</p>
-<div class="card"><b style="color:var(--navy)">Daily Operational Checklist</b><p class="sub" style="margin:4px 0 10px">${ASSETS.length} units · all buildings · ${FORMS.daily.no}</p>
-<div class="row"><button class="btn" data-go="daily">${dd?'Continue draft':'Start daily check'}</button>${dd?'<button class="btn sec" data-new="daily">New</button>':''}</div></div>
-<div class="card"><b style="color:var(--navy)">Monthly PM Checklist — Split A/C</b><p class="sub" style="margin:4px 0 10px">${SPLIT.length} split units · ${FORMS.monthly.no}</p>
-<div class="row"><button class="btn" data-go="monthly">${md?'Continue draft':'Start monthly check'}</button>${md?'<button class="btn sec" data-new="monthly">New</button>':''}</div></div>
-<p class="sub" style="font-size:13px">Steps: Technician fills and signs → Mechanical Engineer approves → Site Manager → MOH Engineer. Each person taps one button to send the link to the next one on WhatsApp.</p>`;
+const card=(k,t,meta,d)=>`<div class="card"><b style="color:var(--navy)">${t}</b><p class="sub" style="margin:4px 0 10px">${meta}</p>
+<div class="row"><button class="btn" data-go="${k}">${d?'Continue draft':'Start'}</button>${d?`<button class="btn sec" data-new="${k}">New</button>`:''}</div></div>`;
+const none=(ar,en)=>`<div class="card" style="border-style:dashed;color:var(--mut)"><p style="margin:0">No ${en} checklists yet · لا توجد تشيكات ${ar} حالياً</p><p class="sub" style="margin:4px 0 0;font-size:13px">Will be added soon. · ستضاف قريباً.</p></div>`;
+const sec=(en,ar)=>`<h2 style="color:var(--navy);font-size:17px;margin:18px 0 4px;border-bottom:2px solid var(--soft);padding-bottom:4px">${en} · ${ar}</h2>`;
+$('#app').innerHTML=`<h1>Electronic Checklists · التشيكات الإلكترونية</h1><p class="sub">Choose the form to fill. Your answers are saved on this phone as you go.</p>
+${sec('Daily','اليومية')}${card('daily','HVAC Daily Operational Checklist',`${ASSETS.length} units · all buildings · ${FORMS.daily.no}`,dd)}
+${sec('Weekly','الأسبوعية')}${none('أسبوعية','weekly')}
+${sec('Monthly','الشهرية')}${card('monthly','HVAC Monthly PM — Split A/C',`${SPLIT.length} split units · ${FORMS.monthly.no}`,md)}
+${sec('Annual','السنوية')}${none('سنوية','annual')}
+<p class="sub" style="font-size:13px;margin-top:14px">Steps: Technician fills and signs → Engineer approves → Site Manager → MOH Engineer. Each person taps one button to send the link to the next one on WhatsApp.</p>`;
 $('#app').onclick=e=>{
 const g=e.target.dataset.go,n=e.target.dataset.new;
 if(g){const d=store.get('hvac_draft_'+g);S=d?JSON.parse(d):fresh(g);render()}

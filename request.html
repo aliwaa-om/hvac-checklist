@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بلاغ صيانة · AL-Iwaa</title>
+<style>
+:root{--navy:#1b3a5c;--ink:#111;--mut:#5b6672;--line:#c9d1da;--soft:#eef2f6;--red:#c62828;--green:#1e7d3a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f4f6f8;color:var(--ink);font:16px/1.5 -apple-system,"Segoe UI",Tahoma,Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+header.top{background:#fff;border-bottom:3px solid var(--navy);padding:8px 12px}
+.logos{display:flex;justify-content:space-between;align-items:center;max-width:640px;margin:0 auto}
+.logos img{height:34px}.logos .mid{text-align:center;font-size:12px;color:var(--mut)}.logos .mid b{display:block;color:var(--navy);font-size:15px}
+.wrap{max-width:640px;margin:0 auto;padding:0 12px 40px}
+h1{font-size:21px;color:var(--navy);margin:16px 0 4px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+label.f{display:block;font-size:14px;font-weight:600;color:var(--navy);margin:12px 0 4px}
+label.f small{font-weight:400;color:var(--mut)}
+input,select,textarea{width:100%;font-size:16px;font-family:inherit;padding:11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+textarea{min-height:90px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.tr{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.tr button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 6px;font:600 15px inherit;color:var(--ink);cursor:pointer;text-align:center}
+.tr button b{display:block;font-size:24px;line-height:1.2}
+.tr button small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.tr button.on{border-color:var(--navy);background:#e8eef6;box-shadow:inset 0 0 0 1.5px var(--navy)}
+.btn{appearance:none;border:0;border-radius:8px;background:var(--navy);color:#fff;font:700 17px/1.1 inherit;padding:14px;min-height:52px;cursor:pointer;width:100%;text-align:center;text-decoration:none;display:block;margin-top:14px}
+.btn.sec{background:#fff;color:var(--navy);border:1.5px solid var(--navy);font-size:15px}
+.btn:disabled{opacity:.6}
+.urg{display:flex;gap:10px;align-items:flex-start;background:#fff4f4;border:1px solid #f0c2c2;border-radius:8px;padding:10px;margin-top:12px;font-size:15px}
+.urg input{width:22px;height:22px;flex:0 0 22px;margin-top:2px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.thumbs div{position:relative}.thumbs img,.thumbs video{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.thumbs button{position:absolute;top:-6px;left:-6px;width:24px;height:24px;border-radius:12px;border:0;background:var(--red);color:#fff;font-weight:700;cursor:pointer}
+.pick{display:flex;gap:8px}.pick label{flex:1;border:1.5px dashed var(--navy);border-radius:10px;padding:14px 6px;text-align:center;color:var(--navy);font-weight:600;cursor:pointer;background:#fff}
+.pick input{display:none}
+.err{background:#fdecec;border:1px solid #e9a3a3;color:#8a1f1f;border-radius:8px;padding:10px;font-size:15px;margin:10px 0}
+.ok{background:#e7f5ec;border:1px solid #9fd3b1;color:#1d5c33;border-radius:10px;padding:16px;text-align:center;margin:16px 0}
+.ok b{display:block;font-size:28px;color:var(--navy);direction:ltr;margin:6px 0}
+.hp{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);opacity:0;pointer-events:none}
+.st{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:10px;background:var(--soft);color:var(--navy)}
+.st.closed{background:#dcefe2;color:var(--green)}
+</style>
+</head>
+<body>
+<header class="top"><div class="logos"><img src="logos/sraco.jpg" alt="SRACO" onerror="this.style.visibility='hidden'"><span class="mid"><b>بلاغ صيانة</b>مشروع الإيواء · قسم التشغيل والصيانة</span><img src="logos/jazan-health-cluster.jpg" alt="Jazan Health Cluster" onerror="this.style.visibility='hidden'"></div></header>
+<main class="wrap" id="app"><p class="sub" style="margin-top:20px">جاري التحميل…</p></main>
+<script>
+{
+const API=(new URLSearchParams(location.search).get('api'))||'https://script.google.com/macros/s/AKfycbxji-qkm8OrsebwO_A-zgrhYgJfLMS7_PHA2GaMUIFiu6scgzgxXg1_1_aDooztDndU/exec';
+const P=new URLSearchParams(location.search),$=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const TR={HVAC:['❄️','تكييف','مكيف، تبريد، تهوية'],Mechanical:['⚙️','ميكانيكا','مضخات، أبواب أوتوماتيك، معدات'],Plumbing:['🚰','سباكة','تسريب، انسداد، مياه'],Electrical:['⚡','كهرباء','إنارة، أفياش، فصل كهرباء'],'Low Current':['📡','تيار خفيف / إلكترونيات','نداء التمريض، كاميرات، شبكة'],Civil:['🧱','مدني','جدران، أرضيات، أسقف، دهان'],Carpentry:['🪚','نجارة','أبواب، خزائن، أثاث']};
+const BAR={'Shelter Center':'الإيواء','Court Building':'المحكمة','Shariyan':'الشريان','Hospitality Building':'الضيافة'};
+const MAXV=25;let CFG=null,FILES=[],TRADE='';
+async function call(q,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||30000);try{const r=await fetch(API,{method:'POST',body:JSON.stringify(q),signal:c.signal});return await r.json()}catch(e){return{ok:false,error:'مشكلة في الاتصال. تأكد من الإنترنت وحاول مرة ثانية.'}}finally{clearTimeout(t)}}
+
+async function boot(){const r=await call({action:'req_cfg'},20000);
+  if(!r.ok)return $('#app').innerHTML=`<div class="err">${esc(r.error)}</div><button class="btn" onclick="location.reload()">حاول مرة ثانية</button>`;
+  CFG=r;P.get('status')?viewStatus():viewForm()}
+
+function viewForm(){const b=P.get('b');FILES=[];TRADE='';
+  $('#app').innerHTML=`<h1>بلّغ عن عطل</h1><p class="sub">يوصل بلاغك مباشرة للمهندس المختص. Report a maintenance problem.</p>
+  <div class="card">
+  <div class="row"><div><label class="f">الاسم</label><input id="nm" autocomplete="name" value="${esc(store.get('rq_name')||'')}"></div>
+  <div><label class="f">الجوال</label><input id="ph" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" value="${esc(store.get('rq_phone')||'')}"></div></div>
+  <label class="f">المبنى</label><select id="bd"><option value="">اختر المبنى</option>${CFG.buildings.map(x=>`<option value="${esc(x)}" ${x===b?'selected':''}>${esc(BAR[x]?BAR[x]+' · '+x:x)}</option>`).join('')}</select>
+  <label class="f">الغرفة أو المكان <small>(مثال: الدور الأول - غرفة 12)</small></label><input id="lc">
+  <label class="f">نوع العطل</label><div class="tr" id="tr">${CFG.trades.map(t=>{const x=TR[t]||['🔧',t,''];return `<button type="button" data-t="${esc(t)}"><b>${x[0]}</b>${esc(x[1])}<small>${esc(x[2])}</small></button>`}).join('')}</div>
+  <label class="f">وصف المشكلة</label><textarea id="ds" placeholder="اكتب وش المشكلة بالضبط"></textarea>
+  <label class="f">صورة أو فيديو <small>(اختياري، حتى 3، الفيديو قصير حتى 30 ثانية)</small></label>
+  <div class="pick"><label>📷 صوّر<input type="file" id="cam" accept="image/*" capture="environment"></label><label>🎥 فيديو<input type="file" id="vid" accept="video/*" capture="environment"></label><label>🖼 من المعرض<input type="file" id="gal" accept="image/*,video/*" multiple></label></div>
+  <div class="thumbs" id="th"></div>
+  <label class="urg"><input type="checkbox" id="ur"><span><b>عاجل</b> · يأثر على المرضى أو السلامة (تسريب كبير، انقطاع كهرباء، توقف تكييف في منطقة حرجة)</span></label>
+  <input class="hp" id="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <div id="msg"></div><button class="btn" id="go">إرسال البلاغ</button></div>
+  <button class="btn sec" id="my">متابعة بلاغاتي</button>`;
+  $('#tr').onclick=e=>{const x=e.target.closest('[data-t]');if(!x)return;TRADE=x.dataset.t;document.querySelectorAll('#tr button').forEach(y=>y.classList.toggle('on',y===x))};
+  ['cam','vid','gal'].forEach(id=>$('#'+id).onchange=e=>{addFiles([...e.target.files]);e.target.value=''});
+  $('#th').onclick=e=>{const x=e.target.closest('[data-rm]');if(x){FILES.splice(+x.dataset.rm,1);drawThumbs()}};
+  $('#go').onclick=send;$('#my').onclick=()=>viewStatus()}
+
+function addFiles(L){for(const f of L){if(FILES.length>=3){err('الحد 3 ملفات');break}
+  if(!/^(image|video)\//.test(f.type)){err('أرفق صور أو فيديو فقط');continue}
+  if(/^video\//.test(f.type)&&f.size>MAXV*1048576){err('الفيديو أكبر من '+MAXV+' ميجا. صوّر فيديو أقصر (حتى 30 ثانية).');continue}
+  FILES.push(f)}drawThumbs()}
+function drawThumbs(){$('#th').innerHTML=FILES.map((f,i)=>`<div>${/^video/.test(f.type)?`<video src="${URL.createObjectURL(f)}" muted playsinline></video>`:`<img src="${URL.createObjectURL(f)}" alt="">`}<button type="button" data-rm="${i}" aria-label="حذف">×</button></div>`).join('')}
+function err(t){$('#msg').innerHTML=`<div class="err">${esc(t)}</div>`}
+function shrink(f){return new Promise(ok=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1600/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>ok(b||f),'image/jpeg',.8)};im.onerror=()=>ok(f);im.src=URL.createObjectURL(f)})}
+const b64=blob=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(blob)});
+
+async function send(){$('#msg').innerHTML='';
+  const q={action:'req_add',name:$('#nm').value.trim(),phone:$('#ph').value.trim(),building:$('#bd').value,location:$('#lc').value.trim(),trade:TRADE,desc:$('#ds').value.trim(),urgent:$('#ur').checked,web:$('#web').value};
+  if(q.name.length<2)return err('اكتب اسمك');
+  if(!/^(\+?966|0)?5\d{8}$/.test(q.phone.replace(/[\s-]/g,'')))return err('اكتب رقم جوال صحيح يبدأ بـ 05');
+  if(!q.building)return err('اختر المبنى');if(!q.location)return err('اكتب الغرفة أو المكان');
+  if(!q.trade)return err('اختر نوع العطل');if(q.desc.length<5)return err('اكتب وصف المشكلة');
+  const b=$('#go');b.disabled=true;b.textContent=FILES.length?'جاري رفع المرفقات والإرسال…':'جاري الإرسال…';
+  try{q.files=[];for(const f of FILES){const blob=/^image\//.test(f.type)&&f.size>1.2e6?await shrink(f):f;q.files.push({name:(f.name||'file').slice(-60),mime:blob.type||f.type,data:await b64(blob)})}}
+  catch(e){b.disabled=false;b.textContent='إرسال البلاغ';return err('تعذر قراءة المرفق. جرب صورة ثانية.')}
+  const r=await call(q,FILES.length?180000:30000);b.disabled=false;b.textContent='إرسال البلاغ';
+  if(!r.ok)return err(r.error||'ما وصل البلاغ. حاول مرة ثانية.');
+  store.set('rq_name',q.name);store.set('rq_phone',q.phone);
+  $('#app').innerHTML=`<div class="ok">✓ وصل بلاغك<br>رقم البلاغ<b>${esc(r.no)}</b>المهندس المختص بيوجّهه للفني. وإذا انحلت المشكلة يوصلك خبر على الواتساب.</div>
+  <button class="btn" id="nw">بلاغ جديد</button><button class="btn sec" id="my">متابعة بلاغاتي</button>`;
+  $('#nw').onclick=viewForm;$('#my').onclick=()=>viewStatus()}
+
+async function viewStatus(){const ph=store.get('rq_phone')||'';
+  $('#app').innerHTML=`<h1>متابعة بلاغاتي</h1><div class="card"><label class="f">رقم الجوال اللي بلّغت منه</label><input id="sp" inputmode="tel" dir="ltr" value="${esc(ph)}" placeholder="05xxxxxxxx"><button class="btn" id="sg">عرض البلاغات</button></div><div id="sl"></div><button class="btn sec" id="bk">بلاغ جديد</button>`;
+  $('#bk').onclick=viewForm;
+  const load=async()=>{const p=$('#sp').value.trim();if(!p)return;$('#sl').innerHTML='<p class="sub">جاري البحث…</p>';const r=await call({action:'req_status',phone:p});
+    if(!r.ok)return $('#sl').innerHTML=`<div class="err">${esc(r.error)}</div>`;
+    $('#sl').innerHTML=r.list.length?r.list.map(w=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b dir="ltr">${esc(w.no)}</b><span class="st ${w.status==='closed'?'closed':''}">${esc(w.label)}</span></div><div style="margin:4px 0">${esc(w.desc)}</div><div class="sub" style="margin:0">${esc(BAR[w.building]||w.building)} · ${esc(w.location)} · ${esc((TR[w.trade]||[0,w.trade])[1])} · <span dir="ltr">${esc(w.created)}</span></div></div>`).join(''):'<div class="card sub">ما فيه بلاغات من هذا الرقم.</div>'};
+  $('#sg').onclick=load;if(ph)load()}
+
+boot();
+}
+</script>
+</body>
+</html>
