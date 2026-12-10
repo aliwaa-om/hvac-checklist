@@ -61,23 +61,24 @@ const API=(new URLSearchParams(location.search).get('api'))||'https://script.goo
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-const ROLE={technician:'Technician',engineer:'Mechanical Engineer',site_manager:'Site Manager',moh:'MOH Engineer'};
+const ROLE={technician:'Technician',engineer:'Engineer',site_manager:'Site Manager',moh:'MOH Engineer'};
+const RN=s=>s&&s.role==='engineer'&&s.trade?s.trade+' Engineer':ROLE[s&&s.role]||'';
 const ST={new:'New',assigned:'Assigned',in_progress:'In progress',eng_review:'Engineer review',sm_review:'Site Manager review',moh_review:'MOH review',closed:'Closed',cancelled:'Cancelled'};
 const NEXT={eng_review:'engineer',sm_review:'site_manager',moh_review:'moh'};
-let D={staff:[],cfg:{},items:[],wos:[]},ME=null,AUTH=null,TAB='orders',FIL='mine',WTAB={cat:'Consumable',trade:'All',q:''};
+let D={staff:[],cfg:{},items:[],wos:[],visits:[],quotes:[]},ME=null,AUTH=null,TAB='orders',FIL='mine',WTAB={cat:'Consumable',trade:'All',q:''};
 
 async function api(q,quiet){
   if(!quiet)$('#load').style.display='flex';
   try{const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({},AUTH||{},q))});const j=await r.json();
-    if(j.ok&&j.items){D.items=j.items;D.wos=j.wos;D.staff=j.staff;D.cfg=j.cfg;ME=j.me}
+    if(j.ok&&j.items){D.items=j.items;D.wos=j.wos;D.visits=j.visits||[];D.quotes=j.quotes||[];D.staff=j.staff;D.cfg=j.cfg;ME=j.me}
     return j}catch(e){return{ok:false,error:'Connection problem. Check internet and try again.'}}
   finally{$('#load').style.display='none'}
 }
 function nav(){const n=$('#nav');n.style.display=ME?'flex':'none';if(!ME)return;
-  const t=[['orders','📋','Orders'],['wh','📦','Warehouse'],['new','➕','New order'],['more','⚙️','More']];
+  const qn=qWaiting().length;const t=[['orders','📋','Orders'],['vis','🏗️','Visits'+(qn?' ('+qn+')':'')],['wh','📦','Warehouse'],['new','➕','New order'],['more','⚙️','More']];
   n.innerHTML=t.map(x=>`<button data-tab="${x[0]}" class="${TAB===x[0]?'on':''}"><b>${x[1]}</b>${x[2]}</button>`).join('');
   n.onclick=e=>{const b=e.target.closest('button');if(!b)return;TAB=b.dataset.tab;render()}}
-function render(){nav();window.scrollTo(0,0);if(!ME)return viewLogin();({orders:viewOrders,wh:viewWH,new:viewNew,more:viewMore})[TAB]()}
+function render(){nav();window.scrollTo(0,0);if(!ME)return viewLogin();({orders:viewOrders,vis:viewVisits,wh:viewWH,new:viewNew,more:viewMore})[TAB]()}
 
 /* ---------- login ---------- */
 async function viewLogin(){
@@ -86,7 +87,7 @@ async function viewLogin(){
   if(!j.ok){app.innerHTML=`<div class="err" style="margin-top:20px">${esc(j.error)}</div><button class="btn" id="rt">Try again</button>`;$('#rt').onclick=viewLogin;return}
   D.staff=j.staff;D.cfg=j.cfg;
   app.innerHTML=`<h1>Sign in</h1><p class="sub">Choose your name and enter your PIN.</p><div class="card">
-  <label class="f">Name</label><select id="un"><option value="">—</option>${j.staff.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} · ${esc(ROLE[s.role]||s.role)}</option>`).join('')}</select>
+  <label class="f">Name</label><select id="un"><option value="">—</option>${j.staff.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} · ${esc(RN(s)||s.role)}</option>`).join('')}</select>
   <label class="f">PIN</label><input id="pn" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6">
   <label style="display:flex;gap:8px;align-items:center;margin:10px 0;font-size:14px"><input type="checkbox" id="rm" checked style="width:auto"> Keep me signed in on this phone</label>
   <div id="msg"></div><button class="btn" id="go">Sign in</button>
@@ -127,7 +128,7 @@ function viewOrders(){
   const sets={mine:D.wos.filter(mineNeeds),open:W.filter(w=>w.status!=='closed'),closed:W.filter(w=>w.status==='closed'),all:D.wos};
   const cnt=k=>sets[k].length;const list=sets[FIL];
   const open=sets.open.length,rev=W.filter(w=>/review/.test(w.status)).length,low=D.items.filter(i=>+i.qty<=+i.min).length;
-  $('#app').innerHTML=`<h1>Work orders</h1><p class="sub">Signed in as <b>${esc(ME.name)}</b> · ${esc(ROLE[ME.role])}</p>${ME.has_sq?'':`<div class="card" id="sqb" style="border-color:#e0a800;background:#fff8e1;cursor:pointer;padding:10px 12px;font-size:14px">🔐 <b>Set your security question</b> so you can reset your PIN yourself if you forget it. · ضع سؤال الأمان عشان تقدر تغير رقمك بنفسك لو نسيته ←</div>`}
+  $('#app').innerHTML=`<h1>Work orders</h1><p class="sub">Signed in as <b>${esc(ME.name)}</b> · ${esc(RN(ME))}</p>${ME.has_sq?'':`<div class="card" id="sqb" style="border-color:#e0a800;background:#fff8e1;cursor:pointer;padding:10px 12px;font-size:14px">🔐 <b>Set your security question</b> so you can reset your PIN yourself if you forget it. · ضع سؤال الأمان عشان تقدر تغير رقمك بنفسك لو نسيته ←</div>`}
   <div class="stat"><div><b>${open}</b><span>Open</span></div><div><b>${rev}</b><span>In approval</span></div><div><b>${cnt('closed')}</b><span>Closed</span></div><div><b style="color:${low?'var(--red)':''}">${low}</b><span>Low stock</span></div></div>
   <div class="chips" style="margin-top:8px">${[['mine','Needs my action'],['open','All open'],['closed','Closed'],['all','All']].map(c=>`<button class="chip ${FIL===c[0]?'on':''}" data-f="${c[0]}">${c[1]} (${cnt(c[0])})</button>`).join('')}</div>
   <button class="btn sec sm" id="rf" style="margin:4px 0">↻ Refresh</button>
@@ -145,7 +146,7 @@ function viewWO(no){
   if(isEng&&['new','assigned','in_progress'].includes(w.status))act+=`<div class="card"><b>Assign technician</b><div class="row" style="margin-top:6px"><select id="as">${techOpts(w.tech)}</select><button class="btn sm" id="asb">Assign</button></div></div>`;
   if((isTech||isEng)&&w.status==='assigned')act+=`<button class="btn" id="stb">▶ Start work</button>`;
   if((isTech||isEng)&&w.status==='in_progress')act+=completeForm(w);
-  if(NEXT[w.status]===ME.role)act+=`${sigBlock('ap','Approve as '+ROLE[ME.role])}<label class="f">Comment (required to return)</label><input id="apn"><div id="msg"></div><div class="row" style="margin-top:8px"><button class="btn red" id="rtb" style="flex:0 0 110px">Return</button><button class="btn" id="apb">Approve</button></div>`;
+  if(NEXT[w.status]===ME.role)act+=`${sigBlock('ap','Approve as '+RN(ME))}<label class="f">Comment (required to return)</label><input id="apn"><div id="msg"></div><div class="row" style="margin-top:8px"><button class="btn red" id="rtb" style="flex:0 0 110px">Return</button><button class="btn" id="apb">Approve</button></div>`;
   if(isEng&&!['closed','cancelled'].includes(w.status))act+=`<button class="btn sec" id="cnb" style="margin-top:10px">Cancel work order</button>`;
   $('#app').innerHTML=`<p style="margin:12px 0 0"><button class="btn sec sm" id="bk">← Back</button></p>
   <h1>${esc(w.no)} <span class="badge b-${esc(w.status)}">${esc(ST[w.status])}</span></h1>
@@ -171,7 +172,7 @@ function viewWO(no){
   if($('#cpb'))bindComplete(w,go);
 }
 function techOpts(cur){const t=D.staff.filter(s=>s.role==='technician'||s.role==='engineer');return t.map(s=>`<option ${s.name===cur?'selected':''}>${esc(s.name)}</option>`).join('')}
-function sigsHTML(w){const S=w.sigs||{};const L=[['tech','Technician'],['eng','Mechanical Engineer'],['sm','Site Manager'],['moh','MOH Engineer']];
+function sigsHTML(w){const S=w.sigs||{};const L=[['tech','Technician'],['eng','Engineer'],['sm','Site Manager'],['moh','MOH Engineer']];
   if(!Object.keys(S).length)return '';return `<div class="card"><b style="color:var(--navy)">Signatures</b>${L.map(([k,t])=>`<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--soft);padding:6px 0"><span><b style="font-size:14px">${t}</b><br><small>${S[k]?esc(S[k].name)+' · '+esc(S[k].at||''):'Pending'}</small></span>${S[k]?`<img class="sigimg" src="${sigURL(S[k])}">`:''}</div>`).join('')}</div>`}
 function completeForm(w){return `<div class="card"><b style="color:var(--navy)">Complete the work</b>
   <label class="f">Work performed *</label><textarea id="wd">${esc(w.work_done||'')}</textarea>
@@ -249,16 +250,117 @@ async function viewItem(code){const i=D.items.find(x=>x.code===code);if(!i)retur
   const r=await api({action:'moves',code},true);const m=(r.ok&&r.res.moves)||[];
   if($('#mv'))$('#mv').innerHTML=m.length?`<table class="t"><tr><th>Date</th><th>Type</th><th>Qty</th><th>Bal.</th><th>WO / note</th></tr>${m.map(x=>`<tr><td>${esc(x.at)}</td><td>${esc(x.type)}</td><td style="color:${x.qty<0?'var(--red)':'var(--green)'}">${x.qty>0?'+':''}${esc(x.qty)}</td><td>${esc(x.balance)}</td><td>${esc(x.wo||'')} ${esc(x.note||'')}<br><small>${esc(x.by)}</small></td></tr>`).join('')}</table>`:'No movements yet.'}
 
+/* ---------- subcontractor visits & quotations ---------- */
+const QST={sm_review:'Site Manager review',moh_review:'MOH review',approved:'Approved',rejected:'Rejected'};
+const QNEXT={sm_review:'site_manager',moh_review:'moh'};
+const SYS=()=>(D.cfg.systems||[]).map(x=>{const p=String(x).split(':');return{name:p[0].trim(),trade:(p[1]||'').trim()}});
+const mySys=()=>ME.role==='engineer'?SYS().filter(s=>s.trade===ME.trade):[];
+const qWaiting=()=>(D.quotes||[]).filter(q=>QNEXT[q.status]===ME.role);
+const sar=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' SAR';
+let VF='All';
+function qCard(q){return `<div class="wo" data-q="${esc(q.no)}" style="border-left-color:${q.status==='rejected'?'var(--red)':q.status==='approved'?'var(--green)':'#6a4bb0'}"><div class="h"><span>${esc(q.no)} · ${esc(sar(q.amount))}</span><span class="badge b-${q.status==='approved'?'closed':q.status==='rejected'?'cancelled':'sm_review'}">${esc(QST[q.status]||q.status)}</span></div>
+  <div class="d">${esc(q.desc)}</div><div class="m">${esc(q.system)} · ${esc(q.contractor)} · ${esc(q.visit)}</div></div>`}
+function vCard(v){const qs=(D.quotes||[]).filter(q=>q.visit===v.no);return `<div class="wo" data-v="${esc(v.no)}" style="border-left-color:${v.result==='Issues'?'var(--amber)':'var(--green)'}"><div class="h"><span>${esc(v.system)} · ${esc(v.date)}</span><span class="badge ${v.result==='Issues'?'b-in_progress':'b-closed'}">${v.result==='Issues'?'Issues found':'OK'}</span></div>
+  <div class="d">${esc(v.contractor)} · ${esc(v.type)}${v.building?' · '+esc(v.building):''}</div><div class="m">${esc(v.no)} · ${esc(v.by)}${qs.length?' · '+qs.length+' quotation(s): '+qs.map(q=>QST[q.status]).join(', '):''}${(v.files||[]).length?' · 📎'+v.files.length:''}</div></div>`}
+function viewVisits(){const sys=SYS(),W=qWaiting();
+  const list=(D.visits||[]).filter(v=>VF==='All'||v.system===VF);
+  $('#app').innerHTML=`<h1>Subcontractor visits</h1><p class="sub">Visit reports and quotations for systems maintained by subcontractors.</p>
+  ${W.length?`<h2>Quotations waiting for your approval (${W.length})</h2>${W.map(qCard).join('')}`:''}
+  ${mySys().length?`<button class="btn" id="nv">➕ Add visit report</button>`:''}
+  <div class="chips" style="margin-top:8px">${['All'].concat(sys.map(s=>s.name)).map(n=>`<button class="chip ${VF===n?'on':''}" data-vf="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+  ${list.length?list.map(vCard).join(''):'<div class="card sub">No visits yet.</div>'}
+  ${(D.quotes||[]).length?`<details class="card"><summary><b>All quotations (${D.quotes.length})</b></summary>${D.quotes.map(qCard).join('')}</details>`:''}`;
+  $('#app').onclick=e=>{const f=e.target.closest('[data-vf]');if(f){VF=f.dataset.vf;return viewVisits()}const v=e.target.closest('[data-v]');if(v)return viewVisit(v.dataset.v);const q=e.target.closest('[data-q]');if(q)return viewQuote(q.dataset.q)};
+  if($('#nv'))$('#nv').onclick=e=>{e.stopPropagation();visitForm()}}
+const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+function fileInput(id){return `<label class="f">Attach files (PDF or photos, up to 5, 8 MB each)</label><input type="file" id="${id}" multiple accept="application/pdf,image/*"><div id="${id}_l" class="sub" style="margin:4px 0"></div>`}
+async function readFiles(id){const fs=[...($('#'+id).files||[])].slice(0,5),out=[];
+  for(const f of fs){let blob=f;if(/^image\//.test(f.type)&&f.size>1.5e6)blob=await shrink(f);if(blob.size>8*1024*1024)throw new Error(f.name+' is larger than 8 MB');
+    const data=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(blob)});
+    out.push({name:blob===f?f.name:f.name.replace(/\.\w+$/,'')+'.jpg',mime:blob.type||f.type,data})}return out}
+function shrink(f){return new Promise(ok=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1800/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>ok(b||f),'image/jpeg',.8)};im.onerror=()=>ok(f);im.src=URL.createObjectURL(f)})}
+function filesHTML(fs){return (fs||[]).length?`<div style="margin-top:8px">${fs.map(f=>`<span data-file="${esc(f.id)}"><button class="btn sec sm" data-fid="${esc(f.id)}" style="margin:3px 4px 3px 0">📎 ${esc(f.name)}</button></span>`).join('')}</div>`:''}
+let BF=0;function bindFiles(){if(BF)return;BF=1;document.addEventListener('click',async e=>{const b=e.target.closest('[data-fid]');if(!b)return;e.stopPropagation();const id=b.dataset.fid;
+  const r=await api({action:'file_get',id});if(!r.ok)return alertMsg(r.error);const f=r.res;const bin=atob(f.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  const url=URL.createObjectURL(new Blob([u],{type:f.mime}));const sp=b.parentNode;sp.innerHTML=`<a class="btn grn sm" href="${url}" target="_blank" rel="noopener" download="${esc(f.name)}" style="margin:3px 4px 3px 0">⬇ Open ${esc(f.name)}</a>`})}
+function alertMsg(t){const m=$('#msg')||$('#msg2');if(m)m.innerHTML=`<div class="err">${esc(t)}</div>`}
+function visitForm(v){const ms=mySys(),c=D.cfg;const opt=(a,cur)=>(a||[]).map(x=>`<option ${x===cur?'selected':''}>${esc(x)}</option>`).join('');v=v||{};
+  const subs=[...new Set((D.visits||[]).map(x=>x.contractor).filter(Boolean))];
+  $('#app').innerHTML=`<p style="margin:12px 0 0"><button class="btn sec sm" id="bk">← Back</button></p><h1>${v.no?'Edit visit '+esc(v.no):'New visit report'}</h1><div class="card">
+  <label class="f">System *</label><select id="vs" ${v.no?'disabled':''}>${ms.map(s=>`<option ${s.name===v.system?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
+  <label class="f">Subcontractor *</label><input id="vc" list="vcl" value="${esc(v.contractor||'')}" placeholder="Company name"><datalist id="vcl">${subs.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+  <div class="row"><div><label class="f">Visit date *</label><input id="vd" type="date" value="${esc(v.date||today())}"></div><div><label class="f">Visit type</label><select id="vt">${opt(['PPM','Corrective','Emergency','Inspection','Testing & Commissioning'],v.type)}</select></div></div>
+  <label class="f">Building</label><select id="vb"><option value="">All / not specific</option>${opt(c.buildings,v.building)}</select>
+  <label class="f">Findings / work done by subcontractor</label><textarea id="vf">${esc(v.findings||'')}</textarea>
+  <label class="f">Result</label><div class="row"><label class="btn sec sm" style="text-align:left"><input type="radio" name="vr" value="OK" ${v.result!=='Issues'?'checked':''} style="width:auto"> ✓ No issues</label><label class="btn sec sm" style="text-align:left"><input type="radio" name="vr" value="Issues" ${v.result==='Issues'?'checked':''} style="width:auto"> ⚠ Issues found</label></div>
+  ${fileInput('vfile')}<div id="msg"></div><button class="btn" id="vsv" style="margin-top:10px">Save visit</button></div>`;
+  $('#app').onclick=null;$('#bk').onclick=()=>v.no?viewVisit(v.no):viewVisits();
+  $('#vsv').onclick=async()=>{let nf;try{nf=await readFiles('vfile')}catch(e){return alertMsg(e.message)}
+    const q={action:'visit_save',no:v.no||'',system:$('#vs').value,contractor:$('#vc').value.trim(),date:$('#vd').value,type:$('#vt').value,building:$('#vb').value,findings:$('#vf').value.trim(),result:(document.querySelector('[name=vr]:checked')||{}).value,newfiles:nf};
+    const r=await api(q);if(!r.ok)return alertMsg(r.error);viewVisit(r.res.no)}}
+function viewVisit(no){const v=(D.visits||[]).find(x=>x.no===no);if(!v)return viewVisits();const mine=mySys().some(s=>s.name===v.system);const qs=(D.quotes||[]).filter(q=>q.visit===no);
+  $('#app').innerHTML=`<p style="margin:12px 0 0"><button class="btn sec sm" id="bk">← Back</button></p>
+  <h1>${esc(v.system)} visit <span class="badge ${v.result==='Issues'?'b-in_progress':'b-closed'}">${v.result==='Issues'?'Issues found':'OK'}</span></h1>
+  <div class="card"><div class="kv"><b>Visit no.</b><span>${esc(v.no)}</span><b>Subcontractor</b><span>${esc(v.contractor)}</span><b>Date</b><span>${esc(v.date)}</span><b>Type</b><span>${esc(v.type)}</span>
+  <b>Building</b><span>${esc(v.building)||'—'}</span><b>Trade</b><span>${esc(v.trade)}</span><b>Recorded by</b><span>${esc(v.by)} · ${esc(v.created)}</span></div>
+  ${v.findings?`<p style="margin:10px 0 0"><b>Findings</b><br>${esc(v.findings)}</p>`:''}${filesHTML(v.files)}</div>
+  <h2>Quotations</h2>${qs.length?qs.map(qCard).join(''):'<p class="sub">No quotations for this visit.</p>'}
+  ${mine?`${v.result==='Issues'?'<button class="btn" id="aq">➕ Add quotation from subcontractor</button>':''}<button class="btn sec" id="ev" style="margin-top:8px">Edit visit / add files</button>`:''}<div id="msg2"></div>`;
+  $('#app').onclick=e=>{const q=e.target.closest('[data-q]');if(q)viewQuote(q.dataset.q)};bindFiles();
+  $('#bk').onclick=()=>viewVisits();if($('#aq'))$('#aq').onclick=()=>quoteForm(v);if($('#ev'))$('#ev').onclick=()=>visitForm(v)}
+function quoteForm(v){
+  $('#app').innerHTML=`<p style="margin:12px 0 0"><button class="btn sec sm" id="bk">← Back</button></p><h1>Add quotation</h1><p class="sub">${esc(v.system)} · ${esc(v.contractor)} · ${esc(v.no)}</p><div class="card">
+  <div class="row"><div><label class="f">Quotation ref. no.</label><input id="qr" placeholder="e.g. Q-2026-118"></div><div><label class="f">Amount (SAR, incl. VAT) *</label><input id="qa" type="number" inputmode="decimal" min="0" step="any"></div></div>
+  <label class="f">Work / parts in the quotation *</label><textarea id="qd" placeholder="e.g. Replace landing door sensor, lift no. 2"></textarea>
+  <label class="f">Subcontractor</label><input id="qc" value="${esc(v.contractor)}">
+  ${fileInput('qfile')}</div>${sigBlock('qe','Engineer signature')}<div id="msg"></div><button class="btn" id="qsv">Submit for Site Manager approval</button>`;
+  $('#app').onclick=null;$('#bk').onclick=()=>viewVisit(v.no);bindPad('qe');
+  $('#qsv').onclick=async()=>{const s=padData('qe');if(!s)return alertMsg('Please sign first.');let nf;try{nf=await readFiles('qfile')}catch(e){return alertMsg(e.message)}
+    const r=await api({action:'quote_add',visit:v.no,ref:$('#qr').value.trim(),amount:$('#qa').value,desc:$('#qd').value.trim(),contractor:$('#qc').value.trim(),newfiles:nf,sig:Object.assign({name:ME.name},s)});
+    if(!r.ok)return alertMsg(r.error);afterQuote(r.res.no)}}
+function qSigs(q){const S=q.sigs||{};const L=[['eng','Engineer'],['sm','Site Manager'],['moh','MOH Engineer']];return `<div class="card"><b style="color:var(--navy)">Signatures</b>${L.map(([k,t])=>`<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--soft);padding:6px 0"><span><b style="font-size:14px">${t}</b><br><small>${S[k]?esc(S[k].name)+' · '+esc(S[k].at||''):'Pending'}</small></span>${S[k]?`<img class="sigimg" src="${sigURL(S[k])}">`:''}</div>`).join('')}</div>`}
+function viewQuote(no){const q=(D.quotes||[]).find(x=>x.no===no);if(!q)return viewVisits();const step=QNEXT[q.status]===ME.role;
+  $('#app').innerHTML=`<p style="margin:12px 0 0"><button class="btn sec sm" id="bk">← Back</button></p>
+  <h1>${esc(q.no)} <span class="badge b-${q.status==='approved'?'closed':q.status==='rejected'?'cancelled':'sm_review'}">${esc(QST[q.status])}</span></h1>
+  <div class="card"><div style="font-size:22px;font-weight:800;color:var(--navy)">${esc(sar(q.amount))}</div><div style="margin:6px 0 8px">${esc(q.desc)}</div><div class="kv">
+  <b>System</b><span>${esc(q.system)}</span><b>Subcontractor</b><span>${esc(q.contractor)}</span><b>Quotation ref.</b><span>${esc(q.ref)||'—'}</span><b>Visit</b><span><a href="#" id="gv">${esc(q.visit)}</a></span><b>Submitted</b><span>${esc(q.created)} · ${esc(q.by)}</span></div>${filesHTML(q.files)}</div>
+  ${qSigs(q)}
+  ${step?`${sigBlock('qd','Approve as '+ROLE[ME.role])}<label class="f">Comment (required to reject)</label><input id="qn"><div id="msg"></div><div class="row" style="margin-top:8px"><button class="btn red" id="qrj" style="flex:0 0 110px">Reject</button><button class="btn" id="qap">Approve</button></div>`:''}
+  <div id="msg2"></div><details class="card"><summary><b>History</b></summary>${(q.history||[]).map(h=>`<p class="sub" style="margin:4px 0">${esc(h.at)} · <b>${esc(h.by)}</b> · ${esc(h.act)}</p>`).join('')}</details>
+  <button class="btn sec" id="qpdf" style="margin-top:8px">🖨 Print / PDF</button>`;
+  $('#app').onclick=null;bindFiles();$('#bk').onclick=()=>viewVisits();$('#gv').onclick=e=>{e.preventDefault();viewVisit(q.visit)};$('#qpdf').onclick=()=>printQuote(q);
+  if(step){bindPad('qd');const go=async x=>{const r=await api(Object.assign({action:'quote_decide',no},x));if(!r.ok)return alertMsg(r.error);afterQuote(no)};
+    $('#qap').onclick=()=>{const s=padData('qd');if(!s)return alertMsg('Please sign first.');go({sig:Object.assign({name:ME.name},s),note:$('#qn').value})};
+    $('#qrj').onclick=()=>{if(!$('#qn').value.trim())return alertMsg('Write the reason for rejection.');go({decision:'reject',note:$('#qn').value.trim()})}}}
+function afterQuote(no){nav();const q=D.quotes.find(x=>x.no===no);const r=QNEXT[q.status];const to=r?person(r):D.staff.find(s=>s.name===q.by);
+  const msg=r?`Quotation ${no} (${q.system}, ${sar(q.amount)}) is waiting for your approval. Open: `:`Quotation ${no} (${q.system}) was ${q.status}. Open: `;const link=location.href.split('?')[0].split('#')[0];
+  $('#app').innerHTML=`<h1 style="margin-top:20px">✓ Saved</h1><div class="ok">${esc(no)} · ${esc(QST[q.status])}</div>
+  ${to&&to.phone&&to.id!==ME.id?`<div class="card"><p class="sub" style="margin:0 0 6px">Let the next person know</p><b style="font-size:18px;color:var(--navy)">${esc(to.name)}</b>
+  <a class="btn grn" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${esc(String(to.phone).replace(/\D/g,''))}?text=${encodeURIComponent(msg+link)}">Send on WhatsApp</a></div>`:''}
+  <button class="btn sec" id="vw">View quotation</button><button class="btn sec" id="ls" style="margin-top:8px">Back to visits</button>`;
+  $('#app').onclick=null;$('#vw').onclick=()=>viewQuote(no);$('#ls').onclick=()=>viewVisits()}
+function printQuote(q){const S=q.sigs||{};const v=(D.visits||[]).find(x=>x.no===q.visit)||{};const L=[['eng','ENGINEER'],['sm','SITE MANAGER'],['moh','MOH ENGINEER']];
+  $('#print').innerHTML=`<div class="ph"><img src="logos/sraco.jpg"><div style="text-align:center"><b style="color:#1b3a5c;font-size:13pt">SRACO Company</b><br>AL-Iwaa Project · Operation & Maintenance</div><img src="logos/jazan-health-cluster.jpg"></div>
+  <div class="pt">SUBCONTRACTOR QUOTATION APPROVAL ${esc(q.no)} — ${esc(QST[q.status]).toUpperCase()}</div>
+  <table class="pk"><tr><td class="k">System</td><td>${esc(q.system)}</td><td class="k">Subcontractor</td><td>${esc(q.contractor)}</td></tr>
+  <tr><td class="k">Quotation ref.</td><td>${esc(q.ref)}</td><td class="k">Amount</td><td><b>${esc(sar(q.amount))}</b></td></tr>
+  <tr><td class="k">Visit</td><td>${esc(q.visit)} · ${esc(v.date||'')}</td><td class="k">Building</td><td>${esc(v.building||'')}</td></tr>
+  <tr><td class="k">Submitted</td><td>${esc(q.created)} · ${esc(q.by)}</td><td class="k">Visit type</td><td>${esc(v.type||'')}</td></tr></table>
+  <table class="pk"><tr><td class="k" style="width:22%">Visit findings</td><td>${esc(v.findings||'')}</td></tr><tr><td class="k">Quoted work</td><td>${esc(q.desc)}</td></tr>
+  <tr><td class="k">Attachments</td><td>${(q.files||[]).map(f=>esc(f.name)).join(', ')||'—'}</td></tr><tr><td class="k">History</td><td>${(q.history||[]).map(h=>esc(h.at+' · '+h.by+' · '+h.act)).join('<br>')}</td></tr></table>
+  <div class="psg" style="grid-template-columns:repeat(3,1fr)">${L.map(([k,t])=>`<div><div class="tt">${t}</div><p>${S[k]?esc(S[k].name):''}</p>${S[k]?`<img src="${sigURL(S[k])}">`:''}<p>${S[k]?esc(S[k].at||''):''}</p></div>`).join('')}</div>`;
+  setTimeout(()=>window.print(),80)}
+
 /* ---------- more ---------- */
 const SQS=['ما اسم مدرستك الابتدائية؟ · Your primary school?','ما اسم قريتك أو حيّك الأول؟ · Your first village / neighbourhood?','ما اسم أعز صديق في الطفولة؟ · Best childhood friend?','ما هو أول جوال امتلكته؟ · Your first mobile phone?','ما اسم أول شركة اشتغلت فيها؟ · Your first employer?'];
 function viewMore(){const isEng=ME.role==='engineer';
-  $('#app').innerHTML=`<h1>More</h1><div class="card"><b>${esc(ME.name)}</b><p class="sub" style="margin:2px 0 8px">${esc(ROLE[ME.role])}</p>
+  $('#app').innerHTML=`<h1>More</h1><div class="card"><b>${esc(ME.name)}</b><p class="sub" style="margin:2px 0 8px">${esc(RN(ME))}</p>
   <label class="f">Change my PIN (4-6 digits)</label><div class="row"><input id="np" type="password" inputmode="numeric" maxlength="6"><button class="btn sm" id="npb" style="flex:0 0 auto">Save</button></div><div id="msg"></div></div>
   <div class="card"><b>🔐 Security question · سؤال الأمان</b> ${ME.has_sq?'<span style="color:var(--green,#1f8f4e)">✓ set</span>':'<span style="color:#b07a00">not set</span>'}
   <p class="sub" style="margin:4px 0 6px;font-size:13px">If you forget your PIN, answer this to set a new one yourself. · لو نسيت رقمك تجاوب عليه وتغيره بنفسك.</p>
   <select id="sqq">${SQS.map(x=>`<option>${esc(x)}</option>`).join('')}</select>
   <label class="f">Answer · الجواب</label><input id="sqa" autocomplete="off"><div id="msg5"></div><button class="btn sm" id="sqs" style="margin-top:8px">${ME.has_sq?'Change':'Save'}</button></div>
-  ${isEng?`<h2>Team</h2>${D.staff.map(s=>`<div class="it"><div><b>${esc(s.name)}</b><div class="sub" style="margin:0;font-size:12px">${esc(ROLE[s.role]||s.role)} ${s.trade?'· '+esc(s.trade):''} ${s.phone?'· '+esc(s.phone):''}</div></div>${s.id!==ME.id?`<button class="btn sm sec" data-rp="${esc(s.id)}" style="flex:0 0 auto">Reset PIN</button>`:''}</div><div class="row" id="rp_${esc(s.id)}" style="display:none;margin:-4px 0 10px"><input type="password" inputmode="numeric" maxlength="6" placeholder="New PIN (4-6 digits)"><button class="btn sm" data-rps="${esc(s.id)}" style="flex:0 0 auto">Save</button></div>`).join('')}<div id="msg4"></div>
+  ${isEng?`<h2>Team</h2>${D.staff.map(s=>`<div class="it"><div><b>${esc(s.name)}</b><div class="sub" style="margin:0;font-size:12px">${esc(RN(s))} ${s.phone?'· '+esc(s.phone):''}</div></div>${s.id!==ME.id?`<button class="btn sm sec" data-rp="${esc(s.id)}" style="flex:0 0 auto">Reset PIN</button>`:''}</div><div class="row" id="rp_${esc(s.id)}" style="display:none;margin:-4px 0 10px"><input type="password" inputmode="numeric" maxlength="6" placeholder="New PIN (4-6 digits)"><button class="btn sm" data-rps="${esc(s.id)}" style="flex:0 0 auto">Save</button></div>`).join('')}<div id="msg4"></div>
   <div class="card"><b>Add team member</b><label class="f">Name</label><input id="sn"><div class="row"><div><label class="f">Role</label><select id="sr">${Object.keys(ROLE).map(r=>`<option value="${r}">${ROLE[r]}</option>`).join('')}</select></div><div><label class="f">Trade</label><select id="st"><option value="">—</option>${(D.cfg.trades||[]).map(x=>`<option>${esc(x)}</option>`).join('')}</select></div></div>
   <div class="row"><div><label class="f">WhatsApp (966…)</label><input id="sp" inputmode="tel"></div><div><label class="f">PIN</label><input id="spn" inputmode="numeric" maxlength="6"></div></div><div id="msg3"></div><button class="btn" id="sb" style="margin-top:10px">Add</button></div>`:''}
   <a class="btn sec" href="./" style="margin-top:10px">Daily / Monthly HVAC checklist</a>
@@ -273,7 +375,7 @@ function viewMore(){const isEng=ME.role==='engineer';
   if($('#sb'))$('#sb').onclick=async()=>{const r=await api({action:'staff_save',name:$('#sn').value.trim(),role:$('#sr').value,trade:$('#st').value,phone:$('#sp').value.replace(/\D/g,''),newpin:$('#spn').value});if(!r.ok)return $('#msg3').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewMore()}}
 
 /* ---------- print ---------- */
-function printWO(w){const S=w.sigs||{};const L=[['tech','TECHNICIAN'],['eng','MECHANICAL ENGINEER'],['sm','SITE MANAGER'],['moh','MOH ENGINEER']];
+function printWO(w){const S=w.sigs||{};const L=[['tech','TECHNICIAN'],['eng','ENGINEER'],['sm','SITE MANAGER'],['moh','MOH ENGINEER']];
   $('#print').innerHTML=`<div class="ph"><img src="logos/sraco.jpg"><div style="text-align:center"><b style="color:#1b3a5c;font-size:13pt">SRACO Company</b><br>AL-Iwaa Project · Operation & Maintenance</div><img src="logos/jazan-health-cluster.jpg"></div>
   <div class="pt">WORK ORDER ${esc(w.no)} — ${esc(ST[w.status]).toUpperCase()}</div>
   <table class="pk"><tr><td class="k">Building</td><td>${esc(w.building)}</td><td class="k">Location</td><td>${esc(w.location)}</td></tr><tr><td class="k">Trade</td><td>${esc(w.trade)}</td><td class="k">Asset</td><td>${esc(w.asset)}</td></tr>
