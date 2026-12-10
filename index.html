@@ -185,7 +185,7 @@ function seg(path,opts,val){return `<span class="seg">${opts.map(o=>`<button typ
 
 function viewFill(){
 const F=FORMS[S.form];
-let h=`<h1>${esc(F.title)}</h1><p class="sub">${F.no} · Rev. 00</p>${stepsHTML()}`;
+let h=`<h1>${esc(F.title)}</h1><p class="sub">${F.no} · Rev. 00</p>${stepsHTML()}${sumCard()}`;
 if(S.returned)h+=`<div class="note"><b>Returned by the engineer:</b> ${esc(S.returned)}</div>`;
 h+=`<div class="bar"><div class="prog"><i id="pg"></i></div><div class="ptxt"><span id="pt"></span><span id="pf"></span></div></div>`;
 h+=`<div class="card"><div class="row"><div><label class="f">Technician name</label><input type="text" data-f="tech" value="${esc(S.tech)}" placeholder="Full name"></div>`;
@@ -314,7 +314,7 @@ const F=FORMS[S.form];const role=ROLES[S.stage];const done=S.stage>=4;
 const fl=S.form==='daily'?ASSETS.filter(a=>rowFlag(S.rows[a.c])).length:SPLIT.filter(a=>unitFlag(S.units[a.c])).length;
 const ok=S.fp===fp();
 let h=`<h1>${esc(F.title)}</h1><p class="sub">${F.no} · ${S.form==='daily'?esc(S.date)+' · '+esc(S.shift)+' shift':'Month '+esc(S.month)} · Technician: ${esc(S.tech)}</p>${stepsHTML()}
-<div class="card"><div class="row"><div><b style="font-size:22px;color:var(--navy)">${S.form==='daily'?ASSETS.length:SPLIT.length}</b><br><span class="sub">units checked</span></div><div><b style="font-size:22px;color:${fl?'var(--red)':'var(--green)'}">${fl}</b><br><span class="sub">units with issues</span></div><div><b style="font-size:15px;color:${ok?'var(--green)':'var(--red)'}">${ok?'✓ Unchanged':'⚠ Changed'}</b><br><span class="sub">data since submit (${esc(S.fp||'')})</span></div></div></div>
+<div class="card"><div class="row"><div><b style="font-size:22px;color:var(--navy)">${S.form==='daily'?ASSETS.length:SPLIT.length}</b><br><span class="sub">units checked</span></div><div><b style="font-size:22px;color:${fl?'var(--red)':'var(--green)'}">${fl}</b><br><span class="sub">units with issues</span></div><div><b style="font-size:15px;color:${ok?'var(--green)':'var(--red)'}">${ok?'✓ Unchanged':'⚠ Changed'}</b><br><span class="sub">data since submit (${esc(S.fp||'')})</span></div></div></div>${sumCard()}
 ${reviewTable()}
 <div class="card"><b style="color:var(--navy)">Signatures</b>${ROLES.map(r=>{const s=S.sig[r.k];return `<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--soft);padding:8px 0;align-items:center"><div><b style="font-size:14px">${r.t}</b><br><small>${s?esc(s.name)+' · '+esc(s.at):'Pending'}</small>${s&&s.note?`<br><small>Comment: ${esc(s.note)}</small>`:''}</div>${s?`<img class="sigimg" src="${esc(sigURL(s))}" alt="">`:''}</div>`}).join('')}</div>`;
 if(!done){
@@ -333,9 +333,17 @@ let JUST=false;
 const WORKMAIL='Mawaji@sraco.com.sa';
 const subj=()=>(S.form==='daily'?'HVAC Daily Checklist '+S.date:'HVAC Monthly Checklist '+S.month)+' - Approved';
 const mailto=()=>'mailto:'+WORKMAIL+'?subject='+encodeURIComponent(subj())+'&body='+encodeURIComponent('Final approved copy (open the link, then PDF): '+(LINK||'')+'\nTechnician: '+S.tech+'\nApproved by: '+['eng','sm','moh'].map(k=>S.sig[k]?S.sig[k].name+' ('+S.sig[k].at+')':'').join(', ')+'\nData ref: '+(S.fp||''));
+const BAR={'Shelter Center':'الإيواء','Court Building':'المحكمة','Shariyan':'الشريان','Hospitality Building':'الضيافة'};
+const TAR={'Split A/C':'سبليت','Concealed A/C':'كونسيلد','Inverter Package A/C':'باكج انفرتر'};
+function unitSum(){const L=S.form==='daily'?ASSETS:SPLIT,m=new Map();L.forEach(a=>{const k=a.b;if(!m.has(k))m.set(k,new Map());const t=m.get(k);t.set(a.t,(t.get(a.t)||0)+1)});return{m,n:L.length}}
+function sumCard(){const{m,n}=unitSum();return `<div class="card"><b style="color:var(--navy)">Units in this checklist · الوحدات المشمولة</b><table style="width:100%;border-collapse:collapse;margin-top:6px;font-size:14px">
+<tr style="background:var(--soft,#eef2f7)"><th style="text-align:left;padding:5px">Site · الموقع</th><th style="text-align:left;padding:5px">Type · النوع</th><th style="padding:5px">Units</th></tr>
+${[...m].map(([b,t])=>[...t].map(([ty,c],i)=>`<tr style="border-top:1px solid #dde3ea">${i?'':`<td rowspan="${t.size}" style="padding:5px;vertical-align:top"><b>${esc(b)}</b><br><small>${esc(BAR[b]||'')}</small></td>`}<td style="padding:5px">${esc(ty)} · ${esc(TAR[ty]||'')}</td><td style="text-align:center;padding:5px"><b>${c}</b></td></tr>`).join('')).join('')}
+<tr style="border-top:2px solid var(--navy)"><td colspan="2" style="padding:5px"><b>Total · المجموع</b></td><td style="text-align:center;padding:5px"><b>${n}</b></td></tr></table></div>`}
+function sumAr(){const{m}=unitSum();return [...m].map(([b,t])=>(BAR[b]||b)+': '+[...t].map(([ty,c])=>c+' '+(TAR[ty]||ty)).join(' + ')).join(' | ')}
 const PHONE={awaji:'966557645542',matrabi:'966531232393',daghriri:'966535652556'};
 function nextHop(){
-const what=S.form==='daily'?'تشيك HVAC اليومي بتاريخ '+S.date:'تشيك HVAC الشهري لشهر '+S.month;
+const what=(S.form==='daily'?'تشيك HVAC اليومي بتاريخ '+S.date:'تشيك HVAC الشهري لشهر '+S.month)+' ('+sumAr()+')';
 const whatEn=S.form==='daily'?'HVAC daily checklist '+S.date:'HVAC monthly checklist '+S.month;
 if(S.stage===0)return{to:'the technician',ph:'',msg:'Checklist returned for correction: '+S.returned+'. Link:'};
 if(S.stage===1)return{to:'Eng. Mohammed Awaji',ph:PHONE.awaji,msg:'Dear Eng. Mohammed, the '+whatEn+' is ready for your approval. Link:'};
