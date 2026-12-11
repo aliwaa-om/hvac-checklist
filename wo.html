@@ -140,13 +140,13 @@ const AR={
 'Overdue':'متأخر','Not started':'لم يبدأ','Not closed':'لم يُغلق','None':'لا يوجد','Created this month':'أُنشئت هذا الشهر','Average days to complete':'متوسط أيام الإنجاز','Still open':'ما زالت مفتوحة',
 'Quotations submitted':'عروض أسعار مقدّمة','Quotations approved':'عروض أسعار معتمدة','Visits that found issues':'زيارات فيها ملاحظات','Daily checklists':'التشيكات اليومية','Monthly Split A/C':'سبليت شهري',
 'Checklist':'التشيك','Qty used':'الكمية المصروفة','Not done within: Emergency 1 day · High 3 · Medium 7 · Low 14.':'لم يُنفّذ خلال: طارئ يوم · عالي 3 · متوسط 7 · منخفض 14.',
-'Prepared by':'إعداد','Monthly duty schedule':'جدول الدوام الشهري','Who works which day and shift, per department. Engineer → Site Manager → MOH.':'مين يداوم أي يوم وأي شفت، لكل قسم. المهندس ← مدير الموقع ← مدير الشؤون الهندسية.',
+'Prepared by':'إعداد','Mechanical Engineer':'مهندس ميكانيكي','Electrical Engineer':'مهندس كهربائي','Mechanical / Electrical Engineer':'مهندس ميكانيكي / كهربائي','Monthly duty schedule':'جدول الدوام الشهري','Who works which day and shift, per department. Engineer → Site Manager → MOH.':'مين يداوم أي يوم وأي شفت، لكل قسم. المهندس ← مدير الموقع ← مدير الشؤون الهندسية.',
 'New schedule':'جدول جديد','All schedules':'كل الجداول','No schedules yet.':'لا توجد جداول.','New duty schedule':'جدول دوام جديد','Department':'القسم','Month':'الشهر',
 'Tap a day to change it: A → C → Off. Grey = day off, yellow = shift C.':'اضغط على اليوم لتغييره: A ← C ← إجازة. الرمادي إجازة، والأصفر شفت C.','Details':'البيانات','Position':'الوظيفة','Mobile':'الجوال',
 'Support another project':'دعم مشروع آخر','Remove from this schedule':'إزالة من الجدول','Weekly days off':'أيام الإجازة الأسبوعية','All working days on shift':'كل أيام الدوام على شفت',
 'Add a person':'إضافة شخص','Choose…':'اختر…','Someone not in the system…':'شخص غير مسجّل في النظام…','Save draft':'حفظ كمسودة','Remove this draft':'حذف المسودة','Remove this draft?':'حذف هذه المسودة؟',
 'Draft':'مسودة','Returned to engineer':'مُعاد للمهندس','Removed':'محذوف','Return to engineer':'إعادة للمهندس','Your approval':'اعتمادك','Note (required to return)':'ملاحظة (إلزامية عند الإعادة)',
-'✓ Approve and sign':'✓ اعتماد وتوقيع','View schedule':'عرض الجدول','Mechanical / Electrical Engineer':'المهندس','Off':'إجازة','Mechanical':'ميكانيكا','Electrical':'كهرباء',
+'✓ Approve and sign':'✓ اعتماد وتوقيع','View schedule':'عرض الجدول','Department Engineer':'مهندس القسم','Off':'إجازة','Mechanical':'ميكانيكا','Electrical':'كهرباء',
 'Su':'أحد','Mo':'اثنين','Tu':'ثلاثاء','We':'أربعاء','Th':'خميس','Fr':'جمعة','Sa':'سبت','Choose the department':'اختر القسم','You do not cover this department':'أنت ما تغطي هذا القسم',
 'Every row needs a name':'كل صف يحتاج اسم','Add at least one person':'أضف شخص واحد على الأقل','This schedule is already with the approvers':'الجدول عند المعتمدين','Only a draft can be removed':'تقدر تحذف المسودة فقط','Elevators':'المصاعد','Fire Alarm':'إنذار الحريق','Fire Fighting':'مكافحة الحريق','Attach files (PDF or photos, up to 5, 8 MB each)':'إرفاق ملفات (PDF أو صور، حتى 5، كل ملف 8 ميجا)',
 'Building | unit / location':'المبنى | الوحدة / الموقع','Days open':'أيام مفتوح','No.':'الرقم','Weekly technician evaluation · AIW-OM-F03':'نموذج AIW-OM-F03',
@@ -181,7 +181,8 @@ function trText(t){const m=t.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];if(!core|
   if(x==null)for(const[r,f]of AR_RX){const g=core.match(r);if(g){x=f(g);break}}
   if(x==null){(window.__miss=window.__miss||new Set()).add(core);return t}
   return m[1]+x+m[3]}
-function trNode(n){if(n.nodeType===3){if(n.parentNode&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName))return;const v=trText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}
+const TR_DONE=new WeakMap(); /* text nodes already translated: never translate their result again */
+function trNode(n){if(n.nodeType===3){if(n.parentNode&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName))return;if(TR_DONE.get(n)===n.nodeValue)return;const v=trText(n.nodeValue);if(v!==n.nodeValue){n.nodeValue=v;TR_DONE.set(n,v)}return}
   if(n.nodeType!==1||n.id==='print'||n.closest&&n.closest('#print,[data-raw]'))return;
   for(const a of['placeholder','title','aria-label'])if(n.hasAttribute&&n.hasAttribute(a)){const v=trText(n.getAttribute(a));if(v!==n.getAttribute(a))n.setAttribute(a,v)}
   if(n.nodeName==='INPUT'&&/^(button|submit)$/.test(n.type)){const v=trText(n.value);if(v!==n.value)n.value=v}
@@ -189,12 +190,14 @@ function trNode(n){if(n.nodeType===3){if(n.parentNode&&/^(SCRIPT|STYLE|TEXTAREA)
 function setupLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';
   const b=$('#lang');if(b){b.textContent=LANG==='ar'?'EN':'عربي';b.onclick=()=>{store.set('om_lang',LANG==='ar'?'en':'ar');const u=new URL(location.href);u.searchParams.delete('lang');location.href=u.toString()}}
   const roots=[$('header.top'),$('#app'),$('#nav'),$('#load')];roots.forEach(r=>r&&trNode(r));
-  new MutationObserver(L=>{for(const m of L){if(m.type==='characterData'){const p=m.target.parentNode;if(!p||p.closest('#print,[data-raw]'))continue;const v=trText(m.target.nodeValue);if(v!==m.target.nodeValue)m.target.nodeValue=v}
+  new MutationObserver(L=>{for(const m of L){if(m.type==='characterData'){const p=m.target.parentNode;if(!p||p.closest('#print,[data-raw]'))continue;trNode(m.target)}
     else m.addedNodes.forEach(n=>{if(n.nodeType===3&&n.parentNode&&n.parentNode.closest&&n.parentNode.closest('#print,[data-raw]'))return;trNode(n)})}})
    .observe(document.body,{childList:true,subtree:true,characterData:true})}
 const ROLE={technician:'Technician',engineer:'Engineer',site_manager:'Site Manager',moh:'MOH Engineer'};
 const tradesOf=s=>String(s&&s.trade||'').split(/[|,]/).map(x=>x.trim()).filter(Boolean);
-const RN=s=>s&&s.role==='engineer'&&tradesOf(s).length?tradesOf(s).join(' / ')+' Engineer':ROLE[s&&s.role]||'';
+/* engineer title by department: HVAC/Mechanical/Plumbing/Civil/Carpentry = Mechanical, Electrical/Low Current = Electrical */
+const RN=s=>{if(!s)return'';if(s.role!=='engineer'||!tradesOf(s).length)return ROLE[s.role]||'';const t=tradesOf(s),d=[];
+  if(t.some(x=>!['Electrical','Low Current'].includes(x)))d.push('Mechanical');if(t.some(x=>['Electrical','Low Current'].includes(x)))d.push('Electrical');return d.join(' / ')+' Engineer'};
 const TAR={HVAC:'تكييف',Mechanical:'ميكانيكا',Plumbing:'سباكة',Electrical:'كهرباء','Low Current':'تيار خفيف / إلكترونيات',Civil:'مدني',Carpentry:'نجارة'};
 /* engineers who cover the order's trade (all engineers if nobody covers it) */
 const engsFor=w=>{const e=D.staff.filter(s=>s.role==='engineer'),m=e.filter(s=>tradesOf(s).includes(w.trade));return m.length?m:e};
@@ -266,7 +269,7 @@ function viewOrders(){
   const sets={mine:D.wos.filter(mineNeeds),open:W.filter(w=>w.status!=='closed'),closed:W.filter(w=>w.status==='closed'),all:D.wos};
   const cnt=k=>sets[k].length;const list=sets[FIL];
   const open=sets.open.length,rev=W.filter(w=>/review/.test(w.status)).length,low=D.items.filter(i=>+i.qty<=+i.min).length;
-  $('#app').innerHTML=`<h1>Work orders</h1><p class="sub">Signed in as <b>${esc(ME.name)}</b> · ${esc(RN(ME))}</p>${ME.has_sq?'':`<div class="card" id="sqb" style="border-color:#e0a800;background:#fff8e1;cursor:pointer;padding:10px 12px;font-size:14px">🔐 <b>Set your security question</b> so you can reset your PIN yourself if you forget it. · ضع سؤال الأمان عشان تقدر تغير رقمك بنفسك لو نسيته ←</div>`}
+  $('#app').innerHTML=`<h1>Work orders</h1><p class="sub">Signed in as <b>${esc(ME.name)}</b> · ${esc(RN(ME))}</p>${ME.has_sq?'':`<div class="card" id="sqb" style="border-color:#e0a800;background:#fff8e1;cursor:pointer;padding:10px 12px;font-size:14px">🔐 <b>Set your security question</b> <span>so you can reset your PIN yourself if you forget it.</span> ←</div>`}
   <div class="stat"><div><b>${open}</b><span>Open</span></div><div><b>${rev}</b><span>In approval</span></div><div><b>${cnt('closed')}</b><span>Closed</span></div><div><b style="color:${low?'var(--red)':''}">${low}</b><span>Low stock</span></div></div>
   <div class="chips" style="margin-top:8px">${[['mine','Needs my action'],['open','All open'],['closed','Closed'],['all','All']].map(c=>`<button class="chip ${FIL===c[0]?'on':''}" data-f="${c[0]}">${c[1]} (${cnt(c[0])})</button>`).join('')}</div>
   <button class="btn sec sm" id="rf" style="margin:4px 0">↻ Refresh</button>
@@ -724,7 +727,7 @@ function viewRoster(no){const v=(D.rosters||[]).find(x=>x.no===no);if(!v)return 
   <h1>${esc(v.dept)} · ${esc(roMonthName(v.month))}</h1><p class="sub">${esc(v.no)} · <span class="badge">${esc(RO_ST[v.status]||v.status)}</span></p>
   <div class="tbl" data-raw><table><tr><th>No</th><th>Name</th><th>ID #</th><th>Position</th>${Array.from({length:nd},(_,d)=>`<th>${WD[roDow(v.month,d+1)]}<br>${d+1}</th>`).join('')}<th>Work<br>Days</th><th>Mobile</th></tr>
   ${v.rows.map((r,i)=>`<tr class="${r.support?'sup':''}"><td>${i+1}</td><td class="n">${esc(r.name)}${r.support?'<br><small>SUPPORT ANOTHER PROJECT</small>':''}</td><td>${esc(r.emp_no)}</td><td>${esc(r.pos)}</td>${[...r.days].map(x=>x==='O'?'<td class="o"></td>':`<td><b>${x}</b></td>`).join('')}<td><b>${roWork(r.days)}</b></td><td>${esc(r.phone)}</td></tr>`).join('')}</table></div>
-  <div class="card"><b>Signatures</b>${[['eng','Mechanical / Electrical Engineer'],['sm','Site Manager'],['moh','MOH Engineer']].map(([k,t])=>`<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--soft);padding:7px 0"><span><b style="font-size:14px">${t}</b><br><small>${S[k]?esc(S[k].name)+' · '+esc(S[k].at||''):'Pending'}</small></span>${S[k]?`<img class="sigimg" src="${sigURL(S[k])}">`:''}</div>`).join('')}</div>
+  <div class="card"><b>Signatures</b>${[['eng','Department Engineer'],['sm','Site Manager'],['moh','MOH Engineer']].map(([k,t])=>`<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--soft);padding:7px 0"><span><b style="font-size:14px">${t}</b><br><small>${S[k]?esc(S[k].name)+' · '+esc(S[k].at||''):'Pending'}</small></span>${S[k]?`<img class="sigimg" src="${sigURL(S[k])}">`:''}</div>`).join('')}</div>
   ${v.pdf?`<div class="card"><b>🗄 Archive</b>${filesHTML([{id:v.pdf,name:v.no+'.pdf'}])}</div>`:v.status==='approved'&&['engineer','moh'].includes(ME.role)?`<button class="btn sec sm" id="arb">🗄 Make archive PDF</button>`:''}
   ${step?`<div class="card"><b>Your approval</b><label class="f">Note (required to return)</label><textarea id="qn"></textarea><div dir="ltr">${padHTML('rod')}</div><div id="msg"></div>
    <button class="btn grn" id="rap" style="margin-top:10px">✓ Approve and sign</button><button class="btn red" id="rrj" style="margin-top:8px">Return to engineer</button></div>`:''}
