@@ -1054,27 +1054,36 @@ const hcCSS=`<style>.hc{direction:rtl;text-align:right}.hc h1{font-size:21px}.hc
 .hc label.f{text-align:right}</style>`;
 
 /* list: Checklists > Mechanical, then the checklists waiting for me and the latest ones */
+/* one list per checklist form: the overview only links to each form's own page */
+function hcList(form){TAB=form==='daily'?'hcd':form==='monthly'?'hcm':'hc';nav();viewChecks(null,form)}
 function viewChecks(f,fm){const L=(D.checks||[]).filter(v=>!fm||v.form===fm),W=hcWaiting().filter(v=>!fm||v.form===fm);f=f||(W.length?'wait':'all');const show=f==='wait'?W:L;const can=hcCan(ME);
   const t=new Date(),ym=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0'),td=today();
   const cur=(form,per)=>(D.checks||[]).filter(v=>v.form===form&&String(v.period).startsWith(per));
-  $('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
+  const mine=form=>hcWaiting().filter(v=>v.form===form).length,all=form=>(D.checks||[]).filter(v=>v.form===form).length;
+  const card=(form,kind,units,per,perTxt)=>`<div class="fc" data-open="${form}" style="cursor:pointer"><div><b>${HC_F[form].ar} · ${kind}</b><small>${HC_F[form].no} · ${units} · ${perTxt} ${cur(form,per).length} · total ${all(form)}</small>${mine(form)?`<span class="badge b-sm_review" style="margin-top:4px;display:inline-block">بانتظارك ${mine(form)}</span>`:''}</div><div style="display:flex;gap:6px;align-items:center">${can?`<span class="btn sm" data-new="${form}">＋ جديد</span>`:''}<span style="color:var(--mut);font-size:20px">‹</span></div></div>`;
+  const old=ME.role!=='technician'&&ME.role!=='craftsman'?'<details style="margin-top:16px"><summary class="btn sec sm" style="display:inline-block">🗂 تشييكات الصفحة القديمة (روابط الواتساب)</summary><div id="hl"><p class="sub">جاري التحميل…</p></div></details>':'';
+  $('#app').innerHTML=hcCSS+(fm?`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ كل التشييكات</button></p>
+  <div class="hero"><b>${HC_F[fm].ar}</b><span dir="ltr">${HC_F[fm].no} · ${HC_F[fm].t}</span></div>
+  ${can?`<button class="btn" data-new="${fm}" style="margin-top:10px">＋ تشييك ${fm==='daily'?'يومي':'شهري'} جديد</button>`:'<p class="sub" style="font-size:12px">التعبئة لفنيي ومهندسي التكييف والميكانيكا فقط.</p>'}
+  <div class="chips" style="margin-top:12px"><button class="chip ${f==='wait'?'on':''}" data-f="wait">بانتظاري (${W.length})</button><button class="chip ${f==='all'?'on':''}" data-f="all">الكل (${L.length})</button></div>
+  ${show.map(hcCard).join('')||`<p class="sub" style="margin-top:14px">${f==='wait'?'ما فيه شي بانتظارك هنا.':'لا توجد تشييكات '+(fm==='daily'?'يومية':'شهرية')+' بعد.'}</p>`}
+  ${old}</div>`:`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
   <div class="hero"><b>التشييكات · Checklists</b><span>قسم الميكانيكا · Mechanical Department</span></div>
   <div class="sec">❄️ التكييف · HVAC</div>
-  <div class="fc" data-new="daily"><div><b>${HC_F.daily.ar} · يومي</b><small>${HC_F.daily.no} · ${HC_ASSETS.length} units · today ${cur('daily',td).length}</small></div>${can?'<span class="btn sm">＋ جديد</span>':''}</div>
-  <div class="fc" data-new="monthly"><div><b>${HC_F.monthly.ar} · شهري</b><small>${HC_F.monthly.no} · ${HC_SPLIT.length} split units · this month ${cur('monthly',ym).length}</small></div>${can?'<span class="btn sm">＋ جديد</span>':''}</div>
+  ${card('daily','يومي',HC_ASSETS.length+' units',td,'today')}
+  ${card('monthly','شهري',HC_SPLIT.length+' split units',ym,'this month')}
   <div class="fc soon"><div><b>التشييك الأسبوعي والسنوي</b><small>Weekly · Annual: يُضاف لما توصل نماذجها</small></div></div>
   ${can?'':'<p class="sub" style="font-size:12px">التعبئة لفنيي ومهندسي التكييف والميكانيكا فقط.</p>'}
-  <div class="chips" style="margin-top:12px"><button class="chip ${f==='wait'?'on':''}" data-f="wait">بانتظاري (${W.length})</button><button class="chip ${f==='all'?'on':''}" data-f="all">الكل (${L.length})</button></div>
-  ${show.map(hcCard).join('')||'<p class="sub" style="margin-top:14px">لا توجد تشييكات هنا.</p>'}
-  ${ME.role!=='technician'&&ME.role!=='craftsman'?'<details style="margin-top:16px"><summary class="btn sec sm" style="display:inline-block">🗂 تشييكات الصفحة القديمة (روابط الواتساب)</summary><div id="hl"><p class="sub">جاري التحميل…</p></div></details>':''}</div>`;
-  $('#app').onclick=null;$('#bk').onclick=openMenu;
+  ${old}</div>`);
+  $('#app').onclick=null;$('#bk').onclick=fm?()=>hcList(''):openMenu;
   document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>viewChecks(b.dataset.f,fm));
   document.querySelectorAll('[data-hc]').forEach(b=>b.onclick=()=>viewCheck(b.dataset.hc));
-  document.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>{if(can)hcForm(null,b.dataset.new)});
+  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>hcList(b.dataset.open));
+  document.querySelectorAll('[data-new]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(can)hcForm(null,b.dataset.new)});
   const dl=$('.hc details');if(dl)dl.addEventListener('toggle',async()=>{if(!dl.open||dl.dataset.ld)return;dl.dataset.ld=1;const r=await api({action:'hc_legacy'},true);
     if(!r.ok)return $('#hl').innerHTML=`<div class="err">${esc(r.error)}</div>`;
     /* the old page saved a row at every step: keep the furthest step of each checklist */
-    const m=new Map();(r.res.list||[]).forEach(x=>{const k=x.form+'|'+x.period;if(!m.has(k)||x.stage>m.get(k).stage)m.set(k,x)});
+    const m=new Map();(r.res.list||[]).filter(x=>!fm||x.form===fm).forEach(x=>{const k=x.form+'|'+x.period;if(!m.has(k)||x.stage>m.get(k).stage)m.set(k,x)});
     const CK=['عند الفني','بانتظار المهندس','بانتظار مدير الموقع','بانتظار الوزارة','معتمد نهائياً'];
     $('#hl').innerHTML=[...m.values()].map(x=>`<a class="it" style="text-decoration:none;color:inherit" href="./?c=${esc(x.key)}" target="_blank" rel="noopener"><div><b>${x.form==='daily'?'يومي':'شهري'} · <span dir="ltr">${esc(x.period)}</span></b><div class="sub" style="margin:0;font-size:12px">${esc(x.tech)} · ${esc(x.created)}</div></div><span class="badge ${x.stage>=4?'b-closed':'b-sm_review'}">${CK[x.stage]||x.stage}</span></a>`).join('')||'<p class="sub">ما فيه تشييكات قديمة.</p>'})}
 function hcCard(v){const fl=+v.issues;return `<div class="it" data-hc="${esc(v.no)}" style="${fl?'box-shadow:inset 0 0 0 1.5px #F2B8B5':''}"><div><b>${v.form==='daily'?'يومي':'شهري'} · <span dir="ltr">${esc(hcPeriod(v))}</span></b>
@@ -1120,7 +1129,7 @@ async function hcForm(old,form){if(old&&!old.data){old=await hcGet(old.no);if(!o
   const upd=()=>{const[d,n,fl]=prog();$('#pgi').style.width=(n?d/n*100:0)+'%';$('#pgt').innerHTML=`${d}/${n}${fl?` · <span class="bad">${fl} ⚠</span>`:''}`};
   const redraw=c=>{const a=HC_ASSETS.find(x=>x.c===c),el=$('#u_'+c);if(!a||!el)return;const tmp=document.createElement('div');S.open=form==='monthly'?c:'';tmp.innerHTML=form==='daily'?rowHTML(a):unitHTML(a,HC_SPLIT.indexOf(a));el.replaceWith(tmp.firstChild);upd()};
   upd();
-  $('#bk').onclick=()=>old?viewCheck(old.no):viewChecks();
+  $('#bk').onclick=()=>old?viewCheck(old.no):hcList(form);
   $('#hd').onchange=e=>{S.period=e.target.value;keep()};
   document.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{S.shift=b.dataset.sh;document.querySelectorAll('[data-sh]').forEach(x=>x.classList.toggle('on',x===b));keep()});
   const hb=$('#hb');
@@ -1172,7 +1181,7 @@ async function viewCheck(no){const s=(D.checks||[]).find(x=>x.no===no);if(!s)ret
   <button class="btn sec" id="hpr" style="margin-top:8px">🖨 طباعة / PDF</button>
   <p class="sub" style="font-size:12px;margin-top:10px">${(v.history||[]).map(h=>esc(h.at+' · '+h.by+': '+h.act)).join('<br>')}</p></div>`;
   $('#app').onclick=null;bindFiles();
-  $('#bk').onclick=()=>viewChecks();
+  $('#bk').onclick=()=>hcList(v.form);
   $('#hpr').onclick=()=>{$('#print').innerHTML=hcBody(v,data,'logos/sraco.jpg','logos/jazan-health-cluster.jpg');setTimeout(()=>window.print(),120)};
   if($('#hed'))$('#hed').onclick=()=>hcForm(v);
   if($('#arb'))$('#arb').onclick=async()=>{const r=await api({action:'hc_archive',no,html:await hcArchiveHTML(v,data)});if(!r.ok)return alertMsg(r.error);delete HCD[no];viewCheck(no)};
@@ -1201,7 +1210,7 @@ function afterCheck(no){nav();const v=D.checks.find(x=>x.no===no);if(!v)return v
   ${to&&to.phone&&to.id!==ME.id?`<div class="card"><b style="font-size:18px;color:var(--navy)">${esc(to.name)}</b>
   <a class="btn grn" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${esc(String(to.phone).replace(/\D/g,''))}?text=${encodeURIComponent(msg+link)}">إرسال واتساب</a></div>`:''}
   <button class="btn sec" id="vw">عرض التشييك</button><button class="btn sec" id="ls" style="margin-top:8px">كل التشييكات</button></div>`;
-  $('#app').onclick=null;$('#vw').onclick=()=>viewCheck(no);$('#ls').onclick=()=>viewChecks()}
+  $('#app').onclick=null;$('#vw').onclick=()=>viewCheck(no);$('#ls').onclick=()=>hcList(v.form)}
 
 /* print / archive: same layout as the paper forms, plain tables with bgcolor (Google's PDF converter ignores div backgrounds) */
 function hcBody(v,data,la,lb){const S=v.sigs||{},F=HC_F[v.form],N='#1b3a5c',bd='border:1px solid #8d99a6;padding:3px 4px;font-size:8pt;text-align:center',k=bd+';background:#e9eef3;font-weight:bold;color:'+N,L=bd+';text-align:left';
