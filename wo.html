@@ -97,7 +97,7 @@ const AR={
 'Needs my action':'تحتاج إجرائي','All open':'كل المفتوحة','All':'الكل','Refresh':'تحديث','Nothing here.':'لا يوجد شيء هنا.',
 'Set your security question':'ضع سؤال الأمان','so you can reset your PIN yourself if you forget it.':'عشان تقدر تغيّر رقمك بنفسك لو نسيته.',
 'New':'جديد','Assigned':'مُسند','In progress':'قيد التنفيذ','Engineer review':'مراجعة المهندس','Site Manager review':'مراجعة مدير الموقع','MOH review':'مراجعة مدير الشؤون الهندسية','Cancelled':'ملغي',
-'Technician':'فني','Engineer':'مهندس','Site Manager':'مدير الموقع','MOH Engineer':'مدير الشؤون الهندسية','Not assigned':'غير مُسند',
+'Technician':'فني','Craftsman':'حرفي','Engineer':'مهندس','Site Manager':'مدير الموقع','MOH Engineer':'مدير الشؤون الهندسية','Not assigned':'غير مُسند',
 'HVAC':'تكييف','Mechanical':'ميكانيكا','Plumbing':'سباكة','Electrical':'كهرباء','Low Current':'تيار خفيف','Civil':'مدني','Carpentry':'نجارة',
 'Shelter Center':'مركز الإيواء','Court Building':'مبنى المحكمة','Shariyan':'الشريان','Hospitality Building':'مبنى الضيافة',
 'Emergency':'طارئ','High':'عالي','Medium':'متوسط','Low':'منخفض','Corrective':'تصحيحي','Preventive':'وقائي','Inspection':'فحص','PPM':'صيانة وقائية PPM','Testing & Commissioning':'اختبار وتشغيل',
@@ -195,9 +195,11 @@ function setupLang(){document.documentElement.lang=LANG;document.documentElement
   new MutationObserver(L=>{for(const m of L){if(m.type==='characterData'){const p=m.target.parentNode;if(!p||p.closest('#print,[data-raw]'))continue;trNode(m.target)}
     else m.addedNodes.forEach(n=>{if(n.nodeType===3&&n.parentNode&&n.parentNode.closest&&n.parentNode.closest('#print,[data-raw]'))return;trNode(n)})}})
    .observe(document.body,{childList:true,subtree:true,characterData:true})}
-const ROLE={technician:'Technician',engineer:'Engineer',site_manager:'Site Manager',moh:'MOH Engineer'};
+const ROLE={technician:'Technician',craftsman:'Craftsman',engineer:'Engineer',site_manager:'Site Manager',moh:'MOH Engineer'};
 const tradesOf=s=>String(s&&s.trade||'').split(/[|,]/).map(x=>x.trim()).filter(Boolean);
 /* engineer title by department: HVAC/Mechanical/Plumbing/Civil/Carpentry = Mechanical, Electrical/Low Current = Electrical */
+/* technicians and craftsmen (حرفي) do the work orders and have the same rights */
+const WORKER=s=>!!s&&(s.role==='technician'||s.role==='craftsman');
 const RN=s=>{if(!s)return'';if(s.role!=='engineer'||!tradesOf(s).length)return ROLE[s.role]||'';const t=tradesOf(s),d=[];
   if(t.some(x=>!['Electrical','Low Current'].includes(x)))d.push('Mechanical');if(t.some(x=>['Electrical','Low Current'].includes(x)))d.push('Electrical');return d.join(' / ')+' Engineer'};
 const TAR={HVAC:'تكييف',Mechanical:'ميكانيكا',Plumbing:'سباكة',Electrical:'كهرباء','Low Current':'تيار خفيف / إلكترونيات',Civil:'مدني',Carpentry:'نجارة'};
@@ -218,10 +220,10 @@ async function api(q,quiet){
 function nav(){const n=$('#nav');n.style.display=ME?'flex':'none';if(!ME)return;
   const qn=qWaiting().length,en=evWaiting().length+roWaiting().length;const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const t=[['orders',I('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>'),'Orders',0],['vis',I('<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>'),'Visits',qn],
-   ['new',I('<path d="M12 5v14M5 12h14"/>'),'New order',0],['wh',I('<path d="M3 8l9-5 9 5v11l-9 5-9-5zM3 8l9 5 9-5M12 13v11"/>'),'Warehouse',0],['more',I('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'),'More',en]].filter(x=>!(x[0]==='vis'&&ME.role==='technician'));   /* technicians never see visits, quotations or evaluations */
+   ['new',I('<path d="M12 5v14M5 12h14"/>'),'New order',0],['wh',I('<path d="M3 8l9-5 9 5v11l-9 5-9-5zM3 8l9 5 9-5M12 13v11"/>'),'Warehouse',0],['more',I('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'),'More',en]].filter(x=>!(x[0]==='vis'&&WORKER(ME)));   /* technicians never see visits, quotations or evaluations */
   n.innerHTML=t.map(x=>`<button data-tab="${x[0]}" class="${TAB===x[0]?'on':''}${x[0]==='new'?' plus':''}">${x[1]}<span>${x[2]}</span>${x[3]?`<i class="cnt">${x[3]}</i>`:''}</button>`).join('');
   n.onclick=e=>{const b=e.target.closest('button');if(!b)return;TAB=b.dataset.tab;render()}}
-function render(){nav();window.scrollTo(0,0);if(!ME)return viewLogin();if(TAB==='vis'&&ME.role==='technician')TAB='orders';({orders:viewOrders,vis:viewVisits,wh:viewWH,new:viewNew,more:viewMore})[TAB]()}
+function render(){nav();window.scrollTo(0,0);if(!ME)return viewLogin();if(TAB==='vis'&&WORKER(ME))TAB='orders';({orders:viewOrders,vis:viewVisits,wh:viewWH,new:viewNew,more:viewMore})[TAB]()}
 
 /* ---------- login ---------- */
 async function viewLogin(){
@@ -261,7 +263,7 @@ async function viewLogin(){
 
 /* ---------- orders ---------- */
 const mineNeeds=w=>{if(!ME)return false;const r=ME.role;
-  if(r==='technician')return w.tech===ME.name&&['assigned','in_progress'].includes(w.status);
+  if(WORKER(ME))return w.tech===ME.name&&['assigned','in_progress'].includes(w.status);
   if(r==='engineer')return ((w.status==='new'||w.status==='eng_review')&&isMyTrade(w))||(w.tech===ME.name&&['assigned','in_progress'].includes(w.status));
   if(r==='site_manager')return w.status==='sm_review';if(r==='moh')return w.status==='moh_review';return false};
 function woCard(w){return `<div class="wo p-${esc(w.priority)}" data-no="${esc(w.no)}"><div class="h"><span>${esc(w.no)}</span><span class="badge b-${esc(w.status)}">${esc(ST[w.status]||w.status)}</span></div>
@@ -319,7 +321,7 @@ function viewWO(no){
   if($('#arb'))$('#arb').onclick=async()=>{const html=await archiveHTML(w);go({action:'wo_archive',html})};
   bindFiles();
 }
-function techOpts(cur){const t=D.staff.filter(s=>s.role==='technician'||s.role==='engineer');return t.map(s=>`<option ${s.name===cur?'selected':''}>${esc(s.name)}</option>`).join('')}
+function techOpts(cur){const t=D.staff.filter(s=>WORKER(s)||s.role==='engineer');return t.map(s=>`<option ${s.name===cur?'selected':''}>${esc(s.name)}</option>`).join('')}
 function sigsHTML(w){const S=w.sigs||{};const L=[['tech','Technician'],['eng','Engineer'],['sm','Site Manager'],['moh','MOH Engineer']];
   if(!Object.keys(S).length)return '';return `<div class="card"><b style="color:var(--navy)">Signatures</b>${L.map(([k,t])=>`<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--soft);padding:6px 0"><span><b style="font-size:14px">${t}</b><br><small>${S[k]?esc(S[k].name)+' · '+esc(S[k].at||''):'Pending'}</small></span>${S[k]?`<img class="sigimg" src="${sigURL(S[k])}">`:''}</div>`).join('')}</div>`}
 function completeForm(w){return `<div class="card"><b style="color:var(--navy)">Complete the work</b>
@@ -521,7 +523,7 @@ function viewMore(){const isEng=ME.role==='engineer';
   <div id="st_box" style="display:none"><label class="f">Trades · التخصص</label>${tradeChecks('st',[])}</div>
   <div class="row"><div><label class="f">WhatsApp (966…)</label><input id="sp" inputmode="tel"></div><div><label class="f">PIN</label><input id="spn" inputmode="numeric" maxlength="6"></div></div><div id="msg3"></div><button class="btn" id="sb" style="margin-top:10px">Add</button></div>`:''}
   <button class="btn" id="rob" style="margin-top:10px">📅 Monthly duty schedule · جدول الدوام الشهري${roWaiting().length?' ('+roWaiting().length+')':''}</button>
-  ${ME.role!=='technician'?`<button class="btn" id="evb" style="margin-top:10px">⭐ Weekly evaluation · التقييم الأسبوعي${evWaiting().length?' ('+evWaiting().length+')':''}</button>
+  ${!WORKER(ME)?`<button class="btn" id="evb" style="margin-top:10px">⭐ Weekly evaluation · التقييم الأسبوعي${evWaiting().length?' ('+evWaiting().length+')':''}</button>
   <button class="btn" id="rep" style="margin-top:10px">📊 Monthly report · التقرير الشهري</button>`:''}
   <a class="btn sec" href="./" style="margin-top:10px">📋 Checklists · التشيكات</a>
   <button class="btn sec" id="lo" style="margin-top:8px">Sign out</button>`;
@@ -533,8 +535,8 @@ function viewMore(){const isEng=ME.role==='engineer';
   document.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{const r=$('#rp_'+b.dataset.rp);r.style.display=r.style.display==='none'?'flex':'none'});
   document.querySelectorAll('[data-rps]').forEach(b=>b.onclick=async()=>{const id=b.dataset.rps,v=$('#rp_'+id+' input').value;const r=await api({action:'staff_save',id,newpin:v});
     $('#msg4').innerHTML=r.ok?`<div class="ok">PIN reset for ${esc((D.staff.find(s=>s.id===id)||{}).name||id)}. Send it to him privately.</div>`:`<div class="err">${esc(r.error)}</div>`;if(r.ok){$('#rp_'+id).style.display='none';$('#rp_'+id+' input').value=''}});
-  if($('#sr')){const sh=()=>$('#st_box').style.display=['engineer','technician'].includes($('#sr').value)?'block':'none';$('#sr').onchange=sh;sh()}
-  if($('#sb'))$('#sb').onclick=async()=>{const role=$('#sr').value;const r=await api({action:'staff_save',name:$('#sn').value.trim(),role,trade:['engineer','technician'].includes(role)?checked('st'):'',phone:$('#sp').value.replace(/\D/g,''),newpin:$('#spn').value});if(!r.ok)return $('#msg3').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewMore()};
+  if($('#sr')){const sh=()=>$('#st_box').style.display=['engineer','technician','craftsman'].includes($('#sr').value)?'block':'none';$('#sr').onchange=sh;sh()}
+  if($('#sb'))$('#sb').onclick=async()=>{const role=$('#sr').value;const r=await api({action:'staff_save',name:$('#sn').value.trim(),role,trade:['engineer','technician','craftsman'].includes(role)?checked('st'):'',phone:$('#sp').value.replace(/\D/g,''),newpin:$('#spn').value});if(!r.ok)return $('#msg3').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewMore()};
   if($('#qrb'))$('#qrb').onclick=viewQR;
   document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const id=b.dataset.ed,box=$('#ed_'+id);if(box.innerHTML)return box.innerHTML='';const m=D.staff.find(x=>x.id===id);
     box.innerHTML=`<div class="card" style="margin-top:-4px"><label class="f">Name</label><input id="en_${esc(id)}" value="${esc(m.name)}"><label class="f">Role</label><select id="er_${esc(id)}">${Object.keys(ROLE).map(r=>`<option value="${r}" ${m.role===r?'selected':''}>${ROLE[r]}</option>`).join('')}</select>
@@ -542,8 +544,8 @@ function viewMore(){const isEng=ME.role==='engineer';
     <div class="row"><div><label class="f">Employee no. · الرقم الوظيفي</label><input id="eno_${esc(id)}" inputmode="numeric" value="${esc(m.emp_no||'')}"></div><div><label class="f">Job title · المسمى</label><input id="etl_${esc(id)}" value="${esc(m.title||'')}"></div></div>
     ${id!==ME.id?`<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" id="ea_${esc(id)}" style="width:auto"> Remove from the team (can no longer sign in)</label>`:''}
     <div id="em_${esc(id)}"></div><button class="btn sm" id="es_${esc(id)}" style="margin-top:8px">Save changes</button></div>`;
-    const tb=()=>$('#et_box_'+id).style.display=['engineer','technician'].includes($('#er_'+id).value)?'block':'none';$('#er_'+id).onchange=tb;tb();
-    $('#es_'+id).onclick=async()=>{const role=$('#er_'+id).value,q={action:'staff_save',id,name:$('#en_'+id).value.trim(),role,trade:['engineer','technician'].includes(role)?checked('et_'+id):'',phone:$('#ep_'+id).value.replace(/\D/g,''),emp_no:$('#eno_'+id).value.trim(),title:$('#etl_'+id).value.trim()};if($('#ea_'+id)&&$('#ea_'+id).checked)q.active=false;
+    const tb=()=>$('#et_box_'+id).style.display=['engineer','technician','craftsman'].includes($('#er_'+id).value)?'block':'none';$('#er_'+id).onchange=tb;tb();
+    $('#es_'+id).onclick=async()=>{const role=$('#er_'+id).value,q={action:'staff_save',id,name:$('#en_'+id).value.trim(),role,trade:['engineer','technician','craftsman'].includes(role)?checked('et_'+id):'',phone:$('#ep_'+id).value.replace(/\D/g,''),emp_no:$('#eno_'+id).value.trim(),title:$('#etl_'+id).value.trim()};if($('#ea_'+id)&&$('#ea_'+id).checked)q.active=false;
       const r=await api(q);if(!r.ok)return $('#em_'+id).innerHTML=`<div class="err">${esc(r.error)}</div>`;viewMore()}})}
 const tradeChecks=(p,sel)=>`<div class="chips" style="flex-wrap:wrap">${(D.cfg.trades||[]).map((t,i)=>`<label class="chip" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" name="${p}" value="${esc(t)}" ${sel.includes(t)?'checked':''} style="width:auto">${esc(t)}</label>`).join('')}</div>`;
 const checked=p=>[...document.querySelectorAll(`input[name="${p}"]:checked`)].map(x=>x.value);
@@ -680,7 +682,7 @@ const roCard=v=>`<div class="it" data-ro="${esc(v.no)}"><div><b>${esc(v.dept)}</
 function roForm(old){const deps=roDepts(ME);const t=new Date(),nx=new Date(t.getFullYear(),t.getMonth()+1,1);
   const S={dept:old?old.dept:deps[0],month:old?old.month:nx.getFullYear()+'-'+String(nx.getMonth()+1).padStart(2,'0'),rows:old?JSON.parse(JSON.stringify(old.rows)):null};
   const prevOf=()=>{const[y,m]=S.month.split('-').map(Number),p=new Date(y,m-2,1),pm=p.getFullYear()+'-'+String(p.getMonth()+1).padStart(2,'0');return (D.rosters||[]).find(x=>x.dept===S.dept&&x.month===pm&&x.status!=='cancelled')};
-  const fresh=()=>{const prev=prevOf();const staff=D.staff.filter(s=>s.role==='technician'&&tradesOf(s).some(x=>RO_DEPTS[S.dept].includes(x)));
+  const fresh=()=>{const prev=prevOf();const staff=D.staff.filter(s=>WORKER(s)&&tradesOf(s).some(x=>RO_DEPTS[S.dept].includes(x)));
     const fromPrev=prev?prev.rows.filter(r=>!staff.some(s=>s.name===r.name)):[];
     S.rows=staff.map(s=>{const off=roOffFrom(prev,s.name)||[5,6];return{name:s.name,emp_no:s.emp_no||'',pos:s.title||tradesOf(s)[0]||'',phone:roLocal(s.phone),support:false,days:roPattern(S.month,off,'A'),off}})
      .concat(fromPrev.map(r=>{const off=roOffFrom(prev,r.name)||[5,6];return Object.assign({},r,{days:roPattern(S.month,off,'A'),off})}))};
@@ -700,7 +702,7 @@ function roForm(old){const deps=roDepts(ME);const t=new Date(),nx=new Date(t.get
      <label class="f">Weekly days off</label><div class="wd">${WD.map((w,j)=>`<button type="button" data-off="${i}" data-w="${j}" class="${r.off.includes(j)?'on':''}">${w}</button>`).join('')}</div>
      <div style="margin-top:8px;display:flex;gap:8px;align-items:center"><span style="font-size:13px;color:var(--ink2)">All working days on shift</span><span class="seg2"><button type="button" data-sh="${i}" data-v="A">A</button><button type="button" data-sh="${i}" data-v="C">C</button></span></div>
      <div class="cal">${WD.map(w=>`<i>${w}</i>`).join('')}${'<span></span>'.repeat(first)}${[...r.days].map((x,d)=>`<button type="button" class="${x}" data-d="${i}" data-n="${d}">${d+1}<small>${x==='O'?'Off':x}</small></button>`).join('')}</div></div>`).join('')}
-    <div class="card"><b>Add a person</b><select id="ra"><option value="">Choose…</option>${D.staff.filter(s=>s.role==='technician'&&!S.rows.some(r=>r.name===s.name)).map(s=>`<option>${esc(s.name)}</option>`).join('')}<option value="__other">Someone not in the system…</option></select>
+    <div class="card"><b>Add a person</b><select id="ra"><option value="">Choose…</option>${D.staff.filter(s=>WORKER(s)&&!S.rows.some(r=>r.name===s.name)).map(s=>`<option>${esc(s.name)}</option>`).join('')}<option value="__other">Someone not in the system…</option></select>
      <button class="btn sec sm" id="rab" style="margin-top:8px">＋ Add</button></div>
     <div class="card"><b>Engineer signature</b><div dir="ltr">${padHTML('ro')}</div></div><div id="msg"></div>
     <button class="btn" id="rsub">Submit for Site Manager approval</button><button class="btn sec" id="rdr" style="margin-top:8px">Save draft</button>
@@ -823,7 +825,7 @@ function viewEvals(f){f=f||(evWaiting().length?'wait':'all');const L=(D.evals||[
   $('#bk').onclick=()=>{TAB='more';render()};if($('#nw'))$('#nw').onclick=()=>evForm();
   document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>viewEvals(b.dataset.f));document.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>viewEval(b.dataset.ev))}
 
-function evForm(old){const techs=D.staff.filter(s=>s.role==='technician');const t=new Date();const mo=old?old.month:t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0');
+function evForm(old){const techs=D.staff.filter(WORKER);const t=new Date();const mo=old?old.month:t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0');
   const S={sc:old?old.scores.slice():EV_CRIT.map(()=>null),nt:old?(old.notes||[]).slice():EV_CRIT.map(()=>''),wk:old?+old.week:Math.min(5,Math.ceil(t.getDate()/7))};
   const bl=D.cfg.buildings||[];
   const tr=Array.from(new Set((D.cfg.trades||[]).concat(['HVAC','Mechanical','Plumbing','Electrical','Low Current','Civil','Carpentry'])));
