@@ -74,7 +74,9 @@ body{background:#fff}.psg{display:grid;grid-template-columns:repeat(4,1fr);gap:8
 <div id="print"></div>
 <script>
 {
-const API=(new URLSearchParams(location.search).get('api'))||'https://script.google.com/macros/s/AKfycbxji-qkm8OrsebwO_A-zgrhYgJfLMS7_PHA2GaMUIFiu6scgzgxXg1_1_aDooztDndU/exec';
+/* ?api= points the page at another backend, for local tests only. On the live site it is ignored:
+   otherwise a crafted link would send the saved name + PIN to someone else's server. */
+const API=(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).get('api'))||'https://script.google.com/macros/s/AKfycbxji-qkm8OrsebwO_A-zgrhYgJfLMS7_PHA2GaMUIFiu6scgzgxXg1_1_aDooztDndU/exec';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -216,10 +218,10 @@ async function api(q,quiet){
 function nav(){const n=$('#nav');n.style.display=ME?'flex':'none';if(!ME)return;
   const qn=qWaiting().length,en=evWaiting().length+roWaiting().length;const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const t=[['orders',I('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>'),'Orders',0],['vis',I('<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>'),'Visits',qn],
-   ['new',I('<path d="M12 5v14M5 12h14"/>'),'New order',0],['wh',I('<path d="M3 8l9-5 9 5v11l-9 5-9-5zM3 8l9 5 9-5M12 13v11"/>'),'Warehouse',0],['more',I('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'),'More',en]];
+   ['new',I('<path d="M12 5v14M5 12h14"/>'),'New order',0],['wh',I('<path d="M3 8l9-5 9 5v11l-9 5-9-5zM3 8l9 5 9-5M12 13v11"/>'),'Warehouse',0],['more',I('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'),'More',en]].filter(x=>!(x[0]==='vis'&&ME.role==='technician'));   /* technicians never see visits, quotations or evaluations */
   n.innerHTML=t.map(x=>`<button data-tab="${x[0]}" class="${TAB===x[0]?'on':''}${x[0]==='new'?' plus':''}">${x[1]}<span>${x[2]}</span>${x[3]?`<i class="cnt">${x[3]}</i>`:''}</button>`).join('');
   n.onclick=e=>{const b=e.target.closest('button');if(!b)return;TAB=b.dataset.tab;render()}}
-function render(){nav();window.scrollTo(0,0);if(!ME)return viewLogin();({orders:viewOrders,vis:viewVisits,wh:viewWH,new:viewNew,more:viewMore})[TAB]()}
+function render(){nav();window.scrollTo(0,0);if(!ME)return viewLogin();if(TAB==='vis'&&ME.role==='technician')TAB='orders';({orders:viewOrders,vis:viewVisits,wh:viewWH,new:viewNew,more:viewMore})[TAB]()}
 
 /* ---------- login ---------- */
 async function viewLogin(){
@@ -430,7 +432,8 @@ function shrink(f){return new Promise(ok=>{const im=new Image();im.onload=()=>{c
 function filesHTML(fs){return (fs||[]).length?`<div style="margin-top:8px">${fs.map(f=>`<span data-file="${esc(f.id)}"><button class="btn sec sm" data-fid="${esc(f.id)}" style="margin:3px 4px 3px 0">📎 ${esc(f.name)}</button></span>`).join('')}</div>`:''}
 let BF=0;function bindFiles(){if(BF)return;BF=1;document.addEventListener('click',async e=>{const b=e.target.closest('[data-fid]');if(!b)return;e.stopPropagation();const id=b.dataset.fid;
   const r=await api({action:'file_get',id});if(!r.ok)return alertMsg(r.error);const f=r.res;const bin=atob(f.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-  const url=URL.createObjectURL(new Blob([u],{type:f.mime}));const sp=b.parentNode;sp.innerHTML=`<a class="btn grn sm" href="${url}" target="_blank" rel="noopener" download="${esc(f.name)}" style="margin:3px 4px 3px 0">⬇ Open ${esc(f.name)}</a>`})}
+  const mt=/^(image\/(jpeg|png|gif|webp|heic|heif)|video\/[\w.+-]+|application\/pdf)$/i.test(f.mime||'')?f.mime:'application/octet-stream';
+  const url=URL.createObjectURL(new Blob([u],{type:mt}));const sp=b.parentNode;sp.innerHTML=`<a class="btn grn sm" href="${url}" target="_blank" rel="noopener" download="${esc(f.name)}" style="margin:3px 4px 3px 0">⬇ Open ${esc(f.name)}</a>`})}
 function alertMsg(t){const m=$('#msg')||$('#msg2');if(m)m.innerHTML=`<div class="err">${esc(t)}</div>`}
 function visitForm(v){const ms=mySys(),c=D.cfg;const opt=(a,cur)=>(a||[]).map(x=>`<option ${x===cur?'selected':''}>${esc(x)}</option>`).join('');v=v||{};
   const subs=[...new Set((D.visits||[]).map(x=>x.contractor).filter(Boolean))];
@@ -518,14 +521,14 @@ function viewMore(){const isEng=ME.role==='engineer';
   <div id="st_box" style="display:none"><label class="f">Trades · التخصص</label>${tradeChecks('st',[])}</div>
   <div class="row"><div><label class="f">WhatsApp (966…)</label><input id="sp" inputmode="tel"></div><div><label class="f">PIN</label><input id="spn" inputmode="numeric" maxlength="6"></div></div><div id="msg3"></div><button class="btn" id="sb" style="margin-top:10px">Add</button></div>`:''}
   <button class="btn" id="rob" style="margin-top:10px">📅 Monthly duty schedule · جدول الدوام الشهري${roWaiting().length?' ('+roWaiting().length+')':''}</button>
-  <button class="btn" id="evb" style="margin-top:10px">⭐ Weekly evaluation · التقييم الأسبوعي${evWaiting().length?' ('+evWaiting().length+')':''}</button>
-  <button class="btn" id="rep" style="margin-top:10px">📊 Monthly report · التقرير الشهري</button>
+  ${ME.role!=='technician'?`<button class="btn" id="evb" style="margin-top:10px">⭐ Weekly evaluation · التقييم الأسبوعي${evWaiting().length?' ('+evWaiting().length+')':''}</button>
+  <button class="btn" id="rep" style="margin-top:10px">📊 Monthly report · التقرير الشهري</button>`:''}
   <a class="btn sec" href="./" style="margin-top:10px">📋 Checklists · التشيكات</a>
   <button class="btn sec" id="lo" style="margin-top:8px">Sign out</button>`;
   $('#app').onclick=null;
   $('#npb').onclick=async()=>{const r=await api({action:'my_pin',newpin:$('#np').value});if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;AUTH.pin=$('#np').value;if(store.get('om_auth'))store.set('om_auth',JSON.stringify(AUTH));$('#msg').innerHTML='<div class="ok">PIN changed.</div>'};
   $('#lo').onclick=()=>{store.del('om_auth');AUTH=null;ME=null;render()};
-  $('#rep').onclick=viewReport;$('#evb').onclick=()=>viewEvals();$('#rob').onclick=()=>viewRosters();
+  $('#rob').onclick=()=>viewRosters();if($('#rep')){$('#rep').onclick=viewReport;$('#evb').onclick=()=>viewEvals()}
   $('#sqs').onclick=async()=>{const r=await api({action:'my_sq',sq:$('#sqq').value,sa:$('#sqa').value});if(!r.ok)return $('#msg5').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewMore();$('#app').insertAdjacentHTML('afterbegin','<div class="ok" style="margin-top:10px">Security question saved. · تم حفظ سؤال الأمان.</div>')};
   document.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{const r=$('#rp_'+b.dataset.rp);r.style.display=r.style.display==='none'?'flex':'none'});
   document.querySelectorAll('[data-rps]').forEach(b=>b.onclick=async()=>{const id=b.dataset.rps,v=$('#rp_'+id+' input').value;const r=await api({action:'staff_save',id,newpin:v});
@@ -860,7 +863,7 @@ function evForm(old){const techs=D.staff.filter(s=>s.role==='technician');const 
     if(!r.ok)return alertMsg(r.error);afterEval(r.res.no)}}
 
 function viewEval(no){const v=(D.evals||[]).find(x=>x.no===no);if(!v)return viewEvals();const g=evGrade(+v.total),S=v.sigs||{};
-  const step=EV_NEXT[v.status]===ME.role,ack=false,edit=v.status==='returned'&&ME.role==='engineer';
+  const step=EV_NEXT[v.status]===ME.role,edit=v.status==='returned'&&ME.role==='engineer';
   $('#app').innerHTML=evCSS+`<div class="ev"><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
   <div class="hero" style="display:flex;gap:14px;align-items:center"><div class="ring" style="background:#fff;color:${g[2]};width:72px;height:72px;font-size:24px">${esc(v.total)}</div>
    <div><b>${esc(v.tech)}</b><span>${esc(evPeriod(v))} · ${esc(v.from)} → ${esc(v.to)}</span><br><span class="pill" style="background:${g[2]};display:inline-block;margin-top:6px">${g[0]} · ${g[1]}</span></div></div>

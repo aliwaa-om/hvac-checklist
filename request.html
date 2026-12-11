@@ -74,7 +74,8 @@ label.f{font-weight:700;color:#3E4A48}
 <main class="wrap" id="app"><p class="sub" style="margin-top:20px">جاري التحميل…</p></main>
 <script>
 {
-const API=(new URLSearchParams(location.search).get('api'))||'https://script.google.com/macros/s/AKfycbxji-qkm8OrsebwO_A-zgrhYgJfLMS7_PHA2GaMUIFiu6scgzgxXg1_1_aDooztDndU/exec';
+/* ?api= is for local tests only; ignored on the live site */
+const API=(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).get('api'))||'https://script.google.com/macros/s/AKfycbxji-qkm8OrsebwO_A-zgrhYgJfLMS7_PHA2GaMUIFiu6scgzgxXg1_1_aDooztDndU/exec';
 const P=new URLSearchParams(location.search),$=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
