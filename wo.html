@@ -20,6 +20,9 @@ header.top{background:var(--navy);color:#fff;padding:10px 14px 34px}
 .bar .mid{flex:1;text-align:center;font-size:12px;color:#CFE6E2;line-height:1.4}.bar .mid b{display:block;color:#fff;font-size:16px;font-weight:800}.bar .sp{flex:0 0 42px}
 .hb{flex:0 0 42px;height:42px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;padding:0}
 .hb svg{width:24px;height:24px}.hb.off{visibility:hidden}
+.bp{display:none;position:absolute;top:58px;inset-inline-end:12px;z-index:60;width:min(340px,92vw);max-height:60vh;overflow:auto;background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:6px}.bp.open{display:block}
+.bp .bh{font-weight:800;color:var(--navy);padding:8px 10px 6px;font-size:14px}.bp .bi{display:block;width:100%;text-align:start;border:0;background:none;border-top:1px solid var(--soft);padding:9px 10px;cursor:pointer;font:inherit;color:inherit}.bp .bi b{font-size:13px;color:var(--navy)}.bp .bi small{display:block;color:var(--mut);font-size:12px;margin-top:2px}.bp .bi.nw{background:#FFF7E0}.bp .be{padding:12px 10px;color:var(--mut);font-size:13px}
+.tst{display:none;position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:70;width:min(420px,92vw);background:#fff;color:var(--ink);border-inline-start:5px solid #E0A800;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:12px 14px;cursor:pointer;font-size:14px}.tst.show{display:block}.tst b{color:var(--navy)}
 .hb .cnt{position:absolute;top:-5px;inset-inline-end:-5px;background:var(--red);color:#fff;font:700 10px Almarai,system-ui,sans-serif;border-radius:99px;padding:0 5px;min-width:18px;line-height:18px;font-style:normal}
 .lang{border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:99px;font:700 12px Almarai,system-ui,sans-serif;padding:4px 10px;cursor:pointer}
 .wrap{max-width:640px;margin:-22px auto 0;padding:0 14px 104px;position:relative}
@@ -84,7 +87,7 @@ body{background:#fff}.psg{display:grid;grid-template-columns:repeat(4,1fr);gap:8
 </style>
 </head>
 <body>
-<header class="top"><div class="bar"><button class="hb off" id="mb" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span class="mid"><b>Operation & Maintenance</b>AL-Iwaa Project & Annexes</span><span class="sp"></span></div></header>
+<header class="top"><div class="bar"><button class="hb off" id="mb" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span class="mid"><b>Operation & Maintenance</b>AL-Iwaa Project & Annexes</span><button class="hb off" id="bl" type="button" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button></div><div id="bp" class="bp"></div><div id="tst" class="tst"></div></header>
 <main class="wrap" id="app"><p class="sub" style="margin-top:20px">Loading…</p></main>
 <nav class="nav" id="nav" style="display:none"></nav>
 <div class="menu" id="menu"><div class="sh"></div><aside class="pn" id="mp"></aside></div>
@@ -104,7 +107,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
    #print (paper / archive) is never touched. */
 const LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ar'){store.set('om_lang',q);return q}return store.get('om_lang')||'ar'})();
 const AR={
-'Operation & Maintenance':'التشغيل والصيانة','AL-Iwaa Project & Annexes':'مشروع الإيواء وملحقاته','Menu':'القائمة','Close':'إغلاق','Waiting for your approval':'بانتظار اعتمادك','All quotations':'كل عروض الأسعار','Notifications are not set for you yet.':'التنبيهات غير مفعّلة لك حتى الآن.','Loading…':'جاري التحميل…','Please wait…':'لحظة…',
+'Operation & Maintenance':'التشغيل والصيانة','Notifications':'التنبيهات','Work orders for you':'أوامر العمل اللي تخصك','Nothing new for you.':'ما فيه شي جديد لك.','New work order for you':'أمر عمل جديد لك','new':'جديد','AL-Iwaa Project & Annexes':'مشروع الإيواء وملحقاته','Menu':'القائمة','Close':'إغلاق','Waiting for your approval':'بانتظار اعتمادك','All quotations':'كل عروض الأسعار','Notifications are not set for you yet.':'التنبيهات غير مفعّلة لك حتى الآن.','Loading…':'جاري التحميل…','Please wait…':'لحظة…',
 'Orders':'الأوامر','Visits':'الزيارات','Warehouse':'المستودع','New order':'أمر جديد','More':'المزيد',
 'Sign in':'تسجيل الدخول','Choose your name and enter your PIN.':'اختر اسمك واكتب رقمك السري.','Name':'الاسم','PIN':'الرقم السري','Keep me signed in on this phone':'خلّني مسجّل على هذا الجوال',
 'Forgot PIN?':'نسيت الرقم السري؟','Try again':'حاول مرة ثانية','The system is being set up. Try again later.':'النظام قيد التجهيز. حاول لاحقاً.',
@@ -273,20 +276,36 @@ function menuHTML(){const W=WORKER(ME),isEng=ME.role==='engineer',qn=W?0:qWaitin
   ${W?'':it('ev','ev','Technician evaluations · تقييمات الفنيين',ev)}
   ${it('wh','wh','Warehouse · المستودع')}
   ${W?'':it('rep','rep','Monthly report · التقرير الشهري')}
-  ${grp('set','Settings · الإعدادات',0,(ME.admin?it('team','','Team · الفريق'):'')+it('pin','','My PIN · رقمي السري')+it('sq','','Security question · سؤال الأمان')
-    +(ME.topic?it('notif','','My notifications · إشعاراتي'):'')+(isEng?it('qr','','Request link & QR · رابط البلاغات'):'')+it('lang','','Language · اللغة')
+  ${grp('set','Settings · الإعدادات',0,(ME.admin?it('team','','Team · الفريق'):'')+(ME.admin?it('pin','','My PIN · رقمي السري'):'')+it('sq','','Security question · سؤال الأمان')
+    +(ME.topic&&!W?it('notif','','My notifications · إشعاراتي'):'')+(isEng?it('qr','','Request link & QR · رابط البلاغات'):'')+it('lang','','Language · اللغة')
     +(isEng?'<a class="mi" href="import.html">Old checklists · إدخال التشيكات القديمة</a>':''))}
   <button class="mi lo" id="lo">${SVG(ICO.lo)}<span>Sign out · تسجيل الخروج</span></button>`}
-function nav(){const n=$('#nav'),mb=$('#mb');n.style.display=ME?'flex':'none';mb.classList.toggle('off',!ME);
+function nav(){const n=$('#nav'),mb=$('#mb');n.style.display=ME?'flex':'none';mb.classList.toggle('off',!ME);bell();
   if(!ME){closeMenu();n.innerHTML='';mb.innerHTML=mb.innerHTML.replace(/<i class="cnt">.*?<\/i>/,'');return}
   n.innerHTML=TAB==='new'?'':`<button class="fab" data-tab="new">${SVG(ICO.plus)}<span>New work order</span></button>`;
   const W=WORKER(ME),tot=(W?0:qWaiting().length+evWaiting().length)+roWaiting().length+hcWaiting().length;
   mb.innerHTML=mb.innerHTML.replace(/<i class="cnt">.*?<\/i>/,'')+(tot?`<i class="cnt">${tot}</i>`:'');
   $('#mp').innerHTML=menuHTML()}
+/* bell (left in Arabic): the work orders that need this person, with a one-time alert for new ones */
+const seenKey=()=>'om_seen_'+(ME&&ME.id);
+function seen(){try{return JSON.parse(store.get(seenKey())||'[]')}catch(e){return[]}}
+function markSeen(nos){const s=new Set(seen());nos.forEach(n=>s.add(n));store.set(seenKey(),JSON.stringify([...s].slice(-300)))}
+function bell(){const b=$('#bl');if(!b)return;b.classList.toggle('off',!ME);if(!ME){$('#bp').classList.remove('open');$('#tst').classList.remove('show');b.innerHTML=b.innerHTML.replace(/<i class="cnt">.*?<\/i>/,'');return}
+  const L=D.wos.filter(mineNeeds),S=new Set(seen()),nw=L.filter(w=>!S.has(w.no));
+  b.innerHTML=b.innerHTML.replace(/<i class="cnt">.*?<\/i>/,'')+(L.length?`<i class="cnt">${L.length}</i>`:'');
+  const t=$('#tst');if(nw.length&&!bell.shown.has(nw[0].no)){nw.forEach(w=>bell.shown.add(w.no));const w=nw[0];
+    t.innerHTML=`🔔 <b>New work order for you</b><br><span data-raw>${esc(w.no)} · ${esc(String(w.desc).slice(0,70))}</span>${nw.length>1?` <b>(+${nw.length-1})</b>`:''}`;
+    t.classList.add('show');clearTimeout(bell.t);bell.t=setTimeout(()=>t.classList.remove('show'),8000);
+    t.onclick=()=>{t.classList.remove('show');markSeen([w.no]);closeMenu();$('#bp').classList.remove('open');viewWO(w.no);bell()}}}
+bell.shown=new Set();
+function bellPanel(){const p=$('#bp');if(p.classList.contains('open'))return p.classList.remove('open');const L=D.wos.filter(mineNeeds),S=new Set(seen());
+  p.innerHTML=`<div class="bh">Work orders for you</div>`+(L.map(w=>`<button class="bi${S.has(w.no)?'':' nw'}" data-bn="${esc(w.no)}"><b data-raw>${esc(w.no)}</b> · <span class="badge b-${esc(w.status)}">${esc(ST[w.status]||w.status)}</span>${S.has(w.no)?'':' <b style="color:#B26A00">new</b>'}<small data-raw>${esc(String(w.desc).slice(0,80))} · ${esc(w.building)}</small></button>`).join('')||'<div class="be">Nothing new for you.</div>');
+  p.classList.add('open');$('#tst').classList.remove('show');markSeen(L.map(w=>w.no));
+  p.querySelectorAll('[data-bn]').forEach(x=>x.onclick=()=>{p.classList.remove('open');closeMenu();viewWO(x.dataset.bn);bell()})}
 function openMenu(){if(!ME)return;nav();$('#menu').classList.add('open')}
 function closeMenu(){$('#menu').classList.remove('open')}
 function signOut(){store.del('om_auth');store.del('om_cache');AUTH=null;ME=null;D.ts=null;TAB='orders';render()}
-function setupMenu(){$('#mb').onclick=openMenu;
+function setupMenu(){$('#mb').onclick=openMenu;$('#bl').onclick=e=>{e.stopPropagation();bellPanel()};document.addEventListener('click',e=>{const p=$('#bp');if(p&&p.classList.contains('open')&&!e.target.closest('#bp,#bl'))p.classList.remove('open')});
   $('#nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;TAB=b.dataset.tab;render()};
   $('#menu').onclick=e=>{if(e.target.classList.contains('sh')||e.target.closest('#mx'))return closeMenu();
     const g=e.target.closest('[data-g]');if(g){GRP[g.dataset.g]=!GRP[g.dataset.g];g.parentNode.classList.toggle('open',!!GRP[g.dataset.g]);return}
@@ -308,7 +327,7 @@ function viewLang(first){
     if(v===LANG){if(first)return render();TAB='orders';return render()}
     const u=new URL(location.href);u.searchParams.delete('lang');location.href=u.toString()})}
 function render(){nav();closeMenu();window.scrollTo(0,0);if(!ME)return needLang()?viewLang(true):viewLogin();
-  const W=WORKER(ME);if(W&&['vis','ev','qt','rep'].includes(TAB)||TAB==='team'&&!ME.admin||TAB==='qr'&&ME.role!=='engineer'||TAB==='more')TAB='orders';
+  const W=WORKER(ME);if(W&&['vis','ev','qt','rep'].includes(TAB)||TAB==='team'&&!ME.admin||TAB==='qr'&&ME.role!=='engineer'||TAB==='pin'&&!ME.admin||TAB==='notif'&&W||TAB==='more')TAB='orders';
   ({orders:viewOrders,vis:viewVisits,wh:viewWH,new:viewNew,ro:viewRosters,ev:()=>viewEvals(),hc:()=>viewChecks(),hcd:()=>viewChecks(null,'daily'),hcm:()=>viewChecks(null,'monthly'),
     qt:viewQuotes,rep:viewReport,team:viewTeam,pin:viewPin,sq:viewSQ,notif:viewNotif,qr:viewQR,lang:()=>viewLang(false)}[TAB]||viewOrders)()}
 
@@ -372,7 +391,7 @@ function viewOrders(){
 const person=role=>D.staff.find(s=>s.role===role);
 function sigBlock(k,t){return `<div class="card" id="signbox"><b style="color:var(--navy)">${t}</b>${padHTML(k)}</div>`}
 function viewWO(no){
-  const w=D.wos.find(x=>x.no===no);if(!w)return viewOrders();
+  const w=D.wos.find(x=>x.no===no);if(!w)return viewOrders();markSeen([no]);bell();
   const isTech=w.tech===ME.name,isEng=ME.role==='engineer';
   let act='';
   if(isEng&&['new','assigned','in_progress'].includes(w.status))act+=`<div class="card"><b>Assign technician</b><div class="row" style="margin-top:6px"><select id="as">${w.tech?'':'<option value="">— Choose technician —</option>'}${techOpts(w.tech)}</select><button class="btn sm" id="asb">Assign</button></div></div>`;
