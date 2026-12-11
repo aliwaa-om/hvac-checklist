@@ -1,46 +1,63 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Work Orders & Warehouse · AL-Iwaa</title>
 <style>
-:root{--navy:#1b3a5c;--ink:#111;--mut:#5b6672;--line:#c9d1da;--soft:#eef2f6;--red:#c62828;--green:#1e7d3a;--amber:#b26a00}
+@font-face{font-family:Almarai;font-weight:400;font-display:swap;src:url(fonts/almarai-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Almarai;font-weight:400;font-display:swap;src:url(fonts/almarai-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-21FF}
+@font-face{font-family:Almarai;font-weight:700;font-display:swap;src:url(fonts/almarai-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Almarai;font-weight:700;font-display:swap;src:url(fonts/almarai-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-21FF}
+@font-face{font-family:Almarai;font-weight:800;font-display:swap;src:url(fonts/almarai-arabic-800-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Almarai;font-weight:800;font-display:swap;src:url(fonts/almarai-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-21FF}
+:root{--navy:#0B5E5A;--navy-d:#084744;--acc-soft:#E8F2F0;--ink:#17211F;--ink2:#3E4A48;--mut:#5E6B69;--line:#E2E8E6;--field:#CBD5D3;--soft:#EEF3F2;--bg:#F4F6F5;--red:#B42318;--green:#1E7D3A;--amber:#B26A00}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:#f4f6f8;color:var(--ink);font:16px/1.45 -apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Almarai,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-header.top{background:#fff;border-bottom:3px solid var(--navy);padding:8px 12px}
-.logos{display:flex;justify-content:space-between;align-items:center;max-width:760px;margin:0 auto}
-.logos img{height:34px}.logos .mid{text-align:center;font-size:12px;color:var(--mut)}.logos .mid b{display:block;color:var(--navy);font-size:14px}
-.wrap{max-width:760px;margin:0 auto;padding:0 12px 96px}
-h1{font-size:20px;color:var(--navy);margin:16px 0 6px}h2{font-size:16px;color:var(--navy);margin:14px 0 6px}
+header.top{background:var(--navy);color:#fff;padding:10px 14px 34px}
+.logos{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:640px;margin:0 auto}
+.logos img{height:34px;background:#fff;border-radius:10px;padding:3px 6px}.logos .mid{flex:1;text-align:center;font-size:12px;color:#CFE6E2}.logos .mid b{display:block;color:#fff;font-size:15px;font-weight:700}
+.lang{border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:99px;font:700 12px Almarai,system-ui,sans-serif;padding:4px 10px;cursor:pointer}
+.wrap{max-width:640px;margin:-22px auto 0;padding:0 14px 104px;position:relative}
+h1{font-size:21px;font-weight:800;color:var(--ink);margin:14px 0 6px}h2{font-size:16px;font-weight:700;color:var(--ink);margin:16px 0 6px}
+.wrap>h1:first-child,.wrap>p:first-child+h1{margin-top:30px}
 .sub{color:var(--mut);font-size:14px;margin:0 0 10px}
-.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
-.btn{appearance:none;border:0;border-radius:8px;background:var(--navy);color:#fff;font:600 15px/1.1 inherit;padding:12px 14px;min-height:46px;cursor:pointer;width:100%;text-align:center;text-decoration:none;display:block}
-.btn.sec{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}.btn.red{background:var(--red)}.btn.grn{background:#1f8f4e}
-.btn.sm{min-height:36px;padding:8px 10px;font-size:14px;width:auto;display:inline-block}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
-label.f{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
-input,select,textarea{width:100%;font:16px inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
-textarea{min-height:70px}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0}.chip{flex:none;border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:20px;padding:7px 12px;font:600 13px inherit}.chip.on{background:var(--navy);color:#fff}
-.wo{background:#fff;border:1px solid var(--line);border-left:5px solid var(--navy);border-radius:8px;padding:10px;margin:8px 0;cursor:pointer}
-.wo .h{display:flex;justify-content:space-between;gap:8px;font-weight:700;color:var(--navy)}.wo .d{margin:4px 0;font-size:15px}.wo .m{font-size:13px;color:var(--mut)}
-.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:10px;background:var(--soft);color:var(--navy);white-space:nowrap}
-.b-new{background:#e3f0ff}.b-assigned,.b-in_progress{background:#fff2cc;color:#7a5200}.b-eng_review,.b-sm_review,.b-moh_review{background:#efe4ff;color:#4b2a85}.b-closed{background:#dcefe2;color:var(--green)}.b-cancelled{background:#eee;color:#666}
-.p-Emergency{border-left-color:var(--red)}.p-High{border-left-color:var(--amber)}
-.it{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px;margin:6px 0;cursor:pointer}
-.it .q{font-weight:800;font-size:18px;color:var(--navy);text-align:right;white-space:nowrap}.it.low{border-color:#e9a3a3;background:#fff7f7}.it.low .q{color:var(--red)}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}.kv b{color:var(--mut);font-weight:600}
-table.t{width:100%;border-collapse:collapse;font-size:13px;background:#fff}table.t th,table.t td{border:1px solid var(--line);padding:5px 6px;text-align:left}table.t th{background:var(--soft);color:var(--navy)}
-.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
-.nav button{flex:1;border:0;background:#fff;color:var(--mut);font:600 12px inherit;padding:10px 0 8px}.nav button b{display:block;font-size:20px;line-height:1}.nav button.on{color:var(--navy)}
-.err{background:#fdecec;border:1px solid #e9a3a3;color:#8a1f1f;border-radius:8px;padding:10px;font-size:14px;margin:8px 0}
-.ok{background:#e7f5ec;border:1px solid #9fd3b1;color:#1d5c33;border-radius:8px;padding:10px;font-size:14px;margin:8px 0}
-canvas.pad{width:100%;height:150px;border:1.5px dashed var(--navy);border-radius:8px;background:#fff;touch-action:none;display:block}
+.card{background:#fff;border:0;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 10px rgba(16,40,37,.05)}
+.card>b:first-child{font-size:15px}
+.btn{appearance:none;border:0;border-radius:12px;background:var(--navy);color:#fff;font:700 15px/1.2 Almarai,system-ui,sans-serif;padding:12px 16px;min-height:50px;cursor:pointer;width:100%;text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn:active{transform:translateY(1px)}
+.btn.sec{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}.btn.red{background:#fff;color:var(--red);border:1.5px solid var(--red)}.btn.grn{background:#1F8F4E}
+.btn.sm{min-height:40px;padding:8px 12px;font-size:14px;width:auto;display:inline-flex;border-radius:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
+label.f{display:block;font-size:14px;font-weight:700;color:var(--ink2);margin:12px 0 6px}
+input,select,textarea{width:100%;font:15px Almarai,system-ui,sans-serif;padding:12px;border:1.5px solid var(--field);border-radius:12px;background:#fff;color:var(--ink);min-height:50px}
+input[type=checkbox],input[type=radio]{min-height:0;width:auto;accent-color:var(--navy)}
+input[type=file]{padding:10px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--navy);outline-offset:1px;border-color:var(--navy)}
+textarea{min-height:84px;line-height:1.6}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--field);background:#fff;color:var(--ink2);border-radius:99px;padding:8px 14px;font:700 13px Almarai,system-ui,sans-serif;cursor:pointer}.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.wo{background:#fff;border:0;border-inline-start:6px solid var(--navy);border-radius:14px;padding:12px 14px;margin:8px 0;cursor:pointer;box-shadow:0 2px 10px rgba(16,40,37,.05)}
+.wo .h{display:flex;justify-content:space-between;gap:8px;font-weight:700;color:var(--ink);font-size:13px}.wo .d{margin:4px 0;font-size:15px;font-weight:700}.wo .m{font-size:12px;color:var(--mut)}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--navy);white-space:nowrap}
+.b-new{background:#E3F0FF;color:#1D4E89}.b-assigned,.b-in_progress{background:#FFF2CC;color:#6B4600}.b-eng_review,.b-sm_review,.b-moh_review{background:#EFE4FF;color:#4B2A85}.b-closed{background:#DCEFE2;color:var(--green)}.b-cancelled{background:#EEE;color:#666}
+.p-Emergency{border-inline-start-color:var(--red)}.p-High{border-inline-start-color:var(--amber)}
+.it{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#fff;border:0;border-radius:14px;padding:12px 14px;margin:8px 0;cursor:pointer;box-shadow:0 2px 10px rgba(16,40,37,.05)}
+.it .q{font-weight:800;font-size:19px;color:var(--navy);text-align:end;white-space:nowrap}.it.low{background:#FFF7F6;box-shadow:inset 0 0 0 1.5px #F2B8B5}.it.low .q{color:var(--red)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}.kv b{color:var(--mut);font-weight:400}
+table.t{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:12px;overflow:hidden}table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px;text-align:start}table.t th{background:var(--acc-soft);color:var(--navy-d)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 4px env(safe-area-inset-bottom);z-index:5;max-width:640px;margin:0 auto;align-items:center}
+.nav button{flex:1;border:0;background:none;color:var(--mut);font:700 11px Almarai,system-ui,sans-serif;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;position:relative}
+.nav button svg{width:24px;height:24px}.nav button.on{color:var(--navy)}
+.nav button.plus svg{width:50px;height:50px;padding:13px;border-radius:16px;background:var(--navy);color:#fff;margin-top:-18px;box-shadow:0 4px 12px rgba(11,94,90,.35)}
+.nav .cnt{position:absolute;top:0;inset-inline-start:calc(50% + 6px);background:var(--red);color:#fff;font-size:10px;border-radius:99px;padding:0 5px;min-width:17px;line-height:17px}
+.err{background:#FDE7E5;border:0;color:#8E1B12;border-radius:12px;padding:12px 14px;font-size:14px;margin:10px 0}
+.ok{background:var(--acc-soft);border:0;color:var(--navy-d);border-radius:12px;padding:12px 14px;font-size:14px;margin:10px 0}
+canvas.pad{width:100%;height:150px;border:1.5px dashed #9AA8A5;border-radius:12px;background:#fff;touch-action:none;display:block}
 .sigimg{max-height:56px;max-width:180px}
-.load{position:fixed;inset:0;background:rgba(255,255,255,.6);display:none;align-items:center;justify-content:center;z-index:9;font-weight:700;color:var(--navy)}
-.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.stat div{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}.stat b{display:block;font-size:20px;color:var(--navy)}.stat span{font-size:11px;color:var(--mut)}
+.load{position:fixed;inset:0;background:rgba(244,246,245,.6);display:none;align-items:center;justify-content:center;z-index:9;font-weight:700;color:var(--navy)}
+.stat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stat div{background:#fff;border:0;border-radius:14px;padding:10px 4px;text-align:center;box-shadow:0 4px 16px rgba(16,40,37,.06)}.stat b{display:block;font-size:24px;font-weight:800;color:var(--navy)}.stat span{font-size:11px;color:var(--ink2)}
 #print{display:none}
 @media print{body>*:not(#print){display:none!important}#print{display:block!important;font:10pt Arial,sans-serif}
 @page{size:A4;margin:10mm}.ph{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1b3a5c;padding-bottom:6px}.ph img{height:46px}
@@ -50,7 +67,7 @@ body{background:#fff}.psg{display:grid;grid-template-columns:repeat(4,1fr);gap:8
 </style>
 </head>
 <body>
-<header class="top"><div class="logos"><img src="logos/sraco.jpg" alt="SRACO" onerror="this.style.visibility='hidden'"><span class="mid"><b>Work Orders & Warehouse</b>AL-Iwaa Project · O&M</span><img src="logos/jazan-health-cluster.jpg" alt="Jazan Health Cluster" onerror="this.style.visibility='hidden'"></div></header>
+<header class="top"><div class="logos"><img src="logos/sraco.jpg" alt="SRACO" onerror="this.style.visibility='hidden'"><span class="mid"><b>Work Orders & Warehouse</b>AL-Iwaa Project · O&M</span><span style="display:flex;align-items:center;gap:8px"><button class="lang" id="lang" type="button" data-raw>EN</button><img src="logos/jazan-health-cluster.jpg" alt="Jazan Health Cluster" onerror="this.style.visibility='hidden'"></span></div></header>
 <main class="wrap" id="app"><p class="sub" style="margin-top:20px">Loading…</p></main>
 <nav class="nav" id="nav" style="display:none"></nav>
 <div class="load" id="load">Please wait…</div>
@@ -61,6 +78,120 @@ const API=(new URLSearchParams(location.search).get('api'))||'https://script.goo
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+/* ---------- language: Arabic (default, RTL) or English ----------
+   The page is written in English. In Arabic mode a MutationObserver translates text nodes,
+   placeholders and titles through AR below. "English · عربي" labels show only the side of the current language.
+   #print (paper / archive) is never touched. */
+const LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ar'){store.set('om_lang',q);return q}return store.get('om_lang')||'ar'})();
+const AR={
+'Work Orders & Warehouse':'أوامر العمل والمستودع','AL-Iwaa Project · O&M':'مشروع الإيواء · التشغيل والصيانة','Loading…':'جاري التحميل…','Please wait…':'لحظة…',
+'Orders':'الأوامر','Visits':'الزيارات','Warehouse':'المستودع','New order':'أمر جديد','More':'المزيد',
+'Sign in':'تسجيل الدخول','Choose your name and enter your PIN.':'اختر اسمك واكتب رقمك السري.','Name':'الاسم','PIN':'الرقم السري','Keep me signed in on this phone':'خلّني مسجّل على هذا الجوال',
+'Forgot PIN?':'نسيت الرقم السري؟','Try again':'حاول مرة ثانية','The system is being set up. Try again later.':'النظام قيد التجهيز. حاول لاحقاً.',
+'Connection problem. Check internet and try again.':'مشكلة اتصال. تأكد من الإنترنت وحاول مرة ثانية.','Choose your name first, then tap "Forgot PIN?".':'اختر اسمك أولاً، بعدين اضغط "نسيت الرقم السري؟".',
+'Reset your PIN':'غيّر رقمك','New PIN (4-6 digits)':'رقم سري جديد (4-6 أرقام)','Save new PIN':'حفظ الرقم الجديد','Your answer':'جوابك','Forgot the answer? Ask the engineer':'نسيت الجواب؟ اسأل المهندس',
+'has been notified. He will give you a new PIN.':'وصله تنبيه، وبيعطيك رقم جديد.','PIN changed.':'تم تغيير الرقم.','PIN changed. Tap Sign in.':'تم تغيير الرقم، اضغط تسجيل الدخول.',
+'Work orders':'أوامر العمل','Signed in as':'مسجّل باسم','Open':'مفتوحة','In approval':'في الاعتماد','Closed':'مغلقة','Low stock':'مخزون منخفض',
+'Needs my action':'تحتاج إجرائي','All open':'كل المفتوحة','All':'الكل','Refresh':'تحديث','Nothing here.':'لا يوجد شيء هنا.',
+'Set your security question':'ضع سؤال الأمان','so you can reset your PIN yourself if you forget it.':'عشان تقدر تغيّر رقمك بنفسك لو نسيته.',
+'New':'جديد','Assigned':'مُسند','In progress':'قيد التنفيذ','Engineer review':'مراجعة المهندس','Site Manager review':'مراجعة مدير الموقع','MOH review':'مراجعة مدير الشؤون الهندسية','Cancelled':'ملغي',
+'Technician':'فني','Engineer':'مهندس','Site Manager':'مدير الموقع','MOH Engineer':'مدير الشؤون الهندسية','Not assigned':'غير مُسند',
+'HVAC':'تكييف','Mechanical':'ميكانيكا','Plumbing':'سباكة','Electrical':'كهرباء','Low Current':'تيار خفيف','Civil':'مدني','Carpentry':'نجارة',
+'Shelter Center':'مركز الإيواء','Court Building':'مبنى المحكمة','Shariyan':'الشريان','Hospitality Building':'مبنى الضيافة',
+'Emergency':'طارئ','High':'عالي','Medium':'متوسط','Low':'منخفض','Corrective':'تصحيحي','Preventive':'وقائي','Inspection':'فحص','PPM':'صيانة وقائية PPM','Testing & Commissioning':'اختبار وتشغيل',
+'New work order':'أمر عمل جديد','Problem description *':'وصف المشكلة *','Building':'المبنى','Location / room':'الموقع / الغرفة','Trade':'التخصص','Asset code':'رمز المعدة','Type':'النوع','Priority':'الأولوية',
+'Photos or a short video (up to 3, video up to 25 MB)':'صور أو فيديو قصير (حتى 3، الفيديو حتى 25 ميجا)','Assign to':'إسناد إلى','Assign later':'أسند لاحقاً','Create work order':'إنشاء أمر العمل',
+'e.g. Split AC not cooling':'مثال: مكيف سبليت لا يبرد','optional':'اختياري','Write the problem description.':'اكتب وصف المشكلة.',
+'Location':'الموقع','Asset':'المعدة','Started':'بدأ','Completed':'اكتمل','Problem':'المشكلة','Work performed':'العمل المنفّذ','Root cause':'السبب الجذري',
+'Work performed *':'العمل المنفّذ *','Write the work performed.':'اكتب العمل المنفّذ.','Parts / materials used from warehouse':'القطع والمواد المصروفة من المستودع','Choose item…':'اختر صنف…','Qty':'الكمية',
+'No parts added.':'ما أضفت قطع.','No parts used':'بدون قطع','No parts used.':'بدون قطع.','Add':'إضافة','Add visit report':'إضافة تقرير زيارة','Add quotation from subcontractor':'إضافة عرض سعر من المقاول','Created':'الإنشاء','Assign':'إسناد','Assign technician':'إسناد فني','▶ Start work':'▶ بدء العمل',
+'✓ Complete & send to engineer':'✓ إنهاء وإرسال للمهندس','Complete the work':'إنهاء العمل','Technician signature':'توقيع الفني','Engineer signature':'توقيع المهندس',
+'Approve':'اعتماد','Reject':'رفض','Reason':'السبب','Write the reason for rejection.':'اكتب سبب الرفض.','Cancel order':'إلغاء الأمر','Cancel work order':'إلغاء أمر العمل',
+'Write the reason for cancelling.':'اكتب سبب الإلغاء.','Any parts used go back to the warehouse.':'أي قطع مصروفة ترجع للمستودع.','Keep it':'تراجع','e.g. created by mistake':'مثال: أُنشئ بالخطأ',
+'History':'السجل','Signatures':'التواقيع','Attachments':'المرفقات','Requested by':'مقدّم البلاغ','📞 Call':'📞 اتصال','Message him on WhatsApp':'راسله واتساب',
+'Let the next person know':'بلّغ الشخص التالي','Send on WhatsApp':'إرسال واتساب','View work order':'عرض أمر العمل','Back to list':'رجوع للقائمة','✓ Saved':'✓ تم الحفظ','← Back':'→ رجوع',
+'🖨 Print / PDF':'🖨 طباعة / PDF','🗄 Archive':'🗄 الأرشيف','🗄 Make archive PDF':'🗄 إنشاء PDF للأرشيف','⬇ Open':'⬇ فتح','Pending':'لم يوقّع بعد',
+'Please sign first.':'وقّع أولاً.','Clear':'مسح','Load image':'تحميل صورة','Use my saved':'استخدم توقيعي المحفوظ','Remember my signature on this phone':'احفظ توقيعي على هذا الجوال',
+'Sending…':'جاري الإرسال…','Done, waiting for approval':'انتهى، بانتظار الاعتماد','Waiting for approval':'بانتظار الاعتماد','Open (work not done yet)':'مفتوح (لم يُنفّذ بعد)',
+'Subcontractor visits':'زيارات مقاولي الباطن','Visit reports and quotations for systems maintained by subcontractors.':'تقارير الزيارات وعروض الأسعار للأنظمة اللي يصونها مقاولو الباطن.',
+'＋ Add visit report':'＋ إضافة تقرير زيارة','No visits yet.':'لا توجد زيارات.','New visit report':'تقرير زيارة جديد','System *':'النظام *','System':'النظام','Subcontractor *':'المقاول *','Subcontractor':'المقاول',
+'Company name':'اسم الشركة','Visit date *':'تاريخ الزيارة *','Visit type':'نوع الزيارة','Findings / work done by subcontractor':'الملاحظات / العمل المنفّذ من المقاول','Result':'النتيجة',
+'✓ No issues':'✓ لا توجد ملاحظات','⚠ Issues found':'⚠ توجد ملاحظات','Issues found':'توجد ملاحظات','Issues':'ملاحظات','Save visit':'حفظ الزيارة','Visit':'الزيارة','Visit no.':'رقم الزيارة',
+'Visit findings':'ملاحظات الزيارة','Findings':'الملاحظات','Recorded by':'سجّلها','Quotations':'عروض الأسعار','No quotations for this visit.':'لا توجد عروض أسعار لهذه الزيارة.',
+'＋ Add quotation from subcontractor':'＋ إضافة عرض سعر من المقاول','Add quotation':'إضافة عرض سعر','Quotation ref. no.':'رقم عرض السعر','Quotation ref.':'رقم العرض','Amount':'المبلغ',
+'Work / parts in the quotation *':'الأعمال / القطع في العرض *','Quoted work':'الأعمال المسعّرة','e.g. Q-2026-118':'مثال: Q-2026-118','e.g. Replace landing door sensor, lift no. 2':'مثال: تغيير حساس باب المصعد رقم 2',
+'Submit for Site Manager approval':'إرسال لاعتماد مدير الموقع','View quotation':'عرض عرض السعر','Back to visits':'رجوع للزيارات','Edit visit / add files':'تعديل الزيارة / إضافة ملفات','Submitted':'أُرسل',
+'Approved':'معتمد','Rejected':'مرفوض','Archived':'مؤرشف',
+'Consumable':'مستهلكات','Spare Part':'قطع غيار','Consumables':'مستهلكات','Spare parts':'قطع غيار','Search name or code':'ابحث بالاسم أو الرمز','No items yet.':'لا توجد أصناف.',
+'＋ Add item':'＋ إضافة صنف','Add item':'إضافة صنف','Edit item':'تعديل الصنف','Item name *':'اسم الصنف *','Item':'الصنف','Code':'الرمز','Category':'الفئة','Unit':'الوحدة','Min stock':'الحد الأدنى',
+'Store location':'مكان التخزين','Opening balance':'الرصيد الافتتاحي','Balance':'الرصيد','Bal.':'الرصيد','Receive stock':'استلام مخزون','Return':'إرجاع','Actual qty':'الكمية الفعلية',
+'Note (PO / supplier)':'ملاحظة (أمر شراء / مورد)','Movements':'الحركات','No movements yet.':'لا توجد حركات.','Date':'التاريخ','WO / note':'أمر العمل / ملاحظة','Item / material':'الصنف / المادة',
+'pcs, m, kg, L':'حبة، م، كجم، لتر','e.g. Shelf A3':'مثال: رف A3','Save':'حفظ','Save changes':'حفظ التعديلات','Edit':'تعديل','Change':'تغيير','Copied':'تم النسخ','Copy link':'نسخ الرابط',
+'Change my PIN (4-6 digits)':'تغيير رقمي السري (4-6 أرقام)','Security question':'سؤال الأمان','not set':'غير محدد','✓ set':'✓ محدد','Answer':'الجواب',
+'If you forget your PIN, answer this to set a new one yourself.':'لو نسيت رقمك تجاوب عليه وتغيّره بنفسك.','Security question saved.':'تم حفظ سؤال الأمان.',
+'My notifications':'إشعاراتي','Install the free':'نزّل تطبيق','app, tap':'المجاني، اضغط','and subscribe to this topic. You will get a phone alert for work that is yours.':'واشترك في هذا الموضوع عشان توصلك تنبيهات شغلك.',
+'My work':'شغلي','Everything in the system (optional)':'كل الحركة (اختياري)','Keep these names private: anyone who has them can read the alerts.':'لا تشارك هذي الأسماء.',
+'Team':'الفريق','Add team member':'إضافة عضو','Role':'الدور','Trades this engineer covers':'التخصصات اللي يغطيها المهندس','WhatsApp (966…)':'واتساب (966…)','Employee no.':'الرقم الوظيفي','Job title':'المسمى',
+'Remove from the team (can no longer sign in)':'إزالة من الفريق (ما يقدر يدخل)','Reset PIN':'إعادة تعيين الرقم','Request link & QR codes':'رابط البلاغات و QR','Monthly report':'التقرير الشهري',
+'Weekly evaluation':'التقييم الأسبوعي','Checklists':'التشيكات','Sign out':'تسجيل الخروج',
+'Report a maintenance problem':'بلّغ عن عطل','Scan with your phone camera, describe the problem and add a photo':'امسح بكاميرا جوالك، اكتب المشكلة وأضف صورة','Making QR codes…':'جاري إنشاء رموز QR…',
+'Anyone in the hospital can report a problem from this link without signing in. Print a QR poster for each building and put it where staff can see it. The building QR fills the building for them.':'أي أحد في المستشفى يقدر يبلّغ عن عطل من هذا الرابط بدون تسجيل دخول. اطبع ملصق QR لكل مبنى وعلّقه في مكان واضح، والـQR يعبّي اسم المبنى تلقائياً.',
+'All buildings':'كل المباني','All / not specific':'الكل / غير محدد','Press and hold the link to copy':'اضغط مطوّلاً على الرابط لنسخه',
+'Overdue':'متأخر','Not started':'لم يبدأ','Not closed':'لم يُغلق','None':'لا يوجد','Created this month':'أُنشئت هذا الشهر','Average days to complete':'متوسط أيام الإنجاز','Still open':'ما زالت مفتوحة',
+'Quotations submitted':'عروض أسعار مقدّمة','Quotations approved':'عروض أسعار معتمدة','Visits that found issues':'زيارات فيها ملاحظات','Daily checklists':'التشيكات اليومية','Monthly Split A/C':'سبليت شهري',
+'Checklist':'التشيك','Qty used':'الكمية المصروفة','Not done within: Emergency 1 day · High 3 · Medium 7 · Low 14.':'لم يُنفّذ خلال: طارئ يوم · عالي 3 · متوسط 7 · منخفض 14.',
+'Prepared by':'إعداد','Monthly duty schedule':'جدول الدوام الشهري','Who works which day and shift, per department. Engineer → Site Manager → MOH.':'مين يداوم أي يوم وأي شفت، لكل قسم. المهندس ← مدير الموقع ← مدير الشؤون الهندسية.',
+'New schedule':'جدول جديد','All schedules':'كل الجداول','No schedules yet.':'لا توجد جداول.','New duty schedule':'جدول دوام جديد','Department':'القسم','Month':'الشهر',
+'Tap a day to change it: A → C → Off. Grey = day off, yellow = shift C.':'اضغط على اليوم لتغييره: A ← C ← إجازة. الرمادي إجازة، والأصفر شفت C.','Details':'البيانات','Position':'الوظيفة','Mobile':'الجوال',
+'Support another project':'دعم مشروع آخر','Remove from this schedule':'إزالة من الجدول','Weekly days off':'أيام الإجازة الأسبوعية','All working days on shift':'كل أيام الدوام على شفت',
+'Add a person':'إضافة شخص','Choose…':'اختر…','Someone not in the system…':'شخص غير مسجّل في النظام…','Save draft':'حفظ كمسودة','Remove this draft':'حذف المسودة','Remove this draft?':'حذف هذه المسودة؟',
+'Draft':'مسودة','Returned to engineer':'مُعاد للمهندس','Removed':'محذوف','Return to engineer':'إعادة للمهندس','Your approval':'اعتمادك','Note (required to return)':'ملاحظة (إلزامية عند الإعادة)',
+'✓ Approve and sign':'✓ اعتماد وتوقيع','View schedule':'عرض الجدول','Mechanical / Electrical Engineer':'المهندس','Off':'إجازة','Mechanical':'ميكانيكا','Electrical':'كهرباء',
+'Su':'أحد','Mo':'اثنين','Tu':'ثلاثاء','We':'أربعاء','Th':'خميس','Fr':'جمعة','Sa':'سبت','Choose the department':'اختر القسم','You do not cover this department':'أنت ما تغطي هذا القسم',
+'Every row needs a name':'كل صف يحتاج اسم','Add at least one person':'أضف شخص واحد على الأقل','This schedule is already with the approvers':'الجدول عند المعتمدين','Only a draft can be removed':'تقدر تحذف المسودة فقط','Elevators':'المصاعد','Fire Alarm':'إنذار الحريق','Fire Fighting':'مكافحة الحريق','Attach files (PDF or photos, up to 5, 8 MB each)':'إرفاق ملفات (PDF أو صور، حتى 5، كل ملف 8 ميجا)',
+'Building | unit / location':'المبنى | الوحدة / الموقع','Days open':'أيام مفتوح','No.':'الرقم','Weekly technician evaluation · AIW-OM-F03':'نموذج AIW-OM-F03',
+'Work orders':'أوامر العمل','By building':'حسب المبنى','By type, priority and trade':'حسب النوع والأولوية والتخصص','Overdue work orders (all months)':'أوامر العمل المتأخرة (كل الأشهر)',
+'Repeated faults (same unit or location, 2+ orders this month)':'أعطال متكررة (نفس الوحدة أو الموقع، أمرين أو أكثر هذا الشهر)','HVAC checklists':'تشيكات التكييف',
+'Subcontractor visits and quotations':'زيارات المقاولين وعروض الأسعار','Spare parts used (top 10)':'قطع الغيار المصروفة (أعلى 10)','PDF':'PDF','Fully approved':'معتمد نهائياً','Source':'المصدر','Maintenance request link':'رابط البلاغات','WhatsApp':'واتساب','OUT':'صرف','RETURN':'إرجاع','IN':'استلام','COUNT':'جرد',
+/* server errors */
+'Wrong name or PIN':'الاسم أو الرقم السري غلط','Too many wrong PINs. Try again in 15 minutes.':'محاولات خاطئة كثيرة. حاول بعد 15 دقيقة.','Only engineers can do this':'هذا للمهندسين فقط',
+'PIN must be 4-6 digits':'الرقم السري لازم 4-6 أرقام','Signature is required':'التوقيع مطلوب','Description is required':'الوصف مطلوب','Quantity must be more than 0':'الكمية لازم أكثر من صفر',
+'Item name is required':'اسم الصنف مطلوب','Name and role are required':'الاسم والدور مطلوبين','Work order not found':'أمر العمل غير موجود','Not your work order':'هذا مو أمر عملك',
+'Write the reason':'اكتب السبب','Write the reason for rejection':'اكتب سبب الرفض','Write the work performed':'اكتب العمل المنفّذ','Write the subcontractor name':'اكتب اسم المقاول',
+'Write the quotation amount':'اكتب مبلغ العرض','Describe the work in the quotation':'اكتب الأعمال في العرض','Choose the visit date':'اختر تاريخ الزيارة','Nothing to approve':'لا يوجد شيء للاعتماد',
+'Write the answer':'اكتب الجواب','Choose a question':'اختر سؤال','You cannot deactivate yourself':'ما تقدر تحذف نفسك','No security question set. Ask the engineer to reset your PIN.':'ما فيه سؤال أمان. اطلب من المهندس يغيّر رقمك.',
+'Too many wrong answers. Try again in 30 minutes or ask the engineer.':'إجابات خاطئة كثيرة. حاول بعد 30 دقيقة أو اسأل المهندس.','Choose your name first':'اختر اسمك أولاً',
+'Choose the technician':'اختر الفني','Choose the month':'اختر الشهر','Choose the week':'اختر الأسبوع','Give every criterion a score within its maximum':'أعط كل بند درجة ضمن حدّه الأعلى'
+};
+const MON_EN=['January','February','March','April','May','June','July','August','September','October','November','December'],MON_AR2=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const AR_RX=[[/^(\d+) days$/,m=>m[1]+' يوم'],[/^(\d+) people$/,m=>m[1]+' أشخاص'],[/^Edit schedule (.+)$/,m=>'تعديل الجدول '+m[1]],[/^✎ Edit( \/ submit| and resubmit)?$/,m=>'✎ تعديل'+(m[1]?' وإرسال':'')],[/^There is already a (.+) schedule for (.+) \((.+)\)$/,m=>'فيه جدول '+(AR[m[1]]||m[1])+' لشهر '+m[2]+' ('+m[3]+')'],[/^Days of (.+) are not complete$/,m=>'أيام '+m[1]+' غير مكتملة'],[/^(\d+) of (\d+) days so far$/,m=>m[1]+' من '+m[2]+' يوم حتى الآن'],[/^(\d+) fully approved( ·)?$/,m=>m[1]+' معتمد نهائياً'+(m[2]||'')],[/^(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})$/,m=>MON_AR2[MON_EN.indexOf(m[1])]+' '+m[2]],
+ [/^(.+) \((\d+)\)$/,m=>(AR[m[1]]||m[1])+' ('+m[2]+')'],[/^(\d+)\. (.+)$/,m=>m[1]+'. '+(AR[m[2]]||m[2])],[/^(.+) Engineer$/,m=>'مهندس '+m[1].split(' / ').map(x=>AR[x]||x).join(' / ')],
+ [/^Cancel (.+)\?$/,m=>'إلغاء '+m[1]+'؟'],[/^(\d+) day\(s\) missing$/,m=>'ناقص '+m[1]+' يوم'],[/^(\d+) of (\d+) days so far · (\d+) fully approved ·$/,m=>m[1]+' من '+m[2]+' يوم حتى الآن · '+m[3]+' معتمد نهائياً ·'],[/^Waiting for (.+)$/,m=>'بانتظار '+(AR[m[1]]||m[1])],[/^Not enough stock for (.+)$/,m=>'المخزون ما يكفي: '+m[1]],[/^(.+) already has an evaluation for this week \((.+)\)$/,m=>m[1]+' عنده تقييم لهذا الأسبوع ('+m[2]+')'],
+ [/^Approve as (.+)$/,m=>'اعتماد بصفة '+(AR[m[1]]||m[1])],[/^(\d+) days? so far ·?$/,m=>m[1]+' يوم حتى الآن ·'],[/^Wrong answer \((.+)\)$/,m=>'جواب غلط ('+m[1]+')']];
+const hasAr=t=>/[؀-ۿ]/.test(t),hasEn=t=>/[A-Za-z]/.test(t);
+function trText(t){const m=t.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];if(!core||!hasEn(core))return t;
+  /* "English · عربي" → one side */
+  const bi=core.split(' · ');if(bi.length===2&&hasEn(bi[0])&&!hasAr(bi[0])&&!/\d/.test(bi[0])&&hasAr(bi[1]))return m[1]+(LANG==='ar'?bi[1]:bi[0])+m[3];
+  if(bi.length===2&&hasAr(bi[0])&&!hasEn(bi[0])&&hasEn(bi[1])&&!hasAr(bi[1]))return m[1]+(LANG==='ar'?bi[0]:bi[1])+m[3];
+  if(LANG!=='ar'||hasAr(core)&&AR[core]==null)return t;
+  if(bi.length>1&&AR[core]==null){const parts=bi.map(x=>trText(x));return m[1]+parts.join(' · ')+m[3]}
+  const lead=core.match(/^([·\-–—:]\s+)(.+)$/);if(lead&&AR[core]==null)return m[1]+lead[1]+trText(lead[2])+m[3];
+  let x=AR[core];if(x==null){const pre=core.match(/^([^\sA-Za-z0-9]{1,3}\s)(.+)$/);if(pre&&AR[pre[2]]!=null)x=pre[1]+AR[pre[2]]}
+  if(x==null){const st=core.match(/^(.+?)([:.*]?)$/);if(st[2]&&AR[st[1]]!=null)x=AR[st[1]]+st[2]}
+  if(x==null)for(const[r,f]of AR_RX){const g=core.match(r);if(g){x=f(g);break}}
+  if(x==null){(window.__miss=window.__miss||new Set()).add(core);return t}
+  return m[1]+x+m[3]}
+function trNode(n){if(n.nodeType===3){if(n.parentNode&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName))return;const v=trText(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}
+  if(n.nodeType!==1||n.id==='print'||n.closest&&n.closest('#print,[data-raw]'))return;
+  for(const a of['placeholder','title','aria-label'])if(n.hasAttribute&&n.hasAttribute(a)){const v=trText(n.getAttribute(a));if(v!==n.getAttribute(a))n.setAttribute(a,v)}
+  if(n.nodeName==='INPUT'&&/^(button|submit)$/.test(n.type)){const v=trText(n.value);if(v!==n.value)n.value=v}
+  for(let c=n.firstChild;c;c=c.nextSibling)trNode(c)}
+function setupLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';
+  const b=$('#lang');if(b){b.textContent=LANG==='ar'?'EN':'عربي';b.onclick=()=>{store.set('om_lang',LANG==='ar'?'en':'ar');const u=new URL(location.href);u.searchParams.delete('lang');location.href=u.toString()}}
+  const roots=[$('header.top'),$('#app'),$('#nav'),$('#load')];roots.forEach(r=>r&&trNode(r));
+  new MutationObserver(L=>{for(const m of L){if(m.type==='characterData'){const p=m.target.parentNode;if(!p||p.closest('#print,[data-raw]'))continue;const v=trText(m.target.nodeValue);if(v!==m.target.nodeValue)m.target.nodeValue=v}
+    else m.addedNodes.forEach(n=>{if(n.nodeType===3&&n.parentNode&&n.parentNode.closest&&n.parentNode.closest('#print,[data-raw]'))return;trNode(n)})}})
+   .observe(document.body,{childList:true,subtree:true,characterData:true})}
 const ROLE={technician:'Technician',engineer:'Engineer',site_manager:'Site Manager',moh:'MOH Engineer'};
 const tradesOf=s=>String(s&&s.trade||'').split(/[|,]/).map(x=>x.trim()).filter(Boolean);
 const RN=s=>s&&s.role==='engineer'&&tradesOf(s).length?tradesOf(s).join(' / ')+' Engineer':ROLE[s&&s.role]||'';
@@ -70,18 +201,20 @@ const engsFor=w=>{const e=D.staff.filter(s=>s.role==='engineer'),m=e.filter(s=>t
 const isMyTrade=w=>engsFor(w).some(s=>s.id===ME.id);
 const ST={new:'New',assigned:'Assigned',in_progress:'In progress',eng_review:'Engineer review',sm_review:'Site Manager review',moh_review:'MOH review',closed:'Closed',cancelled:'Cancelled'};
 const NEXT={eng_review:'engineer',sm_review:'site_manager',moh_review:'moh'};
-let D={staff:[],cfg:{},items:[],wos:[],visits:[],quotes:[]},ME=null,AUTH=null,TAB='orders',FIL='mine',WTAB={cat:'Consumable',trade:'All',q:''};
+let D={staff:[],cfg:{},items:[],wos:[],visits:[],quotes:[],evals:[],rosters:[]},ME=null,AUTH=null,TAB='orders',FIL='mine',WTAB={cat:'Consumable',trade:'All',q:''};
 
 async function api(q,quiet){
   if(!quiet)$('#load').style.display='flex';
   try{const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({},AUTH||{},q))});const j=await r.json();
-    if(j.ok&&j.items){D.items=j.items;D.wos=j.wos;D.visits=j.visits||[];D.quotes=j.quotes||[];D.staff=j.staff;D.cfg=j.cfg;ME=j.me}
+    if(j.ok&&j.items){D.items=j.items;D.wos=j.wos;D.visits=j.visits||[];D.quotes=j.quotes||[];D.evals=j.evals||[];D.rosters=j.rosters||[];D.staff=j.staff;D.cfg=j.cfg;ME=j.me}
     return j}catch(e){return{ok:false,error:'Connection problem. Check internet and try again.'}}
   finally{$('#load').style.display='none'}
 }
 function nav(){const n=$('#nav');n.style.display=ME?'flex':'none';if(!ME)return;
-  const qn=qWaiting().length;const t=[['orders','📋','Orders'],['vis','🏗️','Visits'+(qn?' ('+qn+')':'')],['wh','📦','Warehouse'],['new','➕','New order'],['more','⚙️','More']];
-  n.innerHTML=t.map(x=>`<button data-tab="${x[0]}" class="${TAB===x[0]?'on':''}"><b>${x[1]}</b>${x[2]}</button>`).join('');
+  const qn=qWaiting().length,en=evWaiting().length+roWaiting().length;const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const t=[['orders',I('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>'),'Orders',0],['vis',I('<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>'),'Visits',qn],
+   ['new',I('<path d="M12 5v14M5 12h14"/>'),'New order',0],['wh',I('<path d="M3 8l9-5 9 5v11l-9 5-9-5zM3 8l9 5 9-5M12 13v11"/>'),'Warehouse',0],['more',I('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'),'More',en]];
+  n.innerHTML=t.map(x=>`<button data-tab="${x[0]}" class="${TAB===x[0]?'on':''}${x[0]==='new'?' plus':''}">${x[1]}<span>${x[2]}</span>${x[3]?`<i class="cnt">${x[3]}</i>`:''}</button>`).join('');
   n.onclick=e=>{const b=e.target.closest('button');if(!b)return;TAB=b.dataset.tab;render()}}
 function render(){nav();window.scrollTo(0,0);if(!ME)return viewLogin();({orders:viewOrders,vis:viewVisits,wh:viewWH,new:viewNew,more:viewMore})[TAB]()}
 
@@ -233,7 +366,7 @@ function viewWH(){const isEng=ME.role==='engineer',c=D.cfg;
   <div class="chips">${(c.categories||['Consumable','Spare Part']).map(x=>`<button class="chip ${WTAB.cat===x?'on':''}" data-cat="${esc(x)}">${esc(x==='Consumable'?'Consumables':'Spare parts')}</button>`).join('')}</div>
   <div class="chips">${['All'].concat(c.trades||[]).map(x=>`<button class="chip ${WTAB.trade===x?'on':''}" data-tr="${esc(x)}">${esc(x)}</button>`).join('')}</div>
   <input id="sq" placeholder="Search name or code" value="${esc(WTAB.q)}" style="margin:6px 0">
-  ${isEng?`<button class="btn" id="ad">➕ Add item</button>`:''}
+  ${isEng?`<button class="btn" id="ad">＋ Add item</button>`:''}
   <div id="il">${list.length?list.map(i=>`<div class="it ${+i.qty<=+i.min?'low':''}" data-code="${esc(i.code)}"><div><b>${esc(i.name)}</b><div class="sub" style="margin:0;font-size:12px">${esc(i.code)} · ${esc(i.trade)}${i.location?' · '+esc(i.location):''}${+i.qty<=+i.min?' · LOW':''}</div></div><div class="q">${esc(i.qty)}<div class="sub" style="margin:0;font-size:12px">${esc(i.unit)} (min ${esc(i.min)})</div></div></div>`).join(''):'<div class="card sub">No items yet.</div>'}</div>`;
   $('#app').onclick=e=>{const a=e.target.closest('[data-cat]');if(a){WTAB.cat=a.dataset.cat;return viewWH()}const t=e.target.closest('[data-tr]');if(t){WTAB.trade=t.dataset.tr;return viewWH()}const it=e.target.closest('[data-code]');if(it)viewItem(it.dataset.code)};
   $('#sq').oninput=e=>{WTAB.q=e.target.value;clearTimeout(viewWH.t);viewWH.t=setTimeout(()=>{viewWH();const s=$('#sq');s.focus();s.setSelectionRange(s.value.length,s.value.length)},400)};
@@ -270,15 +403,15 @@ const mySys=()=>ME.role==='engineer'?SYS().filter(s=>tradesOf(ME).includes(s.tra
 const qWaiting=()=>(D.quotes||[]).filter(q=>QNEXT[q.status]===ME.role);
 const sar=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})+' SAR';
 let VF='All';
-function qCard(q){return `<div class="wo" data-q="${esc(q.no)}" style="border-left-color:${q.status==='rejected'?'var(--red)':q.status==='approved'?'var(--green)':'#6a4bb0'}"><div class="h"><span>${esc(q.no)} · ${esc(sar(q.amount))}</span><span class="badge b-${q.status==='approved'?'closed':q.status==='rejected'?'cancelled':'sm_review'}">${esc(QST[q.status]||q.status)}</span></div>
+function qCard(q){return `<div class="wo" data-q="${esc(q.no)}" style="border-inline-start-color:${q.status==='rejected'?'var(--red)':q.status==='approved'?'var(--green)':'#6a4bb0'}"><div class="h"><span>${esc(q.no)} · ${esc(sar(q.amount))}</span><span class="badge b-${q.status==='approved'?'closed':q.status==='rejected'?'cancelled':'sm_review'}">${esc(QST[q.status]||q.status)}</span></div>
   <div class="d">${esc(q.desc)}</div><div class="m">${esc(q.system)} · ${esc(q.contractor)} · ${esc(q.visit)}</div></div>`}
-function vCard(v){const qs=(D.quotes||[]).filter(q=>q.visit===v.no);return `<div class="wo" data-v="${esc(v.no)}" style="border-left-color:${v.result==='Issues'?'var(--amber)':'var(--green)'}"><div class="h"><span>${esc(v.system)} · ${esc(v.date)}</span><span class="badge ${v.result==='Issues'?'b-in_progress':'b-closed'}">${v.result==='Issues'?'Issues found':'OK'}</span></div>
+function vCard(v){const qs=(D.quotes||[]).filter(q=>q.visit===v.no);return `<div class="wo" data-v="${esc(v.no)}" style="border-inline-start-color:${v.result==='Issues'?'var(--amber)':'var(--green)'}"><div class="h"><span>${esc(v.system)} · ${esc(v.date)}</span><span class="badge ${v.result==='Issues'?'b-in_progress':'b-closed'}">${v.result==='Issues'?'Issues found':'OK'}</span></div>
   <div class="d">${esc(v.contractor)} · ${esc(v.type)}${v.building?' · '+esc(v.building):''}</div><div class="m">${esc(v.no)} · ${esc(v.by)}${qs.length?' · '+qs.length+' quotation(s): '+qs.map(q=>QST[q.status]).join(', '):''}${(v.files||[]).length?' · 📎'+v.files.length:''}</div></div>`}
 function viewVisits(){const sys=SYS(),W=qWaiting();
   const list=(D.visits||[]).filter(v=>VF==='All'||v.system===VF);
   $('#app').innerHTML=`<h1>Subcontractor visits</h1><p class="sub">Visit reports and quotations for systems maintained by subcontractors.</p>
   ${W.length?`<h2>Quotations waiting for your approval (${W.length})</h2>${W.map(qCard).join('')}`:''}
-  ${mySys().length?`<button class="btn" id="nv">➕ Add visit report</button>`:''}
+  ${mySys().length?`<button class="btn" id="nv">＋ Add visit report</button>`:''}
   <div class="chips" style="margin-top:8px">${['All'].concat(sys.map(s=>s.name)).map(n=>`<button class="chip ${VF===n?'on':''}" data-vf="${esc(n)}">${esc(n)}</button>`).join('')}</div>
   ${list.length?list.map(vCard).join(''):'<div class="card sub">No visits yet.</div>'}
   ${(D.quotes||[]).length?`<details class="card"><summary><b>All quotations (${D.quotes.length})</b></summary>${D.quotes.map(qCard).join('')}</details>`:''}`;
@@ -317,7 +450,7 @@ function viewVisit(no){const v=(D.visits||[]).find(x=>x.no===no);if(!v)return vi
   <b>Building</b><span>${esc(v.building)||'—'}</span><b>Trade</b><span>${esc(v.trade)}</span><b>Recorded by</b><span>${esc(v.by)} · ${esc(v.created)}</span></div>
   ${v.findings?`<p style="margin:10px 0 0"><b>Findings</b><br>${esc(v.findings)}</p>`:''}${filesHTML(v.files)}</div>
   <h2>Quotations</h2>${qs.length?qs.map(qCard).join(''):'<p class="sub">No quotations for this visit.</p>'}
-  ${mine?`${v.result==='Issues'?'<button class="btn" id="aq">➕ Add quotation from subcontractor</button>':''}<button class="btn sec" id="ev" style="margin-top:8px">Edit visit / add files</button>`:''}<div id="msg2"></div>`;
+  ${mine?`${v.result==='Issues'?'<button class="btn" id="aq">＋ Add quotation from subcontractor</button>':''}<button class="btn sec" id="ev" style="margin-top:8px">Edit visit / add files</button>`:''}<div id="msg2"></div>`;
   $('#app').onclick=e=>{const q=e.target.closest('[data-q]');if(q)viewQuote(q.dataset.q)};bindFiles();
   $('#bk').onclick=()=>viewVisits();if($('#aq'))$('#aq').onclick=()=>quoteForm(v);if($('#ev'))$('#ev').onclick=()=>visitForm(v)}
 function quoteForm(v){
@@ -351,7 +484,7 @@ function afterQuote(no){nav();const q=D.quotes.find(x=>x.no===no);const r=QNEXT[
   <a class="btn grn" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${esc(String(to.phone).replace(/\D/g,''))}?text=${encodeURIComponent(msg+link)}">Send on WhatsApp</a></div>`:''}
   <button class="btn sec" id="vw">View quotation</button><button class="btn sec" id="ls" style="margin-top:8px">Back to visits</button>`;
   $('#app').onclick=null;$('#vw').onclick=()=>viewQuote(no);$('#ls').onclick=()=>viewVisits()}
-function printQuote(q){const S=q.sigs||{};const v=(D.visits||[]).find(x=>x.no===q.visit)||{};const L=[['eng','ENGINEER'],['sm','SITE MANAGER'],['moh','MOH ENGINEER']];
+function printQuote(q){const S=q.sigs||{};const v=(D.visits||[]).find(x=>x.no===q.visit)||{};const L=[['eng','ENGINEER'],['sm','SITE MANAGER'],['moh','ENGINEERING AFFAIRS MANAGER']];
   $('#print').innerHTML=`<div class="ph"><img src="logos/sraco.jpg"><div style="text-align:center"><b style="color:#1b3a5c;font-size:13pt">SRACO Company</b><br>AL-Iwaa Project · Operation & Maintenance</div><img src="logos/jazan-health-cluster.jpg"></div>
   <div class="pt">SUBCONTRACTOR QUOTATION APPROVAL ${esc(q.no)} — ${esc(QST[q.status]).toUpperCase()}</div>
   <table class="pk"><tr><td class="k">System</td><td>${esc(q.system)}</td><td class="k">Subcontractor</td><td>${esc(q.contractor)}</td></tr>
@@ -379,29 +512,32 @@ function viewMore(){const isEng=ME.role==='engineer';
   ${isEng?`<button class="btn sec" id="qrb" style="margin-top:4px">📱 Request link &amp; QR codes · رابط البلاغات</button>`:''}
   ${isEng?`<h2>Team</h2>${D.staff.map(s=>`<div class="it"><div><b>${esc(s.name)}</b><div class="sub" style="margin:0;font-size:12px">${esc(RN(s))} ${s.phone?'· '+esc(s.phone):''}</div></div><div style="display:flex;gap:4px;flex:0 0 auto"><button class="btn sm sec" data-ed="${esc(s.id)}">Edit</button>${s.id!==ME.id?`<button class="btn sm sec" data-rp="${esc(s.id)}">PIN</button>`:''}</div></div><div class="row" id="rp_${esc(s.id)}" style="display:none;margin:-4px 0 10px"><input type="password" inputmode="numeric" maxlength="6" placeholder="New PIN (4-6 digits)"><button class="btn sm" data-rps="${esc(s.id)}" style="flex:0 0 auto">Save</button></div><div id="ed_${esc(s.id)}"></div>`).join('')}<div id="msg4"></div>
   <div class="card"><b>Add team member</b><label class="f">Name</label><input id="sn"><label class="f">Role</label><select id="sr">${Object.keys(ROLE).map(r=>`<option value="${r}">${ROLE[r]}</option>`).join('')}</select>
-  <div id="st_box" style="display:none"><label class="f">Trades this engineer covers</label>${tradeChecks('st',[])}</div>
+  <div id="st_box" style="display:none"><label class="f">Trades · التخصص</label>${tradeChecks('st',[])}</div>
   <div class="row"><div><label class="f">WhatsApp (966…)</label><input id="sp" inputmode="tel"></div><div><label class="f">PIN</label><input id="spn" inputmode="numeric" maxlength="6"></div></div><div id="msg3"></div><button class="btn" id="sb" style="margin-top:10px">Add</button></div>`:''}
+  <button class="btn" id="rob" style="margin-top:10px">📅 Monthly duty schedule · جدول الدوام الشهري${roWaiting().length?' ('+roWaiting().length+')':''}</button>
+  <button class="btn" id="evb" style="margin-top:10px">⭐ Weekly evaluation · التقييم الأسبوعي${evWaiting().length?' ('+evWaiting().length+')':''}</button>
   <button class="btn" id="rep" style="margin-top:10px">📊 Monthly report · التقرير الشهري</button>
   <a class="btn sec" href="./" style="margin-top:10px">📋 Checklists · التشيكات</a>
   <button class="btn sec" id="lo" style="margin-top:8px">Sign out</button>`;
   $('#app').onclick=null;
   $('#npb').onclick=async()=>{const r=await api({action:'my_pin',newpin:$('#np').value});if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;AUTH.pin=$('#np').value;if(store.get('om_auth'))store.set('om_auth',JSON.stringify(AUTH));$('#msg').innerHTML='<div class="ok">PIN changed.</div>'};
   $('#lo').onclick=()=>{store.del('om_auth');AUTH=null;ME=null;render()};
-  $('#rep').onclick=viewReport;
+  $('#rep').onclick=viewReport;$('#evb').onclick=()=>viewEvals();$('#rob').onclick=()=>viewRosters();
   $('#sqs').onclick=async()=>{const r=await api({action:'my_sq',sq:$('#sqq').value,sa:$('#sqa').value});if(!r.ok)return $('#msg5').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewMore();$('#app').insertAdjacentHTML('afterbegin','<div class="ok" style="margin-top:10px">Security question saved. · تم حفظ سؤال الأمان.</div>')};
   document.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{const r=$('#rp_'+b.dataset.rp);r.style.display=r.style.display==='none'?'flex':'none'});
   document.querySelectorAll('[data-rps]').forEach(b=>b.onclick=async()=>{const id=b.dataset.rps,v=$('#rp_'+id+' input').value;const r=await api({action:'staff_save',id,newpin:v});
     $('#msg4').innerHTML=r.ok?`<div class="ok">PIN reset for ${esc((D.staff.find(s=>s.id===id)||{}).name||id)}. Send it to him privately.</div>`:`<div class="err">${esc(r.error)}</div>`;if(r.ok){$('#rp_'+id).style.display='none';$('#rp_'+id+' input').value=''}});
-  if($('#sr')){const sh=()=>$('#st_box').style.display=$('#sr').value==='engineer'?'block':'none';$('#sr').onchange=sh;sh()}
-  if($('#sb'))$('#sb').onclick=async()=>{const role=$('#sr').value;const r=await api({action:'staff_save',name:$('#sn').value.trim(),role,trade:role==='engineer'?checked('st'):'',phone:$('#sp').value.replace(/\D/g,''),newpin:$('#spn').value});if(!r.ok)return $('#msg3').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewMore()};
+  if($('#sr')){const sh=()=>$('#st_box').style.display=['engineer','technician'].includes($('#sr').value)?'block':'none';$('#sr').onchange=sh;sh()}
+  if($('#sb'))$('#sb').onclick=async()=>{const role=$('#sr').value;const r=await api({action:'staff_save',name:$('#sn').value.trim(),role,trade:['engineer','technician'].includes(role)?checked('st'):'',phone:$('#sp').value.replace(/\D/g,''),newpin:$('#spn').value});if(!r.ok)return $('#msg3').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewMore()};
   if($('#qrb'))$('#qrb').onclick=viewQR;
   document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const id=b.dataset.ed,box=$('#ed_'+id);if(box.innerHTML)return box.innerHTML='';const m=D.staff.find(x=>x.id===id);
     box.innerHTML=`<div class="card" style="margin-top:-4px"><label class="f">Name</label><input id="en_${esc(id)}" value="${esc(m.name)}"><label class="f">Role</label><select id="er_${esc(id)}">${Object.keys(ROLE).map(r=>`<option value="${r}" ${m.role===r?'selected':''}>${ROLE[r]}</option>`).join('')}</select>
-    <div id="et_box_${esc(id)}"><label class="f">Trades this engineer covers</label>${tradeChecks('et_'+id,tradesOf(m))}</div><label class="f">WhatsApp (966…)</label><input id="ep_${esc(id)}" inputmode="tel" value="${esc(m.phone)}">
+    <div id="et_box_${esc(id)}"><label class="f">Trades · التخصص</label>${tradeChecks('et_'+id,tradesOf(m))}</div><label class="f">WhatsApp (966…)</label><input id="ep_${esc(id)}" inputmode="tel" value="${esc(m.phone)}">
+    <div class="row"><div><label class="f">Employee no. · الرقم الوظيفي</label><input id="eno_${esc(id)}" inputmode="numeric" value="${esc(m.emp_no||'')}"></div><div><label class="f">Job title · المسمى</label><input id="etl_${esc(id)}" value="${esc(m.title||'')}"></div></div>
     ${id!==ME.id?`<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px"><input type="checkbox" id="ea_${esc(id)}" style="width:auto"> Remove from the team (can no longer sign in)</label>`:''}
     <div id="em_${esc(id)}"></div><button class="btn sm" id="es_${esc(id)}" style="margin-top:8px">Save changes</button></div>`;
-    const tb=()=>$('#et_box_'+id).style.display=$('#er_'+id).value==='engineer'?'block':'none';$('#er_'+id).onchange=tb;tb();
-    $('#es_'+id).onclick=async()=>{const role=$('#er_'+id).value,q={action:'staff_save',id,name:$('#en_'+id).value.trim(),role,trade:role==='engineer'?checked('et_'+id):'',phone:$('#ep_'+id).value.replace(/\D/g,'')};if($('#ea_'+id)&&$('#ea_'+id).checked)q.active=false;
+    const tb=()=>$('#et_box_'+id).style.display=['engineer','technician'].includes($('#er_'+id).value)?'block':'none';$('#er_'+id).onchange=tb;tb();
+    $('#es_'+id).onclick=async()=>{const role=$('#er_'+id).value,q={action:'staff_save',id,name:$('#en_'+id).value.trim(),role,trade:['engineer','technician'].includes(role)?checked('et_'+id):'',phone:$('#ep_'+id).value.replace(/\D/g,''),emp_no:$('#eno_'+id).value.trim(),title:$('#etl_'+id).value.trim()};if($('#ea_'+id)&&$('#ea_'+id).checked)q.active=false;
       const r=await api(q);if(!r.ok)return $('#em_'+id).innerHTML=`<div class="err">${esc(r.error)}</div>`;viewMore()}})}
 const tradeChecks=(p,sel)=>`<div class="chips" style="flex-wrap:wrap">${(D.cfg.trades||[]).map((t,i)=>`<label class="chip" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" name="${p}" value="${esc(t)}" ${sel.includes(t)?'checked':''} style="width:auto">${esc(t)}</label>`).join('')}</div>`;
 const checked=p=>[...document.querySelectorAll(`input[name="${p}"]:checked`)].map(x=>x.value);
@@ -488,9 +624,9 @@ const LOGO={};async function logoData(f){if(LOGO[f])return LOGO[f];try{const b=a
 async function archiveHTML(w){const S=w.sigs||{},a=await logoData('sraco.jpg'),b=await logoData('jazan-health-cluster.jpg');
   const td='border:1px solid #9aa5b1;padding:5px 7px;font-size:10pt;vertical-align:top',k=td+';background:#eef2f6;font-weight:bold;width:18%';
   const kv=(L)=>`<table style="width:100%;border-collapse:collapse;margin-top:8px">${L.map(r=>`<tr>${r.map((c,i)=>`<td style="${i%2?td:k}"${i%2?'':' bgcolor="#eef2f6"'}>${i%2?esc(c):c}</td>`).join('')}</tr>`).join('')}</table>`;
-  const sig=(x,t)=>`<td style="${td};text-align:center;width:25%"><b style="font-size:9pt">${t}</b><br>${S[x]?esc(S[x].name)+'<br>'+(S[x].b?`<img src="${sigURL(S[x])}" style="height:45px">`:'')+'<br><span style="font-size:8pt">'+esc(S[x].at||'')+'</span>':'—'}</td>`;
+  const sig=(x,t)=>`<td style="${td};text-align:center;width:33%"><b style="font-size:9pt">${t}</b><br>${S[x]?esc(S[x].name)+'<br>'+(S[x].b?`<img src="${sigURL(S[x])}" style="height:45px">`:'')+'<br><span style="font-size:8pt">'+esc(S[x].at||'')+'</span>':'—'}</td>`;
   return `<html><head><meta charset="utf-8"></head><body style="font-family:Arial,sans-serif;color:#111;margin:20px">
-  <table style="width:100%;border-bottom:3px solid #1b3a5c"><tr><td style="width:25%">${a?`<img src="${a}" style="height:50px">`:''}</td><td style="text-align:center"><b style="color:#1b3a5c;font-size:14pt">SRACO Company</b><br><span style="font-size:10pt">AL-Iwaa Project · Operation &amp; Maintenance</span></td><td style="width:25%;text-align:right">${b?`<img src="${b}" style="height:50px">`:''}</td></tr></table>
+  <table style="width:100%;border-bottom:3px solid #1b3a5c"><tr><td style="width:33%">${a?`<img src="${a}" style="height:50px">`:''}</td><td style="text-align:center"><b style="color:#1b3a5c;font-size:14pt">SRACO Company</b><br><span style="font-size:10pt">AL-Iwaa Project · Operation &amp; Maintenance</span></td><td style="width:33%;text-align:right">${b?`<img src="${b}" style="height:50px">`:''}</td></tr></table>
   <table style="width:100%;border-collapse:collapse;margin-top:10px"><tr><td bgcolor="#1b3a5c" style="background:#1b3a5c;padding:6px 10px"><font color="#ffffff"><b style="color:#ffffff;font-size:12pt">WORK ORDER ${esc(w.no)} — CLOSED</b></font></td></tr></table>
   ${kv([['Building',w.building,'Location',w.location||'—'],['Trade',w.trade,'Asset',w.asset||'—'],['Type',w.type,'Priority',w.priority],['Created',w.created+' · '+w.by,'Technician',w.tech||'—'],['Started',w.started||'—','Completed',w.completed||'—']])}
   ${w.req_phone?kv([['Requested by',w.req_name+' · '+w.req_phone,'Source','Maintenance request link']]):''}
@@ -500,8 +636,280 @@ async function archiveHTML(w){const S=w.sigs||{},a=await logoData('sraco.jpg'),b
   <p style="font-size:8pt;color:#555;margin-top:10px">History: ${(w.history||[]).map(h=>esc(h.at+' '+h.by+': '+h.act)).join(' · ')}</p>
   <p style="font-size:8pt;color:#555">Archived ${nowTxt()} from the AL-Iwaa O&amp;M system.</p></body></html>`}
 
+/* ---------- monthly duty schedule (one per department and month) ---------- */
+const RO_DEPTS={Mechanical:['HVAC','Mechanical','Plumbing','Civil','Carpentry'],Electrical:['Electrical','Low Current']};
+const RO_ST={draft:'Draft',sm_review:'Site Manager review',moh_review:'MOH review',approved:'Approved',returned:'Returned to engineer',cancelled:'Removed'};
+const RO_NEXT={sm_review:'site_manager',moh_review:'moh'};
+const WD=['Su','Mo','Tu','We','Th','Fr','Sa'];
+const roDays=m=>new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();
+const roDow=(m,d)=>new Date(+m.slice(0,4),+m.slice(5,7)-1,d).getDay();
+const roWork=d=>String(d).replace(/O/g,'').length;
+const roLocal=p=>{p=String(p||'').replace(/\D/g,'');return p.startsWith('966')?'0'+p.slice(3):p};
+const roMonthName=m=>new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleString('en-US',{month:'long',year:'numeric'});
+const roDepts=s=>Object.keys(RO_DEPTS).filter(d=>tradesOf(s).some(t=>RO_DEPTS[d].includes(t)));
+const roWaiting=()=>(D.rosters||[]).filter(v=>RO_NEXT[v.status]===ME.role||(v.status==='returned'&&ME.role==='engineer'&&roDepts(ME).includes(v.dept)));
+/* a person's days from a weekly pattern: off = list of weekday numbers, sh = 'A' or 'C' */
+const roPattern=(m,off,sh)=>Array.from({length:roDays(m)},(_,i)=>off.includes(roDow(m,i+1))?'O':sh).join('');
+function roOffFrom(prev,name){const r=prev&&prev.rows.find(x=>x.name===name);if(!r)return null;const c=[0,0,0,0,0,0,0],n=[0,0,0,0,0,0,0];
+  [...r.days].forEach((x,i)=>{const w=roDow(prev.month,i+1);n[w]++;if(x==='O')c[w]++});return WD.map((_,w)=>w).filter(w=>n[w]&&c[w]/n[w]>=.5)}
+const roCSS=`<style>.ro .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}.ro .cal i{font-style:normal;text-align:center;font-size:11px;color:var(--mut)}
+.ro .cal button{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:4px 0;font:700 13px Almarai,system-ui,sans-serif;color:var(--ink);cursor:pointer;line-height:1.15}
+.ro .cal button small{display:block;font-size:10px;font-weight:400;color:var(--mut)}.ro .cal button.O{background:#8A9592;border-color:#8A9592;color:#fff}.ro .cal button.O small{color:#E8ECEB}
+.ro .cal button.C{background:#FFF2CC;border-color:#E0B400}.ro .wd{display:flex;gap:4px;flex-wrap:wrap}.ro .wd button{flex:1;min-width:38px;border:1.5px solid var(--field);background:#fff;border-radius:8px;padding:6px 0;font:700 12px Almarai,system-ui,sans-serif;cursor:pointer}
+.ro .wd button.on{background:#8A9592;border-color:#8A9592;color:#fff}.ro .pc{border-inline-start:6px solid var(--navy)}.ro .pc.sup{border-inline-start-color:#E0B400;background:#FFFBEA}
+.ro .pc .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}.ro .wdn{background:var(--acc-soft);color:var(--navy);border-radius:99px;padding:2px 10px;font-weight:800;white-space:nowrap}
+.ro .tbl{direction:ltr;overflow-x:auto;background:#fff;border-radius:12px;margin:10px 0}.ro .tbl table{border-collapse:collapse;font-size:11px;direction:ltr}.ro .tbl td,.ro .tbl th{border:1px solid #C9D3D1;padding:3px 4px;text-align:center;white-space:nowrap}
+.ro .tbl th{background:var(--navy);color:#fff;font-weight:700}.ro .tbl td.n{text-align:left;font-weight:700}.ro .tbl td.o{background:#8A9592}.ro .tbl tr.sup td{background:#FFF2B3}.ro .tbl tr.sup td.o{background:#8A9592}
+.ro .seg2{display:inline-flex;border:1.5px solid var(--navy);border-radius:9px;overflow:hidden}.ro .seg2 button{border:0;background:#fff;color:var(--navy);font:700 13px Almarai,system-ui,sans-serif;padding:6px 14px;cursor:pointer}.ro .seg2 button.on{background:var(--navy);color:#fff}</style>`;
+
+function viewRosters(){const L=(D.rosters||[]).filter(v=>v.status!=='cancelled'),W=roWaiting();
+  $('#app').innerHTML=roCSS+`<div class="ro"><p style="margin:30px 0 0"><button class="btn sec sm" id="bk">← Back</button></p><h1>Monthly duty schedule</h1>
+  <p class="sub">Who works which day and shift, per department. Engineer → Site Manager → MOH.</p>
+  ${ME.role==='engineer'&&roDepts(ME).length?`<button class="btn" id="nw">＋ New schedule</button>`:''}
+  ${W.length?`<h2>Needs my action</h2>`+W.map(roCard).join(''):''}<h2>All schedules</h2>${L.map(roCard).join('')||`<p class="sub">No schedules yet.</p>`}</div>`;
+  $('#bk').onclick=()=>{TAB='more';render()};if($('#nw'))$('#nw').onclick=()=>roForm();document.querySelectorAll('[data-ro]').forEach(b=>b.onclick=()=>viewRoster(b.dataset.ro))}
+const roCard=v=>`<div class="it" data-ro="${esc(v.no)}"><div><b>${esc(v.dept)}</b> · <span>${esc(roMonthName(v.month))}</span><div style="font-size:12px;color:var(--mut)">${esc(v.no)} · ${v.rows.length} people · ${esc(v.by)}</div></div>
+  <span class="badge ${v.status==='approved'?'b-closed':v.status==='returned'?'b-cancelled':v.status==='draft'?'b-new':'b-sm_review'}">${esc(RO_ST[v.status]||v.status)}</span></div>`;
+
+function roForm(old){const deps=roDepts(ME);const t=new Date(),nx=new Date(t.getFullYear(),t.getMonth()+1,1);
+  const S={dept:old?old.dept:deps[0],month:old?old.month:nx.getFullYear()+'-'+String(nx.getMonth()+1).padStart(2,'0'),rows:old?JSON.parse(JSON.stringify(old.rows)):null};
+  const prevOf=()=>{const[y,m]=S.month.split('-').map(Number),p=new Date(y,m-2,1),pm=p.getFullYear()+'-'+String(p.getMonth()+1).padStart(2,'0');return (D.rosters||[]).find(x=>x.dept===S.dept&&x.month===pm&&x.status!=='cancelled')};
+  const fresh=()=>{const prev=prevOf();const staff=D.staff.filter(s=>s.role==='technician'&&tradesOf(s).some(x=>RO_DEPTS[S.dept].includes(x)));
+    const fromPrev=prev?prev.rows.filter(r=>!staff.some(s=>s.name===r.name)):[];
+    S.rows=staff.map(s=>{const off=roOffFrom(prev,s.name)||[5,6];return{name:s.name,emp_no:s.emp_no||'',pos:s.title||tradesOf(s)[0]||'',phone:roLocal(s.phone),support:false,days:roPattern(S.month,off,'A'),off}})
+     .concat(fromPrev.map(r=>{const off=roOffFrom(prev,r.name)||[5,6];return Object.assign({},r,{days:roPattern(S.month,off,'A'),off})}))};
+  if(!S.rows)fresh();S.rows.forEach(r=>{if(!r.off)r.off=[]});
+  const draw=()=>{const nd=roDays(S.month),first=roDow(S.month,1);
+    $('#app').innerHTML=roCSS+`<div class="ro"><p style="margin:30px 0 0"><button class="btn sec sm" id="bk">← Back</button></p><h1>${old?'Edit schedule '+esc(old.no):'New duty schedule'}</h1>
+    ${old&&old.status==='returned'?`<div class="err">${esc((old.history.slice().reverse().find(h=>/^Returned/.test(h.act))||{}).act||'')}</div>`:''}
+    <div class="card"><div class="row"><div><label class="f">Department</label><select id="rd" ${old?'disabled':''}>${deps.map(d=>`<option ${d===S.dept?'selected':''}>${d}</option>`).join('')}</select></div>
+    <div><label class="f">Month</label><input type="month" id="rm" value="${esc(S.month)}" ${old?'disabled':''}></div></div>
+    <p class="sub" style="margin-top:10px">Tap a day to change it: A → C → Off. Grey = day off, yellow = shift C.</p></div>
+    ${S.rows.map((r,i)=>`<div class="card pc ${r.support?'sup':''}"><div class="hd"><b style="font-size:16px">${i+1}. ${esc(r.name)}</b><span class="wdn">${roWork(r.days)} days</span></div>
+     <details style="margin-top:6px"><summary style="cursor:pointer;color:var(--navy);font-weight:700;font-size:13px">Details</summary>
+      <div class="row"><div><label class="f">Name</label><input data-k="name" data-i="${i}" value="${esc(r.name)}"></div><div><label class="f">Employee no.</label><input data-k="emp_no" data-i="${i}" inputmode="numeric" value="${esc(r.emp_no)}"></div></div>
+      <div class="row"><div><label class="f">Position</label><input data-k="pos" data-i="${i}" value="${esc(r.pos)}"></div><div><label class="f">Mobile</label><input data-k="phone" data-i="${i}" inputmode="tel" value="${esc(r.phone)}"></div></div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" data-sup="${i}" ${r.support?'checked':''}> Support another project</label>
+      <button class="btn red sm" data-del="${i}" style="margin-top:10px">Remove from this schedule</button></details>
+     <label class="f">Weekly days off</label><div class="wd">${WD.map((w,j)=>`<button type="button" data-off="${i}" data-w="${j}" class="${r.off.includes(j)?'on':''}">${w}</button>`).join('')}</div>
+     <div style="margin-top:8px;display:flex;gap:8px;align-items:center"><span style="font-size:13px;color:var(--ink2)">All working days on shift</span><span class="seg2"><button type="button" data-sh="${i}" data-v="A">A</button><button type="button" data-sh="${i}" data-v="C">C</button></span></div>
+     <div class="cal">${WD.map(w=>`<i>${w}</i>`).join('')}${'<span></span>'.repeat(first)}${[...r.days].map((x,d)=>`<button type="button" class="${x}" data-d="${i}" data-n="${d}">${d+1}<small>${x==='O'?'Off':x}</small></button>`).join('')}</div></div>`).join('')}
+    <div class="card"><b>Add a person</b><select id="ra"><option value="">Choose…</option>${D.staff.filter(s=>s.role==='technician'&&!S.rows.some(r=>r.name===s.name)).map(s=>`<option>${esc(s.name)}</option>`).join('')}<option value="__other">Someone not in the system…</option></select>
+     <button class="btn sec sm" id="rab" style="margin-top:8px">＋ Add</button></div>
+    <div class="card"><b>Engineer signature</b><div dir="ltr">${padHTML('ro')}</div></div><div id="msg"></div>
+    <button class="btn" id="rsub">Submit for Site Manager approval</button><button class="btn sec" id="rdr" style="margin-top:8px">Save draft</button>
+    ${old?`<button class="btn red" id="rdl" style="margin-top:8px">Remove this draft</button>`:''}</div>`;
+    bindPad('ro');$('#bk').onclick=()=>old?viewRoster(old.no):viewRosters();
+    if(!old){$('#rd').onchange=()=>{S.dept=$('#rd').value;fresh();draw()};$('#rm').onchange=()=>{if(!$('#rm').value)return;S.month=$('#rm').value;fresh();draw()}}
+    document.querySelectorAll('[data-k]').forEach(e=>e.oninput=()=>{S.rows[+e.dataset.i][e.dataset.k]=e.value.trim()});
+    document.querySelectorAll('[data-sup]').forEach(e=>e.onchange=()=>{S.rows[+e.dataset.sup].support=e.checked;draw()});
+    document.querySelectorAll('[data-del]').forEach(e=>e.onclick=()=>{S.rows.splice(+e.dataset.del,1);draw()});
+    document.querySelectorAll('[data-off]').forEach(e=>e.onclick=()=>{const r=S.rows[+e.dataset.off],w=+e.dataset.w;r.off=r.off.includes(w)?r.off.filter(x=>x!==w):r.off.concat(w);
+      const sh=[...r.days].find(x=>x!=='O')||'A';r.days=roPattern(S.month,r.off,sh);draw()});
+    document.querySelectorAll('[data-sh]').forEach(e=>e.onclick=()=>{const r=S.rows[+e.dataset.sh];r.days=r.days.replace(/[AC]/g,e.dataset.v);draw()});
+    document.querySelectorAll('[data-d]').forEach(e=>e.onclick=()=>{const r=S.rows[+e.dataset.d],n=+e.dataset.n,c=r.days[n],x={A:'C',C:'O',O:'A'}[c];r.days=r.days.slice(0,n)+x+r.days.slice(n+1);draw()});
+    $('#rab').onclick=()=>{const v=$('#ra').value;if(!v)return;const nd2=roDays(S.month);
+      if(v==='__other'){const n=prompt('Name');if(!n)return;S.rows.push({name:n.trim(),emp_no:'',pos:'',phone:'',support:false,days:roPattern(S.month,[5,6],'A'),off:[5,6]})}
+      else{const s=D.staff.find(x=>x.name===v);S.rows.push({name:s.name,emp_no:s.emp_no||'',pos:s.title||tradesOf(s)[0]||'',phone:roLocal(s.phone),support:false,days:roPattern(S.month,[5,6],'A'),off:[5,6]})}draw()};
+    const send=async submit=>{let sig='';if(submit){const p=padData('ro');if(!p)return alertMsg('Please sign first.');sig=Object.assign({name:ME.name},p)}
+      const r=await api({action:'ro_save',no:old?old.no:'',dept:S.dept,month:S.month,submit,sig,rows:S.rows.map(r=>({name:r.name,emp_no:r.emp_no,pos:r.pos,phone:r.phone,support:r.support,days:r.days}))});
+      if(!r.ok)return alertMsg(r.error);afterRoster(r.res.no)};
+    $('#rsub').onclick=()=>send(true);$('#rdr').onclick=()=>send(false);
+    if($('#rdl'))$('#rdl').onclick=async()=>{if(!confirm('Remove this draft?'))return;const r=await api({action:'ro_cancel',no:old.no});if(!r.ok)return alertMsg(r.error);viewRosters()}};
+  draw()}
+
+function viewRoster(no){const v=(D.rosters||[]).find(x=>x.no===no);if(!v)return viewRosters();const S=v.sigs||{},nd=roDays(v.month);
+  const step=RO_NEXT[v.status]===ME.role,edit=['draft','returned'].includes(v.status)&&ME.role==='engineer'&&roDepts(ME).includes(v.dept);
+  $('#app').innerHTML=roCSS+`<div class="ro"><p style="margin:30px 0 0"><button class="btn sec sm" id="bk">← Back</button></p>
+  <h1>${esc(v.dept)} · ${esc(roMonthName(v.month))}</h1><p class="sub">${esc(v.no)} · <span class="badge">${esc(RO_ST[v.status]||v.status)}</span></p>
+  <div class="tbl" data-raw><table><tr><th>No</th><th>Name</th><th>ID #</th><th>Position</th>${Array.from({length:nd},(_,d)=>`<th>${WD[roDow(v.month,d+1)]}<br>${d+1}</th>`).join('')}<th>Work<br>Days</th><th>Mobile</th></tr>
+  ${v.rows.map((r,i)=>`<tr class="${r.support?'sup':''}"><td>${i+1}</td><td class="n">${esc(r.name)}${r.support?'<br><small>SUPPORT ANOTHER PROJECT</small>':''}</td><td>${esc(r.emp_no)}</td><td>${esc(r.pos)}</td>${[...r.days].map(x=>x==='O'?'<td class="o"></td>':`<td><b>${x}</b></td>`).join('')}<td><b>${roWork(r.days)}</b></td><td>${esc(r.phone)}</td></tr>`).join('')}</table></div>
+  <div class="card"><b>Signatures</b>${[['eng','Mechanical / Electrical Engineer'],['sm','Site Manager'],['moh','MOH Engineer']].map(([k,t])=>`<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--soft);padding:7px 0"><span><b style="font-size:14px">${t}</b><br><small>${S[k]?esc(S[k].name)+' · '+esc(S[k].at||''):'Pending'}</small></span>${S[k]?`<img class="sigimg" src="${sigURL(S[k])}">`:''}</div>`).join('')}</div>
+  ${v.pdf?`<div class="card"><b>🗄 Archive</b>${filesHTML([{id:v.pdf,name:v.no+'.pdf'}])}</div>`:v.status==='approved'&&['engineer','moh'].includes(ME.role)?`<button class="btn sec sm" id="arb">🗄 Make archive PDF</button>`:''}
+  ${step?`<div class="card"><b>Your approval</b><label class="f">Note (required to return)</label><textarea id="qn"></textarea><div dir="ltr">${padHTML('rod')}</div><div id="msg"></div>
+   <button class="btn grn" id="rap" style="margin-top:10px">✓ Approve and sign</button><button class="btn red" id="rrj" style="margin-top:8px">Return to engineer</button></div>`:''}
+  ${edit?`<div id="msg"></div><button class="btn" id="red">✎ Edit${v.status==='draft'?' / submit':' and resubmit'}</button>`:''}
+  <button class="btn sec" id="rpr" style="margin-top:8px">🖨 Print / PDF</button>
+  <p class="sub" style="font-size:12px;margin-top:10px">${(v.history||[]).map(h=>esc(h.at+' · '+h.by+': '+h.act)).join('<br>')}</p></div>`;
+  $('#bk').onclick=()=>viewRosters();$('#rpr').onclick=()=>{$('#print').innerHTML=roBody(v,'logos/sraco.jpg','logos/jazan-health-cluster.jpg');setTimeout(()=>window.print(),120)};
+  if($('#red'))$('#red').onclick=()=>roForm(v);
+  if($('#arb'))$('#arb').onclick=async()=>{const r=await api({action:'ro_archive',no,html:await roArchiveHTML(v)});if(!r.ok)return alertMsg(r.error);viewRoster(no)};
+  if(step){bindPad('rod');const go=async x=>{const r=await api(Object.assign({action:'ro_decide',no},x));if(!r.ok)return alertMsg(r.error);afterRoster(no)};
+    $('#rap').onclick=async()=>{const p=padData('rod');if(!p)return alertMsg('Please sign first.');const sig=Object.assign({name:ME.name},p);let html='';
+      if(v.status==='moh_review')html=await roArchiveHTML(Object.assign({},v,{status:'approved',sigs:Object.assign({},S,{moh:sig})}));go({sig,note:$('#qn').value.trim(),html})};
+    $('#rrj').onclick=()=>{if(!$('#qn').value.trim())return alertMsg('Write the reason');go({decision:'return',note:$('#qn').value.trim()})}}}
+
+function afterRoster(no){nav();const v=D.rosters.find(x=>x.no===no);const r=RO_NEXT[v.status];const to=r?person(r):v.status==='draft'?null:D.staff.find(s=>s.name===v.by);
+  const link=location.href.split('?')[0].split('#')[0];const per=v.dept+' '+roMonthName(v.month);
+  const msg=r?`السلام عليكم، جدول دوام ${per} بانتظار اعتمادك. الرابط: `:v.status==='returned'?`جدول ${per} رجع لك للتعديل. الرابط: `:`جدول دوام ${per} اعتُمد نهائياً. الرابط: `;
+  $('#app').innerHTML=`<h1 style="margin-top:30px">✓ Saved</h1><div class="ok">${esc(no)} · ${esc(RO_ST[v.status])}</div>
+  ${to&&to.phone&&to.id!==ME.id?`<div class="card"><p class="sub" style="margin:0 0 6px">Let the next person know</p><b style="font-size:18px;color:var(--navy)">${esc(to.name)}</b>
+  <a class="btn grn" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${esc(String(to.phone).replace(/\D/g,''))}?text=${encodeURIComponent(msg+link)}">Send on WhatsApp</a></div>`:''}
+  <button class="btn sec" id="vw">View schedule</button><button class="btn sec" id="ls" style="margin-top:8px">All schedules</button>`;
+  $('#vw').onclick=()=>viewRoster(no);$('#ls').onclick=()=>viewRosters()}
+
+/* paper / archive layout like the owner's "Staff Duty Schedule" (A4 landscape, tables with bgcolor) */
+function roBody(v,la,lb){const S=v.sigs||{},nd=roDays(v.month),N='#1b3a5c',bd='border:1px solid #8d99a6;text-align:center;padding:2px 1px;font-size:7.5pt';
+  const th=`${bd};background:${N};color:#fff;font-weight:bold`;
+  const shiftBox=(t,a,c)=>`<td valign="top" style="border:1px solid #c9d1da;padding:5px"><b style="color:${N};font-size:8pt">${t}</b><table width="100%" style="border-collapse:collapse;margin-top:3px"><tr><td style="${bd}" bgcolor="#e9eef3"><b>Shift</b></td><td style="${bd}" bgcolor="#e9eef3"><b>From</b></td><td style="${bd}" bgcolor="#e9eef3"><b>To</b></td></tr><tr><td style="${bd}"><b>A</b></td><td style="${bd}">${a[0]}</td><td style="${bd}">${a[1]}</td></tr><tr><td style="${bd}"><b>C</b></td><td style="${bd}">${c[0]}</td><td style="${bd}">${c[1]}</td></tr></table></td>`;
+  const sup=v.rows.map((r,i)=>r.support?`${r.name} (${i+1})`:'').filter(Boolean);
+  return `<style>@page{size:A4 landscape;margin:8mm}</style><div style="font-family:Arial,sans-serif;color:#111;direction:ltr;text-align:left">
+  <table width="100%" style="border-bottom:2px solid ${N}"><tr><td style="width:25%">${la?`<img src="${la}" style="height:40px">`:''}</td><td style="text-align:center"><b style="color:${N};font-size:12pt">SRACO Company</b><br><span style="font-size:8.5pt">AL-Iwaa Project · ${esc(v.dept)} Department</span></td><td style="width:25%;text-align:right">${lb?`<img src="${lb}" style="height:40px">`:''}</td></tr></table>
+  <table width="100%" style="margin:6px 0"><tr><td><b style="color:${N};font-size:13pt">${esc(v.dept)} Systems — Staff Duty Schedule</b></td><td style="text-align:right"><span style="border:1.5px solid ${N};border-radius:4px;padding:3px 10px;color:${N};font-weight:bold;font-size:11pt">${esc(roMonthName(v.month).toUpperCase())}</span></td></tr></table>
+  <table width="100%" style="border-collapse:collapse"><tr><td style="${th}" bgcolor="${N}" rowspan="2">No</td><td style="${th}" bgcolor="${N}" rowspan="2">Name</td><td style="${th}" bgcolor="${N}" rowspan="2">ID #</td><td style="${th}" bgcolor="${N}" rowspan="2">Position</td>
+  ${Array.from({length:nd},(_,d)=>`<td style="${th}" bgcolor="${N}">${WD[roDow(v.month,d+1)]}</td>`).join('')}<td style="${th}" bgcolor="${N}" rowspan="2">Work<br>Days</td><td style="${th}" bgcolor="${N}" rowspan="2">Mobile</td></tr>
+  <tr>${Array.from({length:nd},(_,d)=>`<td style="${th}" bgcolor="${N}">${d+1}</td>`).join('')}</tr>
+  ${v.rows.map((r,i)=>{const bg=r.support?'#fff2b3':'#ffffff';return `<tr><td style="${bd}" bgcolor="${bg}">${i+1}</td><td style="${bd};text-align:left;padding:2px 4px" bgcolor="${bg}"><b>${esc(String(r.name).toUpperCase())}</b>${r.support?'<br><span style="font-size:6pt;color:#8a6d00">SUPPORT ANOTHER PROJECT</span>':''}</td><td style="${bd}" bgcolor="${bg}">${esc(r.emp_no)}</td><td style="${bd}" bgcolor="${bg}">${esc(r.pos)}</td>
+   ${[...r.days].map(x=>x==='O'?`<td style="${bd}" bgcolor="#8a9592">&nbsp;</td>`:`<td style="${bd}" bgcolor="${bg}"><b>${x}</b></td>`).join('')}<td style="${bd}" bgcolor="${bg}"><b>${roWork(r.days)}</b></td><td style="${bd}" bgcolor="${bg}">${esc(r.phone)}</td></tr>`}).join('')}</table>
+  <table width="100%" style="margin-top:8px;border-collapse:separate;border-spacing:6px 0"><tr>${shiftBox('Shift Timings — Saudi Staff',['07:00 AM','04:00 PM'],['10:00 AM','07:00 PM'])}${shiftBox('Shift Timings — Non-Saudi Staff',['07:00 AM','03:00 PM'],['10:00 AM','06:00 PM'])}
+  <td valign="top" style="border:1px solid #c9d1da;padding:5px;font-size:7.5pt"><b style="color:${N};font-size:8pt">Key</b><br><table style="border-collapse:collapse;margin-top:3px"><tr><td style="${bd};width:22px"><b>A</b></td><td style="padding:2px 5px">Working day (Shift A)</td></tr><tr><td style="${bd}" bgcolor="#fff2cc"><b>C</b></td><td style="padding:2px 5px">Working day (Shift C)</td></tr><tr><td style="${bd}" bgcolor="#8a9592">&nbsp;</td><td style="padding:2px 5px">Day off</td></tr>${sup.length?`<tr><td style="${bd}" bgcolor="#fff2b3">&nbsp;</td><td style="padding:2px 5px">Support Another Project — ${esc(sup.join(' & '))}</td></tr>`:''}</table></td></tr></table>
+  <table width="100%" style="margin-top:14px"><tr>${[['eng',v.dept.toUpperCase()+' ENGINEER'],['sm','SITE MANAGER'],['moh','ENGINEERING AFFAIRS MANAGER']].map(([k,t])=>`<td style="width:33%;text-align:center;vertical-align:top;padding:0 18px"><div style="border-top:1px solid #333;padding-top:3px;font-size:8pt"><b style="color:${N}">${t}</b><br>${S[k]?esc(S[k].name):'&nbsp;'}</div>${S[k]&&S[k].b?`<img src="${sigURL(S[k])}" style="height:42px">`:''}${S[k]?`<div style="font-size:6.5pt;color:#666">${esc(S[k].at||'')}</div>`:''}</td>`).join('')}</tr></table>
+  <p style="font-size:6.5pt;color:#777;margin-top:6px">${esc(v.no)} · ${(v.history||[]).map(h=>esc(h.at+' '+h.by+': '+h.act)).join(' · ')}</p></div>`}
+async function roArchiveHTML(v){const a=await logoData('sraco.jpg'),b=await logoData('jazan-health-cluster.jpg');return `<html><head><meta charset="utf-8"></head><body style="margin:10px">${roBody(v,a,b)}</body></html>`}
+
+/* ---------- weekly technician evaluation (AIW-OM-F03 v2) ---------- */
+/* max points must match EV_MAX in Code.gs */
+const EV_CRIT=[
+ ['المرور اليومي والتشيك البصري','Daily rounds','الالتزام بالمرور اليومي على المعدات والفحص البصري وتسجيل القراءات.',10],
+ ['تنفيذ نقاط الفحص الدوري','Checklists','تنفيذ بنود التشيك اليومي والشهري في وقتها وبدقة.',10],
+ ['التشغيل السليم والمحافظة على النظام','Safe operation','اتباع إجراءات التشغيل القياسية وتجنّب الأعطال بسبب سوء الاستخدام.',10],
+ ['الصيانة الوقائية المخططة (PPM)','PPM compliance','تنفيذ الصيانة الوقائية حسب الجدول ومعايير الجودة.',15],
+ ['التقارير الدورية','Reporting','تقارير دقيقة وفي وقتها عن حالة النظام واحتياجات القطع.',8],
+ ['توثيق أوامر العمل وإغلاق البلاغات','Work orders','توثيق العمل والسبب والقطع في أمر العمل وإغلاق البلاغ فور الانتهاء.',12],
+ ['الكفاءة الفنية','Technical skill','دقة التشخيص وجودة الإصلاح من أول مرة وعدم تكرار العطل.',12],
+ ['الالتزام بتوجيهات المهندس','Instructions','سرعة التجاوب وتنفيذ تعليمات المهندس المشرف بدقة.',8],
+ ['الاستجابة للطوارئ','Emergency response','سرعة الاستجابة للبلاغات الطارئة ومتابعتها حتى الإغلاق.',7],
+ ['السلامة المهنية والزي الكامل','Safety & PPE','الزي الرسمي كاملاً وبطاقة العمل و PPE، وعزل الطاقة LOTO، ومكافحة العدوى، ونظافة الموقع.',8]];
+const EV_LV=[['ممتاز',1],['جيد جداً',.85],['جيد',.7],['ضعيف',.5]];
+const EV_ST={sm_review:'بانتظار مدير الموقع',moh_review:'بانتظار مدير الشؤون الهندسية',approved:'معتمد',returned:'مُعاد للتعديل'};
+const EV_NEXT={sm_review:'site_manager',moh_review:'moh'};
+const EV_SIG=[['eng','المهندس المشرف'],['sm','مدير الموقع'],['moh','مدير الشؤون الهندسية']];
+const evGrade=t=>t>=90?['ممتاز','Excellent','#1e7d3a']:t>=80?['جيد جداً','Very Good','#2b6cb0']:t>=70?['جيد','Good','#b26a00']:['يحتاج تحسين','Needs Improvement','#c62828'];
+const evLevel=(s,m)=>{const r=s/m;return r>=.95?0:r>=.8?1:r>=.65?2:3};
+const evWaiting=()=>(D.evals||[]).filter(v=>EV_NEXT[v.status]===ME.role||(v.status==='returned'&&ME.role==='engineer'&&v.by===ME.name));
+const MON_AR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const WK_AR=['الأول','الثاني','الثالث','الرابع','الخامس'];
+const evPeriod=v=>`الأسبوع ${WK_AR[(+v.week||1)-1]} - ${MON_AR[+String(v.month).slice(5,7)-1]||''} ${String(v.month).slice(0,4)}`;
+/* week n of a month: week 1 runs from day 1 to the first Saturday, then Sunday to Saturday; clipped to the month */
+function evWeek(month,n){const[y,m]=month.split('-').map(Number);const last=new Date(y,m,0).getDate();const d1=new Date(y,m-1,1).getDay();let s=1,e=Math.min(last,7-d1);
+  for(let i=1;i<n;i++){s=e+1;e=Math.min(last,s+6)}if(s>last)return null;const f=d=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;return[f(s),f(e)]}
+const evCSS=`<style>.ev{direction:rtl;text-align:right}.ev h1{font-size:21px}.ev .hero{background:linear-gradient(135deg,#0B5E5A,#147A73);color:#fff;border-radius:14px;padding:16px;margin:12px 0}
+.ev .hero b{font-size:19px;display:block}.ev .hero span{opacity:.85;font-size:13px}.ev .ec{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;cursor:pointer;display:flex;gap:12px;align-items:center}
+.ev .ring{flex:none;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 18px inherit;color:#fff}
+.ev .cr{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}.ev .cr.done{border-color:#9fc4e6}.ev .cr .t{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.ev .cr .t b{color:var(--navy);font-size:15px}.ev .cr .t small{color:var(--mut);font-size:12px;display:block}.ev .num{flex:none;background:var(--soft);color:var(--navy);border-radius:8px;padding:2px 8px;font:800 14px inherit;white-space:nowrap;direction:ltr}
+.ev .lv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.ev .lv button{border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:8px 2px;font:600 13px inherit;color:var(--ink);cursor:pointer}
+.ev .lv button small{display:block;font-size:11px;color:var(--mut);direction:ltr}.ev .lv button.on{border-color:var(--navy);background:var(--navy);color:#fff}.ev .lv button.on small{color:#cfe0f0}
+.ev .adj{display:flex;gap:8px;align-items:center;margin-top:8px}.ev .adj input{width:76px;text-align:center;direction:ltr}.ev .adj .nt{flex:1}
+.ev .bar{position:sticky;bottom:64px;z-index:4;background:#fff;border:1.5px solid var(--navy);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.ev .bar b{font-size:24px;direction:ltr}.ev .pill{border-radius:20px;padding:4px 12px;color:#fff;font-weight:700;font-size:14px}.ev .wk{display:flex;gap:6px}.ev .wk button{flex:1;border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:9px;padding:9px 0;font:700 15px inherit}.ev .wk button.on{background:var(--navy);color:#fff}
+.ev .sb{height:8px;background:var(--soft);border-radius:5px;overflow:hidden;margin-top:6px}.ev .sb i{display:block;height:100%;border-radius:5px}
+.ev .sg{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--soft);padding:7px 0}.ev label.f{text-align:right}.ev .kv{direction:rtl}</style>`;
+
+function viewEvals(f){f=f||(evWaiting().length?'wait':'all');const L=(D.evals||[]),W=evWaiting();const show=f==='wait'?W:L;
+  $('#app').innerHTML=evCSS+`<div class="ev"><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
+  <div class="hero"><b>تقييم الأداء الفني والتشغيلي الأسبوعي</b><span>Weekly technician evaluation · AIW-OM-F03</span></div>
+  ${ME.role==='engineer'?`<button class="btn" id="nw">＋ تقييم جديد</button>`:''}
+  <div class="chips" style="margin-top:8px"><button class="chip ${f==='wait'?'on':''}" data-f="wait">بانتظاري (${W.length})</button><button class="chip ${f==='all'?'on':''}" data-f="all">الكل (${L.length})</button></div>
+  ${show.map(v=>{const g=evGrade(+v.total);return `<div class="ec" data-ev="${esc(v.no)}"><div class="ring" style="background:${g[2]}">${esc(v.total)}</div><div style="flex:1">
+   <b style="color:var(--navy)">${esc(v.tech)}</b><div style="font-size:13px;color:var(--mut)">${esc(evPeriod(v))} · ${esc(v.no)}</div>
+   <span class="badge ${v.status==='approved'?'b-closed':v.status==='returned'?'b-cancelled':'b-sm_review'}">${esc(EV_ST[v.status]||v.status)}</span> <span style="font-size:13px;color:${g[2]};font-weight:700">${g[0]}</span></div></div>`}).join('')||`<p class="sub" style="margin-top:14px">لا توجد تقييمات هنا.</p>`}</div>`;
+  $('#bk').onclick=()=>{TAB='more';render()};if($('#nw'))$('#nw').onclick=()=>evForm();
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>viewEvals(b.dataset.f));document.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>viewEval(b.dataset.ev))}
+
+function evForm(old){const techs=D.staff.filter(s=>s.role==='technician');const t=new Date();const mo=old?old.month:t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0');
+  const S={sc:old?old.scores.slice():EV_CRIT.map(()=>null),nt:old?(old.notes||[]).slice():EV_CRIT.map(()=>''),wk:old?+old.week:Math.min(5,Math.ceil(t.getDate()/7))};
+  const bl=D.cfg.buildings||[];
+  const tr=Array.from(new Set((D.cfg.trades||[]).concat(['HVAC','Mechanical','Plumbing','Electrical','Low Current','Civil','Carpentry'])));
+  $('#app').innerHTML=evCSS+`<div class="ev"><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
+  <h1>${old?'تعديل التقييم '+esc(old.no):'تقييم أسبوعي جديد'}</h1>${old&&old.status==='returned'?`<div class="err">سبب الإعادة: ${esc((old.history.slice().reverse().find(h=>/^Returned/.test(h.act))||{}).act||'')}</div>`:''}
+  <div class="card"><label class="f">الفني</label><select id="et"><option value="">— اختر —</option>${techs.map(s=>`<option ${old&&old.tech===s.name?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
+  <div class="row"><div><label class="f">الرقم الوظيفي</label><input id="ee" inputmode="numeric" value="${esc(old?old.emp_no:'')}"></div><div><label class="f">المسمى الوظيفي</label><input id="ej" value="${esc(old?old.title:'')}"></div></div>
+  <div class="row"><div><label class="f">النظام / القسم</label><select id="es">${tr.map(x=>`<option value="${esc(x)}" ${old&&old.section===x?'selected':''}>${esc(TAR[x]||x)} · ${esc(x)}</option>`).join('')}</select></div>
+  <div><label class="f">المبنى</label><select id="eb"><option value="">كل المباني</option>${bl.map(x=>`<option ${old&&old.site===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div></div>
+  <label class="f">الشهر</label><input type="month" id="em" value="${esc(mo)}"><label class="f">الأسبوع</label><div class="wk">${[1,2,3,4,5].map(n=>`<button type="button" data-w="${n}" class="${S.wk===n?'on':''}">${n}</button>`).join('')}</div>
+  <div class="row"><div><label class="f">من</label><input type="date" id="ef"></div><div><label class="f">إلى</label><input type="date" id="eto"></div></div></div>
+  <h2>بنود التقييم</h2><p class="sub">اختر المستوى والدرجة تنحسب تلقائياً، وتقدر تعدّلها يدوياً.</p>
+  ${EV_CRIT.map((c,i)=>`<div class="cr" id="cr${i}"><div class="t"><div><b>${i+1}. ${c[0]}</b><small>${c[2]}</small></div><span class="num" id="cn${i}">— / ${c[3]}</span></div>
+   <div class="lv">${EV_LV.map((l,j)=>`<button type="button" data-c="${i}" data-l="${j}">${l[0]}<small>${Math.round(c[3]*l[1])}</small></button>`).join('')}</div>
+   <div class="adj"><input id="cs${i}" type="number" inputmode="numeric" min="0" max="${c[3]}" placeholder="0-${c[3]}"><input class="nt" id="cnt${i}" placeholder="ملاحظة / دليل (اختياري)" value="${esc(S.nt[i]||'')}"></div></div>`).join('')}
+  <div class="card"><label class="f">نقاط القوة</label><textarea id="e1">${esc(old?old.strengths:'')}</textarea><label class="f">مجالات التحسين</label><textarea id="e2">${esc(old?old.improve:'')}</textarea>
+  <label class="f">خطة الأسبوع القادم / توصيات المهندس</label><textarea id="e3">${esc(old?old.next:'')}</textarea></div>
+  <div class="card"><b>توقيع المهندس المشرف</b><div dir="ltr">${padHTML('ev')}</div></div><div id="msg"></div>
+  <div class="bar"><div><b id="tot">0</b><span style="color:var(--mut)"> / 100</span></div><span class="pill" id="gr">—</span></div>
+  <button class="btn" id="esv" style="margin-top:10px">إرسال لمدير الموقع للاعتماد</button></div>`;
+  bindPad('ev');$('#bk').onclick=()=>old?viewEval(old.no):viewEvals();
+  const setWeek=()=>{const w=evWeek($('#em').value||mo,S.wk);if(w){$('#ef').value=w[0];$('#eto').value=w[1]}};
+  if(old){$('#ef').value=old.from||'';$('#eto').value=old.to||''}else setWeek();
+  $('#et').onchange=()=>{const s=D.staff.find(x=>x.name===$('#et').value);if(s){$('#ee').value=s.emp_no||'';$('#ej').value=s.title||'';if(tradesOf(s)[0])$('#es').value=tradesOf(s)[0]}};
+  if(!old)$('#et').onchange();
+  $('#em').onchange=setWeek;document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{S.wk=+b.dataset.w;document.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('on',x===b));setWeek()});
+  const draw=()=>{let t=0,all=true;EV_CRIT.forEach((c,i)=>{const v=S.sc[i];if(v==null)all=false;else t+=v;$('#cn'+i).textContent=(v==null?'—':v)+' / '+c[3];$('#cr'+i).classList.toggle('done',v!=null);
+     const lv=v==null?-1:evLevel(v,c[3]);document.querySelectorAll(`[data-c="${i}"]`).forEach(b=>b.classList.toggle('on',+b.dataset.l===lv));if(document.activeElement!==$('#cs'+i))$('#cs'+i).value=v==null?'':v});
+    const g=evGrade(t);$('#tot').textContent=t;$('#gr').textContent=all?g[0]:'ناقص '+S.sc.filter(x=>x==null).length+' بند';$('#gr').style.background=all?g[2]:'#8a96a3'};
+  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c;S.sc[i]=Math.round(EV_CRIT[i][3]*EV_LV[+b.dataset.l][1]);draw()});
+  EV_CRIT.forEach((c,i)=>{$('#cs'+i).oninput=()=>{const x=$('#cs'+i).value;S.sc[i]=x===''?null:Math.max(0,Math.min(c[3],Math.round(+x)));draw()};$('#cs'+i).onblur=draw});
+  draw();
+  $('#esv').onclick=async()=>{const miss=S.sc.findIndex(x=>x==null);if(!$('#et').value)return alertMsg('اختر الفني.');if(miss>=0){$('#cr'+miss).scrollIntoView({block:'center'});return alertMsg('باقي بند '+(miss+1)+' بدون درجة.')}
+    const sig=padData('ev');if(!sig)return alertMsg('وقّع أولاً.');
+    const r=await api({action:'ev_save',no:old?old.no:'',tech:$('#et').value,emp_no:$('#ee').value.trim(),title:$('#ej').value.trim(),section:$('#es').value,site:$('#eb').value,month:$('#em').value,week:S.wk,from:$('#ef').value,to:$('#eto').value,
+      scores:S.sc,notes:EV_CRIT.map((c,i)=>$('#cnt'+i).value.trim()),strengths:$('#e1').value.trim(),improve:$('#e2').value.trim(),next:$('#e3').value.trim(),sig:Object.assign({name:ME.name},sig)});
+    if(!r.ok)return alertMsg(r.error);afterEval(r.res.no)}}
+
+function viewEval(no){const v=(D.evals||[]).find(x=>x.no===no);if(!v)return viewEvals();const g=evGrade(+v.total),S=v.sigs||{};
+  const step=EV_NEXT[v.status]===ME.role,ack=false,edit=v.status==='returned'&&ME.role==='engineer';
+  $('#app').innerHTML=evCSS+`<div class="ev"><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
+  <div class="hero" style="display:flex;gap:14px;align-items:center"><div class="ring" style="background:#fff;color:${g[2]};width:72px;height:72px;font-size:24px">${esc(v.total)}</div>
+   <div><b>${esc(v.tech)}</b><span>${esc(evPeriod(v))} · ${esc(v.from)} → ${esc(v.to)}</span><br><span class="pill" style="background:${g[2]};display:inline-block;margin-top:6px">${g[0]} · ${g[1]}</span></div></div>
+  <div class="card"><div class="kv"><b>رقم التقييم</b><span>${esc(v.no)} · ${esc(EV_ST[v.status]||v.status)}</span><b>الرقم الوظيفي</b><span>${esc(v.emp_no)||'—'}</span><b>المسمى</b><span>${esc(v.title)||'—'}</span>
+   <b>النظام</b><span>${esc(TAR[v.section]||v.section)}</span><b>المبنى</b><span>${esc(v.site)||'كل المباني'}</span><b>المقيِّم</b><span>${esc(v.by)} · ${esc(v.created)}</span></div></div>
+  <div class="card">${EV_CRIT.map((c,i)=>{const s=+v.scores[i],gg=evGrade(s/c[3]*100);return `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:14px"><b>${i+1}.</b> ${c[0]}</span><b class="num">${s} / ${c[3]}</b></div>
+   <div class="sb"><i style="width:${s/c[3]*100}%;background:${gg[2]}"></i></div>${(v.notes||[])[i]?`<small style="color:var(--mut)">${esc(v.notes[i])}</small>`:''}</div>`}).join('')}</div>
+  ${[['نقاط القوة',v.strengths],['مجالات التحسين',v.improve],['خطة الأسبوع القادم',v.next]].filter(x=>x[1]).map(x=>`<div class="card"><b style="color:var(--navy)">${x[0]}</b><div style="white-space:pre-wrap;margin-top:4px">${esc(x[1])}</div></div>`).join('')}
+  <div class="card"><b style="color:var(--navy)">التواقيع</b>${EV_SIG.map(([k,t])=>`<div class="sg"><span><b style="font-size:14px">${t}</b><br><small>${S[k]?esc(S[k].name)+' · '+esc(S[k].at||''):'لم يوقّع بعد'}</small></span>${S[k]?`<img class="sigimg" src="${sigURL(S[k])}">`:''}</div>`).join('')}</div>
+  ${v.pdf?`<div class="card"><b>🗄 الأرشيف</b>${filesHTML([{id:v.pdf,name:v.no+'.pdf'}])}</div>`:v.status==='approved'&&['engineer','moh'].includes(ME.role)?`<button class="btn sec sm" id="arb" style="margin:6px 0">🗄 إنشاء PDF في الأرشيف</button>`:''}
+  ${step?`<div class="card"><b>اعتمادك · ${ME.role==='moh'?'مدير الشؤون الهندسية':'مدير الموقع'}</b><label class="f">ملاحظة (إلزامية عند الإعادة)</label><textarea id="qn"></textarea><div dir="ltr">${padHTML('evd')}</div><div id="msg"></div>
+   <button class="btn grn" id="eap" style="margin-top:10px">✓ اعتماد وتوقيع</button><button class="btn red" id="erj" style="margin-top:8px">↩ إعادة للمهندس للتعديل</button></div>`:''}
+  ${edit?`<div id="msg"></div><button class="btn" id="eed">✎ تعديل وإعادة الإرسال</button>`:''}
+  <button class="btn sec" id="epr" style="margin-top:8px">🖨 طباعة / PDF</button>
+  <p class="sub" style="font-size:12px;margin-top:10px">${(v.history||[]).map(h=>esc(h.at+' · '+h.by+': '+h.act)).join('<br>')}</p></div>`;
+  $('#bk').onclick=()=>viewEvals();$('#epr').onclick=()=>{$('#print').innerHTML=evBody(v,'logos/sraco.jpg','logos/jazan-health-cluster.jpg');setTimeout(()=>window.print(),120)};
+  if($('#eed'))$('#eed').onclick=()=>evForm(v);
+  if($('#arb'))$('#arb').onclick=async()=>{const r=await api({action:'ev_archive',no,html:await evArchiveHTML(v)});if(!r.ok)return alertMsg(r.error);viewEval(no)};
+  if(step){bindPad('evd');const go=async x=>{const r=await api(Object.assign({action:'ev_decide',no},x));if(!r.ok)return alertMsg(r.error);afterEval(no)};
+    $('#eap').onclick=async()=>{const s=padData('evd');if(!s)return alertMsg('وقّع أولاً.');const sig=Object.assign({name:ME.name},s);let html='';
+      if(v.status==='moh_review'){const f=Object.assign({},v,{status:'approved',sigs:Object.assign({},S,{moh:sig})});html=await evArchiveHTML(f)}go({sig,note:$('#qn').value.trim(),html})};
+    $('#erj').onclick=()=>{if(!$('#qn').value.trim())return alertMsg('اكتب سبب الإعادة.');go({decision:'return',note:$('#qn').value.trim()})}}}
+
+function afterEval(no){nav();const v=D.evals.find(x=>x.no===no);const r=EV_NEXT[v.status];const to=r?person(r):D.staff.find(s=>s.name===v.by);
+  const link=location.href.split('?')[0].split('#')[0];
+  const msg=r?`السلام عليكم، تقييم الفني ${v.tech} (${evPeriod(v)}) بانتظار اعتمادك. الرابط: `:v.status==='returned'?`تقييم ${v.tech} (${evPeriod(v)}) رجع لك للتعديل. الرابط: `:`تقييم ${v.tech} (${evPeriod(v)}) اعتُمد نهائياً (${v.total}/100). الرابط: `;
+  $('#app').innerHTML=`<div dir="rtl" style="text-align:right"><h1 style="margin-top:20px">✓ تم الحفظ</h1><div class="ok">${esc(no)} · ${esc(EV_ST[v.status])}</div>
+  ${to&&to.phone&&to.id!==ME.id?`<div class="card"><p class="sub" style="margin:0 0 6px">بلّغ الشخص التالي</p><b style="font-size:18px;color:var(--navy)">${esc(to.name)}</b>
+  <a class="btn grn" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${esc(String(to.phone).replace(/\D/g,''))}?text=${encodeURIComponent(msg+link)}">إرسال واتساب</a></div>`:''}
+  <button class="btn sec" id="vw">عرض التقييم</button><button class="btn sec" id="ls" style="margin-top:8px">كل التقييمات</button></div>`;
+  $('#app').onclick=null;$('#vw').onclick=()=>viewEval(no);$('#ls').onclick=()=>viewEvals()}
+
+/* printable / archive body: plain tables with bgcolor (Google's PDF converter ignores div backgrounds) */
+function evBody(v,la,lb){const S=v.sigs||{},g=evGrade(+v.total);const bd='border:1px solid #8d99a6;padding:5px 7px;font-size:9.5pt;vertical-align:top';const k=bd+';background:#e9eef3;font-weight:bold;color:#1b3a5c';
+  const cell=(t,x)=>`<td style="${k}" bgcolor="#e9eef3">${t}</td><td style="${bd}">${esc(x)||'—'}</td>`;
+  return `<div dir="rtl" style="direction:rtl;text-align:right;font-family:Tahoma,Arial,sans-serif;color:#111">
+  <table width="100%" style="border-bottom:3px solid #1b3a5c"><tr><td style="width:22%">${lb?`<img src="${lb}" style="height:48px">`:''}</td><td style="text-align:center"><b style="color:#1b3a5c;font-size:13pt">تقييم الأداء الفني والتشغيلي الأسبوعي</b><br><span style="font-size:9pt">Weekly Technician Evaluation · AIW-OM-F03 v2 · مشروع الإيواء - التشغيل والصيانة</span></td><td style="width:22%;text-align:left">${la?`<img src="${la}" style="height:48px">`:''}</td></tr></table>
+  <table width="100%" style="border-collapse:collapse;margin-top:8px"><tr>${cell('اسم الفني',v.tech)}${cell('الرقم الوظيفي',v.emp_no)}</tr><tr>${cell('المسمى الوظيفي',v.title)}${cell('النظام / القسم',(TAR[v.section]||'')+' '+v.section)}</tr>
+  <tr>${cell('الفترة',evPeriod(v))}${cell('من - إلى',v.from+'  ←  '+v.to)}</tr><tr>${cell('المبنى',v.site||'كل المباني')}${cell('رقم التقييم',v.no)}</tr></table>
+  <table width="100%" style="border-collapse:collapse;margin-top:8px"><tr>${['#','بند التقييم','الدرجة العظمى','الدرجة','المستوى','ملاحظات'].map(h=>`<td style="${k};text-align:center" bgcolor="#e9eef3">${h}</td>`).join('')}</tr>
+  ${EV_CRIT.map((c,i)=>`<tr><td style="${bd};text-align:center">${i+1}</td><td style="${bd}"><b>${c[0]}</b><br><span style="font-size:8pt;color:#555">${c[2]}</span></td><td style="${bd};text-align:center">${c[3]}</td><td style="${bd};text-align:center"><b>${esc(v.scores[i])}</b></td><td style="${bd};text-align:center">${EV_LV[evLevel(+v.scores[i],c[3])][0]}</td><td style="${bd};font-size:8.5pt">${esc((v.notes||[])[i])}</td></tr>`).join('')}
+  <tr><td style="${k}" bgcolor="#e9eef3" colspan="2">المجموع</td><td style="${k};text-align:center" bgcolor="#e9eef3">100</td><td style="${bd};text-align:center;font-size:12pt"><b>${esc(v.total)}</b></td><td style="${bd};text-align:center" colspan="2"><b style="color:${g[2]}">${g[0]} · ${g[1]}</b></td></tr></table>
+  <p style="font-size:8pt;color:#555;margin:4px 0">سلّم التقدير: 90-100 ممتاز · 80-89 جيد جداً · 70-79 جيد · أقل من 70 يحتاج تحسين. أي مخالفة سلامة جسيمة تُبلّغ فوراً بغض النظر عن الدرجة.</p>
+  <table width="100%" style="border-collapse:collapse;margin-top:6px"><tr>${cell('نقاط القوة',v.strengths)}</tr><tr>${cell('مجالات التحسين',v.improve)}</tr><tr>${cell('خطة الأسبوع القادم / توصيات المهندس',v.next)}</tr></table>
+  <table width="100%" style="border-collapse:collapse;margin-top:10px"><tr>${EV_SIG.map(([x,t])=>`<td style="${bd};text-align:center;width:33%"><b style="font-size:9pt">${t}</b><br>${S[x]?esc(S[x].name)+'<br>'+(S[x].b?`<img src="${sigURL(S[x])}" style="height:42px">`:'')+'<br><span style="font-size:8pt">'+esc(S[x].at||'')+'</span>':'<br><br>'}</td>`).join('')}</tr></table>
+  <p style="font-size:7.5pt;color:#666;margin-top:8px">${(v.history||[]).map(h=>esc(h.at+' '+h.by+': '+h.act)).join(' · ')}</p></div>`}
+async function evArchiveHTML(v){const a=await logoData('sraco.jpg'),b=await logoData('jazan-health-cluster.jpg');
+  return `<html dir="rtl"><head><meta charset="utf-8"></head><body style="margin:18px">${evBody(v,a,b)}<p style="font-size:7.5pt;color:#666">Archived ${nowTxt()} from the AL-Iwaa O&amp;M system.</p></body></html>`}
+
+
 /* ---------- print ---------- */
-function printWO(w){const S=w.sigs||{};const L=[['tech','TECHNICIAN'],['eng','ENGINEER'],['sm','SITE MANAGER'],['moh','MOH ENGINEER']];
+function printWO(w){const S=w.sigs||{};const L=[['tech','TECHNICIAN'],['eng','ENGINEER'],['sm','SITE MANAGER'],['moh','ENGINEERING AFFAIRS MANAGER']];
   $('#print').innerHTML=`<div class="ph"><img src="logos/sraco.jpg"><div style="text-align:center"><b style="color:#1b3a5c;font-size:13pt">SRACO Company</b><br>AL-Iwaa Project · Operation & Maintenance</div><img src="logos/jazan-health-cluster.jpg"></div>
   <div class="pt">WORK ORDER ${esc(w.no)} — ${esc(ST[w.status]).toUpperCase()}</div>
   <table class="pk"><tr><td class="k">Building</td><td>${esc(w.building)}</td><td class="k">Location</td><td>${esc(w.location)}</td></tr><tr><td class="k">Trade</td><td>${esc(w.trade)}</td><td class="k">Asset</td><td>${esc(w.asset)}</td></tr>
@@ -536,7 +944,7 @@ function padData(k){const st=PADS[k];if(!st||!st.ink)return null;const{c,x}=st;c
   const t=new Date();return{w:o.width,h:o.height,b:b64u(bits),at:t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')}}
 
 /* ---------- boot ---------- */
-(async()=>{if(API.includes('__API'))return $('#app').innerHTML='<div class="err" style="margin-top:20px">The system is being set up. Try again later.</div>';
+(async()=>{setupLang();if(API.includes('__API'))return $('#app').innerHTML='<div class="err" style="margin-top:20px">The system is being set up. Try again later.</div>';
   try{AUTH=JSON.parse(store.get('om_auth')||'null')}catch(e){}
   if(AUTH){const r=await api({action:'load'});if(!r.ok){AUTH=null;store.del('om_auth')}}render()})();
 }
