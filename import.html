@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>إدخال التشيكات القديمة · AL-Iwaa</title>
+<style>
+:root{--navy:#1b3a5c;--ink:#111;--mut:#5b6672;--line:#c9d1da;--red:#c62828;--green:#1e7d3a}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f8;color:var(--ink);font:16px/1.5 -apple-system,"Segoe UI",Tahoma,Roboto,Arial,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:0 12px 40px}
+h1{font-size:21px;color:var(--navy);margin:16px 0 4px}.sub{color:var(--mut);font-size:14px;margin:0 0 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+textarea{width:100%;min-height:140px;font:14px/1.4 monospace;padding:10px;border:1px solid var(--line);border-radius:8px;direction:ltr}
+.btn{display:block;width:100%;padding:13px;margin-top:10px;border:0;border-radius:8px;background:var(--navy);color:#fff;font-size:16px;font-family:inherit;cursor:pointer;text-align:center;text-decoration:none}
+.btn.sec{background:#fff;color:var(--navy);border:1px solid var(--navy)}.btn:disabled{opacity:.5}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+.err{color:var(--red)}.ok{color:var(--green)}
+</style>
+</head>
+<body><div class="wrap">
+<h1>إدخال التشيكات القديمة</h1>
+<p class="sub">للتشيكات اللي انرسلت قبل ما يصير النظام يحفظها. الصق روابطها هنا، أو الصق محادثة الواتساب كاملة، أو اختر ملف المحادثة (Export chat). الصفحة تقرأ كل رابط فيه التشييك نفسه وتحفظه في النظام.</p>
+<div class="card">
+<textarea id="tx" placeholder="https://…/#d=z…"></textarea>
+<input type="file" id="fl" accept=".txt,text/plain" multiple style="margin-top:8px">
+<button class="btn" id="rd">اقرأ الروابط</button>
+</div>
+<div id="out"></div>
+<a class="btn sec" href="wo.html">رجوع للنظام</a>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
+<script>
+{
+/* Import old checklists (11 Dec 2026). Before the server kept checklists (ck_put), the whole checklist travelled inside the
+   WhatsApp link after #d=. This page finds those links in pasted text or an exported chat, decodes each one the same way
+   index.html does, keeps only the furthest stage of each checklist (same form, date or month, and shift), and stores
+   them with the existing ck_put action, exactly as index.html does when it sends a checklist on. Nothing else changes. */
+const API=(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&new URLSearchParams(location.search).get('api'))||'https://script.google.com/macros/s/AKfycbxji-qkm8OrsebwO_A-zgrhYgJfLMS7_PHA2GaMUIFiu6scgzgxXg1_1_aDooztDndU/exec';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ub64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const s=atob(t);const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+async function pipe(u8,stream){return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer())}
+async function decodeState(t){const k=t[0],u=ub64(t.slice(1));let raw=u;
+  if(k==='z'){if(window.pako)raw=pako.inflateRaw(u);else raw=await pipe(u,new DecompressionStream('deflate-raw'))}
+  return JSON.parse(new TextDecoder().decode(raw))}
+const FORM={daily:'يومي',monthly:'شهري سبليت'};
+const STAGE=['عند الفني','عند المهندس','عند مدير الموقع','عند مهندس الوزارة','معتمد بالكامل'];
+const DONE=JSON.parse(localStorage.getItem('om_imported')||'[]');
+let LIST=[];
+$('#fl').onchange=async e=>{for(const f of e.target.files)$('#tx').value+='\n'+await f.text()};
+$('#rd').onclick=async()=>{
+  const txt=$('#tx').value;let bad=0,short=0;const seen=new Set(),best={};
+  for(const m of txt.matchAll(/#d=([A-Za-z0-9_\-%]+)/g)){let t=m[1];try{t=decodeURIComponent(t)}catch(e){}t=t.replace(/[^A-Za-z0-9_\-]/g,'');
+    if(!/^[zu]./.test(t)||seen.has(t))continue;seen.add(t);
+    let S;try{S=await decodeState(t)}catch(e){bad++;continue}
+    if(!S||!S.form){bad++;continue}
+    const period=S.form==='daily'?S.date:S.month,k=[S.form,period,S.shift||''].join('|');
+    if(!best[k]||(+S.stage||0)>best[k].stage)best[k]={d:t,form:S.form,period:period||'',shift:S.shift||'',stage:+S.stage||0,tech:S.tech||''}}
+  short=(txt.match(/[?&]c=[0-9a-f]{12}/g)||[]).length;
+  LIST=Object.values(best).sort((a,b)=>a.form<b.form?-1:a.form>b.form?1:a.period<b.period?-1:1);
+  const dup=seen.size-bad-LIST.length,old=LIST.filter(x=>DONE.includes(x.d)).length;
+  let h=`<div class="card"><b>لقيت ${LIST.length} تشييك</b>`;
+  if(dup>0)h+=`<br><span class="sub">${dup} رابط مكرر أو مرحلة أقدم لنفس التشييك، ما راح أدخلها.</span>`;
+  if(bad)h+=`<br><span class="err">${bad} رابط ناقص أو تالف ما قدرت أقرأه.</span>`;
+  if(short)h+=`<br><span class="sub">${short} رابط قصير (?c=) محفوظ في النظام أصلاً.</span>`;
+  if(old)h+=`<br><span class="err">${old} منها أدخلتها قبل من هالجهاز، وراح أتجاوزها.</span>`;
+  if(LIST.length){h+=`<table><tr><th>النوع</th><th>التاريخ</th><th>الوردية</th><th>الفني</th><th>المرحلة</th></tr>`+LIST.map((x,i)=>`<tr id="r${i}"><td>${esc(FORM[x.form]||x.form)}</td><td>${esc(x.period)}</td><td>${esc(x.shift)}</td><td>${esc(x.tech)}</td><td>${esc(STAGE[x.stage]||x.stage)}</td></tr>`).join('')+'</table>';
+    if(LIST.length>old)h+=`<button class="btn" id="go">أدخلها النظام (${LIST.length-old})</button>`}
+  $('#out').innerHTML=h+'</div>';
+  if($('#go'))$('#go').onclick=save};
+async function save(){
+  const b=$('#go');b.disabled=true;let n=0,f=0;
+  for(let i=0;i<LIST.length;i++){const x=LIST[i];if(DONE.includes(x.d))continue;const row=$('#r'+i);
+    try{const r=await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action:'ck_put',d:x.d,form:x.form,period:x.period,stage:x.stage,tech:x.tech})})).json();
+      if(r&&r.ok){n++;DONE.push(x.d);localStorage.setItem('om_imported',JSON.stringify(DONE));row.insertAdjacentHTML('beforeend',`<td class="ok">✓ <a href="./?c=${esc(r.key)}">فتح</a></td>`)}
+      else{f++;row.insertAdjacentHTML('beforeend',`<td class="err">${esc(r&&r.error||'خطأ')}</td>`)}}
+    catch(e){f++;row.insertAdjacentHTML('beforeend','<td class="err">مشكلة اتصال</td>')}
+    b.textContent=`جاري الحفظ… ${n+f}`}
+  b.textContent=f?`انحفظ ${n}، وما انحفظ ${f}. اضغط "اقرأ الروابط" وأعد المحاولة للباقي.`:`انحفظ ${n} تشييك في النظام ✓`}
+}
+</script>
+</body>
+</html>

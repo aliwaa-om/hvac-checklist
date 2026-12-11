@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Work Orders & Warehouse · AL-Iwaa</title>
+<title>التشغيل والصيانة · مشروع الإيواء وملحقاته</title>
 <style>
 @font-face{font-family:Almarai;font-weight:400;font-display:swap;src:url(fonts/almarai-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
 @font-face{font-family:Almarai;font-weight:400;font-display:swap;src:url(fonts/almarai-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-21FF}
@@ -16,8 +16,11 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Almarai,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 header.top{background:var(--navy);color:#fff;padding:10px 14px 34px}
-.logos{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:640px;margin:0 auto}
-.logos img{height:34px;background:#fff;border-radius:10px;padding:3px 6px}.logos .mid{flex:1;text-align:center;font-size:12px;color:#CFE6E2}.logos .mid b{display:block;color:#fff;font-size:15px;font-weight:700}
+.bar{display:flex;align-items:center;gap:10px;max-width:640px;margin:0 auto;min-height:42px}
+.bar .mid{flex:1;text-align:center;font-size:12px;color:#CFE6E2;line-height:1.4}.bar .mid b{display:block;color:#fff;font-size:16px;font-weight:800}.bar .sp{flex:0 0 42px}
+.hb{flex:0 0 42px;height:42px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;padding:0}
+.hb svg{width:24px;height:24px}.hb.off{visibility:hidden}
+.hb .cnt{position:absolute;top:-5px;inset-inline-end:-5px;background:var(--red);color:#fff;font:700 10px Almarai,system-ui,sans-serif;border-radius:99px;padding:0 5px;min-width:18px;line-height:18px;font-style:normal}
 .lang{border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:99px;font:700 12px Almarai,system-ui,sans-serif;padding:4px 10px;cursor:pointer}
 .wrap{max-width:640px;margin:-22px auto 0;padding:0 14px 104px;position:relative}
 h1{font-size:21px;font-weight:800;color:var(--ink);margin:14px 0 6px}h2{font-size:16px;font-weight:700;color:var(--ink);margin:16px 0 6px}
@@ -47,11 +50,25 @@ textarea{min-height:84px;line-height:1.6}
 .it .q{font-weight:800;font-size:19px;color:var(--navy);text-align:end;white-space:nowrap}.it.low{background:#FFF7F6;box-shadow:inset 0 0 0 1.5px #F2B8B5}.it.low .q{color:var(--red)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}.kv b{color:var(--mut);font-weight:400}
 table.t{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:12px;overflow:hidden}table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px;text-align:start}table.t th{background:var(--acc-soft);color:var(--navy-d)}
-.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 4px env(safe-area-inset-bottom);z-index:5;max-width:640px;margin:0 auto;align-items:center}
-.nav button{flex:1;border:0;background:none;color:var(--mut);font:700 11px Almarai,system-ui,sans-serif;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;position:relative}
-.nav button svg{width:24px;height:24px}.nav button.on{color:var(--navy)}
-.nav button.plus svg{width:50px;height:50px;padding:13px;border-radius:16px;background:var(--navy);color:#fff;margin-top:-18px;box-shadow:0 4px 12px rgba(11,94,90,.35)}
-.nav .cnt{position:absolute;top:0;inset-inline-start:calc(50% + 6px);background:var(--red);color:#fff;font-size:10px;border-radius:99px;padding:0 5px;min-width:17px;line-height:17px}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:10px 14px calc(12px + env(safe-area-inset-bottom));z-index:5;pointer-events:none}
+.nav .fab{pointer-events:auto;border:0;border-radius:99px;background:var(--navy);color:#fff;font:700 15px Almarai,system-ui,sans-serif;padding:13px 24px;min-height:50px;box-shadow:0 6px 18px rgba(11,94,90,.35);display:flex;align-items:center;gap:8px;cursor:pointer}
+.nav .fab svg{width:22px;height:22px}
+/* right-side menu (left in English) */
+.menu{position:fixed;inset:0;z-index:8;display:none}.menu.open{display:block}
+.menu .sh{position:absolute;inset:0;background:rgba(10,30,28,.45)}
+.menu .pn{position:absolute;top:0;bottom:0;inset-inline-start:0;width:min(86vw,320px);background:#fff;overflow-y:auto;box-shadow:0 0 24px rgba(0,0,0,.22);padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+.menu .mh{background:var(--navy);color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.menu .mh b{display:block;font-size:16px}.menu .mh small{color:#CFE6E2;font-size:12px}
+.menu .x{flex:none;border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:10px;width:36px;height:36px;font-size:18px;cursor:pointer}
+.mi{display:flex;align-items:center;gap:12px;width:100%;border:0;border-bottom:1px solid var(--soft);background:none;text-align:start;font:700 15px Almarai,system-ui,sans-serif;color:var(--ink);padding:0 16px;min-height:48px;cursor:pointer;text-decoration:none}
+.mi svg{flex:none;width:21px;height:21px;color:var(--navy)}
+.mi.on{background:var(--acc-soft);color:var(--navy);box-shadow:inset 0 0 0 0 transparent;border-inline-start:4px solid var(--navy);padding-inline-start:12px}
+.mi .cnt{margin-inline-start:auto;background:var(--red);color:#fff;font-size:11px;border-radius:99px;padding:0 7px;line-height:20px;font-style:normal}
+.mi .ar{margin-inline-start:auto;color:var(--mut);transition:transform .15s}.mi .cnt+.ar{margin-inline-start:4px}.grp.open>.mi .ar{transform:rotate(180deg)}
+.sub2{display:none;background:#F8FAF9}.grp.open>.sub2{display:block}
+.sub2 .mi{min-height:42px;font-size:14px;font-weight:400;padding-inline-start:49px}.sub2 .mi.on{padding-inline-start:45px}
+.mi.dis{color:var(--mut);cursor:default}.mi.dis small{margin-inline-start:auto;font-size:11px}
+.mi.lo{color:var(--red)}.mi.lo svg{color:var(--red)}
 .err{background:#FDE7E5;border:0;color:#8E1B12;border-radius:12px;padding:12px 14px;font-size:14px;margin:10px 0}
 .ok{background:var(--acc-soft);border:0;color:var(--navy-d);border-radius:12px;padding:12px 14px;font-size:14px;margin:10px 0}
 canvas.pad{width:100%;height:150px;border:1.5px dashed #9AA8A5;border-radius:12px;background:#fff;touch-action:none;display:block}
@@ -67,9 +84,10 @@ body{background:#fff}.psg{display:grid;grid-template-columns:repeat(4,1fr);gap:8
 </style>
 </head>
 <body>
-<header class="top"><div class="logos"><img src="logos/sraco.jpg" alt="SRACO" onerror="this.style.visibility='hidden'"><span class="mid"><b>Work Orders & Warehouse</b>AL-Iwaa Project · O&M</span><span style="display:flex;align-items:center;gap:8px"><button class="lang" id="lang" type="button" data-raw>EN</button><img src="logos/jazan-health-cluster.jpg" alt="Jazan Health Cluster" onerror="this.style.visibility='hidden'"></span></div></header>
+<header class="top"><div class="bar"><button class="hb off" id="mb" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span class="mid"><b>Operation & Maintenance</b>AL-Iwaa Project & Annexes</span><span class="sp"></span></div></header>
 <main class="wrap" id="app"><p class="sub" style="margin-top:20px">Loading…</p></main>
 <nav class="nav" id="nav" style="display:none"></nav>
+<div class="menu" id="menu"><div class="sh"></div><aside class="pn" id="mp"></aside></div>
 <div class="load" id="load">Please wait…</div>
 <div id="print"></div>
 <script>
@@ -86,7 +104,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
    #print (paper / archive) is never touched. */
 const LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ar'){store.set('om_lang',q);return q}return store.get('om_lang')||'ar'})();
 const AR={
-'Work Orders & Warehouse':'أوامر العمل والمستودع','AL-Iwaa Project · O&M':'مشروع الإيواء · التشغيل والصيانة','Loading…':'جاري التحميل…','Please wait…':'لحظة…',
+'Operation & Maintenance':'التشغيل والصيانة','AL-Iwaa Project & Annexes':'مشروع الإيواء وملحقاته','Menu':'القائمة','Close':'إغلاق','Waiting for your approval':'بانتظار اعتمادك','All quotations':'كل عروض الأسعار','Notifications are not set for you yet.':'التنبيهات غير مفعّلة لك حتى الآن.','Loading…':'جاري التحميل…','Please wait…':'لحظة…',
 'Orders':'الأوامر','Visits':'الزيارات','Warehouse':'المستودع','New order':'أمر جديد','More':'المزيد',
 'Sign in':'تسجيل الدخول','Choose your name and enter your PIN.':'اختر اسمك واكتب رقمك السري.','Name':'الاسم','PIN':'الرقم السري','Keep me signed in on this phone':'خلّني مسجّل على هذا الجوال',
 'Forgot PIN?':'نسيت الرقم السري؟','Try again':'حاول مرة ثانية','The system is being set up. Try again later.':'النظام قيد التجهيز. حاول لاحقاً.',
@@ -190,8 +208,9 @@ function trNode(n){if(n.nodeType===3){if(n.parentNode&&/^(SCRIPT|STYLE|TEXTAREA)
   if(n.nodeName==='INPUT'&&/^(button|submit)$/.test(n.type)){const v=trText(n.value);if(v!==n.value)n.value=v}
   for(let c=n.firstChild;c;c=c.nextSibling)trNode(c)}
 function setupLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';
+  document.title=LANG==='ar'?'التشغيل والصيانة · مشروع الإيواء وملحقاته':'Operation & Maintenance · AL-Iwaa Project & Annexes';
   const b=$('#lang');if(b){b.textContent=LANG==='ar'?'EN':'عربي';b.onclick=()=>{store.set('om_lang',LANG==='ar'?'en':'ar');const u=new URL(location.href);u.searchParams.delete('lang');location.href=u.toString()}}
-  const roots=[$('header.top'),$('#app'),$('#nav'),$('#load')];roots.forEach(r=>r&&trNode(r));
+  const roots=[$('header.top'),$('#app'),$('#nav'),$('#menu'),$('#load')];roots.forEach(r=>r&&trNode(r));
   new MutationObserver(L=>{for(const m of L){if(m.type==='characterData'){const p=m.target.parentNode;if(!p||p.closest('#print,[data-raw]'))continue;trNode(m.target)}
     else m.addedNodes.forEach(n=>{if(n.nodeType===3&&n.parentNode&&n.parentNode.closest&&n.parentNode.closest('#print,[data-raw]'))return;trNode(n)})}})
    .observe(document.body,{childList:true,subtree:true,characterData:true})}
@@ -208,22 +227,91 @@ const engsFor=w=>{const e=D.staff.filter(s=>s.role==='engineer'),m=e.filter(s=>t
 const isMyTrade=w=>engsFor(w).some(s=>s.id===ME.id);
 const ST={new:'New',assigned:'Assigned',in_progress:'In progress',eng_review:'Engineer review',sm_review:'Site Manager review',moh_review:'MOH review',closed:'Closed',cancelled:'Cancelled'};
 const NEXT={eng_review:'engineer',sm_review:'site_manager',moh_review:'moh'};
-let D={staff:[],cfg:{},items:[],wos:[],visits:[],quotes:[],evals:[],rosters:[]},ME=null,AUTH=null,TAB='orders',FIL='mine',WTAB={cat:'Consumable',trade:'All',q:''};
+let D={staff:[],cfg:{},items:[],wos:[],visits:[],quotes:[],evals:[],rosters:[],checks:[]},ME=null,AUTH=null,TAB='orders',FIL='mine',WTAB={cat:'Consumable',trade:'All',q:''};
 
+/* Speed (11 Dec 2026): after the first full load the page sends 'since' (the server's last sync mark) and gets back only
+   the rows that changed, plus the ids of each list ('keys') to keep the order and drop removed rows. If a kept id is
+   missing from our copy, it asks for everything once. An older backend ignores 'since' and sends everything, which also works.
+   Once an hour it asks for everything anyway, so changes typed straight into the Google Sheet also reach the phones.
+   With "Keep me signed in", the data is kept on the phone (om_cache) so the app opens at once and refreshes quietly. */
+const LISTS={items:'code',wos:'no',visits:'no',quotes:'no',evals:'no',rosters:'no',checks:'no'};
+const NET_ERR='Connection problem. Check internet and try again.';
+function mergeData(j){
+  if(!j.delta){for(const L in LISTS)D[L]=j[L]||[];D.full=Date.now()}
+  else{const nx={};for(const L in LISTS){const k=LISTS[L],m=new Map((D[L]||[]).map(x=>[String(x[k]),x]));(j[L]||[]).forEach(x=>m.set(String(x[k]),x));
+    const ks=(j.keys||{})[L]||[];if(ks.some(id=>!m.has(id)))return false;nx[L]=ks.map(id=>m.get(id))}Object.assign(D,nx)}
+  D.staff=j.staff;D.cfg=j.cfg;ME=j.me;D.ts=j.ts||null;saveCache();return true}
+function saveCache(){if(!store.get('om_auth')||!ME)return;try{localStorage.setItem('om_cache',JSON.stringify({v:1,uid:ME.id,D,ME}))}catch(e){store.del('om_cache')}}
+async function post(q){const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({},AUTH||{},q))});return r.json()}
 async function api(q,quiet){
   if(!quiet)$('#load').style.display='flex';
-  try{const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({},AUTH||{},q))});const j=await r.json();
-    if(j.ok&&j.items){D.items=j.items;D.wos=j.wos;D.visits=j.visits||[];D.quotes=j.quotes||[];D.evals=j.evals||[];D.rosters=j.rosters||[];D.staff=j.staff;D.cfg=j.cfg;ME=j.me}
-    return j}catch(e){return{ok:false,error:'Connection problem. Check internet and try again.'}}
+  try{const j=await post(D.ts&&ME&&AUTH&&ME.id===AUTH.uid&&Date.now()-(D.full||0)<36e5?Object.assign({since:D.ts},q):q);
+    if(j.ok&&j.me&&!mergeData(j)){const f=await post({action:'load'});if(f.ok&&f.me)mergeData(f)}
+    return j}catch(e){return{ok:false,error:NET_ERR}}
   finally{$('#load').style.display='none'}
 }
-function nav(){const n=$('#nav');n.style.display=ME?'flex':'none';if(!ME)return;
-  const qn=qWaiting().length,en=evWaiting().length+roWaiting().length;const I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-  const t=[['orders',I('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>'),'Orders',0],['vis',I('<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>'),'Visits',qn],
-   ['new',I('<path d="M12 5v14M5 12h14"/>'),'New order',0],['wh',I('<path d="M3 8l9-5 9 5v11l-9 5-9-5zM3 8l9 5 9-5M12 13v11"/>'),'Warehouse',0],['more',I('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'),'More',en]].filter(x=>!(x[0]==='vis'&&WORKER(ME)));   /* technicians never see visits, quotations or evaluations */
-  n.innerHTML=t.map(x=>`<button data-tab="${x[0]}" class="${TAB===x[0]?'on':''}${x[0]==='new'?' plus':''}">${x[1]}<span>${x[2]}</span>${x[3]?`<i class="cnt">${x[3]}</i>`:''}</button>`).join('');
-  n.onclick=e=>{const b=e.target.closest('button');if(!b)return;TAB=b.dataset.tab;render()}}
-function render(){nav();window.scrollTo(0,0);if(!ME)return viewLogin();if(TAB==='vis'&&WORKER(ME))TAB='orders';({orders:viewOrders,vis:viewVisits,wh:viewWH,new:viewNew,more:viewMore})[TAB]()}
+/* ---------- right-side menu (UI v2, 11 Dec 2026) ----------
+   No bottom bar: only a floating "New work order" button. Everything else is in the menu behind the
+   three-line button at the top (right in Arabic, left in English). Checklists and Settings open into sub-items. */
+const ICO={ro:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>',orders:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',
+  hc:'<path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/>',vis:'<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>',ev:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  wh:'<path d="M3 8l9-5 9 5v11l-9 5-9-5zM3 8l9 5 9-5M12 13v11"/>',qt:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',rep:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+  lo:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
+const SVG=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const GRP={hc:1,set:1};
+function menuHTML(){const W=WORKER(ME),isEng=ME.role==='engineer',qn=W?0:qWaiting().length,ev=W?0:evWaiting().length,ro=roWaiting().length,hc=hcWaiting().length,mine=D.wos.filter(mineNeeds).length;
+  const on=t=>TAB===t?' on':'',cnt=c=>c?`<i class="cnt">${c}</i>`:'';
+  const it=(t,ic,l,c)=>`<button class="mi${on(t)}" data-tab="${t}">${ic?SVG(ICO[ic]):''}<span>${l}</span>${cnt(c)}</button>`;
+  const soon=l=>`<div class="mi dis"><span>${l}</span><small>Soon · قريباً</small></div>`;
+  const grp=(k,l,c,items)=>`<div class="grp${GRP[k]?' open':''}"><button class="mi" data-g="${k}">${SVG(ICO[k])}<span>${l}</span>${cnt(c)}<span class="ar">▾</span></button><div class="sub2">${items}</div></div>`;
+  return `<div class="mh"><div><b>${esc(ME.name)}</b><small>${esc(RN(ME))}</small></div><button class="x" id="mx" type="button" aria-label="Close">✕</button></div>
+  ${it('ro','ro','Technicians schedule · جدول الفنيين',ro)}
+  ${it('orders','orders','Work orders · أوامر العمل',mine)}
+  ${grp('hc','Checklists · التشييكات',hc,it('hc','','All checklists · كل التشييكات',hc)+it('hcd','','Daily · يومي')+soon('Weekly · أسبوعي')+it('hcm','','Monthly · شهري')+soon('Annual · سنوي'))}
+  ${W?'':it('vis','vis','Subcontractor visits · زيارة مقاولي الباطن',qn)}
+  ${W?'':it('ev','ev','Technician evaluations · تقييمات الفنيين',ev)}
+  ${it('wh','wh','Warehouse · المستودع')}
+  ${W?'':it('qt','qt','Quotations · عروض الأسعار',qn)}
+  ${W?'':it('rep','rep','Monthly report · التقرير الشهري')}
+  ${grp('set','Settings · الإعدادات',0,(ME.admin?it('team','','Team · الفريق'):'')+it('pin','','My PIN · رقمي السري')+it('sq','','Security question · سؤال الأمان')
+    +(ME.topic?it('notif','','My notifications · إشعاراتي'):'')+(isEng?it('qr','','Request link & QR · رابط البلاغات'):'')+it('lang','','Language · اللغة')
+    +(isEng?'<a class="mi" href="import.html">Old checklists · إدخال التشيكات القديمة</a>':''))}
+  <button class="mi lo" id="lo">${SVG(ICO.lo)}<span>Sign out · تسجيل الخروج</span></button>`}
+function nav(){const n=$('#nav'),mb=$('#mb');n.style.display=ME?'flex':'none';mb.classList.toggle('off',!ME);
+  if(!ME){closeMenu();n.innerHTML='';mb.innerHTML=mb.innerHTML.replace(/<i class="cnt">.*?<\/i>/,'');return}
+  n.innerHTML=TAB==='new'?'':`<button class="fab" data-tab="new">${SVG(ICO.plus)}<span>New work order</span></button>`;
+  const W=WORKER(ME),tot=(W?0:qWaiting().length+evWaiting().length)+roWaiting().length+hcWaiting().length;
+  mb.innerHTML=mb.innerHTML.replace(/<i class="cnt">.*?<\/i>/,'')+(tot?`<i class="cnt">${tot}</i>`:'');
+  $('#mp').innerHTML=menuHTML()}
+function openMenu(){if(!ME)return;nav();$('#menu').classList.add('open')}
+function closeMenu(){$('#menu').classList.remove('open')}
+function signOut(){store.del('om_auth');store.del('om_cache');AUTH=null;ME=null;D.ts=null;TAB='orders';render()}
+function setupMenu(){$('#mb').onclick=openMenu;
+  $('#nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;TAB=b.dataset.tab;render()};
+  $('#menu').onclick=e=>{if(e.target.classList.contains('sh')||e.target.closest('#mx'))return closeMenu();
+    const g=e.target.closest('[data-g]');if(g){GRP[g.dataset.g]=!GRP[g.dataset.g];g.parentNode.classList.toggle('open',!!GRP[g.dataset.g]);return}
+    if(e.target.closest('#lo')){closeMenu();return signOut()}
+    const b=e.target.closest('[data-tab]');if(b){TAB=b.dataset.tab;closeMenu();render()}};
+  addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()})}
+/* first visit: choose the language before signing in; later from Menu > Settings > Language */
+const needLang=()=>!store.get('om_lang');
+function viewLang(first){
+  $('#app').innerHTML=`<div data-raw>${first?'':`<p style="margin:12px 0 0"><button class="btn sec sm" id="bk">${LANG==='ar'?'→ رجوع':'← Back'}</button></p>`}
+  <div class="card" style="text-align:center;margin-top:${first?'30px':'12px'};padding:22px 18px">
+  <b style="display:block;font-size:19px;color:var(--navy)">التشغيل والصيانة</b><span class="sub" style="display:block;margin:0">مشروع الإيواء وملحقاته</span>
+  <b dir="ltr" style="display:block;font-size:17px;color:var(--navy);margin-top:12px">Operation & Maintenance</b><span class="sub" dir="ltr" style="display:block;margin:0">AL-Iwaa Project & Annexes</span>
+  <p style="margin:20px 0 12px;font-weight:700">اختر اللغة<br><span dir="ltr">Choose your language</span></p>
+  ${[['ar','العربية','Arabic'],['en','English','الإنجليزية']].map((x,i)=>`<button class="btn${i?' sec':''}" data-lg="${x[0]}" style="flex-direction:column;gap:2px;margin-top:${i?10:0}px${!first&&LANG===x[0]?';box-shadow:0 0 0 3px #9fd3cb':''}">${x[1]}<small style="font-weight:400;font-size:12px;opacity:.85">${x[2]}</small></button>`).join('')}
+  ${first?'<p class="sub" style="margin:16px 0 0;font-size:12px">تقدر تغيّرها بعدين من القائمة ← الإعدادات<br><span dir="ltr">You can change it later from Menu → Settings</span></p>':''}</div></div>`;
+  $('#app').onclick=null;if($('#bk'))$('#bk').onclick=openMenu;
+  document.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{const v=b.dataset.lg;store.set('om_lang',v);
+    if(v===LANG){if(first)return render();TAB='orders';return render()}
+    const u=new URL(location.href);u.searchParams.delete('lang');location.href=u.toString()})}
+function render(){nav();closeMenu();window.scrollTo(0,0);if(!ME)return needLang()?viewLang(true):viewLogin();
+  const W=WORKER(ME);if(W&&['vis','ev','qt','rep'].includes(TAB)||TAB==='team'&&!ME.admin||TAB==='qr'&&ME.role!=='engineer'||TAB==='more')TAB='orders';
+  ({orders:viewOrders,vis:viewVisits,wh:viewWH,new:viewNew,ro:viewRosters,ev:()=>viewEvals(),hc:()=>viewChecks(),hcd:()=>viewChecks(null,'daily'),hcm:()=>viewChecks(null,'monthly'),
+    qt:viewQuotes,rep:viewReport,team:viewTeam,pin:viewPin,sq:viewSQ,notif:viewNotif,qr:viewQR,lang:()=>viewLang(false)}[TAB]||viewOrders)()}
 
 /* ---------- login ---------- */
 async function viewLogin(){
@@ -254,11 +342,11 @@ async function viewLogin(){
     if(!r.ok){$('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
     if(r.self){$('#msg').innerHTML='<div class="ok">Open the database sheet (tab Staff) and set a new PIN in the pin column.<br>افتح الجدول، تبويب Staff، واكتب رقم جديد في عمود pin.</div>';return}
     const me=(D.staff.find(s=>s.id===uid)||{}).name||'';
-    const t=encodeURIComponent(`Hello ${r.eng.name}, this is ${me}. I forgot my PIN for the Work Orders app. Please reset it.\nالسلام عليكم، نسيت الرقم السري لتطبيق أوامر العمل، أرجو إعادة تعيينه.`);
+    const t=encodeURIComponent(`Hello ${r.eng.name}, this is ${me}. I forgot my PIN for the O&M app. Please reset it.\nالسلام عليكم، نسيت الرقم السري لتطبيق التشغيل والصيانة، أرجو إعادة تعيينه.`);
     $('#msg').innerHTML=`<div class="ok">${esc(r.eng.name)} has been notified. He will give you a new PIN.<br>تم إشعار ${esc(r.eng.name)}، وبيعطيك رقم سري جديد.</div><a class="btn" style="background:#1f8f4e;margin-top:8px" href="https://wa.me/${esc(r.eng.phone)}?text=${t}" target="_blank">Message him on WhatsApp</a>`}
-  $('#go').onclick=async()=>{AUTH={uid:$('#un').value,pin:$('#pn').value};const r=await api({action:'load'});
+  $('#go').onclick=async()=>{AUTH={uid:$('#un').value,pin:$('#pn').value};D.ts=null;ME=null;store.del('om_cache');const r=await api({action:'load'});
     if(!r.ok){AUTH=null;$('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
-    if($('#rm').checked)store.set('om_auth',JSON.stringify(AUTH));TAB='orders';FIL='mine';render()};
+    if($('#rm').checked){store.set('om_auth',JSON.stringify(AUTH));saveCache()}TAB='orders';FIL='mine';render()};
 }
 
 /* ---------- orders ---------- */
@@ -279,8 +367,8 @@ function viewOrders(){
   <button class="btn sec sm" id="rf" style="margin:4px 0">↻ Refresh</button>
   ${list.length?list.map(woCard).join(''):'<div class="card sub">Nothing here.</div>'}`;
   $('#app').onclick=e=>{const c=e.target.closest('[data-f]');if(c){FIL=c.dataset.f;return viewOrders()}const w=e.target.closest('[data-no]');if(w)viewWO(w.dataset.no)};
-  $('#rf').onclick=async()=>{await api({action:'load'});viewOrders()};
-  if($('#sqb'))$('#sqb').onclick=e=>{e.stopPropagation();TAB='more';render()};
+  $('#rf').onclick=async()=>{D.ts=null;await api({action:'load'});viewOrders()};
+  if($('#sqb'))$('#sqb').onclick=e=>{e.stopPropagation();TAB='sq';render()};
 }
 const person=role=>D.staff.find(s=>s.role===role);
 function sigBlock(k,t){return `<div class="card" id="signbox"><b style="color:var(--navy)">${t}</b>${padHTML(k)}</div>`}
@@ -414,6 +502,10 @@ function qCard(q){return `<div class="wo" data-q="${esc(q.no)}" style="border-in
   <div class="d">${esc(q.desc)}</div><div class="m">${esc(q.system)} · ${esc(q.contractor)} · ${esc(q.visit)}</div></div>`}
 function vCard(v){const qs=(D.quotes||[]).filter(q=>q.visit===v.no);return `<div class="wo" data-v="${esc(v.no)}" style="border-inline-start-color:${v.result==='Issues'?'var(--amber)':'var(--green)'}"><div class="h"><span>${esc(v.system)} · ${esc(v.date)}</span><span class="badge ${v.result==='Issues'?'b-in_progress':'b-closed'}">${v.result==='Issues'?'Issues found':'OK'}</span></div>
   <div class="d">${esc(v.contractor)} · ${esc(v.type)}${v.building?' · '+esc(v.building):''}</div><div class="m">${esc(v.no)} · ${esc(v.by)}${qs.length?' · '+qs.length+' quotation(s): '+qs.map(q=>QST[q.status]).join(', '):''}${(v.files||[]).length?' · 📎'+v.files.length:''}</div></div>`}
+function viewQuotes(){const W=qWaiting(),A=D.quotes||[];
+  $('#app').innerHTML=`<h1>Quotations</h1>${W.length?`<h2>Waiting for your approval (${W.length})</h2>${W.map(qCard).join('')}`:''}
+  <h2>All quotations (${A.length})</h2>${A.length?A.map(qCard).join(''):'<div class="card sub">Nothing here.</div>'}`;
+  $('#app').onclick=e=>{const q=e.target.closest('[data-q]');if(q)viewQuote(q.dataset.q)}}
 function viewVisits(){const sys=SYS(),W=qWaiting();
   const list=(D.visits||[]).filter(v=>VF==='All'||v.system===VF);
   $('#app').innerHTML=`<h1>Subcontractor visits</h1><p class="sub">Visit reports and quotations for systems maintained by subcontractors.</p>
@@ -506,38 +598,41 @@ function printQuote(q){const S=q.sigs||{};const v=(D.visits||[]).find(x=>x.no===
 
 /* ---------- more ---------- */
 const SQS=['ما اسم مدرستك الابتدائية؟ · Your primary school?','ما اسم قريتك أو حيّك الأول؟ · Your first village / neighbourhood?','ما اسم أعز صديق في الطفولة؟ · Best childhood friend?','ما هو أول جوال امتلكته؟ · Your first mobile phone?','ما اسم أول شركة اشتغلت فيها؟ · Your first employer?'];
-function viewMore(){const isEng=ME.role==='engineer';
-  $('#app').innerHTML=`<h1>More</h1><div class="card"><b>${esc(ME.name)}</b><p class="sub" style="margin:2px 0 8px">${esc(RN(ME))}</p>
-  <label class="f">Change my PIN (4-6 digits)</label><div class="row"><input id="np" type="password" inputmode="numeric" maxlength="6"><button class="btn sm" id="npb" style="flex:0 0 auto">Save</button></div><div id="msg"></div></div>
-  <div class="card"><b>🔐 Security question · سؤال الأمان</b> ${ME.has_sq?'<span style="color:var(--green,#1f8f4e)">✓ set</span>':'<span style="color:#b07a00">not set</span>'}
+/* ---------- settings pages (Menu > Settings) ---------- */
+function viewPin(){
+  $('#app').innerHTML=`<h1>My PIN · رقمي السري</h1><div class="card"><b>${esc(ME.name)}</b><p class="sub" style="margin:2px 0 8px">${esc(RN(ME))}</p>
+  <label class="f">Change my PIN (4-6 digits)</label><div class="row"><input id="np" type="password" inputmode="numeric" maxlength="6"><button class="btn sm" id="npb" style="flex:0 0 auto">Save</button></div><div id="msg"></div></div>`;
+  $('#app').onclick=null;
+  $('#npb').onclick=async()=>{const r=await api({action:'my_pin',newpin:$('#np').value});if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;AUTH.pin=$('#np').value;if(store.get('om_auth'))store.set('om_auth',JSON.stringify(AUTH));$('#msg').innerHTML='<div class="ok">PIN changed.</div>'}}
+function viewSQ(){
+  $('#app').innerHTML=`<h1>Security question · سؤال الأمان</h1><div class="card"><b>🔐 Security question · سؤال الأمان</b> ${ME.has_sq?'<span style="color:var(--green,#1f8f4e)">✓ set</span>':'<span style="color:#b07a00">not set</span>'}
   <p class="sub" style="margin:4px 0 6px;font-size:13px">If you forget your PIN, answer this to set a new one yourself. · لو نسيت رقمك تجاوب عليه وتغيره بنفسك.</p>
   <select id="sqq">${SQS.map(x=>`<option>${esc(x)}</option>`).join('')}</select>
-  <label class="f">Answer · الجواب</label><input id="sqa" autocomplete="off"><div id="msg5"></div><button class="btn sm" id="sqs" style="margin-top:8px">${ME.has_sq?'Change':'Save'}</button></div>
-  ${ME.topic?`<div class="card"><b>🔔 My notifications · إشعاراتي</b><p class="sub" style="margin:4px 0 6px;font-size:13px">Install the free <b>ntfy</b> app, tap <b>+</b> and subscribe to this topic. You will get a phone alert for work that is yours. · نزّل تطبيق ntfy واشترك في هذا الموضوع عشان توصلك تنبيهات شغلك.</p>
+  <label class="f">Answer · الجواب</label><input id="sqa" autocomplete="off"><div id="msg5"></div><button class="btn sm" id="sqs" style="margin-top:8px">${ME.has_sq?'Change':'Save'}</button></div>`;
+  $('#app').onclick=null;
+  $('#sqs').onclick=async()=>{const r=await api({action:'my_sq',sq:$('#sqq').value,sa:$('#sqa').value});if(!r.ok)return $('#msg5').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewSQ();$('#app').insertAdjacentHTML('afterbegin','<div class="ok" style="margin-top:10px">Security question saved. · تم حفظ سؤال الأمان.</div>')}}
+function viewNotif(){
+  $('#app').innerHTML=`<h1>My notifications · إشعاراتي</h1>${ME.topic?`<div class="card"><p class="sub" style="margin:0 0 6px;font-size:13px">Install the free <b>ntfy</b> app, tap <b>+</b> and subscribe to this topic. You will get a phone alert for work that is yours. · نزّل تطبيق ntfy واشترك في هذا الموضوع عشان توصلك تنبيهات شغلك.</p>
   <label class="f">My work · شغلي</label><input readonly value="${esc(ME.topic.split('/').pop())}" dir="ltr" onclick="this.select()">
   ${ME.topic_all?`<label class="f">Everything in the system (optional) · كل الحركة</label><input readonly value="${esc(ME.topic_all.split('/').pop())}" dir="ltr" onclick="this.select()">`:''}
-  <p class="sub" style="margin:6px 0 0;font-size:12px">Keep these names private: anyone who has them can read the alerts. · لا تشارك هذي الأسماء.</p></div>`:''}
-  ${isEng?`<button class="btn sec" id="qrb" style="margin-top:4px">📱 Request link &amp; QR codes · رابط البلاغات</button>`:''}
-  ${ME.admin?`<h2>Team</h2>${D.staff.map(s=>`<div class="it"><div><b>${esc(s.name)}</b><div class="sub" style="margin:0;font-size:12px">${esc(RN(s))} ${s.phone?'· '+esc(s.phone):''}</div></div><div style="display:flex;gap:4px;flex:0 0 auto"><button class="btn sm sec" data-ed="${esc(s.id)}">Edit</button>${s.id!==ME.id?`<button class="btn sm sec" data-rp="${esc(s.id)}">PIN</button>`:''}</div></div><div class="row" id="rp_${esc(s.id)}" style="display:none;margin:-4px 0 10px"><input type="password" inputmode="numeric" maxlength="6" placeholder="New PIN (4-6 digits)"><button class="btn sm" data-rps="${esc(s.id)}" style="flex:0 0 auto">Save</button></div><div id="ed_${esc(s.id)}"></div>`).join('')}<div id="msg4"></div>
-  <div class="card"><b>Add team member</b><label class="f">Name</label><input id="sn"><label class="f">Role</label><select id="sr">${Object.keys(ROLE).map(r=>`<option value="${r}">${ROLE[r]}</option>`).join('')}</select>
+  <p class="sub" style="margin:6px 0 0;font-size:12px">Keep these names private: anyone who has them can read the alerts. · لا تشارك هذي الأسماء.</p></div>`:'<div class="card sub">Notifications are not set for you yet.</div>'}`;
+  $('#app').onclick=null}
+/* Team (admin only): the list shows only after tapping Team in the menu; the add form opens with its button */
+function viewTeam(){if(!ME.admin)return viewOrders();
+  $('#app').innerHTML=`<h1>Team · الفريق (${D.staff.length})</h1>
+  <button class="btn" id="adm" style="margin:6px 0 10px">＋ Add team member · إضافة عضو</button>
+  <div class="card" id="addbox" style="display:none;margin-top:0"><label class="f">Name</label><input id="sn"><label class="f">Role</label><select id="sr">${Object.keys(ROLE).map(r=>`<option value="${r}">${ROLE[r]}</option>`).join('')}</select>
   <div id="st_box" style="display:none"><label class="f">Trades · التخصص</label>${tradeChecks('st',[])}</div>
-  <div class="row"><div><label class="f">WhatsApp (966…)</label><input id="sp" inputmode="tel"></div><div><label class="f">PIN</label><input id="spn" inputmode="numeric" maxlength="6"></div></div><div id="msg3"></div><button class="btn" id="sb" style="margin-top:10px">Add</button></div>`:''}
-  <button class="btn" id="rob" style="margin-top:10px">📅 Monthly duty schedule · جدول الدوام الشهري${roWaiting().length?' ('+roWaiting().length+')':''}</button>
-  ${!WORKER(ME)?`<button class="btn" id="evb" style="margin-top:10px">⭐ Weekly evaluation · التقييم الأسبوعي${evWaiting().length?' ('+evWaiting().length+')':''}</button>
-  <button class="btn" id="rep" style="margin-top:10px">📊 Monthly report · التقرير الشهري</button>`:''}
-  <a class="btn sec" href="./" style="margin-top:10px">📋 Checklists · التشيكات</a>
-  <button class="btn sec" id="lo" style="margin-top:8px">Sign out</button>`;
+  <div class="row"><div><label class="f">WhatsApp (966…)</label><input id="sp" inputmode="tel"></div><div><label class="f">PIN</label><input id="spn" inputmode="numeric" maxlength="6"></div></div><div id="msg3"></div><button class="btn" id="sb" style="margin-top:10px">Add</button></div>
+  <div id="msg4"></div>
+  ${D.staff.map(s=>`<div class="it"><div><b>${esc(s.name)}</b><div class="sub" style="margin:0;font-size:12px">${esc(RN(s))} ${s.phone?'· '+esc(s.phone):''}</div></div><div style="display:flex;gap:4px;flex:0 0 auto"><button class="btn sm sec" data-ed="${esc(s.id)}">Edit</button>${s.id!==ME.id?`<button class="btn sm sec" data-rp="${esc(s.id)}">PIN</button>`:''}</div></div><div class="row" id="rp_${esc(s.id)}" style="display:none;margin:-4px 0 10px"><input type="password" inputmode="numeric" maxlength="6" placeholder="New PIN (4-6 digits)"><button class="btn sm" data-rps="${esc(s.id)}" style="flex:0 0 auto">Save</button></div><div id="ed_${esc(s.id)}"></div>`).join('')}`;
   $('#app').onclick=null;
-  $('#npb').onclick=async()=>{const r=await api({action:'my_pin',newpin:$('#np').value});if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;AUTH.pin=$('#np').value;if(store.get('om_auth'))store.set('om_auth',JSON.stringify(AUTH));$('#msg').innerHTML='<div class="ok">PIN changed.</div>'};
-  $('#lo').onclick=()=>{store.del('om_auth');AUTH=null;ME=null;render()};
-  $('#rob').onclick=()=>viewRosters();if($('#rep')){$('#rep').onclick=viewReport;$('#evb').onclick=()=>viewEvals()}
-  $('#sqs').onclick=async()=>{const r=await api({action:'my_sq',sq:$('#sqq').value,sa:$('#sqa').value});if(!r.ok)return $('#msg5').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewMore();$('#app').insertAdjacentHTML('afterbegin','<div class="ok" style="margin-top:10px">Security question saved. · تم حفظ سؤال الأمان.</div>')};
+  $('#adm').onclick=()=>{const b=$('#addbox');b.style.display=b.style.display==='none'?'block':'none';if(b.style.display==='block')$('#sn').focus()};
   document.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{const r=$('#rp_'+b.dataset.rp);r.style.display=r.style.display==='none'?'flex':'none'});
   document.querySelectorAll('[data-rps]').forEach(b=>b.onclick=async()=>{const id=b.dataset.rps,v=$('#rp_'+id+' input').value;const r=await api({action:'staff_save',id,newpin:v});
     $('#msg4').innerHTML=r.ok?`<div class="ok">PIN reset for ${esc((D.staff.find(s=>s.id===id)||{}).name||id)}. Send it to him privately.</div>`:`<div class="err">${esc(r.error)}</div>`;if(r.ok){$('#rp_'+id).style.display='none';$('#rp_'+id+' input').value=''}});
-  if($('#sr')){const sh=()=>$('#st_box').style.display=['engineer','technician','craftsman'].includes($('#sr').value)?'block':'none';$('#sr').onchange=sh;sh()}
-  if($('#sb'))$('#sb').onclick=async()=>{const role=$('#sr').value;const r=await api({action:'staff_save',name:$('#sn').value.trim(),role,trade:['engineer','technician','craftsman'].includes(role)?checked('st'):'',phone:$('#sp').value.replace(/\D/g,''),newpin:$('#spn').value});if(!r.ok)return $('#msg3').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewMore()};
-  if($('#qrb'))$('#qrb').onclick=viewQR;
+  const sh=()=>$('#st_box').style.display=['engineer','technician','craftsman'].includes($('#sr').value)?'block':'none';$('#sr').onchange=sh;sh();
+  $('#sb').onclick=async()=>{const role=$('#sr').value;const r=await api({action:'staff_save',name:$('#sn').value.trim(),role,trade:['engineer','technician','craftsman'].includes(role)?checked('st'):'',phone:$('#sp').value.replace(/\D/g,''),newpin:$('#spn').value});if(!r.ok)return $('#msg3').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewTeam()};
   document.querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const id=b.dataset.ed,box=$('#ed_'+id);if(box.innerHTML)return box.innerHTML='';const m=D.staff.find(x=>x.id===id);
     box.innerHTML=`<div class="card" style="margin-top:-4px"><label class="f">Name</label><input id="en_${esc(id)}" value="${esc(m.name)}"><label class="f">Role</label><select id="er_${esc(id)}">${Object.keys(ROLE).map(r=>`<option value="${r}" ${m.role===r?'selected':''}>${ROLE[r]}</option>`).join('')}</select>
     <div id="et_box_${esc(id)}"><label class="f">Trades · التخصص</label>${tradeChecks('et_'+id,tradesOf(m))}</div><label class="f">WhatsApp (966…)</label><input id="ep_${esc(id)}" inputmode="tel" value="${esc(m.phone)}">
@@ -546,7 +641,7 @@ function viewMore(){const isEng=ME.role==='engineer';
     <div id="em_${esc(id)}"></div><button class="btn sm" id="es_${esc(id)}" style="margin-top:8px">Save changes</button></div>`;
     const tb=()=>$('#et_box_'+id).style.display=['engineer','technician','craftsman'].includes($('#er_'+id).value)?'block':'none';$('#er_'+id).onchange=tb;tb();
     $('#es_'+id).onclick=async()=>{const role=$('#er_'+id).value,q={action:'staff_save',id,name:$('#en_'+id).value.trim(),role,trade:['engineer','technician','craftsman'].includes(role)?checked('et_'+id):'',phone:$('#ep_'+id).value.replace(/\D/g,''),emp_no:$('#eno_'+id).value.trim(),title:$('#etl_'+id).value.trim()};if($('#ea_'+id)&&$('#ea_'+id).checked)q.active=false;
-      const r=await api(q);if(!r.ok)return $('#em_'+id).innerHTML=`<div class="err">${esc(r.error)}</div>`;viewMore()}})}
+      const r=await api(q);if(!r.ok)return $('#em_'+id).innerHTML=`<div class="err">${esc(r.error)}</div>`;viewTeam()}})}
 const tradeChecks=(p,sel)=>`<div class="chips" style="flex-wrap:wrap">${(D.cfg.trades||[]).map((t,i)=>`<label class="chip" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" name="${p}" value="${esc(t)}" ${sel.includes(t)?'checked':''} style="width:auto">${esc(t)}</label>`).join('')}</div>`;
 const checked=p=>[...document.querySelectorAll(`input[name="${p}"]:checked`)].map(x=>x.value);
 
@@ -558,7 +653,7 @@ async function viewQR(){const L=[{n:'All buildings · كل المباني',u:req
   $('#app').innerHTML=`<button class="btn sec sm" id="bk" style="margin-top:12px">← Back</button><h1>Request link &amp; QR · رابط البلاغات</h1>
   <p class="sub">Anyone in the hospital can report a problem from this link without signing in. Print a QR poster for each building and put it where staff can see it. The building QR fills the building for them.</p>
   <div id="ql"><p class="sub">Making QR codes…</p></div><button class="btn" id="qp" style="margin-top:8px">🖨 Print posters (one page per building)</button>`;
-  $('#app').onclick=null;$('#bk').onclick=()=>{TAB='more';render()};
+  $('#app').onclick=null;$('#bk').onclick=openMenu;
   let q;try{q=await qrLib()}catch(e){return $('#ql').innerHTML=`<div class="err">${esc(e.message)}</div>`}
   $('#ql').innerHTML=L.map(x=>`<div class="card" style="display:flex;gap:10px;align-items:center"><div style="width:96px;flex:0 0 96px">${qrSVG(q,x.u,3)}</div><div style="min-width:0"><b>${esc(x.n)}</b><p class="sub" style="margin:4px 0;font-size:12px;word-break:break-all" dir="ltr">${esc(x.u)}</p><button class="btn sec sm" data-cp="${esc(x.u)}">Copy link</button></div></div>`).join('');
   $('#ql').onclick=async e=>{const b=e.target.closest('[data-cp]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent='Copied'}catch(x){b.textContent='Press and hold the link to copy'}};
@@ -613,7 +708,7 @@ async function viewReport(){if(!REP.month){const t=new Date();REP.month=t.getFul
     <div class="row"><select id="rm">${ms.map(m=>`<option value="${m}" ${m===REP.month?'selected':''}>${monthName(m)}</option>`).join('')}</select><button class="btn sm" id="rpdf" style="flex:0 0 auto">PDF</button></div>
     <div class="stat" style="margin-top:10px"><div><b>${R.n}</b><span>Created</span></div><div><b style="color:var(--green)">${R.closed}</b><span>Closed</span></div><div><b>${R.open+R.inAppr}</b><span>Not closed</span></div><div><b style="color:${R.over.length?'var(--red)':''}">${R.over.length}</b><span>Overdue</span></div></div>
     ${repHTML(REP.month,false)}`;
-    $('#app').onclick=null;$('#bk').onclick=()=>{TAB='more';render()};$('#rm').onchange=e=>{REP.month=e.target.value;REP.x=null;load()};$('#rpdf').onclick=printReport};
+    $('#app').onclick=null;$('#bk').onclick=openMenu;$('#rm').onchange=e=>{REP.month=e.target.value;REP.x=null;load()};$('#rpdf').onclick=printReport};
   const load=async()=>{draw();const r=await api({action:'report',month:REP.month},true);if(r.ok){REP.x=r.res;draw()}else $('#app').insertAdjacentHTML('beforeend',`<div class="err">${esc(r.error)}</div>`)};
   REP.x=null;load()}
 function printReport(){const m=REP.month;
@@ -675,7 +770,7 @@ function viewRosters(){const L=(D.rosters||[]).filter(v=>v.status!=='cancelled')
   <p class="sub">Who works which day and shift, per department. Engineer → Site Manager → MOH.</p>
   ${ME.role==='engineer'&&roDepts(ME).length?`<button class="btn" id="nw">＋ New schedule</button>`:''}
   ${W.length?`<h2>Needs my action</h2>`+W.map(roCard).join(''):''}<h2>All schedules</h2>${L.map(roCard).join('')||`<p class="sub">No schedules yet.</p>`}</div>`;
-  $('#bk').onclick=()=>{TAB='more';render()};if($('#nw'))$('#nw').onclick=()=>roForm();document.querySelectorAll('[data-ro]').forEach(b=>b.onclick=()=>viewRoster(b.dataset.ro))}
+  $('#bk').onclick=openMenu;if($('#nw'))$('#nw').onclick=()=>roForm();document.querySelectorAll('[data-ro]').forEach(b=>b.onclick=()=>viewRoster(b.dataset.ro))}
 const roCard=v=>`<div class="it" data-ro="${esc(v.no)}"><div><b>${esc(v.dept)}</b> · <span>${esc(roMonthName(v.month))}</span><div style="font-size:12px;color:var(--mut)">${esc(v.no)} · ${v.rows.length} people · ${esc(v.by)}</div></div>
   <span class="badge ${v.status==='approved'?'b-closed':v.status==='returned'?'b-cancelled':v.status==='draft'?'b-new':'b-sm_review'}">${esc(RO_ST[v.status]||v.status)}</span></div>`;
 
@@ -822,7 +917,7 @@ function viewEvals(f){f=f||(evWaiting().length?'wait':'all');const L=(D.evals||[
   ${show.map(v=>{const g=evGrade(+v.total);return `<div class="ec" data-ev="${esc(v.no)}"><div class="ring" style="background:${g[2]}">${esc(v.total)}</div><div style="flex:1">
    <b style="color:var(--navy)">${esc(v.tech)}</b><div style="font-size:13px;color:var(--mut)">${esc(evPeriod(v))} · ${esc(v.no)}</div>
    <span class="badge ${v.status==='approved'?'b-closed':v.status==='returned'?'b-cancelled':'b-sm_review'}">${esc(EV_ST[v.status]||v.status)}</span> <span style="font-size:13px;color:${g[2]};font-weight:700">${g[0]}</span></div></div>`}).join('')||`<p class="sub" style="margin-top:14px">لا توجد تقييمات هنا.</p>`}</div>`;
-  $('#bk').onclick=()=>{TAB='more';render()};if($('#nw'))$('#nw').onclick=()=>evForm();
+  $('#bk').onclick=openMenu;if($('#nw'))$('#nw').onclick=()=>evForm();
   document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>viewEvals(b.dataset.f));document.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>viewEval(b.dataset.ev))}
 
 function evForm(old){const techs=D.staff.filter(WORKER);const t=new Date();const mo=old?old.month:t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0');
@@ -916,6 +1011,219 @@ async function evArchiveHTML(v){const a=await logoData('sraco.jpg'),b=await logo
   return `<html dir="rtl"><head><meta charset="utf-8"></head><body style="margin:18px">${evBody(v,a,b)}<p style="font-size:7.5pt;color:#666">Archived ${nowTxt()} from the AL-Iwaa O&amp;M system.</p></body></html>`}
 
 
+/* ---------- HVAC checklists inside the system (12 Dec 2026): Checklists > Mechanical > HVAC daily (AIW-HVAC-F01)
+   and HVAC monthly split (AIW-HVAC-F02). Technician fills and signs → mechanical engineer → site manager → MOH.
+   Same units, fields and rules as the old checklist page (index.html); the readings keep its shape (rows / units). ---------- */
+const HC_ASSETS=[{"c":"ASSET-CC-001","b":"Shelter Center","l":"GF Reception","t":"Concealed A/C"},{"c":"ASSET-CC-002","b":"Shelter Center","l":"Emergency Corridor","t":"Concealed A/C"},{"c":"ASSET-CC-003","b":"Shelter Center","l":"Emergency Department","t":"Concealed A/C"},{"c":"ASSET-CC-004","b":"Shelter Center","l":"1st F Reception","t":"Concealed A/C"},{"c":"ASSET-CC-005","b":"Shelter Center","l":"General Ward A - Room 1","t":"Concealed A/C"},{"c":"ASSET-CC-006","b":"Shelter Center","l":"General Ward A - Room 2","t":"Concealed A/C"},{"c":"ASSET-CC-007","b":"Shelter Center","l":"General Ward B - Room 1","t":"Concealed A/C"},{"c":"ASSET-CC-008","b":"Shelter Center","l":"General Ward B - Room 2","t":"Concealed A/C"},{"c":"ASSET-CC-009","b":"Shelter Center","l":"Isolation ER","t":"Concealed A/C"},{"c":"ASSET-CC-010","b":"Shelter Center","l":"Isolation Room 1","t":"Concealed A/C"},{"c":"ASSET-CC-011","b":"Shelter Center","l":"Isolation Room 2","t":"Concealed A/C"},{"c":"ASSET-CC-012","b":"Shelter Center","l":"Isolation Room 3","t":"Concealed A/C"},{"c":"ASSET-CC-013","b":"Shelter Center","l":"MDR Room 1","t":"Concealed A/C"},{"c":"ASSET-CC-014","b":"Shelter Center","l":"MDR Room 2","t":"Concealed A/C"},{"c":"ASSET-CC-015","b":"Shelter Center","l":"Isolation Corridor 1","t":"Concealed A/C"},{"c":"ASSET-CC-016","b":"Shelter Center","l":"Isolation Corridor 2","t":"Concealed A/C"},{"c":"ASSET-CC-017","b":"Shariyan","l":"Shariyan Main Hall","t":"Concealed A/C"},{"c":"ASSET-CC-018","b":"Shariyan","l":"Blood Donation Room","t":"Concealed A/C"},{"c":"ASSET-PKG-001","b":"Hospitality Building","l":"Roof / Main Facility - Unit 1","t":"Inverter Package A/C"},{"c":"ASSET-PKG-002","b":"Hospitality Building","l":"Roof / Main Facility - Unit 2","t":"Inverter Package A/C"},{"c":"ASSET-SP-001","b":"Shelter Center","l":"Radiology Department","t":"Split A/C"},{"c":"ASSET-SP-002","b":"Shelter Center","l":"Dental Clinic","t":"Split A/C"},{"c":"ASSET-SP-003","b":"Shelter Center","l":"Clinic 1","t":"Split A/C"},{"c":"ASSET-SP-004","b":"Shelter Center","l":"Clinic 2","t":"Split A/C"},{"c":"ASSET-SP-005","b":"Shelter Center","l":"Medical Reports","t":"Split A/C"},{"c":"ASSET-SP-006","b":"Shelter Center","l":"Laboratory","t":"Split A/C"},{"c":"ASSET-SP-007","b":"Shelter Center","l":"Laboratory","t":"Split A/C"},{"c":"ASSET-SP-008","b":"Shelter Center","l":"Pharmacy","t":"Split A/C"},{"c":"ASSET-SP-009","b":"Shelter Center","l":"1st F Women's Lounge","t":"Split A/C"},{"c":"ASSET-SP-010","b":"Shelter Center","l":"1st F Tretment Room","t":"Split A/C"},{"c":"ASSET-SP-011","b":"Shelter Center","l":"Isolation Dept - Room 1","t":"Split A/C"},{"c":"ASSET-SP-012","b":"Shelter Center","l":"Isolation Dept - Room 2","t":"Split A/C"},{"c":"ASSET-SP-013","b":"Shelter Center","l":"Isolation Reception","t":"Split A/C"},{"c":"ASSET-SP-014","b":"Shariyan","l":"Doctor's Room","t":"Split A/C"},{"c":"ASSET-SP-015","b":"Shariyan","l":"Equipment Room","t":"Split A/C"},{"c":"ASSET-SP-016","b":"Shariyan","l":"Samples Room","t":"Split A/C"},{"c":"ASSET-SP-017","b":"Shariyan","l":"Men's Lounge","t":"Split A/C"},{"c":"ASSET-SP-018","b":"Shariyan","l":"Women's Lounge","t":"Split A/C"},{"c":"ASSET-SP-019","b":"Shariyan","l":"Lounge Corridor","t":"Split A/C"},{"c":"ASSET-SP-020","b":"Court Building","l":"Cholera Clinic","t":"Split A/C"},{"c":"ASSET-SP-021","b":"Court Building","l":"Examination Room","t":"Split A/C"},{"c":"ASSET-SP-022","b":"Court Building","l":"Medical Reports","t":"Split A/C"},{"c":"ASSET-SP-023","b":"Court Building","l":"Medical Reports","t":"Split A/C"},{"c":"ASSET-SP-024","b":"Court Building","l":"Director Room","t":"Split A/C"},{"c":"ASSET-SP-025","b":"Court Building","l":"Director Room","t":"Split A/C"},{"c":"ASSET-SP-026","b":"Court Building","l":"Office Hall","t":"Split A/C"},{"c":"ASSET-SP-027","b":"Court Building","l":"Office Hall","t":"Split A/C"}];
+const HC_SPLIT=HC_ASSETS.filter(a=>a.t==='Split A/C');
+const HC_GROUPS=[['Shelter Center','Concealed A/C','Shelter Center — Concealed A/C'],['Shelter Center','Split A/C','Shelter Center — Split A/C'],['Hospitality Building',null,'Hospitality Building — Inverter Package A/C'],['Court Building',null,'Court Building — Split A/C'],['Shariyan',null,'Shariyan']];
+const hcGrp=g=>HC_ASSETS.filter(a=>a.b===g[0]&&(!g[1]||a.t===g[1]));
+const HC_TASKS=['Visual Inspection for all components','Filter Inspection (clean / replace)','Decorative Cover Cleaning Check','Fan Motor Inspection','Blower Inspection','Drain Line Inspection','Compressor Operation Check','Outdoor Unit Checking'];
+const HC_F={daily:{no:'AIW-HVAC-F01',t:'Daily HVAC Operational Checklist & Log Sheet',ar:'تشييك التكييف اليومي'},monthly:{no:'AIW-HVAC-F02',t:'Monthly Preventive Maintenance Checklist — Split A/C',ar:'تشييك السبليت الشهري'}};
+const HC_ST={draft:'مسودة',returned:'مُعاد للفني',eng_review:'بانتظار المهندس',sm_review:'بانتظار مدير الموقع',moh_review:'بانتظار مهندس الوزارة',approved:'معتمد نهائياً'};
+const HC_NEXT={eng_review:'engineer',sm_review:'site_manager',moh_review:'moh'};
+const HC_SIG=[['tech','TECHNICIAN','الفني'],['eng','MECHANICAL ENGINEER','المهندس الميكانيكي'],['sm','SITE MANAGER','مدير الموقع'],['moh','MOH ENGINEER','مهندس الوزارة']];
+const HC_WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const hcRowDone=r=>!!(r&&r.p&&r.nz&&r.lk&&r.s&&(r.p==='OFF'||(r.rt!==''&&r.st!=='')));
+const hcRowFlag=r=>!!r&&(r.s==='NO'||r.nz==='Yes'||r.lk==='Yes');
+const hcUnitDone=u=>!!(u&&u.date&&u.t.every(x=>x.s));
+const hcUnitFlag=u=>!!u&&u.t.some(x=>x.s==='NO');
+const hcCan=s=>!!s&&(WORKER(s)||s.role==='engineer')&&tradesOf(s).some(t=>t==='HVAC'||t==='Mechanical');
+const hcEngMe=()=>ME.role==='engineer'&&engsFor({trade:'HVAC'}).some(s=>s.id===ME.id);
+const hcMine=v=>HC_NEXT[v.status]===ME.role&&(v.status!=='eng_review'||hcEngMe());
+const hcWaiting=()=>(D.checks||[]).filter(v=>hcMine(v)||(['draft','returned'].includes(v.status)&&hcCan(ME)&&(v.status==='returned'||v.by===ME.name)));
+const hcPeriod=v=>v.form==='daily'?`${v.period} · ${v.shift==='Night'?'ليلي':'نهاري'} (${v.shift})`:`${MON_AR[+String(v.period).slice(5,7)-1]||''} ${String(v.period).slice(0,4)}`;
+const hcEmpty=form=>{const d={};if(form==='daily'){d.rows={};HC_ASSETS.forEach(a=>d.rows[a.c]={p:'',rt:'',st:'',nz:'',lk:'',s:'',rm:''})}else{d.units={};HC_SPLIT.forEach(a=>d.units[a.c]={date:'',by:'',t:HC_TASKS.map(()=>({s:'',d:'',r:''})),rm:''})}return d};
+/* readings of a record, with every unit of the form present (a unit added to the list later starts empty) */
+const hcFull=(form,data)=>{const e=hcEmpty(form);if(form==='daily'){const R=(data&&data.rows)||{};for(const c in e.rows)if(R[c])e.rows[c]=Object.assign(e.rows[c],R[c])}else{const U=(data&&data.units)||{};for(const c in e.units)if(U[c]){const u=U[c];e.units[c]={date:u.date||'',by:u.by||'',rm:u.rm||'',t:HC_TASKS.map((_,i)=>Object.assign({s:'',d:'',r:''},(u.t||[])[i]||{}))}}}return e};
+const HCD={};  /* full records already opened: no -> record */
+async function hcGet(no){const s=(D.checks||[]).find(x=>x.no===no);if(HCD[no]&&s&&HCD[no].updated===s.updated)return HCD[no];const r=await api({action:'hc_get',no});if(!r.ok){alertMsg(r.error);return null}return HCD[no]=r.res.rec}
+const hcCSS=`<style>.hc{direction:rtl;text-align:right}.hc h1{font-size:21px}.hc .hero{background:linear-gradient(135deg,#0B5E5A,#147A73);color:#fff;border-radius:14px;padding:16px;margin:12px 0}
+.hc .hero b{font-size:18px;display:block}.hc .hero span{opacity:.88;font-size:13px}.hc .sec{font-weight:800;color:var(--navy);margin:18px 0 6px;font-size:15px}
+.hc .fc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}.hc .fc b{color:var(--navy)}.hc .fc small{display:block;color:var(--mut);font-size:12px;direction:ltr;text-align:right}
+.hc .fc.soon{opacity:.55}.hc .u{background:#fff;border:1px solid var(--line);border-inline-start:5px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}.hc .u.done{border-inline-start-color:#1E7D3A}.hc .u.flag{border-inline-start-color:var(--red)}
+.hc .uh{display:flex;justify-content:space-between;gap:8px;font-weight:700;color:var(--navy);font-size:14px}.hc .uh small{font-weight:400;color:var(--mut);direction:ltr;font-size:12px}
+.hc .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:8px}.hc .g .k{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
+.hc .sg2{display:inline-flex;border:1.5px solid var(--navy);border-radius:8px;overflow:hidden;direction:ltr}.hc .sg2 button{border:0;background:#fff;color:var(--navy);font:700 13px inherit;padding:8px 10px;min-width:46px;min-height:38px;cursor:pointer}
+.hc .sg2 button+button{border-left:1.5px solid var(--navy)}.hc .sg2 button.on{background:var(--navy);color:#fff}.hc .sg2 button.on.bad{background:var(--red)}
+.hc input.t{width:100%;direction:ltr;text-align:center}.hc .gh{position:sticky;top:0;z-index:3;background:var(--navy);color:#fff;font-weight:700;padding:8px 10px;border-radius:8px;margin-top:16px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:8px;direction:ltr}
+.hc .gh button{background:#fff;color:var(--navy);border:0;border-radius:7px;font:700 12px inherit;padding:5px 9px;cursor:pointer}.hc .tk{border-top:1px solid var(--soft);padding:8px 0}.hc .tk b{font-size:13px;direction:ltr;display:block;text-align:left}
+.hc .tk .row input{font-size:13px}.hc .bar{position:sticky;bottom:64px;z-index:4;background:#fff;border:1.5px solid var(--navy);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.hc .pg{flex:1;height:8px;background:var(--soft);border-radius:5px;overflow:hidden}.hc .pg i{display:block;height:100%;background:#1E7D3A}.hc .bad{color:var(--red);font-weight:700}
+.hc table.rv{width:100%;border-collapse:collapse;font-size:12px;background:#fff;direction:ltr}.hc table.rv th,.hc table.rv td{border:1px solid var(--line);padding:4px 5px;text-align:center}.hc table.rv th{background:var(--soft);color:var(--navy)}.hc table.rv td.l{text-align:left}
+.hc .scroll{overflow-x:auto}.hc .sgl{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--soft);padding:7px 0;gap:8px}.hc details>summary{cursor:pointer;list-style:none}.hc details>summary::-webkit-details-marker{display:none}
+.hc label.f{text-align:right}</style>`;
+
+/* list: Checklists > Mechanical, then the checklists waiting for me and the latest ones */
+function viewChecks(f,fm){const L=(D.checks||[]).filter(v=>!fm||v.form===fm),W=hcWaiting().filter(v=>!fm||v.form===fm);f=f||(W.length?'wait':'all');const show=f==='wait'?W:L;const can=hcCan(ME);
+  const t=new Date(),ym=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0'),td=today();
+  const cur=(form,per)=>(D.checks||[]).filter(v=>v.form===form&&String(v.period).startsWith(per));
+  $('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
+  <div class="hero"><b>التشييكات · Checklists</b><span>قسم الميكانيكا · Mechanical Department</span></div>
+  <div class="sec">❄️ التكييف · HVAC</div>
+  <div class="fc" data-new="daily"><div><b>${HC_F.daily.ar} · يومي</b><small>${HC_F.daily.no} · ${HC_ASSETS.length} units · today ${cur('daily',td).length}</small></div>${can?'<span class="btn sm">＋ جديد</span>':''}</div>
+  <div class="fc" data-new="monthly"><div><b>${HC_F.monthly.ar} · شهري</b><small>${HC_F.monthly.no} · ${HC_SPLIT.length} split units · this month ${cur('monthly',ym).length}</small></div>${can?'<span class="btn sm">＋ جديد</span>':''}</div>
+  <div class="fc soon"><div><b>التشييك الأسبوعي والسنوي</b><small>Weekly · Annual: يُضاف لما توصل نماذجها</small></div></div>
+  ${can?'':'<p class="sub" style="font-size:12px">التعبئة لفنيي ومهندسي التكييف والميكانيكا فقط.</p>'}
+  <div class="chips" style="margin-top:12px"><button class="chip ${f==='wait'?'on':''}" data-f="wait">بانتظاري (${W.length})</button><button class="chip ${f==='all'?'on':''}" data-f="all">الكل (${L.length})</button></div>
+  ${show.map(hcCard).join('')||'<p class="sub" style="margin-top:14px">لا توجد تشييكات هنا.</p>'}
+  ${ME.role!=='technician'&&ME.role!=='craftsman'?'<details style="margin-top:16px"><summary class="btn sec sm" style="display:inline-block">🗂 تشييكات الصفحة القديمة (روابط الواتساب)</summary><div id="hl"><p class="sub">جاري التحميل…</p></div></details>':''}</div>`;
+  $('#app').onclick=null;$('#bk').onclick=openMenu;
+  document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>viewChecks(b.dataset.f,fm));
+  document.querySelectorAll('[data-hc]').forEach(b=>b.onclick=()=>viewCheck(b.dataset.hc));
+  document.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>{if(can)hcForm(null,b.dataset.new)});
+  const dl=$('.hc details');if(dl)dl.addEventListener('toggle',async()=>{if(!dl.open||dl.dataset.ld)return;dl.dataset.ld=1;const r=await api({action:'hc_legacy'},true);
+    if(!r.ok)return $('#hl').innerHTML=`<div class="err">${esc(r.error)}</div>`;
+    /* the old page saved a row at every step: keep the furthest step of each checklist */
+    const m=new Map();(r.res.list||[]).forEach(x=>{const k=x.form+'|'+x.period;if(!m.has(k)||x.stage>m.get(k).stage)m.set(k,x)});
+    const CK=['عند الفني','بانتظار المهندس','بانتظار مدير الموقع','بانتظار الوزارة','معتمد نهائياً'];
+    $('#hl').innerHTML=[...m.values()].map(x=>`<a class="it" style="text-decoration:none;color:inherit" href="./?c=${esc(x.key)}" target="_blank" rel="noopener"><div><b>${x.form==='daily'?'يومي':'شهري'} · <span dir="ltr">${esc(x.period)}</span></b><div class="sub" style="margin:0;font-size:12px">${esc(x.tech)} · ${esc(x.created)}</div></div><span class="badge ${x.stage>=4?'b-closed':'b-sm_review'}">${CK[x.stage]||x.stage}</span></a>`).join('')||'<p class="sub">ما فيه تشييكات قديمة.</p>'})}
+function hcCard(v){const fl=+v.issues;return `<div class="it" data-hc="${esc(v.no)}" style="${fl?'box-shadow:inset 0 0 0 1.5px #F2B8B5':''}"><div><b>${v.form==='daily'?'يومي':'شهري'} · <span dir="ltr">${esc(hcPeriod(v))}</span></b>
+  <div class="sub" style="margin:0;font-size:12px"><span dir="ltr">${esc(v.no)}</span> · ${esc(v.tech||v.by)} · ${v.done}/${v.total}${fl?` · <span class="bad">${fl} فيها ملاحظات</span>`:''}</div></div>
+  <span class="badge ${v.status==='approved'?'b-closed':v.status==='returned'?'b-cancelled':v.status==='draft'?'b-new':'b-sm_review'}">${esc(HC_ST[v.status]||v.status)}</span></div>`}
+
+/* fill (new, draft or returned) */
+async function hcForm(old,form){if(old&&!old.data){old=await hcGet(old.no);if(!old)return}form=old?old.form:form;
+  const t=new Date(),ym=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0');
+  const lk='om_hc_'+(old?old.no:'new_'+form);let loc=null;try{loc=JSON.parse(store.get(lk)||'null')}catch(e){}
+  const S={no:old?old.no:'',form,period:old?old.period:(form==='daily'?today():ym),shift:old?old.shift:(t.getHours()>=7&&t.getHours()<19?'Day':'Night'),data:hcFull(form,old?old.data:null),open:''};
+  /* unsaved changes kept on this phone since the last save win (same checklist only) */
+  if(loc&&loc.form===form&&(!old||loc.base===old.updated)){S.data=hcFull(form,loc.data);if(!old){S.period=loc.period||S.period;S.shift=loc.shift||S.shift}}
+  const keep=()=>store.set(lk,JSON.stringify({form,base:old?old.updated:'',period:S.period,shift:S.shift,data:S.data}));
+  const get=p=>p.split('.').reduce((o,k)=>o==null?o:o[k],S.data);
+  const set=(p,v)=>{const k=p.split('.'),last=k.pop();k.reduce((o,x)=>o[x],S.data)[last]=v;
+    if(form==='monthly'){const c=k[1];const u=S.data.units[c];if(!u.date)u.date=today();if(!u.by)u.by=ME.name}keep()};
+  const seg=(p,opts)=>{const v=get(p);return `<span class="sg2">${opts.map(o=>`<button type="button" data-hp="${p}" data-v="${o}" class="${v===o?'on':''}${v===o&&(o==='NO'||(o==='Yes'&&/\.(nz|lk)$/.test(p)))?' bad':''}">${o}</button>`).join('')}</span>`};
+  const prog=()=>{if(form==='daily'){const v=Object.values(S.data.rows);return[v.filter(hcRowDone).length,v.length,v.filter(hcRowFlag).length]}const v=Object.values(S.data.units);return[v.filter(hcUnitDone).length,v.length,v.filter(hcUnitFlag).length]};
+  const rowHTML=a=>{const r=S.data.rows[a.c],P='rows.'+a.c;return `<div class="u ${hcRowFlag(r)?'flag':hcRowDone(r)?'done':''}" id="u_${a.c}"><div class="uh"><span dir="ltr">${esc(a.l)}</span><small>${esc(a.c.replace('ASSET-',''))} · ${esc(a.t)}</small></div>
+    <div class="g"><div><span class="k">Unit Power</span>${seg(P+'.p',['ON','OFF'])}</div>${r.p==='OFF'?'':`<div><span class="k">Room Temp °C</span><input class="t" inputmode="decimal" data-hi="${P}.rt" value="${esc(r.rt)}"></div><div><span class="k">Set Temp °C</span><input class="t" inputmode="decimal" data-hi="${P}.st" value="${esc(r.st)}"></div>`}
+    <div><span class="k">Noise / Vibration</span>${seg(P+'.nz',['Yes','No'])}</div><div><span class="k">Water Leakage</span>${seg(P+'.lk',['Yes','No'])}</div><div><span class="k">Status</span>${seg(P+'.s',['OK','NO'])}</div></div>
+    <input data-hi="${P}.rm" placeholder="Remarks · ملاحظات" value="${esc(r.rm)}" style="margin-top:8px"></div>`};
+  const unitHTML=(a,i)=>{const u=S.data.units[a.c],P='units.'+a.c;return `<details class="u ${hcUnitFlag(u)?'flag':hcUnitDone(u)?'done':''}" id="u_${a.c}" ${S.open===a.c?'open':''}><summary><div class="uh"><span dir="ltr">${i+1}. ${esc(a.l)}</span><small>${esc(a.c.replace('ASSET-',''))} · ${esc(a.b)} · ${u.t.filter(x=>x.s).length}/8</small></div></summary>
+    <div class="row" style="margin-top:8px;align-items:end"><div><label class="f">Date · التاريخ</label><input type="date" data-hi="${P}.date" value="${esc(u.date)}"></div><button type="button" class="btn sec sm" data-allok="${a.c}" style="flex:0 0 auto">✓ كل المهام OK</button></div>
+    ${HC_TASKS.map((tk,j)=>`<div class="tk"><b>${j+1}. ${esc(tk)}</b><div style="margin:6px 0">${seg(P+'.t.'+j+'.s',['OK','NO','N/A'])}</div><div class="row"><input data-hi="${P}.t.${j}.d" placeholder="Finding · الملاحظة" value="${esc(u.t[j].d)}"><input data-hi="${P}.t.${j}.r" placeholder="Recommendation · التوصية" value="${esc(u.t[j].r)}"></div></div>`).join('')}
+    <input data-hi="${P}.rm" placeholder="Remarks · ملاحظات" value="${esc(u.rm)}" style="margin-top:6px"></details>`};
+  const body=()=>form==='daily'?HC_GROUPS.map((g,gi)=>{const L=hcGrp(g);return `<div class="gh"><span>${esc(g[2])} · ${L.length} units</span><button type="button" data-gok="${gi}">✓ الكل يعمل بدون ملاحظات</button></div>${L.map(rowHTML).join('')}`}).join('')
+    :HC_SPLIT.map(unitHTML).join('');
+  const ret=old&&old.status==='returned'?(old.history||[]).slice().reverse().find(h=>/^Returned/.test(h.act)):null;
+  $('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
+  <h1>${HC_F[form].ar}${old?' · <span dir="ltr">'+esc(old.no)+'</span>':''}</h1><p class="sub" dir="ltr" style="text-align:right">${HC_F[form].no} · ${esc(HC_F[form].t)}</p>
+  ${ret?`<div class="err">رجّعه ${esc(ret.by)}: ${esc(ret.act.replace(/^Returned:\s*/,''))}</div>`:''}
+  <div class="card">${form==='daily'?`<div class="row"><div><label class="f">Date · التاريخ</label><input type="date" id="hd" value="${esc(S.period)}"></div><div><label class="f">Shift · الشفت</label><div><span class="sg2"><button type="button" data-sh="Day" class="${S.shift==='Day'?'on':''}">Day</button><button type="button" data-sh="Night" class="${S.shift==='Night'?'on':''}">Night</button></span></div></div></div>`
+   :`<label class="f">Month · الشهر</label><input type="month" id="hd" value="${esc(S.period)}">`}
+   <p class="sub" style="margin:8px 0 0;font-size:12px">الفني: ${esc(ME.name)} · المهندس: ${esc((engsFor({trade:'HVAC'})[0]||{}).name||'')}</p></div>
+  <div id="hb">${body()}</div>
+  <div class="card" id="sgc"><b>توقيع الفني · Technician signature</b><div dir="ltr">${padHTML('hc')}</div></div><div id="msg"></div>
+  <div class="bar"><div class="pg"><i id="pgi"></i></div><b id="pgt" dir="ltr" style="font-size:14px"></b></div>
+  <div class="row" style="margin-top:10px"><button class="btn sec" id="hsv">💾 حفظ مسودة</button><button class="btn" id="hsb">إرسال للمهندس ✓</button></div>
+  ${old&&['draft','returned'].includes(old.status)&&(old.by===ME.name||ME.role==='engineer')?'<button class="btn red sm" id="hdel" style="margin-top:12px">حذف المسودة</button>':''}</div>`;
+  bindPad('hc');
+  const upd=()=>{const[d,n,fl]=prog();$('#pgi').style.width=(n?d/n*100:0)+'%';$('#pgt').innerHTML=`${d}/${n}${fl?` · <span class="bad">${fl} ⚠</span>`:''}`};
+  const redraw=c=>{const a=HC_ASSETS.find(x=>x.c===c),el=$('#u_'+c);if(!a||!el)return;const tmp=document.createElement('div');S.open=form==='monthly'?c:'';tmp.innerHTML=form==='daily'?rowHTML(a):unitHTML(a,HC_SPLIT.indexOf(a));el.replaceWith(tmp.firstChild);upd()};
+  upd();
+  $('#bk').onclick=()=>old?viewCheck(old.no):viewChecks();
+  $('#hd').onchange=e=>{S.period=e.target.value;keep()};
+  document.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{S.shift=b.dataset.sh;document.querySelectorAll('[data-sh]').forEach(x=>x.classList.toggle('on',x===b));keep()});
+  const hb=$('#hb');
+  hb.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.hp){const p=b.dataset.hp,v=get(p)===b.dataset.v?'':b.dataset.v;set(p,v);redraw(p.split('.')[1]);return}
+    if(b.dataset.gok!=null){hcGrp(HC_GROUPS[+b.dataset.gok]).forEach(a=>{const r=S.data.rows[a.c];if(!r.p)r.p='ON';if(!r.nz)r.nz='No';if(!r.lk)r.lk='No';if(!r.s)r.s='OK';redraw(a.c)});keep();
+      const nx=hcGrp(HC_GROUPS[+b.dataset.gok]).find(a=>!hcRowDone(S.data.rows[a.c]));if(nx){const i=$('#u_'+nx.c+' input.t');if(i)i.focus()}return}
+    if(b.dataset.allok){const u=S.data.units[b.dataset.allok];u.t.forEach(x=>{if(!x.s)x.s='OK'});if(!u.date)u.date=today();if(!u.by)u.by=ME.name;keep();redraw(b.dataset.allok)}};
+  hb.oninput=e=>{const i=e.target;if(!i.dataset.hi)return;const p=i.dataset.hi,c=p.split('.')[1];set(p,i.value.trim());if(form==='monthly'){const di=document.querySelector(`[data-hi="units.${c}.date"]`);if(di&&!di.value)di.value=S.data.units[c].date}const el=$('#u_'+c),ok=form==='daily'?hcRowDone(S.data.rows[c]):hcUnitDone(S.data.units[c]),fl=form==='daily'?hcRowFlag(S.data.rows[c]):hcUnitFlag(S.data.units[c]);el.classList.toggle('done',ok&&!fl);el.classList.toggle('flag',fl);upd()};
+  hb.addEventListener('toggle',e=>{if(e.target.open)S.open=e.target.id.slice(2)},true);
+  const send=async submit=>{
+    if(!S.period)return alertMsg(form==='daily'?'اختر التاريخ.':'اختر الشهر.');
+    let sig=null;
+    if(submit){const L=form==='daily'?HC_ASSETS.filter(a=>!hcRowDone(S.data.rows[a.c])):HC_SPLIT.filter(a=>!hcUnitDone(S.data.units[a.c]));
+      if(L.length){const el=$('#u_'+L[0].c);if(el){if(el.tagName==='DETAILS')el.open=true;el.scrollIntoView({block:'center'})}return alertMsg(`باقي ${L.length} وحدة ما اكتملت (أولها ${L[0].l} · ${L[0].c}).`)}
+      sig=padData('hc');if(!sig){$('#sgc').scrollIntoView({block:'center'});return alertMsg('وقّع أولاً.')}}
+    const r=await api({action:'hc_save',no:S.no,form,period:S.period,shift:form==='daily'?S.shift:'',data:S.data,submit:!!submit,sig});
+    if(!r.ok)return alertMsg(r.error);store.del(lk);delete HCD[r.res.no];
+    if(submit)return afterCheck(r.res.no);
+    const s=D.checks.find(x=>x.no===r.res.no);if(!S.no){S.no=r.res.no;store.del(lk)}
+    hcForm(Object.assign({},s,{data:S.data,history:old?old.history:[]}));
+    $('#app').insertAdjacentHTML('afterbegin','<div class="ok" style="margin-top:10px" dir="rtl">تم حفظ المسودة. تقدر تكمّلها من أي جوال بنفس الحساب.</div>')};
+  $('#hsv').onclick=()=>send(false);$('#hsb').onclick=()=>send(true);
+  if($('#hdel'))$('#hdel').onclick=async()=>{if(!confirm('حذف هذي المسودة؟'))return;const r=await api({action:'hc_cancel',no:old.no});if(!r.ok)return alertMsg(r.error);store.del(lk);viewChecks()}}
+
+/* one checklist: issues first, then all readings, signatures, approval */
+async function viewCheck(no){const s=(D.checks||[]).find(x=>x.no===no);if(!s)return viewChecks();
+  $('#app').innerHTML='<p class="sub" style="margin-top:30px;text-align:center">جاري فتح التشييك…</p>';
+  const v=await hcGet(no);if(!v)return viewChecks();const S=v.sigs||{},data=hcFull(v.form,v.data),daily=v.form==='daily';
+  const step=hcMine(v),edit=['draft','returned'].includes(v.status)&&hcCan(ME);
+  const iss=hcIssues(v,data);
+  const woOk=ME.role==='engineer'&&iss.length&&['sm_review','moh_review','approved','eng_review'].includes(v.status);
+  const tbl=daily?HC_GROUPS.map(g=>{const L=hcGrp(g);return `<details class="card" style="padding:8px" ${L.some(a=>hcRowFlag(data.rows[a.c]))?'open':''}><summary><b style="color:var(--navy)" dir="ltr">${esc(g[2])}</b> <small>· ${L.length}${L.filter(a=>hcRowFlag(data.rows[a.c])).length?' · <span class="bad">'+L.filter(a=>hcRowFlag(data.rows[a.c])).length+' ⚠</span>':''}</small></summary>
+     <div class="scroll"><table class="rv" style="margin-top:6px"><tr><th>Unit</th><th>Power</th><th>Room</th><th>Set</th><th>Noise</th><th>Leak</th><th>Status</th><th>Remarks</th></tr>${L.map(a=>{const r=data.rows[a.c];return `<tr style="${hcRowFlag(r)?'background:#fdecea':''}"><td class="l">${esc(a.l)}<br><small>${esc(a.c.replace('ASSET-',''))}</small></td><td>${esc(r.p)}</td><td>${r.p==='ON'?esc(r.rt):'—'}</td><td>${r.p==='ON'?esc(r.st):'—'}</td><td class="${r.nz==='Yes'?'bad':''}">${esc(r.nz)}</td><td class="${r.lk==='Yes'?'bad':''}">${esc(r.lk)}</td><td class="${r.s==='NO'?'bad':''}">${esc(r.s)}</td><td class="l">${esc(r.rm)}</td></tr>`}).join('')}</table></div></details>`}).join('')
+    :HC_SPLIT.map((a,i)=>{const u=data.units[a.c];return `<details class="card" style="padding:8px" ${hcUnitFlag(u)?'open':''}><summary><b style="color:var(--navy)" dir="ltr">${i+1}. ${esc(a.l)}</b> <small dir="ltr">${esc(a.c.replace('ASSET-',''))} · ${esc(u.date)}${hcUnitFlag(u)?' · <span class="bad">⚠</span>':''}</small></summary>
+     <div class="scroll"><table class="rv" style="margin-top:6px"><tr><th>Task</th><th>State</th><th>Finding</th><th>Recommendation</th></tr>${u.t.map((x,j)=>`<tr style="${x.s==='NO'?'background:#fdecea':''}"><td class="l">${esc(HC_TASKS[j])}</td><td class="${x.s==='NO'?'bad':''}">${esc(x.s)}</td><td class="l">${esc(x.d)}</td><td class="l">${esc(x.r)}</td></tr>`).join('')}</table></div>${u.rm?`<p class="sub" style="margin:6px 0 0">Remarks: ${esc(u.rm)}</p>`:''}</details>`}).join('');
+  $('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
+  <div class="hero"><b>${HC_F[v.form].ar} · <span dir="ltr">${esc(hcPeriod(v))}</span></b><span dir="ltr">${esc(v.no)} · ${HC_F[v.form].no}</span><br><span class="badge" style="margin-top:6px">${esc(HC_ST[v.status]||v.status)}</span></div>
+  <div class="card"><div class="row"><div><b style="font-size:22px;color:var(--navy)">${v.done}/${v.total}</b><br><span class="sub">وحدة مكتملة</span></div><div><b style="font-size:22px;color:${iss.length?'var(--red)':'#1E7D3A'}">${iss.length}</b><br><span class="sub">وحدات فيها ملاحظات</span></div></div>
+   <p class="sub" style="margin:8px 0 0;font-size:12px">الفني: ${esc(v.tech)} · بدأه ${esc(v.by)} ${esc(v.created)}</p></div>
+  ${iss.length?`<div class="card" style="border-inline-start:5px solid var(--red)"><b style="color:var(--red)">⚠ وحدات فيها ملاحظات (${iss.length})</b>${iss.map(x=>`<div style="border-top:1px solid var(--soft);padding:6px 0;direction:ltr;text-align:left;font-size:13px"><b>${esc(x.loc)}</b> <small>${esc(x.asset)}</small><br>${esc(x.problem)}</div>`).join('')}
+   ${woOk?`<div id="wom"></div><button class="btn sm" id="mkwo" style="margin-top:8px">🛠 إنشاء أوامر عمل للوحدات (${iss.length})</button>`:''}</div>`:''}
+  <h2>القراءات</h2>${tbl}
+  <div class="card"><b style="color:var(--navy)">التواقيع</b>${HC_SIG.map(([k,,ar])=>`<div class="sgl"><span><b style="font-size:14px">${ar}</b><br><small>${S[k]?esc(S[k].name)+' · '+esc(S[k].at||''):'لم يوقّع بعد'}</small>${S[k]&&S[k].note?`<br><small>${esc(S[k].note)}</small>`:''}</span>${S[k]&&S[k].b?`<img class="sigimg" src="${sigURL(S[k])}">`:''}</div>`).join('')}</div>
+  ${v.pdf?`<div class="card"><b>🗄 الأرشيف</b>${filesHTML([{id:v.pdf,name:v.no+'.pdf'}])}</div>`:v.status==='approved'&&['engineer','moh'].includes(ME.role)?'<button class="btn sec sm" id="arb" style="margin:6px 0">🗄 إنشاء PDF في الأرشيف</button>':''}
+  ${step?`<div class="card"><b>اعتمادك · ${{engineer:'المهندس الميكانيكي',site_manager:'مدير الموقع',moh:'مهندس الوزارة'}[ME.role]}</b><label class="f">ملاحظة (إلزامية عند الإعادة)</label><textarea id="qn"></textarea><div dir="ltr">${padHTML('hcd')}</div><div id="msg"></div>
+   <button class="btn grn" id="hap" style="margin-top:10px">✓ اعتماد وتوقيع</button><button class="btn red" id="hrj" style="margin-top:8px">↩ إعادة للفني للتعديل</button></div>`:''}
+  ${edit?'<div id="msg"></div><button class="btn" id="hed">✎ متابعة التعبئة</button>':''}
+  <button class="btn sec" id="hpr" style="margin-top:8px">🖨 طباعة / PDF</button>
+  <p class="sub" style="font-size:12px;margin-top:10px">${(v.history||[]).map(h=>esc(h.at+' · '+h.by+': '+h.act)).join('<br>')}</p></div>`;
+  $('#app').onclick=null;bindFiles();
+  $('#bk').onclick=()=>viewChecks();
+  $('#hpr').onclick=()=>{$('#print').innerHTML=hcBody(v,data,'logos/sraco.jpg','logos/jazan-health-cluster.jpg');setTimeout(()=>window.print(),120)};
+  if($('#hed'))$('#hed').onclick=()=>hcForm(v);
+  if($('#arb'))$('#arb').onclick=async()=>{const r=await api({action:'hc_archive',no,html:await hcArchiveHTML(v,data)});if(!r.ok)return alertMsg(r.error);delete HCD[no];viewCheck(no)};
+  if($('#mkwo'))$('#mkwo').onclick=async()=>{const b=$('#mkwo');b.disabled=true;
+    const r=await api({action:'ck_wo',ref:v.no+' '+(daily?'Daily HVAC '+v.period+' '+v.shift:'Monthly split '+v.period),items:iss.map(x=>Object.assign({trade:'HVAC',priority:'Medium'},x))});
+    if(!r.ok){b.disabled=false;return $('#wom').innerHTML=`<div class="err">${esc(r.error)}</div>`}
+    const m=r.res.made||[],k=r.res.skip||[];b.remove();$('#wom').innerHTML=`<div class="ok">${m.length?'انعملت '+m.length+' أوامر عمل: <span dir="ltr">'+esc(m.join(', '))+'</span>':''}${k.length?'<br>موجودة من قبل: <span dir="ltr">'+esc(k.join(', '))+'</span>':''}</div>`};
+  if(step){bindPad('hcd');const go=async x=>{const r=await api(Object.assign({action:'hc_decide',no},x));if(!r.ok)return alertMsg(r.error);delete HCD[no];afterCheck(no)};
+    $('#hap').onclick=async()=>{const s=padData('hcd');if(!s)return alertMsg('وقّع أولاً.');const sig=Object.assign({name:ME.name},s);let html='';
+      if(v.status==='moh_review'){const f=Object.assign({},v,{status:'approved',sigs:Object.assign({},S,{moh:Object.assign({note:$('#qn').value.trim()},sig)})});html=await hcArchiveHTML(f,data)}go({sig,note:$('#qn').value.trim(),html})};
+    $('#hrj').onclick=()=>{if(!$('#qn').value.trim())return alertMsg('اكتب سبب الإعادة.');go({decision:'return',note:$('#qn').value.trim()})}}}
+
+/* units with issues, in the words used for work orders (same as the old page) */
+function hcIssues(v,data){if(v.form==='daily')return HC_ASSETS.filter(a=>hcRowFlag(data.rows[a.c])).map(a=>{const r=data.rows[a.c];
+    const pr=[r.nz==='Yes'?'Noise / vibration':'',r.lk==='Yes'?'Water leakage':'',r.s==='NO'?'Status NO':''].filter(Boolean).join(', ')+(r.rm?' - '+r.rm:'');
+    return{asset:a.c,building:a.b,loc:a.l,problem:a.t+': '+pr}});
+  return HC_SPLIT.filter(a=>hcUnitFlag(data.units[a.c])).map(a=>{const u=data.units[a.c];const t=u.t.map((x,j)=>x.s==='NO'?HC_TASKS[j]+(x.d?' ('+x.d+')':'')+(x.r?' - recommended: '+x.r:''):null).filter(Boolean);
+    return{asset:a.c,building:a.b,loc:a.l,problem:'Split A/C PM: '+t.join('; ')+(u.rm?' - '+u.rm:'')}})}
+
+function afterCheck(no){nav();const v=D.checks.find(x=>x.no===no);if(!v)return viewChecks();const r=HC_NEXT[v.status];
+  const to=r==='engineer'?engsFor({trade:'HVAC'})[0]:r?person(r):D.staff.find(s=>s.name===v.tech);
+  const what=(v.form==='daily'?'تشييك التكييف اليومي ':'تشييك السبليت الشهري ')+hcPeriod(v)+' ('+v.no+')';const link=location.href.split('?')[0].split('#')[0];
+  const msg=r?`السلام عليكم، ${what} بانتظار اعتمادك في نظام الإيواء. `:v.status==='returned'?`${what} رجع لك للتعديل في نظام الإيواء. `:`${what} اعتُمد نهائياً. `;
+  $('#app').innerHTML=`<div dir="rtl" style="text-align:right"><h1 style="margin-top:20px">✓ تم</h1><div class="ok"><span dir="ltr">${esc(no)}</span> · ${esc(HC_ST[v.status]||v.status)}</div>
+  <p class="sub">وصله تنبيه في تطبيق ntfy. لو تبغى تبلّغه بالواتساب كمان:</p>
+  ${to&&to.phone&&to.id!==ME.id?`<div class="card"><b style="font-size:18px;color:var(--navy)">${esc(to.name)}</b>
+  <a class="btn grn" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${esc(String(to.phone).replace(/\D/g,''))}?text=${encodeURIComponent(msg+link)}">إرسال واتساب</a></div>`:''}
+  <button class="btn sec" id="vw">عرض التشييك</button><button class="btn sec" id="ls" style="margin-top:8px">كل التشييكات</button></div>`;
+  $('#app').onclick=null;$('#vw').onclick=()=>viewCheck(no);$('#ls').onclick=()=>viewChecks()}
+
+/* print / archive: same layout as the paper forms, plain tables with bgcolor (Google's PDF converter ignores div backgrounds) */
+function hcBody(v,data,la,lb){const S=v.sigs||{},F=HC_F[v.form],N='#1b3a5c',bd='border:1px solid #8d99a6;padding:3px 4px;font-size:8pt;text-align:center',k=bd+';background:#e9eef3;font-weight:bold;color:'+N,L=bd+';text-align:left';
+  const per=v.form==='daily'?'Daily':new Date(+String(v.period).slice(0,4),+String(v.period).slice(5,7)-1,15).toLocaleString('en-US',{month:'long',year:'numeric'});
+  const head=`<table width="100%" style="border-bottom:3px solid ${N};border-collapse:collapse"><tr><td style="width:20%">${la?`<img src="${la}" style="height:44px">`:''}</td><td style="text-align:center;font-size:9pt"><b style="color:${N};font-size:12pt">SRACO Company</b><br>AL-Iwaa Project · Mechanical Department · HVAC Section</td><td style="width:20%;text-align:right">${lb?`<img src="${lb}" style="height:44px">`:''}</td></tr></table>
+   <table width="100%" style="border-collapse:collapse;margin:6px 0"><tr><td style="font-size:12pt;color:${N}"><b>${esc(F.t.toUpperCase())}</b></td><td style="font-size:8.5pt;text-align:right">Form No: <b>${F.no}</b> · Rev: 00 · Period: <b>${esc(per)}</b> · Effective Date: Dec 2026 · Ref: ${esc(v.no)}</td></tr></table>`;
+  const sg=`<table width="100%" style="border-collapse:collapse;margin-top:8px"><tr>${HC_SIG.slice(1).map(([x,t])=>{const s=S[x];return `<td style="${bd};width:33%;text-align:left;font-size:8.5pt"><b>${t}</b><br>Name: ${esc(s?s.name:x==='eng'?'Eng. Mohammed Awaji':x==='sm'?'Eng. Mohammed Matrabi':'Eng. Ahmed Daghriri')}<br>Signature: ${s&&s.b?`<img src="${sigURL(s)}" style="height:34px;vertical-align:middle">`:''}<br>Date: ${esc(s?s.at:'')}</td>`}).join('')}</tr></table>`;
+  const tsig=S.tech?`${esc(S.tech.name)}${S.tech.b?` <img src="${sigURL(S.tech)}" style="height:26px;vertical-align:middle">`:''} <span style="font-size:7pt">${esc(S.tech.at||'')}</span>`:esc(v.tech);
+  let body='';
+  if(v.form==='daily'){const d=new Date(String(v.period)+'T12:00');
+    body=`<table width="100%" style="border-collapse:collapse"><tr><td style="${k}" bgcolor="#e9eef3">Date</td><td style="${bd}">${esc(v.period)}</td><td style="${k}" bgcolor="#e9eef3">Day</td><td style="${bd}">${HC_WD[d.getDay()]||''}</td><td style="${k}" bgcolor="#e9eef3">Shift</td><td style="${bd}">${esc(v.shift)}</td><td style="${k}" bgcolor="#e9eef3">Technician</td><td style="${bd}">${tsig}</td><td style="${k}" bgcolor="#e9eef3">Engineer</td><td style="${bd}">${esc(S.eng?S.eng.name:'Eng. Mohammed Awaji')}</td></tr></table>
+    <table width="100%" style="border-collapse:collapse;margin-top:6px"><tr>${['Asset Code','Location / Department','System Type','Unit Power','Room Temp °C','Set Temp °C','Abnormal Noise / Vibration','Water Leakage','Status','Remarks'].map(h=>`<td style="${k}" bgcolor="#e9eef3">${h}</td>`).join('')}</tr>
+    ${HC_GROUPS.map(g=>{const A=hcGrp(g);return `<tr><td colspan="10" style="${bd};text-align:left;color:#fff;font-weight:bold" bgcolor="${N}">${esc(g[2].toUpperCase())} · ${A.length} UNITS</td></tr>`+A.map(a=>{const r=data.rows[a.c],bad=x=>x?';color:#b42318;font-weight:bold':'';return `<tr><td style="${bd}">${esc(a.c)}</td><td style="${L}">${esc(a.l)}</td><td style="${bd}">${esc(a.t)}</td><td style="${bd}">${esc(r.p)}</td><td style="${bd}">${r.p==='ON'?esc(r.rt):'—'}</td><td style="${bd}">${r.p==='ON'?esc(r.st):'—'}</td><td style="${bd}${bad(r.nz==='Yes')}">${esc(r.nz)}</td><td style="${bd}${bad(r.lk==='Yes')}">${esc(r.lk)}</td><td style="${bd}${bad(r.s==='NO')}">${esc(r.s)}</td><td style="${L}">${esc(r.rm)}</td></tr>`}).join('')}).join('')}</table>${sg}`}
+  else body=HC_SPLIT.map((a,i)=>{const u=data.units[a.c];return `<div style="page-break-inside:avoid;margin-bottom:8px${i%3===2&&i<HC_SPLIT.length-1?';page-break-after:always':''}"><table width="100%" style="border-collapse:collapse"><tr><td style="${k}" bgcolor="#e9eef3">Unit ${i+1} / ${HC_SPLIT.length}</td><td style="${bd}"><b>${esc(a.c)}</b></td><td style="${k}" bgcolor="#e9eef3">Building</td><td style="${bd}">${esc(a.b)}</td><td style="${k}" bgcolor="#e9eef3">Department</td><td style="${bd}"><b>${esc(a.l)}</b></td></tr>
+    <tr><td style="${k}" bgcolor="#e9eef3">Date</td><td style="${bd}">${esc(u.date)}</td><td style="${k}" bgcolor="#e9eef3">Tech Name</td><td style="${bd}" colspan="3">${esc(u.by||v.tech)}</td></tr></table>
+    <table width="100%" style="border-collapse:collapse"><tr><td style="${k};width:6%" bgcolor="#e9eef3">No.</td><td style="${k};width:34%" bgcolor="#e9eef3">Maintenance Task</td><td style="${k}" bgcolor="#e9eef3">Description / Finding</td><td style="${k};width:9%" bgcolor="#e9eef3">State</td><td style="${k}" bgcolor="#e9eef3">Recommendations</td></tr>
+    ${u.t.map((x,j)=>`<tr><td style="${bd}">${j+1}</td><td style="${L}">${esc(HC_TASKS[j])}</td><td style="${L}">${esc(x.d)}</td><td style="${bd}${x.s==='NO'?';color:#b42318;font-weight:bold':''}">${esc(x.s)}</td><td style="${L}">${esc(x.r)}</td></tr>`).join('')}<tr><td colspan="5" style="${L}"><b>Remarks:</b> ${esc(u.rm)}</td></tr></table></div>`}).join('')+`<table width="100%" style="border-collapse:collapse"><tr><td style="${k}" bgcolor="#e9eef3">Submitted by technician</td><td style="${bd}">${tsig}</td></tr></table>${sg}`;
+  return `<div style="font-family:Arial,sans-serif;color:#111">${head}${body}<p style="font-size:7pt;color:#666;margin-top:6px">${(v.history||[]).map(h=>esc(h.at+' '+h.by+': '+h.act)).join(' · ')}</p></div>`}
+async function hcArchiveHTML(v,data){const a=await logoData('sraco.jpg'),b=await logoData('jazan-health-cluster.jpg');
+  return `<html><head><meta charset="utf-8"></head><body style="margin:14px">${hcBody(v,data,a,b)}<p style="font-size:7pt;color:#666">Archived ${nowTxt()} from the AL-Iwaa O&amp;M system.</p></body></html>`}
+
 /* ---------- print ---------- */
 function printWO(w){const S=w.sigs||{};const L=[['tech','TECHNICIAN'],['eng','ENGINEER'],['sm','SITE MANAGER'],['moh','ENGINEERING AFFAIRS MANAGER']];
   $('#print').innerHTML=`<div class="ph"><img src="logos/sraco.jpg"><div style="text-align:center"><b style="color:#1b3a5c;font-size:13pt">SRACO Company</b><br>AL-Iwaa Project · Operation & Maintenance</div><img src="logos/jazan-health-cluster.jpg"></div>
@@ -952,9 +1260,21 @@ function padData(k){const st=PADS[k];if(!st||!st.ink)return null;const{c,x}=st;c
   const t=new Date();return{w:o.width,h:o.height,b:b64u(bits),at:t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')}}
 
 /* ---------- boot ---------- */
-(async()=>{setupLang();if(API.includes('__API'))return $('#app').innerHTML='<div class="err" style="margin-top:20px">The system is being set up. Try again later.</div>';
+(async()=>{setupLang();setupMenu();if(API.includes('__API'))return $('#app').innerHTML='<div class="err" style="margin-top:20px">The system is being set up. Try again later.</div>';
   try{AUTH=JSON.parse(store.get('om_auth')||'null')}catch(e){}
-  if(AUTH){const r=await api({action:'load'});if(!r.ok){AUTH=null;store.del('om_auth')}}render()})();
+  if(AUTH){let c=null;try{c=JSON.parse(store.get('om_cache')||'null')}catch(e){}
+    const out=()=>{AUTH=null;ME=null;D.ts=null;store.del('om_auth');store.del('om_cache')};
+    if(c&&c.v===1&&c.ME&&c.uid===AUTH.uid){
+      /* open at once from the copy on the phone, then refresh quietly; redraw only if the user has not touched anything yet */
+      Object.assign(D,c.D);ME=c.ME;render();let touched=false;const t=()=>{touched=true};
+      addEventListener('pointerdown',t,true);addEventListener('keydown',t,true);
+      const r=await api({action:'load'},true);removeEventListener('pointerdown',t,true);removeEventListener('keydown',t,true);
+      if(r.ok){if(!touched)render()}else if(r.error!==NET_ERR){out();render()}
+      return}
+    const r=await api({action:'load'});
+    if(!r.ok&&r.error===NET_ERR){$('#app').innerHTML=`<div class="err" style="margin-top:20px">${esc(r.error)}</div><button class="btn" id="rt">Try again</button>`;$('#rt').onclick=()=>location.reload();return}
+    if(!r.ok)out()}
+  render()})();
 }
 </script>
 </body>
