@@ -120,7 +120,7 @@ const AR={
 'Shelter Center':'مركز الإيواء','Court Building':'مبنى المحكمة','Shariyan':'الشريان','Hospitality Building':'مبنى الضيافة',
 'Emergency':'طارئ','High':'عالي','Medium':'متوسط','Low':'منخفض','Corrective':'تصحيحي','Preventive':'وقائي','Inspection':'فحص','PPM':'صيانة وقائية PPM','Testing & Commissioning':'اختبار وتشغيل',
 'New work order':'أمر عمل جديد','Problem description *':'وصف المشكلة *','Building':'المبنى','Location / room':'الموقع / الغرفة','Trade':'التخصص','Asset code':'رمز المعدة','Type':'النوع','Priority':'الأولوية',
-'Photos or a short video (up to 3, video up to 25 MB)':'صور أو فيديو قصير (حتى 3، الفيديو حتى 25 ميجا)','Assign to':'إسناد إلى','Assign later':'أسند لاحقاً','Create work order':'إنشاء أمر العمل',
+'Photos or a short video (up to 3, video up to 25 MB)':'صور أو فيديو قصير (حتى 3، الفيديو حتى 25 ميجا)','— Choose technician —':'— اختر الفني —','Choose a technician.':'اختر الفني.','Create work order':'إنشاء أمر العمل',
 'e.g. Split AC not cooling':'مثال: مكيف سبليت لا يبرد','optional':'اختياري','Write the problem description.':'اكتب وصف المشكلة.',
 'Location':'الموقع','Asset':'المعدة','Started':'بدأ','Completed':'اكتمل','Problem':'المشكلة','Work performed':'العمل المنفّذ','Root cause':'السبب الجذري',
 'Work performed *':'العمل المنفّذ *','Write the work performed.':'اكتب العمل المنفّذ.','Parts / materials used from warehouse':'القطع والمواد المصروفة من المستودع','Choose item…':'اختر صنف…','Qty':'الكمية',
@@ -376,7 +376,7 @@ function viewWO(no){
   const w=D.wos.find(x=>x.no===no);if(!w)return viewOrders();
   const isTech=w.tech===ME.name,isEng=ME.role==='engineer';
   let act='';
-  if(isEng&&['new','assigned','in_progress'].includes(w.status))act+=`<div class="card"><b>Assign technician</b><div class="row" style="margin-top:6px"><select id="as">${techOpts(w.tech)}</select><button class="btn sm" id="asb">Assign</button></div></div>`;
+  if(isEng&&['new','assigned','in_progress'].includes(w.status))act+=`<div class="card"><b>Assign technician</b><div class="row" style="margin-top:6px"><select id="as">${w.tech?'':'<option value="">— Choose technician —</option>'}${techOpts(w.tech)}</select><button class="btn sm" id="asb">Assign</button></div></div>`;
   if((isTech||isEng)&&w.status==='assigned')act+=`<button class="btn" id="stb">▶ Start work</button>`;
   if((isTech||isEng)&&w.status==='in_progress')act+=completeForm(w);
   if(NEXT[w.status]===ME.role)act+=`${sigBlock('ap','Approve as '+RN(ME))}<label class="f">Comment (required to return)</label><input id="apn"><div id="msg"></div><div class="row" style="margin-top:8px"><button class="btn red" id="rtb" style="flex:0 0 110px">Return</button><button class="btn" id="apb">Approve</button></div>`;
@@ -399,7 +399,7 @@ function viewWO(no){
   $('#bk').onclick=()=>viewOrders();$('#pdf').onclick=()=>printWO(w);
   const go=async(q,next)=>{const r=await api(Object.assign({no:w.no},q));if(!r.ok){($('#msg')||$('#msg2')).innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
     if(next)return afterAct(w.no,next);viewWO(w.no)};
-  if($('#asb'))$('#asb').onclick=()=>go({action:'wo_assign',tech:$('#as').value},'tech');
+  if($('#asb'))$('#asb').onclick=()=>{if(!$('#as').value)return $('#msg2').innerHTML='<div class="err">Choose a technician.</div>';go({action:'wo_assign',tech:$('#as').value},'tech')};
   if($('#stb'))$('#stb').onclick=()=>go({action:'wo_start'});
   if($('#cnb')){$('#cnb').onclick=()=>{$('#cnb').style.display='none';$('#cnf').style.display='block';$('#cnr').focus()};$('#cnx').onclick=()=>{$('#cnf').style.display='none';$('#cnb').style.display=''};$('#cny').onclick=()=>{const n=$('#cnr').value.trim();if(!n)return $('#msg2').innerHTML='<div class="err">Write the reason for cancelling.</div>';$('#cny').disabled=true;go({action:'wo_cancel',note:n})}}
   if($('#apb')){bindPad('ap');$('#apb').onclick=async()=>{const s=padData('ap');if(!s)return $('#msg').innerHTML='<div class="err">Please sign first.</div>';const sig=Object.assign({name:ME.name,at:nowTxt()},s);let html='';if(w.status==='moh_review'){try{html=await archiveHTML(Object.assign({},w,{status:'closed',sigs:Object.assign({},w.sigs,{moh:sig})}))}catch(e){}}
@@ -446,13 +446,12 @@ function viewNew(){const c=D.cfg,isEng=ME.role==='engineer';const opt=a=>(a||[])
   <div class="row"><div><label class="f">Type</label><select id="ty"><option>Corrective</option><option>Preventive</option><option>Emergency</option><option>Inspection</option></select></div>
   <div><label class="f">Priority</label><select id="pr"><option>Medium</option><option>High</option><option>Emergency</option><option>Low</option></select></div></div>
   ${fileInput('wf',true)}
-  ${isEng?`<label class="f">Assign to</label><select id="tc"><option value="">Assign later</option>${techOpts('')}</select>`:''}
   <div id="msg"></div><button class="btn" id="sv" style="margin-top:12px">Create work order</button></div>`;
   $('#app').onclick=null;
-  $('#sv').onclick=async()=>{const q={action:'wo_create',desc:$('#ds').value.trim(),building:$('#bd').value,location:$('#lc').value.trim(),trade:$('#tr').value,asset:$('#ac').value.trim(),type:$('#ty').value,priority:$('#pr').value,tech:isEng?$('#tc').value:''};
+  $('#sv').onclick=async()=>{const q={action:'wo_create',desc:$('#ds').value.trim(),building:$('#bd').value,location:$('#lc').value.trim(),trade:$('#tr').value,asset:$('#ac').value.trim(),type:$('#ty').value,priority:$('#pr').value};
     if(!q.desc)return $('#msg').innerHTML='<div class="err">Write the problem description.</div>';
     try{q.newfiles=await readFiles('wf',25,3)}catch(e){return $('#msg').innerHTML=`<div class="err">${esc(e.message)}</div>`}
-    const r=await api(q);if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;TAB='orders';nav();q.tech?afterAct(r.res.no,'tech'):viewWO(r.res.no)}}
+    const r=await api(q);if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;TAB='orders';nav();viewWO(r.res.no);if(isEng&&$('#as'))$('#act').scrollIntoView({block:'center'})}}
 
 /* ---------- warehouse ---------- */
 function viewWH(){const isEng=ME.role==='engineer',c=D.cfg;
