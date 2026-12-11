@@ -149,7 +149,7 @@ const AR={
 '＋ Add item':'＋ إضافة صنف','Add item':'إضافة صنف','Edit item':'تعديل الصنف','Item name *':'اسم الصنف *','Item':'الصنف','Code':'الرمز','Category':'الفئة','Unit':'الوحدة','Min stock':'الحد الأدنى',
 'Store location':'مكان التخزين','Opening balance':'الرصيد الافتتاحي','Balance':'الرصيد','Bal.':'الرصيد','Receive stock':'استلام مخزون','Return':'إرجاع','Actual qty':'الكمية الفعلية',
 'Note (PO / supplier)':'ملاحظة (أمر شراء / مورد)','Movements':'الحركات','No movements yet.':'لا توجد حركات.','Date':'التاريخ','WO / note':'أمر العمل / ملاحظة','Item / material':'الصنف / المادة',
-'pcs, m, kg, L':'حبة، م، كجم، لتر','e.g. Shelf A3':'مثال: رف A3','Save':'حفظ','Save changes':'حفظ التعديلات','Edit':'تعديل','Change':'تغيير','Copied':'تم النسخ','Copy link':'نسخ الرابط',
+'pcs, m, kg, L':'حبة، م، كجم، لتر','e.g. Shelf A3':'مثال: رف A3','Save':'حفظ','Save changes':'حفظ التعديلات','Edit':'تعديل','Change':'تغيير','🖨 Print poster':'🖨 طباعة الملصق','Copied':'تم النسخ','Copy link':'نسخ الرابط',
 'Change my PIN (4-6 digits)':'تغيير رقمي السري (4-6 أرقام)','Security question':'سؤال الأمان','not set':'غير محدد','✓ set':'✓ محدد','Answer':'الجواب',
 'If you forget your PIN, answer this to set a new one yourself.':'لو نسيت رقمك تجاوب عليه وتغيّره بنفسك.','Security question saved.':'تم حفظ سؤال الأمان.',
 'My notifications':'إشعاراتي','Install the free':'نزّل تطبيق','app, tap':'المجاني، اضغط','and subscribe to this topic. You will get a phone alert for work that is yours.':'واشترك في هذا الموضوع عشان توصلك تنبيهات شغلك.',
@@ -158,7 +158,7 @@ const AR={
 'Remove from the team (can no longer sign in)':'إزالة من الفريق (ما يقدر يدخل)','Reset PIN':'إعادة تعيين الرقم','Request link & QR codes':'رابط البلاغات و QR','Monthly report':'التقرير الشهري',
 'Weekly evaluation':'التقييم الأسبوعي','Checklists':'التشيكات','Sign out':'تسجيل الخروج',
 'Report a maintenance problem':'بلّغ عن عطل','Scan with your phone camera, describe the problem and add a photo':'امسح بكاميرا جوالك، اكتب المشكلة وأضف صورة','Making QR codes…':'جاري إنشاء رموز QR…',
-'Anyone in the hospital can report a problem from this link without signing in. Print a QR poster for each building and put it where staff can see it. The building QR fills the building for them.':'أي أحد في المستشفى يقدر يبلّغ عن عطل من هذا الرابط بدون تسجيل دخول. اطبع ملصق QR لكل مبنى وعلّقه في مكان واضح، والـQR يعبّي اسم المبنى تلقائياً.',
+'Anyone in the hospital can report a problem from this link without signing in, and picks the building in the form. Print the QR poster and put copies where staff can see them.':'أي أحد في المستشفى يقدر يبلّغ عن عطل من هذا الرابط بدون تسجيل دخول، ويختار المبنى من النموذج. اطبع ملصق QR وعلّق نسخه في أماكن واضحة.',
 'All buildings':'كل المباني','All / not specific':'الكل / غير محدد','Press and hold the link to copy':'اضغط مطوّلاً على الرابط لنسخه',
 'Overdue':'متأخر','Not started':'لم يبدأ','Not closed':'لم يُغلق','None':'لا يوجد','Created this month':'أُنشئت هذا الشهر','Average days to complete':'متوسط أيام الإنجاز','Still open':'ما زالت مفتوحة',
 'Quotations submitted':'عروض أسعار مقدّمة','Quotations approved':'عروض أسعار معتمدة','Visits that found issues':'زيارات فيها ملاحظات','Daily checklists':'التشيكات اليومية','Monthly Split A/C':'سبليت شهري',
@@ -263,27 +263,27 @@ const ICO={ro:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M
   lo:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
 const SVG=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const GRP={hc:1,vis:1,set:1};
-function menuHTML(){const W=WORKER(ME),isEng=ME.role==='engineer',qn=W?0:qWaiting().length,ev=W?0:evWaiting().length,ro=roWaiting().length,hc=hcWaiting().length,mine=D.wos.filter(mineNeeds).length;
+function menuHTML(){const W=WORKER(ME),isEng=ME.role==='engineer',qn=W?0:qWaiting().length,ev=W?0:evWaiting().length,ro=W?0:roWaiting().length,hc=hcWaiting().length,mine=D.wos.filter(mineNeeds).length;
   const on=t=>TAB===t?' on':'',cnt=c=>c?`<i class="cnt">${c}</i>`:'';
   const it=(t,ic,l,c)=>`<button class="mi${on(t)}" data-tab="${t}">${ic?SVG(ICO[ic]):''}<span>${l}</span>${cnt(c)}</button>`;
   const soon=l=>`<div class="mi dis"><span>${l}</span><small>Soon · قريباً</small></div>`;
   const grp=(k,l,c,items)=>`<div class="grp${GRP[k]?' open':''}"><button class="mi" data-g="${k}">${SVG(ICO[k])}<span>${l}</span>${cnt(c)}<span class="ar">▾</span></button><div class="sub2">${items}</div></div>`;
   return `<div class="mh"><div><b>${esc(ME.name)}</b><small>${esc(RN(ME))}</small></div><button class="x" id="mx" type="button" aria-label="Close">✕</button></div>
-  ${it('ro','ro','Technicians schedule · جدول الفنيين',ro)}
+  ${W?'':it('ro','ro','Technicians schedule · جدول الفنيين',ro)}
   ${it('orders','orders','Work orders · أوامر العمل',mine)}
   ${grp('hc','Checklists · التشييكات',hc,it('hc','','All checklists · كل التشييكات',hc)+it('hcd','','Daily · يومي')+soon('Weekly · أسبوعي')+it('hcm','','Monthly · شهري')+soon('Annual · سنوي'))}
   ${W?'':grp('vis','Subcontractor visits · زيارة مقاولي الباطن',qn,it('vis','','Visit reports · تقارير الزيارات')+it('qt','','Quotations · عروض الأسعار',qn))}
   ${W?'':it('ev','ev','Technician evaluations · تقييمات الفنيين',ev)}
-  ${it('wh','wh','Warehouse · المستودع')}
+  ${W?'':it('wh','wh','Warehouse · المستودع')}
   ${W?'':it('rep','rep','Monthly report · التقرير الشهري')}
-  ${grp('set','Settings · الإعدادات',0,(ME.admin?it('team','','Team · الفريق'):'')+(ME.admin?it('pin','','My PIN · رقمي السري'):'')+it('sq','','Security question · سؤال الأمان')
+  ${W?'':grp('set','Settings · الإعدادات',0,(ME.admin?it('team','','Team · الفريق'):'')+(ME.admin?it('pin','','My PIN · رقمي السري'):'')+it('sq','','Security question · سؤال الأمان')
     +(ME.topic&&!W?it('notif','','My notifications · إشعاراتي'):'')+(isEng?it('qr','','Request link & QR · رابط البلاغات'):'')+it('lang','','Language · اللغة')
     +(isEng?'<a class="mi" href="import.html">Old checklists · إدخال التشيكات القديمة</a>':''))}
   <button class="mi lo" id="lo">${SVG(ICO.lo)}<span>Sign out · تسجيل الخروج</span></button>`}
 function nav(){const n=$('#nav'),mb=$('#mb');n.style.display=ME?'flex':'none';mb.classList.toggle('off',!ME);bell();
   if(!ME){closeMenu();n.innerHTML='';mb.innerHTML=mb.innerHTML.replace(/<i class="cnt">.*?<\/i>/,'');return}
   n.innerHTML=TAB==='new'?'':`<button class="fab" data-tab="new">${SVG(ICO.plus)}<span>New work order</span></button>`;
-  const W=WORKER(ME),tot=(W?0:qWaiting().length+evWaiting().length)+roWaiting().length+hcWaiting().length;
+  const W=WORKER(ME),tot=(W?0:qWaiting().length+evWaiting().length+roWaiting().length)+hcWaiting().length;
   mb.innerHTML=mb.innerHTML.replace(/<i class="cnt">.*?<\/i>/,'')+(tot?`<i class="cnt">${tot}</i>`:'');
   $('#mp').innerHTML=menuHTML()}
 /* bell (left in Arabic): the work orders that need this person, with a one-time alert for new ones */
@@ -327,7 +327,7 @@ function viewLang(first){
     if(v===LANG){if(first)return render();TAB='orders';return render()}
     const u=new URL(location.href);u.searchParams.delete('lang');location.href=u.toString()})}
 function render(){nav();closeMenu();window.scrollTo(0,0);if(!ME)return needLang()?viewLang(true):viewLogin();
-  const W=WORKER(ME);if(W&&['vis','ev','qt','rep'].includes(TAB)||TAB==='team'&&!ME.admin||TAB==='qr'&&ME.role!=='engineer'||TAB==='pin'&&!ME.admin||TAB==='notif'&&W||TAB==='more')TAB='orders';
+  const W=WORKER(ME);if(W&&!['orders','new','hc','hcd','hcm','sq'].includes(TAB)||TAB==='team'&&!ME.admin||TAB==='qr'&&ME.role!=='engineer'||TAB==='pin'&&!ME.admin||TAB==='notif'&&W||TAB==='more')TAB='orders';
   ({orders:viewOrders,vis:viewVisits,wh:viewWH,new:viewNew,ro:viewRosters,ev:()=>viewEvals(),hc:()=>viewChecks(),hcd:()=>viewChecks(null,'daily'),hcm:()=>viewChecks(null,'monthly'),
     qt:viewQuotes,rep:viewReport,team:viewTeam,pin:viewPin,sq:viewSQ,notif:viewNotif,qr:viewQR,lang:()=>viewLang(false)}[TAB]||viewOrders)()}
 
@@ -666,19 +666,20 @@ const checked=p=>[...document.querySelectorAll(`input[name="${p}"]:checked`)].ma
 const reqBase=()=>location.href.split('?')[0].split('#')[0].replace(/[^/]*$/,'')+'request.html';
 let QRLIB=null;function qrLib(){return QRLIB||(QRLIB=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';s.onload=()=>ok(window.qrcode);s.onerror=()=>{QRLIB=null;ko(new Error('Could not load the QR maker. Check internet.'))};document.head.appendChild(s)}))}
 const qrSVG=(q,t,px)=>{const x=q(0,'M');x.addData(unescape(encodeURIComponent(t)));x.make();return x.createSvgTag({cellSize:px||5,margin:2,scalable:true})};
-async function viewQR(){const L=[{n:'All buildings · كل المباني',u:reqBase()}].concat((D.cfg.buildings||[]).map(b=>({n:b+(BAR[b]?' · '+BAR[b]:''),b,u:reqBase()+'?b='+encodeURIComponent(b)})));
+/* one link for every building: the requester picks the building in the form (owner, 11 Dec 2026). Old ?b= posters still work. */
+async function viewQR(){const L=[{n:'',u:reqBase()}];
   $('#app').innerHTML=`<button class="btn sec sm" id="bk" style="margin-top:12px">← Back</button><h1>Request link &amp; QR · رابط البلاغات</h1>
-  <p class="sub">Anyone in the hospital can report a problem from this link without signing in. Print a QR poster for each building and put it where staff can see it. The building QR fills the building for them.</p>
-  <div id="ql"><p class="sub">Making QR codes…</p></div><button class="btn" id="qp" style="margin-top:8px">🖨 Print posters (one page per building)</button>`;
+  <p class="sub">Anyone in the hospital can report a problem from this link without signing in, and picks the building in the form. Print the QR poster and put copies where staff can see them.</p>
+  <div id="ql"><p class="sub">Making QR codes…</p></div><button class="btn" id="qp" style="margin-top:8px">🖨 Print poster</button>`;
   $('#app').onclick=null;$('#bk').onclick=openMenu;
   let q;try{q=await qrLib()}catch(e){return $('#ql').innerHTML=`<div class="err">${esc(e.message)}</div>`}
-  $('#ql').innerHTML=L.map(x=>`<div class="card" style="display:flex;gap:10px;align-items:center"><div style="width:96px;flex:0 0 96px">${qrSVG(q,x.u,3)}</div><div style="min-width:0"><b>${esc(x.n)}</b><p class="sub" style="margin:4px 0;font-size:12px;word-break:break-all" dir="ltr">${esc(x.u)}</p><button class="btn sec sm" data-cp="${esc(x.u)}">Copy link</button></div></div>`).join('');
+  $('#ql').innerHTML=L.map(x=>`<div class="card" style="display:flex;gap:10px;align-items:center"><div style="width:96px;flex:0 0 96px">${qrSVG(q,x.u,3)}</div><div style="min-width:0"><b>${esc(x.n||'Request link · رابط البلاغات')}</b><p class="sub" style="margin:4px 0;font-size:12px;word-break:break-all" dir="ltr">${esc(x.u)}</p><button class="btn sec sm" data-cp="${esc(x.u)}">Copy link</button></div></div>`).join('');
   $('#ql').onclick=async e=>{const b=e.target.closest('[data-cp]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent='Copied'}catch(x){b.textContent='Press and hold the link to copy'}};
   $('#qp').onclick=async()=>{const a=await logoData('sraco.jpg'),c=await logoData('jazan-health-cluster.jpg');
-    $('#print').innerHTML=L.slice(1).map(x=>`<div style="page-break-after:always;text-align:center;padding-top:10mm"><div class="ph"><img src="${a}"><div style="text-align:center"><b style="color:#1b3a5c;font-size:14pt">SRACO Company</b><br>AL-Iwaa Project · Operation &amp; Maintenance</div><img src="${c}"></div>
+    $('#print').innerHTML=L.map(x=>`<div style="page-break-after:always;text-align:center;padding-top:10mm"><div class="ph"><img src="${a}"><div style="text-align:center"><b style="color:#1b3a5c;font-size:14pt">SRACO Company</b><br>AL-Iwaa Project · Operation &amp; Maintenance</div><img src="${c}"></div>
       <div style="font-size:30pt;font-weight:bold;color:#1b3a5c;margin-top:12mm" dir="rtl">بلّغ عن أي عطل</div><div style="font-size:18pt;margin:2mm 0 8mm">Report a maintenance problem</div>
       <div style="width:120mm;margin:0 auto">${qrSVG(q,x.u,8)}</div>
-      <div style="font-size:22pt;font-weight:bold;margin-top:6mm">${esc(x.n)}</div><div style="font-size:14pt;margin-top:4mm" dir="rtl">امسح الكود بكاميرا الجوال، اكتب المشكلة وأرفق صورة</div><div style="font-size:12pt;color:#555">Scan with your phone camera, describe the problem and add a photo</div></div>`).join('');
+      <div style="font-size:14pt;margin-top:4mm" dir="rtl">امسح الكود بكاميرا الجوال، اكتب المشكلة وأرفق صورة</div><div style="font-size:12pt;color:#555">Scan with your phone camera, describe the problem and add a photo</div></div>`).join('');
     setTimeout(()=>window.print(),120)}}
 const BAR={'Shelter Center':'الإيواء','Court Building':'المحكمة','Shariyan':'الشريان','Hospitality Building':'الضيافة'};
 
