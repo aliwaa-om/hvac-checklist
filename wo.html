@@ -150,7 +150,7 @@ const AR={
 '＋ Add item':'＋ إضافة صنف','Add item':'إضافة صنف','Edit item':'تعديل الصنف','Item name *':'اسم الصنف *','Item':'الصنف','Code':'الرمز','Category':'الفئة','Unit':'الوحدة','Min stock':'الحد الأدنى',
 'Store location':'مكان التخزين','Opening balance':'الرصيد الافتتاحي','Balance':'الرصيد','Bal.':'الرصيد','Receive stock':'استلام مخزون','Return':'إرجاع','Actual qty':'الكمية الفعلية',
 'Note (PO / supplier)':'ملاحظة (أمر شراء / مورد)','Movements':'الحركات','No movements yet.':'لا توجد حركات.','Date':'التاريخ','WO / note':'أمر العمل / ملاحظة','Item / material':'الصنف / المادة',
-'pcs, m, kg, L':'حبة، م، كجم، لتر','e.g. Shelf A3':'مثال: رف A3','Save':'حفظ','Save changes':'حفظ التعديلات','Edit':'تعديل','Change':'تغيير','Enter your mobile number and password.':'اكتب رقم جوالك وكلمة السر.','My password':'كلمة السر','Change my password (6-30 characters)':'غيّر كلمة السر (6 إلى 30 حرف أو رقم)','Password changed.':'تم تغيير كلمة السر.','New password (6-30 characters)':'كلمة سر جديدة (6 إلى 30)','Type your mobile number first, then tap "Forgot?".':'اكتب رقم جوالك أولاً، ثم اضغط "نسيت".','Wrong mobile number or password':'رقم الجوال أو كلمة السر غلط','Engineers and managers sign in with mobile number and password.':'المهندسين والمدراء يدخلون برقم الجوال وكلمة السر.','Password must be 6-30 characters, no spaces':'كلمة السر لازم تكون من 6 إلى 30 حرف أو رقم بدون مسافات','This mobile number is not on an engineer or manager account.':'هذا الرقم غير مسجل لمهندس أو مدير.','This mobile number is on more than one account. Ask the engineer.':'هذا الرقم مسجل على أكثر من حساب، كلّم المهندس.','🖨 Print poster':'🖨 طباعة الملصق','Copied':'تم النسخ','Copy link':'نسخ الرابط',
+'pcs, m, kg, L':'حبة، م، كجم، لتر','e.g. Shelf A3':'مثال: رف A3','Save':'حفظ','Save changes':'حفظ التعديلات','Edit':'تعديل','Change':'تغيير','Enter your mobile number and password.':'اكتب رقم جوالك وكلمة السر.','Enter your mobile number and PIN.':'اكتب رقم جوالك والرقم السري.','Engineers and managers: your password.':'المهندسين والمدراء: اكتبوا كلمة السر.','Wrong mobile number or PIN':'رقم الجوال أو الرقم السري غلط','This mobile number is not registered. Ask the engineer.':'هذا الرقم غير مسجل، كلّم المهندس.','Mobile number is required: it is used to sign in':'رقم الجوال مطلوب لأن الدخول يكون به','My password':'كلمة السر','Change my password (6-30 characters)':'غيّر كلمة السر (6 إلى 30 حرف أو رقم)','Password changed.':'تم تغيير كلمة السر.','New password (6-30 characters)':'كلمة سر جديدة (6 إلى 30)','Type your mobile number first, then tap "Forgot?".':'اكتب رقم جوالك أولاً، ثم اضغط "نسيت".','Wrong mobile number or password':'رقم الجوال أو كلمة السر غلط','Engineers and managers sign in with mobile number and password.':'المهندسين والمدراء يدخلون برقم الجوال وكلمة السر.','Password must be 6-30 characters, no spaces':'كلمة السر لازم تكون من 6 إلى 30 حرف أو رقم بدون مسافات','This mobile number is not on an engineer or manager account.':'هذا الرقم غير مسجل لمهندس أو مدير.','This mobile number is on more than one account. Ask the engineer.':'هذا الرقم مسجل على أكثر من حساب، كلّم المهندس.','🖨 Print poster':'🖨 طباعة الملصق','Copied':'تم النسخ','Copy link':'نسخ الرابط',
 'Change my PIN (4-6 digits)':'تغيير رقمي السري (4-6 أرقام)','Security question':'سؤال الأمان','not set':'غير محدد','✓ set':'✓ محدد','Answer':'الجواب',
 'If you forget your PIN, answer this to set a new one yourself.':'لو نسيت رقمك تجاوب عليه وتغيّره بنفسك.','Security question saved.':'تم حفظ سؤال الأمان.',
 'My notifications':'إشعاراتي','Install the free':'نزّل تطبيق','app, tap':'المجاني، اضغط','and subscribe to this topic. You will get a phone alert for work that is yours.':'واشترك في هذا الموضوع عشان توصلك تنبيهات شغلك.',
@@ -191,7 +191,7 @@ const MON_EN=['January','February','March','April','May','June','July','August',
 const AR_RX=[[/^(\d+) days$/,m=>m[1]+' يوم'],[/^(\d+) people$/,m=>m[1]+' أشخاص'],[/^Edit schedule (.+)$/,m=>'تعديل الجدول '+m[1]],[/^✎ Edit( \/ submit| and resubmit)?$/,m=>'✎ تعديل'+(m[1]?' وإرسال':'')],[/^There is already a (.+) schedule for (.+) \((.+)\)$/,m=>'فيه جدول '+(AR[m[1]]||m[1])+' لشهر '+m[2]+' ('+m[3]+')'],[/^Days of (.+) are not complete$/,m=>'أيام '+m[1]+' غير مكتملة'],[/^(\d+) of (\d+) days so far$/,m=>m[1]+' من '+m[2]+' يوم حتى الآن'],[/^(\d+) fully approved( ·)?$/,m=>m[1]+' معتمد نهائياً'+(m[2]||'')],[/^(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})$/,m=>MON_AR2[MON_EN.indexOf(m[1])]+' '+m[2]],
  [/^(.+) \((\d+)\)$/,m=>(AR[m[1]]||m[1])+' ('+m[2]+')'],[/^(\d+)\. (.+)$/,m=>m[1]+'. '+(AR[m[2]]||m[2])],[/^(.+) Engineer$/,m=>'مهندس '+m[1].split(' / ').map(x=>AR[x]||x).join(' / ')],
  [/^Cancel (.+)\?$/,m=>'إلغاء '+m[1]+'؟'],[/^(\d+) day\(s\) missing$/,m=>'ناقص '+m[1]+' يوم'],[/^(\d+) of (\d+) days so far · (\d+) fully approved ·$/,m=>m[1]+' من '+m[2]+' يوم حتى الآن · '+m[3]+' معتمد نهائياً ·'],[/^Waiting for (.+)$/,m=>'بانتظار '+(AR[m[1]]||m[1])],[/^Not enough stock for (.+)$/,m=>'المخزون ما يكفي: '+m[1]],[/^(.+) already has an evaluation for this week \((.+)\)$/,m=>m[1]+' عنده تقييم لهذا الأسبوع ('+m[2]+')'],
- [/^Approve as (.+)$/,m=>'اعتماد بصفة '+(AR[m[1]]||m[1])],[/^(\d+) days? so far ·?$/,m=>m[1]+' يوم حتى الآن ·'],[/^Wrong answer \((.+)\)$/,m=>'جواب غلط ('+m[1]+')']];
+ [/^Approve as (.+)$/,m=>'اعتماد بصفة '+(AR[m[1]]||m[1])],[/^(\d+) days? so far ·?$/,m=>m[1]+' يوم حتى الآن ·'],[/^Wrong answer \((.+)\)$/,m=>'جواب غلط ('+m[1]+')'],[/^This mobile number is already on (.+)$/,m=>'هذا الرقم مسجل باسم '+m[1]]];
 const hasAr=t=>/[؀-ۿ]/.test(t),hasEn=t=>/[A-Za-z]/.test(t);
 function trText(t){const m=t.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];if(!core||!hasEn(core))return t;
   /* "English · عربي" → one side */
@@ -265,14 +265,14 @@ const ICO={ro:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M
 const SVG=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const GRP={hc:1,vis:1,set:1};
 function menuHTML(){const W=WORKER(ME),isEng=ME.role==='engineer',qn=W?0:qWaiting().length,ev=W?0:evWaiting().length,ro=W?0:roWaiting().length,hc=hcWaiting().length,mine=D.wos.filter(mineNeeds).length;
-  const on=t=>TAB===t?' on':'',cnt=c=>c?`<i class="cnt">${c}</i>`:'';
+  const on=t=>TAB===t||t==='hcmech'&&['hchvac','hcd','hcm'].includes(TAB)?' on':'',cnt=c=>c?`<i class="cnt">${c}</i>`:'';
   const it=(t,ic,l,c)=>`<button class="mi${on(t)}" data-tab="${t}">${ic?SVG(ICO[ic]):''}<span>${l}</span>${cnt(c)}</button>`;
   const soon=l=>`<div class="mi dis"><span>${l}</span><small>Soon · قريباً</small></div>`;
   const grp=(k,l,c,items)=>`<div class="grp${GRP[k]?' open':''}"><button class="mi" data-g="${k}">${SVG(ICO[k])}<span>${l}</span>${cnt(c)}<span class="ar">▾</span></button><div class="sub2">${items}</div></div>`;
   return `<div class="mh"><div><b>${esc(ME.name)}</b><small>${esc(RN(ME))}</small></div><button class="x" id="mx" type="button" aria-label="Close">✕</button></div>
   ${W?'':it('ro','ro','Technicians schedule · جدول الفنيين',ro)}
   ${it('orders','orders','Work orders · أوامر العمل',mine)}
-  ${grp('hc','Checklists · التشييكات',hc,it('hc','','All checklists · كل التشييكات',hc)+it('hcd','','Daily · يومي')+soon('Weekly · أسبوعي')+it('hcm','','Monthly · شهري')+soon('Annual · سنوي'))}
+  ${grp('hc','Checklists · التشييكات',hc,HC_DEPTS.map(d=>it('hc'+d.k,'',d.en+' · '+d.ar,d.k==='mech'?hc:0)).join(''))}
   ${W?'':grp('vis','Subcontractor visits · زيارة مقاولي الباطن',qn,it('vis','','Visit reports · تقارير الزيارات')+it('qt','','Quotations · عروض الأسعار',qn))}
   ${W?'':it('ev','ev','Technician evaluations · تقييمات الفنيين',ev)}
   ${W?'':it('wh','wh','Warehouse · المستودع')}
@@ -328,8 +328,8 @@ function viewLang(first){
     if(v===LANG){if(first)return render();TAB='orders';return render()}
     const u=new URL(location.href);u.searchParams.delete('lang');location.href=u.toString()})}
 function render(){nav();closeMenu();window.scrollTo(0,0);if(!ME)return needLang()?viewLang(true):viewLogin();
-  const W=WORKER(ME);if(W&&!['orders','new','hc','hcd','hcm','sq'].includes(TAB)||TAB==='team'&&!ME.admin||TAB==='qr'&&ME.role!=='engineer'||TAB==='pin'&&!ME.admin||TAB==='notif'&&W||TAB==='more')TAB='orders';
-  ({orders:viewOrders,vis:viewVisits,wh:viewWH,new:viewNew,ro:viewRosters,ev:()=>viewEvals(),hc:()=>viewChecks(),hcd:()=>viewChecks(null,'daily'),hcm:()=>viewChecks(null,'monthly'),
+  const W=WORKER(ME);if(W&&!['orders','new','hc','hcmech','hcelec','hchvac','hcd','hcm','sq'].includes(TAB)||TAB==='team'&&!ME.admin||TAB==='qr'&&ME.role!=='engineer'||TAB==='pin'&&!ME.admin||TAB==='notif'&&W||TAB==='more')TAB='orders';
+  ({orders:viewOrders,vis:viewVisits,wh:viewWH,new:viewNew,ro:viewRosters,ev:()=>viewEvals(),hc:()=>viewChecks(),hcmech:()=>viewHcDept('mech'),hcelec:()=>viewHcDept('elec'),hchvac:()=>viewHcSys('hvac'),hcd:()=>viewChecks(null,'daily'),hcm:()=>viewChecks(null,'monthly'),
     qt:viewQuotes,rep:viewReport,team:viewTeam,pin:viewPin,sq:viewSQ,notif:viewNotif,qr:viewQR,lang:()=>viewLang(false)}[TAB]||viewOrders)()}
 
 /* ---------- login ---------- */
@@ -338,24 +338,23 @@ async function viewLogin(){
   const j=await api({action:'staff'},true);
   if(!j.ok){app.innerHTML=`<div class="err" style="margin-top:20px">${esc(j.error)}</div><button class="btn" id="rt">Try again</button>`;$('#rt').onclick=viewLogin;return}
   D.staff=j.staff;D.cfg=j.cfg;
-  /* two ways in (owner, 11 Dec 2026): technicians and craftsmen pick their name + PIN; engineers and managers type mobile number + password */
-  const LM=store.get('om_lm')==='m'?'m':'w',wk=j.staff.filter(WORKER);
-  app.innerHTML=`<h1>Sign in</h1><div class="chips lm" style="margin:6px 0 10px"><button class="chip${LM==='w'?' on':''}" data-lm="w">Technician / Craftsman · فني / حرفي</button><button class="chip${LM==='m'?' on':''}" data-lm="m">Engineer / Manager · مهندس / مدير</button></div><div class="card">
-  ${LM==='w'?`<p class="sub" style="margin-top:0">Choose your name and enter your PIN.</p><label class="f">Name</label><select id="un"><option value="">—</option>${wk.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} · ${esc(RN(s)||s.role)}</option>`).join('')}</select>
-  <label class="f">PIN</label><input id="pn" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6">`
-  :`<p class="sub" style="margin-top:0">Enter your mobile number and password.</p><label class="f">Mobile number · رقم الجوال</label><input id="lp" type="tel" inputmode="tel" autocomplete="username" placeholder="05xxxxxxxx" dir="ltr">
-  <label class="f">Password · كلمة السر</label><input id="pn" type="password" autocomplete="current-password" maxlength="30">`}
+  /* one way in for everyone (owner, 12 Dec 2026): mobile number + PIN. Technicians and craftsmen have a 4-6 digit PIN,
+     engineers and managers a 6-30 character password, typed in the same box. */
+  store.del('om_lm');
+  app.innerHTML=`<h1>Sign in</h1><div class="card">
+  <p class="sub" style="margin-top:0">Enter your mobile number and PIN.</p><label class="f">Mobile number · رقم الجوال</label><input id="lp" type="tel" inputmode="tel" autocomplete="username" placeholder="05xxxxxxxx" dir="ltr">
+  <label class="f">PIN · الرقم السري</label><input id="pn" type="password" autocomplete="current-password" maxlength="30">
+  <p class="sub" style="margin:4px 0 0;font-size:12px">Engineers and managers: your password.</p>
   <label style="display:flex;gap:8px;align-items:center;margin:10px 0;font-size:14px"><input type="checkbox" id="rm" checked style="width:auto"> Keep me signed in on this phone</label>
   <div id="msg"></div><button class="btn" id="go">Sign in</button>
-  <button class="lnk" id="fg" style="display:block;margin:14px auto 2px;background:none;border:0;color:var(--blue,#1d3b5c);text-decoration:underline;font-size:14px;cursor:pointer">${LM==='m'?'Forgot password? · نسيت كلمة السر؟':'Forgot PIN? · نسيت الرقم السري؟'}</button></div>`;
-  document.querySelectorAll('[data-lm]').forEach(b=>b.onclick=()=>{store.set('om_lm',b.dataset.lm);viewLogin()});
-  const who=()=>LM==='m'?{lphone:$('#lp').value.replace(/\D/g,'')}:{uid:$('#un').value};
-  $('#fg').onclick=async()=>{const uid=who();if(!uid.uid&&!uid.lphone){$('#msg').innerHTML=LM==='m'?'<div class="err">Type your mobile number first, then tap "Forgot?".<br>اكتب رقم جوالك أولاً</div>':'<div class="err">Choose your name first, then tap "Forgot PIN?".<br>اختر اسمك أولاً</div>';return}
+  <button class="lnk" id="fg" style="display:block;margin:14px auto 2px;background:none;border:0;color:var(--blue,#1d3b5c);text-decoration:underline;font-size:14px;cursor:pointer">Forgot PIN? · نسيت الرقم السري؟</button></div>`;
+  const who=()=>({lphone:$('#lp').value.replace(/\D/g,'')});
+  $('#fg').onclick=async()=>{const uid=who();if(!uid.lphone){$('#msg').innerHTML='<div class="err">Type your mobile number first, then tap "Forgot PIN?".<br>اكتب رقم جوالك أولاً</div>';return}
     $('#msg').innerHTML='<p class="sub">Loading…</p>';const q=await api(Object.assign({action:'sq_get'},uid),true);
     if(!q.ok){$('#msg').innerHTML=`<div class="err">${esc(q.error)}</div>`;return}
     if(q.sq){$('#msg').innerHTML=`<div class="card" style="margin:8px 0;padding:12px"><b>Reset your PIN · غيّر رقمك</b>
       <label class="f">${esc(q.sq)}</label><input id="fa" autocomplete="off" placeholder="Your answer · جوابك">
-      ${LM==='m'?'<label class="f">New password (6-30 characters) · كلمة السر الجديدة</label><input id="fp" type="password" maxlength="30">':'<label class="f">New PIN (4-6 digits) · الرقم الجديد</label><input id="fp" type="password" inputmode="numeric" maxlength="6">'}
+      ${q.pw?'<label class="f">New password (6-30 characters) · كلمة السر الجديدة</label><input id="fp" type="password" maxlength="30">':'<label class="f">New PIN (4-6 digits) · الرقم الجديد</label><input id="fp" type="password" inputmode="numeric" maxlength="6">'}
       <div id="fm"></div><button class="btn" id="fs" style="margin-top:8px">Save new PIN</button>
       <button class="lnk" id="fe" style="display:block;margin:10px auto 0;background:none;border:0;color:#666;text-decoration:underline;font-size:13px;cursor:pointer">Forgot the answer? Ask the engineer · نسيت الجواب؟</button></div>`;
       $('#fs').onclick=async()=>{const r=await api(Object.assign({action:'sq_reset',sa:$('#fa').value,newpin:$('#fp').value},uid),true);
@@ -366,7 +365,7 @@ async function viewLogin(){
   async function askEng(uid){$('#msg').innerHTML='<p class="sub">Sending…</p>';const r=await api(Object.assign({action:'forgot'},uid),true);
     if(!r.ok){$('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
     if(r.self){$('#msg').innerHTML='<div class="ok">Open the database sheet (tab Staff) and set a new PIN in the pin column.<br>افتح الجدول، تبويب Staff، واكتب رقم جديد في عمود pin.</div>';return}
-    const me=(D.staff.find(s=>s.id===uid.uid)||{}).name||'';
+    const me=r.name||'';
     const t=encodeURIComponent(`Hello ${r.eng.name}, this is ${me}. I forgot my PIN for the O&M app. Please reset it.\nالسلام عليكم، نسيت الرقم السري لتطبيق التشغيل والصيانة، أرجو إعادة تعيينه.`);
     $('#msg').innerHTML=`<div class="ok">${esc(r.eng.name)} has been notified. He will give you a new PIN.<br>تم إشعار ${esc(r.eng.name)}، وبيعطيك رقم سري جديد.</div><a class="btn" style="background:#1f8f4e;margin-top:8px" href="https://wa.me/${esc(r.eng.phone)}?text=${t}" target="_blank">Message him on WhatsApp</a>`}
   $('#go').onclick=async()=>{AUTH=Object.assign(who(),{pin:$('#pn').value});D.ts=null;ME=null;store.del('om_cache');const r=await api({action:'load'});
@@ -1121,27 +1120,61 @@ const hcCSS=`<style>.hc{direction:rtl;text-align:right}.hc h1{font-size:21px}.hc
 
 /* list: Checklists > Mechanical, then the checklists waiting for me and the latest ones */
 /* one list per checklist form: the overview only links to each form's own page */
-function hcList(form){TAB=form==='daily'?'hcd':form==='monthly'?'hcm':'hc';nav();viewChecks(null,form)}
-function viewChecks(f,fm){const L=(D.checks||[]).filter(v=>!fm||v.form===fm),W=hcWaiting().filter(v=>!fm||v.form===fm);f=f||(W.length?'wait':'all');const show=f==='wait'?W:L;const can=hcCan(ME);
+/* Checklists in three levels (owner, 12 Dec 2026): department (Mechanical / Electrical) > system > check type
+   (daily, weekly, monthly, annual). A system with no forms yet shows "added when its forms arrive". To add a system,
+   add a line here; to give it a form, put the form key in forms (and in HC_F). */
+const HC_DEPTS=[
+  {k:'mech',ar:'ميكانيكا',en:'Mechanical',ic:'⚙️',sys:[
+    {k:'hvac',ar:'التكييف',en:'HVAC',ic:'❄️',forms:['daily','monthly'],soon:'Weekly · Annual: يُضاف لما توصل نماذجها'},
+    {k:'plumb',ar:'السباكة',en:'Plumbing',ic:'🚰'}]},
+  {k:'elec',ar:'كهرباء',en:'Electrical',ic:'⚡',sys:[
+    {k:'power',ar:'الكهرباء',en:'Electrical power',ic:'🔌'},
+    {k:'lc',ar:'التيار الخفيف',en:'Low Current',ic:'📡'}]}];
+const hcSysOf=k=>{for(const d of HC_DEPTS){const x=d.sys.find(y=>y.k===k);if(x)return[d,x]}return[HC_DEPTS[0],HC_DEPTS[0].sys[0]]};
+const hcFormSys=form=>{for(const d of HC_DEPTS)for(const x of d.sys)if((x.forms||[]).includes(form))return x.k;return 'hvac'};
+const hcSysWait=x=>hcWaiting().filter(v=>(x.forms||[]).includes(v.form)).length;
+const hcSysTotal=x=>(D.checks||[]).filter(v=>(x.forms||[]).includes(v.form)).length;
+const hcBadge=n=>n?`<span class="badge b-sm_review" style="margin-top:4px;display:inline-block">بانتظارك ${n}</span>`:'';
+/* level 1: the two departments */
+function hcTop(){
+  $('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
+  <div class="hero"><b>التشييكات · Checklists</b><span>اختر القسم · Choose the department</span></div>
+  ${HC_DEPTS.map(d=>{const w=d.sys.reduce((a,x)=>a+hcSysWait(x),0),n=d.sys.filter(x=>(x.forms||[]).length).length;
+    return `<div class="fc" data-dept="${d.k}" style="cursor:pointer"><div><b>${d.ic} ${d.ar} · ${d.en}</b><small>${d.sys.map(x=>x.ar).join(' · ')}${n?'':' · قريباً'}</small>${hcBadge(w)}</div><span>←</span></div>`}).join('')}</div>`;
+  $('#app').onclick=null;$('#bk').onclick=openMenu;
+  document.querySelectorAll('[data-dept]').forEach(b=>b.onclick=()=>{TAB='hc'+b.dataset.dept;nav();viewHcDept(b.dataset.dept)});
+}
+/* level 2: the systems of one department */
+function viewHcDept(k){const d=HC_DEPTS.find(x=>x.k===k)||HC_DEPTS[0];
+  $('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ كل الأقسام</button></p>
+  <div class="hero"><b>${d.ic} ${d.ar} · ${d.en}</b><span>اختر النظام · Choose the system</span></div>
+  ${d.sys.map(x=>(x.forms||[]).length?`<div class="fc" data-sys="${x.k}" style="cursor:pointer"><div><b>${x.ic} ${x.ar} · ${x.en}</b><small>${x.forms.map(f=>HC_F[f].ar).join(' · ')} · total ${hcSysTotal(x)}</small>${hcBadge(hcSysWait(x))}</div><span>←</span></div>`
+    :`<div class="fc soon"><div><b>${x.ic} ${x.ar} · ${x.en}</b><small>يُضاف لما توصل نماذجه · Added when its forms arrive</small></div></div>`).join('')}</div>`;
+  $('#app').onclick=null;$('#bk').onclick=()=>{TAB='hc';nav();hcTop()};
+  document.querySelectorAll('[data-sys]').forEach(b=>b.onclick=()=>{TAB='hchvac';nav();viewHcSys(b.dataset.sys)});
+}
+/* level 3 is viewChecks with a system: one card per check type; a form's own list is viewChecks(.., form) */
+function viewHcSys(k){viewChecks(null,'',k)}
+function hcList(form,sk){TAB=form==='daily'?'hcd':form==='monthly'?'hcm':'hchvac';nav();viewChecks(null,form,sk)}
+function viewChecks(f,fm,sk){if(!fm&&!sk)return hcTop();const [hd,hs]=hcSysOf(fm?hcFormSys(fm):sk);const L=(D.checks||[]).filter(v=>!fm||v.form===fm),W=hcWaiting().filter(v=>!fm||v.form===fm);f=f||(W.length?'wait':'all');const show=f==='wait'?W:L;const can=hcCan(ME);
   const t=new Date(),ym=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0'),td=today();
   const cur=(form,per)=>(D.checks||[]).filter(v=>v.form===form&&String(v.period).startsWith(per));
   const mine=form=>hcWaiting().filter(v=>v.form===form).length,all=form=>(D.checks||[]).filter(v=>v.form===form).length;
   const card=(form,kind,units,per,perTxt)=>`<div class="fc" data-open="${form}" style="cursor:pointer"><div><b>${HC_F[form].ar} · ${kind}</b><small>${HC_F[form].no} · ${units} · ${perTxt} ${cur(form,per).length} · total ${all(form)}</small>${mine(form)?`<span class="badge b-sm_review" style="margin-top:4px;display:inline-block">بانتظارك ${mine(form)}</span>`:''}</div><div style="display:flex;gap:6px;align-items:center">${can?`<span class="btn sm" data-new="${form}">＋ جديد</span>`:''}<span style="color:var(--mut);font-size:20px">‹</span></div></div>`;
   const old=ME.role!=='technician'&&ME.role!=='craftsman'?'<details style="margin-top:16px"><summary class="btn sec sm" style="display:inline-block">🗂 تشييكات الصفحة القديمة (روابط الواتساب)</summary><div id="hl"><p class="sub">جاري التحميل…</p></div></details>':'';
-  $('#app').innerHTML=hcCSS+(fm?`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ كل التشييكات</button></p>
+  $('#app').innerHTML=hcCSS+(fm?`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ ${hs.ar}</button></p>
   <div class="hero"><b>${HC_F[fm].ar}</b><span dir="ltr">${HC_F[fm].no} · ${HC_F[fm].t}</span></div>
   ${can?`<button class="btn" data-new="${fm}" style="margin-top:10px">＋ تشييك ${fm==='daily'?'يومي':'شهري'} جديد</button>`:'<p class="sub" style="font-size:12px">التعبئة لفنيي ومهندسي التكييف والميكانيكا فقط.</p>'}
   <div class="chips" style="margin-top:12px"><button class="chip ${f==='wait'?'on':''}" data-f="wait">بانتظاري (${W.length})</button><button class="chip ${f==='all'?'on':''}" data-f="all">الكل (${L.length})</button></div>
   ${show.map(hcCard).join('')||`<p class="sub" style="margin-top:14px">${f==='wait'?'ما فيه شي بانتظارك هنا.':'لا توجد تشييكات '+(fm==='daily'?'يومية':'شهرية')+' بعد.'}</p>`}
-  ${old}</div>`:`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
-  <div class="hero"><b>التشييكات · Checklists</b><span>قسم الميكانيكا · Mechanical Department</span></div>
-  <div class="sec">❄️ التكييف · HVAC</div>
+  ${old}</div>`:`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ ${hd.ar}</button></p>
+  <div class="hero"><b>${hs.ic} ${hs.ar} · ${hs.en}</b><span>${hd.ar} · ${hd.en} · اختر نوع التشييك</span></div>
   ${card('daily','يومي',HC_ASSETS.length+' units',td,'today')}
   ${card('monthly','شهري',HC_SPLIT.length+' split units',ym,'this month')}
-  <div class="fc soon"><div><b>التشييك الأسبوعي والسنوي</b><small>Weekly · Annual: يُضاف لما توصل نماذجها</small></div></div>
+  ${hs.soon?`<div class="fc soon"><div><b>التشييك الأسبوعي والسنوي</b><small>${hs.soon}</small></div></div>`:''}
   ${can?'':'<p class="sub" style="font-size:12px">التعبئة لفنيي ومهندسي التكييف والميكانيكا فقط.</p>'}
   ${old}</div>`);
-  $('#app').onclick=null;$('#bk').onclick=fm?()=>hcList(''):openMenu;
+  $('#app').onclick=null;$('#bk').onclick=fm?()=>hcList('',hs.k):()=>{TAB='hc'+hd.k;nav();viewHcDept(hd.k)};
   document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>viewChecks(b.dataset.f,fm));
   document.querySelectorAll('[data-hc]').forEach(b=>b.onclick=()=>viewCheck(b.dataset.hc));
   document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>hcList(b.dataset.open));
