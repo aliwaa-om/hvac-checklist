@@ -107,6 +107,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
    #print (paper / archive) is never touched. */
 const LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ar'){store.set('om_lang',q);return q}return store.get('om_lang')||'ar'})();
 const AR={
+'Removed after approval, photo kept in the PDF':'حُذف بعد الاعتماد، والصورة محفوظة في ملف PDF',
 'Operation & Maintenance':'التشغيل والصيانة','Notifications':'التنبيهات','Work orders for you':'أوامر العمل اللي تخصك','Nothing new for you.':'ما فيه شي جديد لك.','New work order for you':'أمر عمل جديد لك','new':'جديد','AL-Iwaa Project & Annexes':'مشروع الإيواء وملحقاته','Menu':'القائمة','Close':'إغلاق','Waiting for your approval':'بانتظار اعتمادك','All quotations':'كل عروض الأسعار','Notifications are not set for you yet.':'التنبيهات غير مفعّلة لك حتى الآن.','Loading…':'جاري التحميل…','Please wait…':'لحظة…',
 'Orders':'الأوامر','Visits':'الزيارات','Warehouse':'المستودع','New order':'أمر جديد','More':'المزيد',
 'Sign in':'تسجيل الدخول','Choose your name and enter your PIN.':'اختر اسمك واكتب رقمك السري.','Name':'الاسم','PIN':'الرقم السري','Keep me signed in on this phone':'خلّني مسجّل على هذا الجوال',
@@ -149,7 +150,7 @@ const AR={
 '＋ Add item':'＋ إضافة صنف','Add item':'إضافة صنف','Edit item':'تعديل الصنف','Item name *':'اسم الصنف *','Item':'الصنف','Code':'الرمز','Category':'الفئة','Unit':'الوحدة','Min stock':'الحد الأدنى',
 'Store location':'مكان التخزين','Opening balance':'الرصيد الافتتاحي','Balance':'الرصيد','Bal.':'الرصيد','Receive stock':'استلام مخزون','Return':'إرجاع','Actual qty':'الكمية الفعلية',
 'Note (PO / supplier)':'ملاحظة (أمر شراء / مورد)','Movements':'الحركات','No movements yet.':'لا توجد حركات.','Date':'التاريخ','WO / note':'أمر العمل / ملاحظة','Item / material':'الصنف / المادة',
-'pcs, m, kg, L':'حبة، م، كجم، لتر','e.g. Shelf A3':'مثال: رف A3','Save':'حفظ','Save changes':'حفظ التعديلات','Edit':'تعديل','Change':'تغيير','🖨 Print poster':'🖨 طباعة الملصق','Copied':'تم النسخ','Copy link':'نسخ الرابط',
+'pcs, m, kg, L':'حبة، م، كجم، لتر','e.g. Shelf A3':'مثال: رف A3','Save':'حفظ','Save changes':'حفظ التعديلات','Edit':'تعديل','Change':'تغيير','Enter your mobile number and password.':'اكتب رقم جوالك وكلمة السر.','My password':'كلمة السر','Change my password (6-30 characters)':'غيّر كلمة السر (6 إلى 30 حرف أو رقم)','Password changed.':'تم تغيير كلمة السر.','New password (6-30 characters)':'كلمة سر جديدة (6 إلى 30)','Type your mobile number first, then tap "Forgot?".':'اكتب رقم جوالك أولاً، ثم اضغط "نسيت".','Wrong mobile number or password':'رقم الجوال أو كلمة السر غلط','Engineers and managers sign in with mobile number and password.':'المهندسين والمدراء يدخلون برقم الجوال وكلمة السر.','Password must be 6-30 characters, no spaces':'كلمة السر لازم تكون من 6 إلى 30 حرف أو رقم بدون مسافات','This mobile number is not on an engineer or manager account.':'هذا الرقم غير مسجل لمهندس أو مدير.','This mobile number is on more than one account. Ask the engineer.':'هذا الرقم مسجل على أكثر من حساب، كلّم المهندس.','🖨 Print poster':'🖨 طباعة الملصق','Copied':'تم النسخ','Copy link':'نسخ الرابط',
 'Change my PIN (4-6 digits)':'تغيير رقمي السري (4-6 أرقام)','Security question':'سؤال الأمان','not set':'غير محدد','✓ set':'✓ محدد','Answer':'الجواب',
 'If you forget your PIN, answer this to set a new one yourself.':'لو نسيت رقمك تجاوب عليه وتغيّره بنفسك.','Security question saved.':'تم حفظ سؤال الأمان.',
 'My notifications':'إشعاراتي','Install the free':'نزّل تطبيق','app, tap':'المجاني، اضغط','and subscribe to this topic. You will get a phone alert for work that is yours.':'واشترك في هذا الموضوع عشان توصلك تنبيهات شغلك.',
@@ -276,7 +277,7 @@ function menuHTML(){const W=WORKER(ME),isEng=ME.role==='engineer',qn=W?0:qWaitin
   ${W?'':it('ev','ev','Technician evaluations · تقييمات الفنيين',ev)}
   ${W?'':it('wh','wh','Warehouse · المستودع')}
   ${W?'':it('rep','rep','Monthly report · التقرير الشهري')}
-  ${W?'':grp('set','Settings · الإعدادات',0,(ME.admin?it('team','','Team · الفريق'):'')+(ME.admin?it('pin','','My PIN · رقمي السري'):'')+it('sq','','Security question · سؤال الأمان')
+  ${W?'':grp('set','Settings · الإعدادات',0,(ME.admin?it('team','','Team · الفريق'):'')+(ME.admin?it('pin','',WORKER(ME)?'My PIN · رقمي السري':'My password · كلمة السر'):'')+it('sq','','Security question · سؤال الأمان')
     +(ME.topic&&!W?it('notif','','My notifications · إشعاراتي'):'')+(isEng?it('qr','','Request link & QR · رابط البلاغات'):'')+it('lang','','Language · اللغة')
     +(isEng?'<a class="mi" href="import.html">Old checklists · إدخال التشيكات القديمة</a>':''))}
   <button class="mi lo" id="lo">${SVG(ICO.lo)}<span>Sign out · تسجيل الخروج</span></button>`}
@@ -337,33 +338,40 @@ async function viewLogin(){
   const j=await api({action:'staff'},true);
   if(!j.ok){app.innerHTML=`<div class="err" style="margin-top:20px">${esc(j.error)}</div><button class="btn" id="rt">Try again</button>`;$('#rt').onclick=viewLogin;return}
   D.staff=j.staff;D.cfg=j.cfg;
-  app.innerHTML=`<h1>Sign in</h1><p class="sub">Choose your name and enter your PIN.</p><div class="card">
-  <label class="f">Name</label><select id="un"><option value="">—</option>${j.staff.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} · ${esc(RN(s)||s.role)}</option>`).join('')}</select>
-  <label class="f">PIN</label><input id="pn" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6">
+  /* two ways in (owner, 11 Dec 2026): technicians and craftsmen pick their name + PIN; engineers and managers type mobile number + password */
+  const LM=store.get('om_lm')==='m'?'m':'w',wk=j.staff.filter(WORKER);
+  app.innerHTML=`<h1>Sign in</h1><div class="chips lm" style="margin:6px 0 10px"><button class="chip${LM==='w'?' on':''}" data-lm="w">Technician / Craftsman · فني / حرفي</button><button class="chip${LM==='m'?' on':''}" data-lm="m">Engineer / Manager · مهندس / مدير</button></div><div class="card">
+  ${LM==='w'?`<p class="sub" style="margin-top:0">Choose your name and enter your PIN.</p><label class="f">Name</label><select id="un"><option value="">—</option>${wk.map(s=>`<option value="${esc(s.id)}">${esc(s.name)} · ${esc(RN(s)||s.role)}</option>`).join('')}</select>
+  <label class="f">PIN</label><input id="pn" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6">`
+  :`<p class="sub" style="margin-top:0">Enter your mobile number and password.</p><label class="f">Mobile number · رقم الجوال</label><input id="lp" type="tel" inputmode="tel" autocomplete="username" placeholder="05xxxxxxxx" dir="ltr">
+  <label class="f">Password · كلمة السر</label><input id="pn" type="password" autocomplete="current-password" maxlength="30">`}
   <label style="display:flex;gap:8px;align-items:center;margin:10px 0;font-size:14px"><input type="checkbox" id="rm" checked style="width:auto"> Keep me signed in on this phone</label>
   <div id="msg"></div><button class="btn" id="go">Sign in</button>
-  <button class="lnk" id="fg" style="display:block;margin:14px auto 2px;background:none;border:0;color:var(--blue,#1d3b5c);text-decoration:underline;font-size:14px;cursor:pointer">Forgot PIN? · نسيت الرقم السري؟</button></div>`;
-  $('#fg').onclick=async()=>{const uid=$('#un').value;if(!uid){$('#msg').innerHTML='<div class="err">Choose your name first, then tap "Forgot PIN?".<br>اختر اسمك أولاً</div>';return}
-    $('#msg').innerHTML='<p class="sub">Loading…</p>';const q=await api({action:'sq_get',uid},true);
+  <button class="lnk" id="fg" style="display:block;margin:14px auto 2px;background:none;border:0;color:var(--blue,#1d3b5c);text-decoration:underline;font-size:14px;cursor:pointer">${LM==='m'?'Forgot password? · نسيت كلمة السر؟':'Forgot PIN? · نسيت الرقم السري؟'}</button></div>`;
+  document.querySelectorAll('[data-lm]').forEach(b=>b.onclick=()=>{store.set('om_lm',b.dataset.lm);viewLogin()});
+  const who=()=>LM==='m'?{lphone:$('#lp').value.replace(/\D/g,'')}:{uid:$('#un').value};
+  $('#fg').onclick=async()=>{const uid=who();if(!uid.uid&&!uid.lphone){$('#msg').innerHTML=LM==='m'?'<div class="err">Type your mobile number first, then tap "Forgot?".<br>اكتب رقم جوالك أولاً</div>':'<div class="err">Choose your name first, then tap "Forgot PIN?".<br>اختر اسمك أولاً</div>';return}
+    $('#msg').innerHTML='<p class="sub">Loading…</p>';const q=await api(Object.assign({action:'sq_get'},uid),true);
     if(!q.ok){$('#msg').innerHTML=`<div class="err">${esc(q.error)}</div>`;return}
     if(q.sq){$('#msg').innerHTML=`<div class="card" style="margin:8px 0;padding:12px"><b>Reset your PIN · غيّر رقمك</b>
       <label class="f">${esc(q.sq)}</label><input id="fa" autocomplete="off" placeholder="Your answer · جوابك">
-      <label class="f">New PIN (4-6 digits) · الرقم الجديد</label><input id="fp" type="password" inputmode="numeric" maxlength="6">
+      ${LM==='m'?'<label class="f">New password (6-30 characters) · كلمة السر الجديدة</label><input id="fp" type="password" maxlength="30">':'<label class="f">New PIN (4-6 digits) · الرقم الجديد</label><input id="fp" type="password" inputmode="numeric" maxlength="6">'}
       <div id="fm"></div><button class="btn" id="fs" style="margin-top:8px">Save new PIN</button>
       <button class="lnk" id="fe" style="display:block;margin:10px auto 0;background:none;border:0;color:#666;text-decoration:underline;font-size:13px;cursor:pointer">Forgot the answer? Ask the engineer · نسيت الجواب؟</button></div>`;
-      $('#fs').onclick=async()=>{const r=await api({action:'sq_reset',uid,sa:$('#fa').value,newpin:$('#fp').value},true);
+      $('#fs').onclick=async()=>{const r=await api(Object.assign({action:'sq_reset',sa:$('#fa').value,newpin:$('#fp').value},uid),true);
         if(!r.ok){$('#fm').innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
         $('#pn').value=$('#fp').value;$('#msg').innerHTML='<div class="ok">PIN changed. Tap Sign in. · تم تغيير الرقم، اضغط Sign in.</div>'};
       $('#fe').onclick=()=>askEng(uid);return}
     askEng(uid)};
-  async function askEng(uid){$('#msg').innerHTML='<p class="sub">Sending…</p>';const r=await api({action:'forgot',uid},true);
+  async function askEng(uid){$('#msg').innerHTML='<p class="sub">Sending…</p>';const r=await api(Object.assign({action:'forgot'},uid),true);
     if(!r.ok){$('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
     if(r.self){$('#msg').innerHTML='<div class="ok">Open the database sheet (tab Staff) and set a new PIN in the pin column.<br>افتح الجدول، تبويب Staff، واكتب رقم جديد في عمود pin.</div>';return}
-    const me=(D.staff.find(s=>s.id===uid)||{}).name||'';
+    const me=(D.staff.find(s=>s.id===uid.uid)||{}).name||'';
     const t=encodeURIComponent(`Hello ${r.eng.name}, this is ${me}. I forgot my PIN for the O&M app. Please reset it.\nالسلام عليكم، نسيت الرقم السري لتطبيق التشغيل والصيانة، أرجو إعادة تعيينه.`);
     $('#msg').innerHTML=`<div class="ok">${esc(r.eng.name)} has been notified. He will give you a new PIN.<br>تم إشعار ${esc(r.eng.name)}، وبيعطيك رقم سري جديد.</div><a class="btn" style="background:#1f8f4e;margin-top:8px" href="https://wa.me/${esc(r.eng.phone)}?text=${t}" target="_blank">Message him on WhatsApp</a>`}
-  $('#go').onclick=async()=>{AUTH={uid:$('#un').value,pin:$('#pn').value};D.ts=null;ME=null;store.del('om_cache');const r=await api({action:'load'});
+  $('#go').onclick=async()=>{AUTH=Object.assign(who(),{pin:$('#pn').value});D.ts=null;ME=null;store.del('om_cache');const r=await api({action:'load'});
     if(!r.ok){AUTH=null;$('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
+    AUTH.uid=ME.id;
     if($('#rm').checked){store.set('om_auth',JSON.stringify(AUTH));saveCache()}TAB='orders';FIL='mine';render()};
 }
 
@@ -536,11 +544,12 @@ function viewVisits(){const sys=SYS(),W=qWaiting();
 const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
 function fileInput(id,media){return media?`<label class="f">Photos or a short video (up to 3, video up to 25 MB)</label><input type="file" id="${id}" multiple accept="image/*,video/*"><div id="${id}_l" class="sub" style="margin:4px 0"></div>`:`<label class="f">Attach files (PDF or photos, up to 5, 8 MB each)</label><input type="file" id="${id}" multiple accept="application/pdf,image/*"><div id="${id}_l" class="sub" style="margin:4px 0"></div>`}
 async function readFiles(id,max,n){max=max||8;const fs=[...($('#'+id).files||[])].slice(0,n||5),out=[];
-  for(const f of fs){let blob=f;if(/^image\//.test(f.type)&&f.size>1.5e6)blob=await shrink(f);if(blob.size>max*1024*1024)throw new Error(f.name+' is larger than '+max+' MB');
+  for(const f of fs){let blob=f;if(/^image\//.test(f.type)&&!/gif/.test(f.type)&&f.size>3e5)blob=await shrink(f);if(blob.size>max*1024*1024)throw new Error(f.name+' is larger than '+max+' MB');
     const data=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(blob)});
     out.push({name:blob===f?f.name:f.name.replace(/\.\w+$/,'')+'.jpg',mime:blob.type||f.type,data})}return out}
-function shrink(f){return new Promise(ok=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1800/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>ok(b||f),'image/jpeg',.8)};im.onerror=()=>ok(f);im.src=URL.createObjectURL(f)})}
-function filesHTML(fs){return (fs||[]).length?`<div style="margin-top:8px">${fs.map(f=>`<span data-file="${esc(f.id)}"><button class="btn sec sm" data-fid="${esc(f.id)}" style="margin:3px 4px 3px 0">📎 ${esc(f.name)}</button></span>`).join('')}</div>`:''}
+/* photos are made smaller before upload (owner, 11 Dec 2026): longest side 1280 px, JPEG 72%, about 150-300 KB; kept as is if that is not smaller */
+function shrink(f){return new Promise(ok=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1280/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>ok(b&&b.size<f.size?b:f),'image/jpeg',.72)};im.onerror=()=>ok(f);im.src=URL.createObjectURL(f)})}
+function filesHTML(fs){return (fs||[]).length?`<div style="margin-top:8px">${fs.map(f=>f.removed?`<span class="sub" style="display:inline-block;margin:3px 6px 3px 0">🗑 ${esc(f.name)} <span>Removed after approval, photo kept in the PDF</span></span>`:`<span data-file="${esc(f.id)}"><button class="btn sec sm" data-fid="${esc(f.id)}" style="margin:3px 4px 3px 0">📎 ${esc(f.name)}</button></span>`).join('')}</div>`:''}
 let BF=0;function bindFiles(){if(BF)return;BF=1;document.addEventListener('click',async e=>{const b=e.target.closest('[data-fid]');if(!b)return;e.stopPropagation();const id=b.dataset.fid;
   const r=await api({action:'file_get',id});if(!r.ok)return alertMsg(r.error);const f=r.res;const bin=atob(f.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
   const mt=/^(image\/(jpeg|png|gif|webp|heic|heif)|video\/[\w.+-]+|application\/pdf)$/i.test(f.mime||'')?f.mime:'application/octet-stream';
@@ -617,10 +626,11 @@ function printQuote(q){const S=q.sigs||{};const v=(D.visits||[]).find(x=>x.no===
 const SQS=['ما اسم مدرستك الابتدائية؟ · Your primary school?','ما اسم قريتك أو حيّك الأول؟ · Your first village / neighbourhood?','ما اسم أعز صديق في الطفولة؟ · Best childhood friend?','ما هو أول جوال امتلكته؟ · Your first mobile phone?','ما اسم أول شركة اشتغلت فيها؟ · Your first employer?'];
 /* ---------- settings pages (Menu > Settings) ---------- */
 function viewPin(){
-  $('#app').innerHTML=`<h1>My PIN · رقمي السري</h1><div class="card"><b>${esc(ME.name)}</b><p class="sub" style="margin:2px 0 8px">${esc(RN(ME))}</p>
-  <label class="f">Change my PIN (4-6 digits)</label><div class="row"><input id="np" type="password" inputmode="numeric" maxlength="6"><button class="btn sm" id="npb" style="flex:0 0 auto">Save</button></div><div id="msg"></div></div>`;
+  const W=WORKER(ME);
+  $('#app').innerHTML=`<h1>${W?'My PIN · رقمي السري':'My password · كلمة السر'}</h1><div class="card"><b>${esc(ME.name)}</b><p class="sub" style="margin:2px 0 8px">${esc(RN(ME))}</p>
+  <label class="f">${W?'Change my PIN (4-6 digits)':'Change my password (6-30 characters)'}</label><div class="row"><input id="np" type="password" ${W?'inputmode="numeric" maxlength="6"':'maxlength="30"'}><button class="btn sm" id="npb" style="flex:0 0 auto">Save</button></div><div id="msg"></div></div>`;
   $('#app').onclick=null;
-  $('#npb').onclick=async()=>{const r=await api({action:'my_pin',newpin:$('#np').value});if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;AUTH.pin=$('#np').value;if(store.get('om_auth'))store.set('om_auth',JSON.stringify(AUTH));$('#msg').innerHTML='<div class="ok">PIN changed.</div>'}}
+  $('#npb').onclick=async()=>{const r=await api({action:'my_pin',newpin:$('#np').value});if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;AUTH.pin=$('#np').value;if(store.get('om_auth'))store.set('om_auth',JSON.stringify(AUTH));$('#msg').innerHTML=`<div class="ok">${W?'PIN changed.':'Password changed.'}</div>`}}
 function viewSQ(){
   $('#app').innerHTML=`<h1>Security question · سؤال الأمان</h1><div class="card"><b>🔐 Security question · سؤال الأمان</b> ${ME.has_sq?'<span style="color:var(--green,#1f8f4e)">✓ set</span>':'<span style="color:#b07a00">not set</span>'}
   <p class="sub" style="margin:4px 0 6px;font-size:13px">If you forget your PIN, answer this to set a new one yourself. · لو نسيت رقمك تجاوب عليه وتغيره بنفسك.</p>
@@ -640,9 +650,9 @@ function viewTeam(){if(!ME.admin)return viewOrders();
   <button class="btn" id="adm" style="margin:6px 0 10px">＋ Add team member · إضافة عضو</button>
   <div class="card" id="addbox" style="display:none;margin-top:0"><label class="f">Name</label><input id="sn"><label class="f">Role</label><select id="sr">${Object.keys(ROLE).map(r=>`<option value="${r}">${ROLE[r]}</option>`).join('')}</select>
   <div id="st_box" style="display:none"><label class="f">Trades · التخصص</label>${tradeChecks('st',[])}</div>
-  <div class="row"><div><label class="f">WhatsApp (966…)</label><input id="sp" inputmode="tel"></div><div><label class="f">PIN</label><input id="spn" inputmode="numeric" maxlength="6"></div></div><div id="msg3"></div><button class="btn" id="sb" style="margin-top:10px">Add</button></div>
+  <div class="row"><div><label class="f">WhatsApp (966…)</label><input id="sp" inputmode="tel"></div><div><label class="f">PIN / Password · الرقم أو كلمة السر</label><input id="spn" maxlength="30"></div></div><div id="msg3"></div><button class="btn" id="sb" style="margin-top:10px">Add</button></div>
   <div id="msg4"></div>
-  ${D.staff.map(s=>`<div class="it"><div><b>${esc(s.name)}</b><div class="sub" style="margin:0;font-size:12px">${esc(RN(s))} ${s.phone?'· '+esc(s.phone):''}</div></div><div style="display:flex;gap:4px;flex:0 0 auto"><button class="btn sm sec" data-ed="${esc(s.id)}">Edit</button>${s.id!==ME.id?`<button class="btn sm sec" data-rp="${esc(s.id)}">PIN</button>`:''}</div></div><div class="row" id="rp_${esc(s.id)}" style="display:none;margin:-4px 0 10px"><input type="password" inputmode="numeric" maxlength="6" placeholder="New PIN (4-6 digits)"><button class="btn sm" data-rps="${esc(s.id)}" style="flex:0 0 auto">Save</button></div><div id="ed_${esc(s.id)}"></div>`).join('')}`;
+  ${D.staff.map(s=>`<div class="it"><div><b>${esc(s.name)}</b><div class="sub" style="margin:0;font-size:12px">${esc(RN(s))} ${s.phone?'· '+esc(s.phone):''}</div></div><div style="display:flex;gap:4px;flex:0 0 auto"><button class="btn sm sec" data-ed="${esc(s.id)}">Edit</button>${s.id!==ME.id?`<button class="btn sm sec" data-rp="${esc(s.id)}">PIN</button>`:''}</div></div><div class="row" id="rp_${esc(s.id)}" style="display:none;margin:-4px 0 10px"><input type="password" ${WORKER(s)?'inputmode="numeric" maxlength="6" placeholder="New PIN (4-6 digits)"':'maxlength="30" placeholder="New password (6-30 characters)"'}><button class="btn sm" data-rps="${esc(s.id)}" style="flex:0 0 auto">Save</button></div><div id="ed_${esc(s.id)}"></div>`).join('')}`;
   $('#app').onclick=null;
   $('#adm').onclick=()=>{const b=$('#addbox');b.style.display=b.style.display==='none'?'block':'none';if(b.style.display==='block')$('#sn').focus()};
   document.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{const r=$('#rp_'+b.dataset.rp);r.style.display=r.style.display==='none'?'flex':'none'});
@@ -912,6 +922,25 @@ const EV_CRIT=[
  ['الاستجابة للطوارئ','Emergency response','سرعة الاستجابة للبلاغات الطارئة ومتابعتها حتى الإغلاق.',7],
  ['السلامة المهنية والزي الكامل','Safety & PPE','الزي الرسمي كاملاً وبطاقة العمل و PPE، وعزل الطاقة LOTO، ومكافحة العدوى، ونظافة الموقع.',8]];
 const EV_LV=[['ممتاز',1],['جيد جداً',.85],['جيد',.7],['ضعيف',.5]];
+/* craftsman form AIW-OM-F04 (owner, 12 Dec 2026): items 1-5 are safety (40 of 100). Max points must match EV_FORMS.craft in Code.gs.
+   A weak rating on any safety item caps the grade at "يحتاج تحسين" and makes the plan required. */
+const EV_CRAFT=[
+ ['الزي الرسمي ومعدات الوقاية الشخصية PPE','PPE','بطاقة العمل، والقفازات والنظارة والكمام وحذاء السلامة حسب نوع العمل.',8,1],
+ ['تصريح العمل وعزل الموقع (ICRA)','Work permit & ICRA','لا يبدأ في مناطق المرضى إلا بتصريح، ويركّب الحواجز ويتحكم في الغبار ويضع اللوحات التحذيرية.',10,1],
+ ['السلامة في استخدام العدد والمواد','Safe tools & materials','الاستخدام الصحيح للسلالم والعدد، وتخزين الدهانات والكيماويات بشكل آمن، وتهوية المكان.',8,1],
+ ['مكافحة العدوى والنظافة بعد العمل','Infection control & cleanup','رفع المخلفات والتخلص منها بشكل صحيح، وعدم ترك غبار أو بقايا في مناطق المرضى.',8,1],
+ ['التبليغ عن المخاطر','Hazard reporting','التبليغ الفوري عن أي تسريب أو خطر أو حادث وشيك.',6,1],
+ ['جودة التشطيب والإتقان','Workmanship','العمل صحيح من أول مرة بدون إعادة، مثل حل التسريب نهائياً أو دهان نظيف ومتساوٍ.',15],
+ ['الالتزام بالوقت','On time','إنجاز أوامر العمل المسندة في وقتها.',10],
+ ['التوثيق وإغلاق أمر العمل','Documentation','صور قبل وبعد، وتسجيل المواد المستخدمة، وإغلاق أمر العمل في النظام.',8],
+ ['المحافظة على المواد والعدد','Materials & tools','بدون هدر، وإرجاع الزائد، والمسؤولية عن العهدة.',8],
+ ['التعامل في بيئة المستشفى','Hospital conduct','العمل بهدوء، واحترام المرضى وخصوصيتهم، واختيار وقت العمل الذي لا يزعجهم.',9],
+ ['الالتزام بالتوجيهات والحضور','Instructions & attendance','تنفيذ تعليمات المهندس، والتعاون، والالتزام بالدوام.',10]];
+const evFormOf=s=>s&&s.role==='craftsman'?'craft':'tech';
+const evCrit=f=>f==='craft'?EV_CRAFT:EV_CRIT;
+const evWeak=(f,sc)=>f==='craft'&&EV_CRAFT.some((c,i)=>c[4]&&sc[i]!=null&&+sc[i]<c[3]*.65);
+const evG=v=>evWeak(v.form,v.scores||[])?evGrade(0):evGrade(+v.total);
+const EV_WHO=f=>f==='craft'?'الحرفي':'الفني';
 const EV_ST={sm_review:'بانتظار مدير الموقع',moh_review:'بانتظار مدير الشؤون الهندسية',approved:'معتمد',returned:'مُعاد للتعديل'};
 const EV_NEXT={sm_review:'site_manager',moh_review:'moh'};
 const EV_SIG=[['eng','المهندس المشرف'],['sm','مدير الموقع'],['moh','مدير الشؤون الهندسية']];
@@ -939,64 +968,72 @@ const evCSS=`<style>.ev{direction:rtl;text-align:right}.ev h1{font-size:21px}.ev
 
 function viewEvals(f){f=f||(evWaiting().length?'wait':'all');const L=(D.evals||[]),W=evWaiting();const show=f==='wait'?W:L;
   $('#app').innerHTML=evCSS+`<div class="ev"><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
-  <div class="hero"><b>تقييم الأداء الفني والتشغيلي الأسبوعي</b><span>Weekly technician evaluation · AIW-OM-F03</span></div>
+  <div class="hero"><b>التقييم الأسبوعي للفنيين والحرفيين</b><span>Weekly evaluation · AIW-OM-F03 (technicians) · AIW-OM-F04 (craftsmen)</span></div>
   ${ME.role==='engineer'?`<button class="btn" id="nw">＋ تقييم جديد</button>`:''}
   <div class="chips" style="margin-top:8px"><button class="chip ${f==='wait'?'on':''}" data-f="wait">بانتظاري (${W.length})</button><button class="chip ${f==='all'?'on':''}" data-f="all">الكل (${L.length})</button></div>
-  ${show.map(v=>{const g=evGrade(+v.total);return `<div class="ec" data-ev="${esc(v.no)}"><div class="ring" style="background:${g[2]}">${esc(v.total)}</div><div style="flex:1">
+  ${show.map(v=>{const g=evG(v);return `<div class="ec" data-ev="${esc(v.no)}"><div class="ring" style="background:${g[2]}">${esc(v.total)}</div><div style="flex:1">
    <b style="color:var(--navy)">${esc(v.tech)}</b><div style="font-size:13px;color:var(--mut)">${esc(evPeriod(v))} · ${esc(v.no)}</div>
    <span class="badge ${v.status==='approved'?'b-closed':v.status==='returned'?'b-cancelled':'b-sm_review'}">${esc(EV_ST[v.status]||v.status)}</span> <span style="font-size:13px;color:${g[2]};font-weight:700">${g[0]}</span></div></div>`}).join('')||`<p class="sub" style="margin-top:14px">لا توجد تقييمات هنا.</p>`}</div>`;
   $('#bk').onclick=openMenu;if($('#nw'))$('#nw').onclick=()=>evForm();
   document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>viewEvals(b.dataset.f));document.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>viewEval(b.dataset.ev))}
 
 function evForm(old){const techs=D.staff.filter(WORKER);const t=new Date();const mo=old?old.month:t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0');
-  const S={sc:old?old.scores.slice():EV_CRIT.map(()=>null),nt:old?(old.notes||[]).slice():EV_CRIT.map(()=>''),wk:old?+old.week:Math.min(5,Math.ceil(t.getDate()/7))};
+  let F=old?(old.form||'tech'):'tech',C=evCrit(F);
+  const S={sc:old?old.scores.slice():C.map(()=>null),nt:old?(old.notes||[]).slice():C.map(()=>''),wk:old?+old.week:Math.min(5,Math.ceil(t.getDate()/7))};
   const bl=D.cfg.buildings||[];
   const tr=Array.from(new Set((D.cfg.trades||[]).concat(['HVAC','Mechanical','Plumbing','Electrical','Low Current','Civil','Carpentry'])));
   $('#app').innerHTML=evCSS+`<div class="ev"><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
   <h1>${old?'تعديل التقييم '+esc(old.no):'تقييم أسبوعي جديد'}</h1>${old&&old.status==='returned'?`<div class="err">سبب الإعادة: ${esc((old.history.slice().reverse().find(h=>/^Returned/.test(h.act))||{}).act||'')}</div>`:''}
-  <div class="card"><label class="f">الفني</label><select id="et"><option value="">— اختر —</option>${techs.map(s=>`<option ${old&&old.tech===s.name?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
+  <div class="card"><label class="f">الفني / الحرفي</label><select id="et"><option value="">— اختر —</option>${techs.map(s=>`<option ${old&&old.tech===s.name?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
   <div class="row"><div><label class="f">الرقم الوظيفي</label><input id="ee" inputmode="numeric" value="${esc(old?old.emp_no:'')}"></div><div><label class="f">المسمى الوظيفي</label><input id="ej" value="${esc(old?old.title:'')}"></div></div>
   <div class="row"><div><label class="f">النظام / القسم</label><select id="es">${tr.map(x=>`<option value="${esc(x)}" ${old&&old.section===x?'selected':''}>${esc(TAR[x]||x)} · ${esc(x)}</option>`).join('')}</select></div>
   <div><label class="f">المبنى</label><select id="eb"><option value="">كل المباني</option>${bl.map(x=>`<option ${old&&old.site===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div></div>
   <label class="f">الشهر</label><input type="month" id="em" value="${esc(mo)}"><label class="f">الأسبوع</label><div class="wk">${[1,2,3,4,5].map(n=>`<button type="button" data-w="${n}" class="${S.wk===n?'on':''}">${n}</button>`).join('')}</div>
   <div class="row"><div><label class="f">من</label><input type="date" id="ef"></div><div><label class="f">إلى</label><input type="date" id="eto"></div></div></div>
-  <h2>بنود التقييم</h2><p class="sub">اختر المستوى والدرجة تنحسب تلقائياً، وتقدر تعدّلها يدوياً.</p>
-  ${EV_CRIT.map((c,i)=>`<div class="cr" id="cr${i}"><div class="t"><div><b>${i+1}. ${c[0]}</b><small>${c[2]}</small></div><span class="num" id="cn${i}">— / ${c[3]}</span></div>
-   <div class="lv">${EV_LV.map((l,j)=>`<button type="button" data-c="${i}" data-l="${j}">${l[0]}<small>${Math.round(c[3]*l[1])}</small></button>`).join('')}</div>
-   <div class="adj"><input id="cs${i}" type="number" inputmode="numeric" min="0" max="${c[3]}" placeholder="0-${c[3]}"><input class="nt" id="cnt${i}" placeholder="ملاحظة / دليل (اختياري)" value="${esc(S.nt[i]||'')}"></div></div>`).join('')}
+  <div id="crits"></div>
   <div class="card"><label class="f">نقاط القوة</label><textarea id="e1">${esc(old?old.strengths:'')}</textarea><label class="f">مجالات التحسين</label><textarea id="e2">${esc(old?old.improve:'')}</textarea>
-  <label class="f">خطة الأسبوع القادم / توصيات المهندس</label><textarea id="e3">${esc(old?old.next:'')}</textarea></div>
+  <label class="f" id="e3l">خطة الأسبوع القادم / توصيات المهندس</label><textarea id="e3">${esc(old?old.next:'')}</textarea></div>
   <div class="card"><b>توقيع المهندس المشرف</b><div dir="ltr">${padHTML('ev')}</div></div><div id="msg"></div>
   <div class="bar"><div><b id="tot">0</b><span style="color:var(--mut)"> / 100</span></div><span class="pill" id="gr">—</span></div>
   <button class="btn" id="esv" style="margin-top:10px">إرسال لمدير الموقع للاعتماد</button></div>`;
   bindPad('ev');$('#bk').onclick=()=>old?viewEval(old.no):viewEvals();
   const setWeek=()=>{const w=evWeek($('#em').value||mo,S.wk);if(w){$('#ef').value=w[0];$('#eto').value=w[1]}};
   if(old){$('#ef').value=old.from||'';$('#eto').value=old.to||''}else setWeek();
-  $('#et').onchange=()=>{const s=D.staff.find(x=>x.name===$('#et').value);if(s){$('#ee').value=s.emp_no||'';$('#ej').value=s.title||'';if(tradesOf(s)[0])$('#es').value=tradesOf(s)[0]}};
-  if(!old)$('#et').onchange();
+  const build=()=>{const craft=F==='craft';
+    $('#crits').innerHTML=`<h2>بنود التقييم${craft?' · نموذج الحرفي':''}</h2><p class="sub">${craft?'نموذج الحرفي AIW-OM-F04: السلامة 40 من 100. "ضعيف" في أي بند سلامة يخلي التقدير "يحتاج تحسين" وتصير خطة التحسين إجبارية.':'اختر المستوى والدرجة تنحسب تلقائياً، وتقدر تعدّلها يدوياً.'}</p>
+  ${C.map((c,i)=>`${craft&&i===0?'<h3 style="color:#c62828;margin:14px 0 4px">⚠ السلامة (40)</h3>':''}${craft&&i===5?'<h3 style="color:var(--navy);margin:14px 0 4px">العمل (60)</h3>':''}<div class="cr" id="cr${i}"><div class="t"><div><b>${i+1}. ${c[0]}</b><small>${c[2]}</small></div><span class="num" id="cn${i}">— / ${c[3]}</span></div>
+   <div class="lv">${EV_LV.map((l,j)=>`<button type="button" data-c="${i}" data-l="${j}">${l[0]}<small>${Math.round(c[3]*l[1])}</small></button>`).join('')}</div>
+   <div class="adj"><input id="cs${i}" type="number" inputmode="numeric" min="0" max="${c[3]}" placeholder="0-${c[3]}"><input class="nt" id="cnt${i}" placeholder="ملاحظة / دليل (اختياري)" value="${esc(S.nt[i]||'')}"></div></div>`).join('')}`;
+    document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c;S.sc[i]=Math.round(C[i][3]*EV_LV[+b.dataset.l][1]);draw()});
+    C.forEach((c,i)=>{$('#cs'+i).oninput=()=>{const x=$('#cs'+i).value;S.sc[i]=x===''?null:Math.max(0,Math.min(c[3],Math.round(+x)));draw()};$('#cs'+i).onblur=draw})};
+  $('#et').onchange=()=>{const s=D.staff.find(x=>x.name===$('#et').value);if(s){$('#ee').value=s.emp_no||'';$('#ej').value=s.title||'';if(tradesOf(s)[0])$('#es').value=tradesOf(s)[0];
+    const nf=evFormOf(s);if(nf!==F){S.nt=C.map((c,i)=>$('#cnt'+i)?$('#cnt'+i).value:'');F=nf;C=evCrit(F);S.sc=C.map(()=>null);S.nt=C.map(()=>'');build();draw()}}};
+  build();
+  if(!old)$('#et').onchange();else{const s=D.staff.find(x=>x.name===old.tech);if(s&&evFormOf(s)!==F)$('#et').onchange()}
   $('#em').onchange=setWeek;document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{S.wk=+b.dataset.w;document.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('on',x===b));setWeek()});
-  const draw=()=>{let t=0,all=true;EV_CRIT.forEach((c,i)=>{const v=S.sc[i];if(v==null)all=false;else t+=v;$('#cn'+i).textContent=(v==null?'—':v)+' / '+c[3];$('#cr'+i).classList.toggle('done',v!=null);
+  function draw(){let t=0,all=true;C.forEach((c,i)=>{const v=S.sc[i];if(v==null)all=false;else t+=v;$('#cn'+i).textContent=(v==null?'—':v)+' / '+c[3];$('#cr'+i).classList.toggle('done',v!=null);
      const lv=v==null?-1:evLevel(v,c[3]);document.querySelectorAll(`[data-c="${i}"]`).forEach(b=>b.classList.toggle('on',+b.dataset.l===lv));if(document.activeElement!==$('#cs'+i))$('#cs'+i).value=v==null?'':v});
-    const g=evGrade(t);$('#tot').textContent=t;$('#gr').textContent=all?g[0]:'ناقص '+S.sc.filter(x=>x==null).length+' بند';$('#gr').style.background=all?g[2]:'#8a96a3'};
-  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c;S.sc[i]=Math.round(EV_CRIT[i][3]*EV_LV[+b.dataset.l][1]);draw()});
-  EV_CRIT.forEach((c,i)=>{$('#cs'+i).oninput=()=>{const x=$('#cs'+i).value;S.sc[i]=x===''?null:Math.max(0,Math.min(c[3],Math.round(+x)));draw()};$('#cs'+i).onblur=draw});
+    const weak=evWeak(F,S.sc),g=weak?evGrade(0):evGrade(t);$('#tot').textContent=t;$('#gr').textContent=all?g[0]+(weak?' · سلامة':''):'ناقص '+S.sc.filter(x=>x==null).length+' بند';$('#gr').style.background=all?g[2]:'#8a96a3';
+    $('#e3l').textContent=weak?'خطة التحسين (إجبارية لضعف في السلامة) / توصيات المهندس':'خطة الأسبوع القادم / توصيات المهندس'}
   draw();
-  $('#esv').onclick=async()=>{const miss=S.sc.findIndex(x=>x==null);if(!$('#et').value)return alertMsg('اختر الفني.');if(miss>=0){$('#cr'+miss).scrollIntoView({block:'center'});return alertMsg('باقي بند '+(miss+1)+' بدون درجة.')}
+  $('#esv').onclick=async()=>{const miss=S.sc.findIndex(x=>x==null);if(!$('#et').value)return alertMsg('اختر الفني أو الحرفي.');if(miss>=0){$('#cr'+miss).scrollIntoView({block:'center'});return alertMsg('باقي بند '+(miss+1)+' بدون درجة.')}
+    if(evWeak(F,S.sc)&&!$('#e3').value.trim()){$('#e3').scrollIntoView({block:'center'});return alertMsg('فيه بند سلامة "ضعيف": اكتب خطة التحسين.')}
     const sig=padData('ev');if(!sig)return alertMsg('وقّع أولاً.');
     const r=await api({action:'ev_save',no:old?old.no:'',tech:$('#et').value,emp_no:$('#ee').value.trim(),title:$('#ej').value.trim(),section:$('#es').value,site:$('#eb').value,month:$('#em').value,week:S.wk,from:$('#ef').value,to:$('#eto').value,
-      scores:S.sc,notes:EV_CRIT.map((c,i)=>$('#cnt'+i).value.trim()),strengths:$('#e1').value.trim(),improve:$('#e2').value.trim(),next:$('#e3').value.trim(),sig:Object.assign({name:ME.name},sig)});
+      scores:S.sc,notes:C.map((c,i)=>$('#cnt'+i).value.trim()),strengths:$('#e1').value.trim(),improve:$('#e2').value.trim(),next:$('#e3').value.trim(),sig:Object.assign({name:ME.name},sig)});
     if(!r.ok)return alertMsg(r.error);afterEval(r.res.no)}}
 
-function viewEval(no){const v=(D.evals||[]).find(x=>x.no===no);if(!v)return viewEvals();const g=evGrade(+v.total),S=v.sigs||{};
+function viewEval(no){const v=(D.evals||[]).find(x=>x.no===no);if(!v)return viewEvals();const g=evG(v),S=v.sigs||{},C=evCrit(v.form);
   const step=EV_NEXT[v.status]===ME.role,edit=v.status==='returned'&&ME.role==='engineer';
   $('#app').innerHTML=evCSS+`<div class="ev"><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
   <div class="hero" style="display:flex;gap:14px;align-items:center"><div class="ring" style="background:#fff;color:${g[2]};width:72px;height:72px;font-size:24px">${esc(v.total)}</div>
    <div><b>${esc(v.tech)}</b><span>${esc(evPeriod(v))} · ${esc(v.from)} → ${esc(v.to)}</span><br><span class="pill" style="background:${g[2]};display:inline-block;margin-top:6px">${g[0]} · ${g[1]}</span></div></div>
   <div class="card"><div class="kv"><b>رقم التقييم</b><span>${esc(v.no)} · ${esc(EV_ST[v.status]||v.status)}</span><b>الرقم الوظيفي</b><span>${esc(v.emp_no)||'—'}</span><b>المسمى</b><span>${esc(v.title)||'—'}</span>
    <b>النظام</b><span>${esc(TAR[v.section]||v.section)}</span><b>المبنى</b><span>${esc(v.site)||'كل المباني'}</span><b>المقيِّم</b><span>${esc(v.by)} · ${esc(v.created)}</span></div></div>
-  <div class="card">${EV_CRIT.map((c,i)=>{const s=+v.scores[i],gg=evGrade(s/c[3]*100);return `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:14px"><b>${i+1}.</b> ${c[0]}</span><b class="num">${s} / ${c[3]}</b></div>
+  ${v.form==='craft'?`<div class="card"><b>نموذج الحرفي · AIW-OM-F04</b>${evWeak(v.form,v.scores)?'<div class="err" style="margin-top:6px">⚠ تقدير بند سلامة "ضعيف"، فالتقدير النهائي "يحتاج تحسين" مهما كان المجموع.</div>':''}</div>`:''}
+  <div class="card">${C.map((c,i)=>{const s=+v.scores[i],gg=evGrade(s/c[3]*100);return `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:14px"><b>${i+1}.</b> ${c[0]}</span><b class="num">${s} / ${c[3]}</b></div>
    <div class="sb"><i style="width:${s/c[3]*100}%;background:${gg[2]}"></i></div>${(v.notes||[])[i]?`<small style="color:var(--mut)">${esc(v.notes[i])}</small>`:''}</div>`}).join('')}</div>
-  ${[['نقاط القوة',v.strengths],['مجالات التحسين',v.improve],['خطة الأسبوع القادم',v.next]].filter(x=>x[1]).map(x=>`<div class="card"><b style="color:var(--navy)">${x[0]}</b><div style="white-space:pre-wrap;margin-top:4px">${esc(x[1])}</div></div>`).join('')}
+  ${[['نقاط القوة',v.strengths],['مجالات التحسين',v.improve],[v.form==='craft'&&evWeak(v.form,v.scores)?'خطة التحسين':'خطة الأسبوع القادم',v.next]].filter(x=>x[1]).map(x=>`<div class="card"><b style="color:var(--navy)">${x[0]}</b><div style="white-space:pre-wrap;margin-top:4px">${esc(x[1])}</div></div>`).join('')}
   <div class="card"><b style="color:var(--navy)">التواقيع</b>${EV_SIG.map(([k,t])=>`<div class="sg"><span><b style="font-size:14px">${t}</b><br><small>${S[k]?esc(S[k].name)+' · '+esc(S[k].at||''):'لم يوقّع بعد'}</small></span>${S[k]?`<img class="sigimg" src="${sigURL(S[k])}">`:''}</div>`).join('')}</div>
   ${v.pdf?`<div class="card"><b>🗄 الأرشيف</b>${filesHTML([{id:v.pdf,name:v.no+'.pdf'}])}</div>`:v.status==='approved'&&['engineer','moh'].includes(ME.role)?`<button class="btn sec sm" id="arb" style="margin:6px 0">🗄 إنشاء PDF في الأرشيف</button>`:''}
   ${step?`<div class="card"><b>اعتمادك · ${ME.role==='moh'?'مدير الشؤون الهندسية':'مدير الموقع'}</b><label class="f">ملاحظة (إلزامية عند الإعادة)</label><textarea id="qn"></textarea><div dir="ltr">${padHTML('evd')}</div><div id="msg"></div>
@@ -1014,7 +1051,7 @@ function viewEval(no){const v=(D.evals||[]).find(x=>x.no===no);if(!v)return view
 
 function afterEval(no){nav();const v=D.evals.find(x=>x.no===no);const r=EV_NEXT[v.status];const to=r?person(r):D.staff.find(s=>s.name===v.by);
   const link=location.href.split('?')[0].split('#')[0];
-  const msg=r?`السلام عليكم، تقييم الفني ${v.tech} (${evPeriod(v)}) بانتظار اعتمادك. الرابط: `:v.status==='returned'?`تقييم ${v.tech} (${evPeriod(v)}) رجع لك للتعديل. الرابط: `:`تقييم ${v.tech} (${evPeriod(v)}) اعتُمد نهائياً (${v.total}/100). الرابط: `;
+  const msg=r?`السلام عليكم، تقييم ${EV_WHO(v.form)} ${v.tech} (${evPeriod(v)}) بانتظار اعتمادك. الرابط: `:v.status==='returned'?`تقييم ${v.tech} (${evPeriod(v)}) رجع لك للتعديل. الرابط: `:`تقييم ${v.tech} (${evPeriod(v)}) اعتُمد نهائياً (${v.total}/100). الرابط: `;
   $('#app').innerHTML=`<div dir="rtl" style="text-align:right"><h1 style="margin-top:20px">✓ تم الحفظ</h1><div class="ok">${esc(no)} · ${esc(EV_ST[v.status])}</div>
   ${to&&to.phone&&to.id!==ME.id?`<div class="card"><p class="sub" style="margin:0 0 6px">بلّغ الشخص التالي</p><b style="font-size:18px;color:var(--navy)">${esc(to.name)}</b>
   <a class="btn grn" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${esc(String(to.phone).replace(/\D/g,''))}?text=${encodeURIComponent(msg+link)}">إرسال واتساب</a></div>`:''}
@@ -1022,17 +1059,17 @@ function afterEval(no){nav();const v=D.evals.find(x=>x.no===no);const r=EV_NEXT[
   $('#app').onclick=null;$('#vw').onclick=()=>viewEval(no);$('#ls').onclick=()=>viewEvals()}
 
 /* printable / archive body: plain tables with bgcolor (Google's PDF converter ignores div backgrounds) */
-function evBody(v,la,lb){const S=v.sigs||{},g=evGrade(+v.total);const bd='border:1px solid #8d99a6;padding:5px 7px;font-size:9.5pt;vertical-align:top';const k=bd+';background:#e9eef3;font-weight:bold;color:#1b3a5c';
+function evBody(v,la,lb){const S=v.sigs||{},g=evG(v),C=evCrit(v.form),craft=v.form==='craft',weak=evWeak(v.form,v.scores||[]);const bd='border:1px solid #8d99a6;padding:5px 7px;font-size:9.5pt;vertical-align:top';const k=bd+';background:#e9eef3;font-weight:bold;color:#1b3a5c';
   const cell=(t,x)=>`<td style="${k}" bgcolor="#e9eef3">${t}</td><td style="${bd}">${esc(x)||'—'}</td>`;
   return `<div dir="rtl" style="direction:rtl;text-align:right;font-family:Tahoma,Arial,sans-serif;color:#111">
-  <table width="100%" style="border-bottom:3px solid #1b3a5c"><tr><td style="width:22%">${lb?`<img src="${lb}" style="height:48px">`:''}</td><td style="text-align:center"><b style="color:#1b3a5c;font-size:13pt">تقييم الأداء الفني والتشغيلي الأسبوعي</b><br><span style="font-size:9pt">Weekly Technician Evaluation · AIW-OM-F03 v2 · مشروع الإيواء - التشغيل والصيانة</span></td><td style="width:22%;text-align:left">${la?`<img src="${la}" style="height:48px">`:''}</td></tr></table>
-  <table width="100%" style="border-collapse:collapse;margin-top:8px"><tr>${cell('اسم الفني',v.tech)}${cell('الرقم الوظيفي',v.emp_no)}</tr><tr>${cell('المسمى الوظيفي',v.title)}${cell('النظام / القسم',(TAR[v.section]||'')+' '+v.section)}</tr>
+  <table width="100%" style="border-bottom:3px solid #1b3a5c"><tr><td style="width:22%">${lb?`<img src="${lb}" style="height:48px">`:''}</td><td style="text-align:center"><b style="color:#1b3a5c;font-size:13pt">${craft?'تقييم الأداء الأسبوعي للحرفي':'تقييم الأداء الفني والتشغيلي الأسبوعي'}</b><br><span style="font-size:9pt">${craft?'Weekly Craftsman Evaluation · AIW-OM-F04':'Weekly Technician Evaluation · AIW-OM-F03 v2'} · مشروع الإيواء - التشغيل والصيانة</span></td><td style="width:22%;text-align:left">${la?`<img src="${la}" style="height:48px">`:''}</td></tr></table>
+  <table width="100%" style="border-collapse:collapse;margin-top:8px"><tr>${cell('اسم '+EV_WHO(v.form),v.tech)}${cell('الرقم الوظيفي',v.emp_no)}</tr><tr>${cell('المسمى الوظيفي',v.title)}${cell('النظام / القسم',(TAR[v.section]||'')+' '+v.section)}</tr>
   <tr>${cell('الفترة',evPeriod(v))}${cell('من - إلى',v.from+'  ←  '+v.to)}</tr><tr>${cell('المبنى',v.site||'كل المباني')}${cell('رقم التقييم',v.no)}</tr></table>
   <table width="100%" style="border-collapse:collapse;margin-top:8px"><tr>${['#','بند التقييم','الدرجة العظمى','الدرجة','المستوى','ملاحظات'].map(h=>`<td style="${k};text-align:center" bgcolor="#e9eef3">${h}</td>`).join('')}</tr>
-  ${EV_CRIT.map((c,i)=>`<tr><td style="${bd};text-align:center">${i+1}</td><td style="${bd}"><b>${c[0]}</b><br><span style="font-size:8pt;color:#555">${c[2]}</span></td><td style="${bd};text-align:center">${c[3]}</td><td style="${bd};text-align:center"><b>${esc(v.scores[i])}</b></td><td style="${bd};text-align:center">${EV_LV[evLevel(+v.scores[i],c[3])][0]}</td><td style="${bd};font-size:8.5pt">${esc((v.notes||[])[i])}</td></tr>`).join('')}
+  ${C.map((c,i)=>`${craft&&i===0?`<tr><td style="${k};color:#c62828" bgcolor="#fdecea" colspan="6">السلامة (40)</td></tr>`:''}${craft&&i===5?`<tr><td style="${k}" bgcolor="#e9eef3" colspan="6">العمل (60)</td></tr>`:''}<tr><td style="${bd};text-align:center">${i+1}</td><td style="${bd}"><b>${c[0]}</b><br><span style="font-size:8pt;color:#555">${c[2]}</span></td><td style="${bd};text-align:center">${c[3]}</td><td style="${bd};text-align:center"><b>${esc(v.scores[i])}</b></td><td style="${bd};text-align:center">${EV_LV[evLevel(+v.scores[i],c[3])][0]}</td><td style="${bd};font-size:8.5pt">${esc((v.notes||[])[i])}</td></tr>`).join('')}
   <tr><td style="${k}" bgcolor="#e9eef3" colspan="2">المجموع</td><td style="${k};text-align:center" bgcolor="#e9eef3">100</td><td style="${bd};text-align:center;font-size:12pt"><b>${esc(v.total)}</b></td><td style="${bd};text-align:center" colspan="2"><b style="color:${g[2]}">${g[0]} · ${g[1]}</b></td></tr></table>
-  <p style="font-size:8pt;color:#555;margin:4px 0">سلّم التقدير: 90-100 ممتاز · 80-89 جيد جداً · 70-79 جيد · أقل من 70 يحتاج تحسين. أي مخالفة سلامة جسيمة تُبلّغ فوراً بغض النظر عن الدرجة.</p>
-  <table width="100%" style="border-collapse:collapse;margin-top:6px"><tr>${cell('نقاط القوة',v.strengths)}</tr><tr>${cell('مجالات التحسين',v.improve)}</tr><tr>${cell('خطة الأسبوع القادم / توصيات المهندس',v.next)}</tr></table>
+  <p style="font-size:8pt;color:#555;margin:4px 0">سلّم التقدير: 90-100 ممتاز · 80-89 جيد جداً · 70-79 جيد · أقل من 70 يحتاج تحسين.${craft?' تقدير "ضعيف" في أي بند سلامة يجعل التقدير "يحتاج تحسين" مهما كان المجموع، مع خطة تحسين إلزامية.':''} أي مخالفة سلامة جسيمة تُبلّغ فوراً بغض النظر عن الدرجة.</p>
+  <table width="100%" style="border-collapse:collapse;margin-top:6px"><tr>${cell('نقاط القوة',v.strengths)}</tr><tr>${cell('مجالات التحسين',v.improve)}</tr><tr>${cell(weak?'خطة التحسين / توصيات المهندس':'خطة الأسبوع القادم / توصيات المهندس',v.next)}</tr></table>
   <table width="100%" style="border-collapse:collapse;margin-top:10px"><tr>${EV_SIG.map(([x,t])=>`<td style="${bd};text-align:center;width:33%"><b style="font-size:9pt">${t}</b><br>${S[x]?esc(S[x].name)+'<br>'+(S[x].b?`<img src="${sigURL(S[x])}" style="height:42px">`:'')+'<br><span style="font-size:8pt">'+esc(S[x].at||'')+'</span>':'<br><br>'}</td>`).join('')}</tr></table>
   <p style="font-size:7.5pt;color:#666;margin-top:8px">${(v.history||[]).map(h=>esc(h.at+' '+h.by+': '+h.act)).join(' · ')}</p></div>`}
 async function evArchiveHTML(v){const a=await logoData('sraco.jpg'),b=await logoData('jazan-health-cluster.jpg');

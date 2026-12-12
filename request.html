@@ -115,7 +115,8 @@ function addFiles(L){for(const f of L){if(FILES.length>=3){err('الحد 3 مل�
   FILES.push(f)}drawThumbs()}
 function drawThumbs(){$('#th').innerHTML=FILES.map((f,i)=>`<div>${/^video/.test(f.type)?`<video src="${URL.createObjectURL(f)}" muted playsinline></video>`:`<img src="${URL.createObjectURL(f)}" alt="">`}<button type="button" data-rm="${i}" aria-label="حذف">×</button></div>`).join('')}
 function err(t){$('#msg').innerHTML=`<div class="err">${esc(t)}</div>`}
-function shrink(f){return new Promise(ok=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1600/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>ok(b||f),'image/jpeg',.8)};im.onerror=()=>ok(f);im.src=URL.createObjectURL(f)})}
+/* photos are made smaller before upload: longest side 1280 px, JPEG 72% (about 150-300 KB) */
+function shrink(f){return new Promise(ok=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1280/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>ok(b&&b.size<f.size?b:f),'image/jpeg',.72)};im.onerror=()=>ok(f);im.src=URL.createObjectURL(f)})}
 const b64=blob=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(blob)});
 
 async function send(){$('#msg').innerHTML='';
@@ -125,7 +126,7 @@ async function send(){$('#msg').innerHTML='';
   if(!q.building)return err('اختر المبنى');if(!q.location)return err('اكتب الغرفة أو المكان');
   if(!q.trade)return err('اختر نوع العطل');if(q.desc.length<5)return err('اكتب وصف المشكلة');
   const b=$('#go');b.disabled=true;b.textContent=FILES.length?'جاري رفع المرفقات والإرسال…':'جاري الإرسال…';
-  try{q.files=[];for(const f of FILES){const blob=/^image\//.test(f.type)&&f.size>1.2e6?await shrink(f):f;q.files.push({name:(f.name||'file').slice(-60),mime:blob.type||f.type,data:await b64(blob)})}}
+  try{q.files=[];for(const f of FILES){const blob=/^image\//.test(f.type)&&!/gif/.test(f.type)&&f.size>3e5?await shrink(f):f;q.files.push({name:(f.name||'file').slice(-60),mime:blob.type||f.type,data:await b64(blob)})}}
   catch(e){b.disabled=false;b.textContent='إرسال البلاغ';return err('تعذر قراءة المرفق. جرب صورة ثانية.')}
   const r=await call(q,FILES.length?180000:30000);b.disabled=false;b.textContent='إرسال البلاغ';
   if(!r.ok)return err(r.error||'ما وصل البلاغ. حاول مرة ثانية.');
