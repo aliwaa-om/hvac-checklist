@@ -251,6 +251,8 @@ async function api(q,quiet){
   if(!quiet)$('#load').style.display='flex';
   try{const j=await post(D.ts&&ME&&AUTH&&ME.id===AUTH.uid&&Date.now()-(D.full||0)<36e5?Object.assign({since:D.ts},q):q);
     if(j.ok&&j.me&&!mergeData(j)){const f=await post({action:'load'});if(f.ok&&f.me)mergeData(f)}
+    /* the admin asked this person to choose a new PIN (temporary PIN or official launch): only the PIN page until then */
+    if(!j.ok&&j.must_change&&ME&&!ME.must_change){ME.must_change=true;saveCache();setTimeout(()=>{TAB='pin';render()})}
     return j}catch(e){return{ok:false,error:NET_ERR}}
   finally{$('#load').style.display='none'}
 }
@@ -329,6 +331,7 @@ function viewLang(first){
     const u=new URL(location.href);u.searchParams.delete('lang');location.href=u.toString()})}
 function render(){nav();closeMenu();window.scrollTo(0,0);if(!ME)return needLang()?viewLang(true):viewLogin();
   const W=WORKER(ME);if(W&&!['orders','new','hc','hcmech','hcelec','hchvac','hcd','hcm','sq'].includes(TAB)||TAB==='team'&&!ME.admin||TAB==='qr'&&ME.role!=='engineer'||TAB==='pin'&&!ME.admin||TAB==='notif'&&W||TAB==='more')TAB='orders';
+  if(ME.must_change)TAB='pin';
   ({orders:viewOrders,vis:viewVisits,wh:viewWH,new:viewNew,ro:viewRosters,ev:()=>viewEvals(),hc:()=>viewChecks(),hcmech:()=>viewHcDept('mech'),hcelec:()=>viewHcDept('elec'),hchvac:()=>viewHcSys('hvac'),hcd:()=>viewChecks(null,'daily'),hcm:()=>viewChecks(null,'monthly'),
     qt:viewQuotes,rep:viewReport,team:viewTeam,pin:viewPin,sq:viewSQ,notif:viewNotif,qr:viewQR,lang:()=>viewLang(false)}[TAB]||viewOrders)()}
 
@@ -625,11 +628,15 @@ function printQuote(q){const S=q.sigs||{};const v=(D.visits||[]).find(x=>x.no===
 const SQS=['ما اسم مدرستك الابتدائية؟ · Your primary school?','ما اسم قريتك أو حيّك الأول؟ · Your first village / neighbourhood?','ما اسم أعز صديق في الطفولة؟ · Best childhood friend?','ما هو أول جوال امتلكته؟ · Your first mobile phone?','ما اسم أول شركة اشتغلت فيها؟ · Your first employer?'];
 /* ---------- settings pages (Menu > Settings) ---------- */
 function viewPin(){
-  const W=WORKER(ME);
-  $('#app').innerHTML=`<h1>${W?'My PIN · رقمي السري':'My password · كلمة السر'}</h1><div class="card"><b>${esc(ME.name)}</b><p class="sub" style="margin:2px 0 8px">${esc(RN(ME))}</p>
-  <label class="f">${W?'Change my PIN (4-6 digits)':'Change my password (6-30 characters)'}</label><div class="row"><input id="np" type="password" ${W?'inputmode="numeric" maxlength="6"':'maxlength="30"'}><button class="btn sm" id="npb" style="flex:0 0 auto">Save</button></div><div id="msg"></div></div>`;
-  $('#app').onclick=null;
-  $('#npb').onclick=async()=>{const r=await api({action:'my_pin',newpin:$('#np').value});if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;AUTH.pin=$('#np').value;if(store.get('om_auth'))store.set('om_auth',JSON.stringify(AUTH));$('#msg').innerHTML=`<div class="ok">${W?'PIN changed.':'Password changed.'}</div>`}}
+  const W=WORKER(ME),MC=!!ME.must_change;
+  $('#app').innerHTML=`<h1>${W?'My PIN · رقمي السري':'My password · كلمة السر'}</h1>${MC?`<div class="card" id="mcb" style="border-color:#b07a00"><b>${W?'Choose your own PIN to continue · اختر رقمك السري':'Choose your own password to continue · اختر كلمة السر'}</b><p class="sub" style="margin:4px 0 0;font-size:13px">${W?'لازم تختار رقم سري خاص فيك قبل ما تكمل. لا تعطيه أحد.':'لازم تختار كلمة سر خاصة فيك قبل ما تكمل. لا تعطيها أحد.'}</p></div>`:''}<div class="card"><b>${esc(ME.name)}</b><p class="sub" style="margin:2px 0 8px">${esc(RN(ME))}</p>
+  <label class="f">${W?'Change my PIN (4-6 digits)':'Change my password (6-30 characters)'}</label><div class="row"><input id="np" type="password" ${W?'inputmode="numeric" maxlength="6"':'maxlength="30"'}><button class="btn sm" id="npb" style="flex:0 0 auto">Save</button></div>
+  ${MC?`<label class="f">Type it again · اكتبه مرة ثانية</label><input id="np2" type="password" ${W?'inputmode="numeric" maxlength="6"':'maxlength="30"'}>`:''}<div id="msg"></div></div>${MC?'<button class="btn sec sm" id="mco" style="margin-top:6px">Sign out · خروج</button>':''}`;
+  $('#app').onclick=null;if($('#mco'))$('#mco').onclick=signOut;
+  $('#npb').onclick=async()=>{const v=$('#np').value;if(MC&&v!==$('#np2').value)return $('#msg').innerHTML=`<div class="err">${W?'The two PINs are not the same. · الرقمين مو نفس بعض.':'The two passwords are not the same. · الكلمتين مو نفس بعض.'}</div>`;
+    const r=await api({action:'my_pin',newpin:v});if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;AUTH.pin=v;if(store.get('om_auth'))store.set('om_auth',JSON.stringify(AUTH));
+    if(MC){ME.must_change=false;saveCache();TAB='orders';render();return $('#app').insertAdjacentHTML('afterbegin',`<div class="ok" style="margin-top:10px">${W?'PIN saved. · تم حفظ رقمك.':'Password saved. · تم حفظ كلمة السر.'}</div>`)}
+    $('#msg').innerHTML=`<div class="ok">${W?'PIN changed.':'Password changed.'}</div>`}}
 function viewSQ(){
   $('#app').innerHTML=`<h1>Security question · سؤال الأمان</h1><div class="card"><b>🔐 Security question · سؤال الأمان</b> ${ME.has_sq?'<span style="color:var(--green,#1f8f4e)">✓ set</span>':'<span style="color:#b07a00">not set</span>'}
   <p class="sub" style="margin:4px 0 6px;font-size:13px">If you forget your PIN, answer this to set a new one yourself. · لو نسيت رقمك تجاوب عليه وتغيره بنفسك.</p>
@@ -650,10 +657,24 @@ function viewTeam(){if(!ME.admin)return viewOrders();
   <div class="card" id="addbox" style="display:none;margin-top:0"><label class="f">Name</label><input id="sn"><label class="f">Role</label><select id="sr">${Object.keys(ROLE).map(r=>`<option value="${r}">${ROLE[r]}</option>`).join('')}</select>
   <div id="st_box" style="display:none"><label class="f">Trades · التخصص</label>${tradeChecks('st',[])}</div>
   <div class="row"><div><label class="f">WhatsApp (966…)</label><input id="sp" inputmode="tel"></div><div><label class="f">PIN / Password · الرقم أو كلمة السر</label><input id="spn" maxlength="30"></div></div><div id="msg3"></div><button class="btn" id="sb" style="margin-top:10px">Add</button></div>
+  <details class="card" id="pinbox" style="margin-top:0"><summary><b>🔑 PINs for the team · الأرقام السرية</b></summary>
+  <p class="sub" style="margin:6px 0;font-size:13px">A random PIN for each person (6 digits for technicians, 8 letters and digits for engineers and managers). They see the PIN page first and must choose their own. Your own PIN does not change. The list shows only once. · رقم عشوائي لكل شخص، وأول ما يدخل يطلب منه يختار رقمه. رقمك أنت ما يتغير، والقائمة تطلع مرة وحدة بس.</p>
+  <button class="btn sm" data-rnd="missing"><span>Only people with no PIN · اللي ما عندهم رقم</span> <span>(${D.staff.filter(s=>s.id!==ME.id&&s.has_pin===false).length})</span></button>
+  <button class="btn sm sec" data-rnd="all" style="margin-top:6px"><span>Everyone except me · الكل ما عدا أنا</span> <span>(${D.staff.filter(s=>s.id!==ME.id).length})</span></button>
+  <div id="rndc"></div>
+  <hr style="border:0;border-top:1px solid var(--line,#ddd);margin:12px 0">
+  <b>Official launch · التشغيل الرسمي</b><p class="sub" style="margin:4px 0 6px;font-size:13px">Everyone (except you) must choose their own PIN at the next sign-in. · الكل يختار رقمه بنفسه أول ما يدخل.</p>
+  <button class="btn sm" id="mcall">Ask everyone to choose a new PIN · اطلب من الكل يغيّر</button> <button class="btn sm sec" id="mcoff" style="margin-top:6px">Take the request back · إلغاء الطلب</button>
+  </details><div id="pins"></div>
   <div id="msg4"></div>
-  ${D.staff.map(s=>`<div class="it"><div><b>${esc(s.name)}</b><div class="sub" style="margin:0;font-size:12px">${esc(RN(s))} ${s.phone?'· '+esc(s.phone):''}</div></div><div style="display:flex;gap:4px;flex:0 0 auto"><button class="btn sm sec" data-ed="${esc(s.id)}">Edit</button>${s.id!==ME.id?`<button class="btn sm sec" data-rp="${esc(s.id)}">PIN</button>`:''}</div></div><div class="row" id="rp_${esc(s.id)}" style="display:none;margin:-4px 0 10px"><input type="password" ${WORKER(s)?'inputmode="numeric" maxlength="6" placeholder="New PIN (4-6 digits)"':'maxlength="30" placeholder="New password (6-30 characters)"'}><button class="btn sm" data-rps="${esc(s.id)}" style="flex:0 0 auto">Save</button></div><div id="ed_${esc(s.id)}"></div>`).join('')}`;
+  ${D.staff.map(s=>`<div class="it"><div><b>${esc(s.name)}</b>${s.has_pin===false?' <span class="badge b-new" data-nopin>no PIN · بدون رقم</span>':s.must_change?' <span class="badge b-sm_review" data-mc>must choose PIN · لازم يغيّر</span>':''}<div class="sub" style="margin:0;font-size:12px">${esc(RN(s))} ${s.phone?'· '+esc(s.phone):''}</div></div><div style="display:flex;gap:4px;flex:0 0 auto"><button class="btn sm sec" data-ed="${esc(s.id)}">Edit</button>${s.id!==ME.id?`<button class="btn sm sec" data-rp="${esc(s.id)}">PIN</button>`:''}</div></div><div class="row" id="rp_${esc(s.id)}" style="display:none;margin:-4px 0 10px"><input type="password" ${WORKER(s)?'inputmode="numeric" maxlength="6" placeholder="New PIN (4-6 digits)"':'maxlength="30" placeholder="New password (6-30 characters)"'}><button class="btn sm" data-rps="${esc(s.id)}" style="flex:0 0 auto">Save</button></div><div id="ed_${esc(s.id)}"></div>`).join('')}`;
   $('#app').onclick=null;
   $('#adm').onclick=()=>{const b=$('#addbox');b.style.display=b.style.display==='none'?'block':'none';if(b.style.display==='block')$('#sn').focus()};
+  document.querySelectorAll('[data-rnd]').forEach(b=>b.onclick=()=>{const sc=b.dataset.rnd;
+    $('#rndc').innerHTML=`<div class="err" style="margin-top:8px">${sc==='all'?'Everyone except you gets a new PIN now. Their old PIN stops working and phones that are signed in will ask them to sign in again. · كل الفريق ياخذ رقم جديد، والرقم القديم يوقف.':'People with no PIN get one now. · اللي ما عندهم رقم ياخذون رقم الحين.'}</div><button class="btn sm" id="rndgo" style="margin-top:6px">Yes, make the PINs · نعم</button>`;
+    $('#rndgo').onclick=async()=>{const r=await api({action:'staff_random_pins',scope:sc});if(!r.ok)return $('#rndc').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewTeam();showPins(r.res.pins)}});
+  $('#mcall').onclick=async()=>{const r=await api({action:'staff_must_change',on:true});if(!r.ok)return $('#msg4').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewTeam();$('#msg4').innerHTML=`<div class="ok">${r.res.count} people will choose a new PIN at their next sign-in. · ${r.res.count} بيختارون رقم جديد أول ما يدخلون.</div>`};
+  $('#mcoff').onclick=async()=>{const r=await api({action:'staff_must_change',on:false});if(!r.ok)return $('#msg4').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewTeam();$('#msg4').innerHTML=`<div class="ok">Request taken back for ${r.res.count} people. · انلغى الطلب.</div>`};
   document.querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{const r=$('#rp_'+b.dataset.rp);r.style.display=r.style.display==='none'?'flex':'none'});
   document.querySelectorAll('[data-rps]').forEach(b=>b.onclick=async()=>{const id=b.dataset.rps,v=$('#rp_'+id+' input').value;const r=await api({action:'staff_save',id,newpin:v});
     $('#msg4').innerHTML=r.ok?`<div class="ok">PIN reset for ${esc((D.staff.find(s=>s.id===id)||{}).name||id)}. Send it to him privately.</div>`:`<div class="err">${esc(r.error)}</div>`;if(r.ok){$('#rp_'+id).style.display='none';$('#rp_'+id+' input').value=''}});
@@ -668,6 +689,15 @@ function viewTeam(){if(!ME.admin)return viewOrders();
     const tb=()=>$('#et_box_'+id).style.display=['engineer','technician','craftsman'].includes($('#er_'+id).value)?'block':'none';$('#er_'+id).onchange=tb;tb();
     $('#es_'+id).onclick=async()=>{const role=$('#er_'+id).value,q={action:'staff_save',id,name:$('#en_'+id).value.trim(),role,trade:['engineer','technician','craftsman'].includes(role)?checked('et_'+id):'',phone:$('#ep_'+id).value.replace(/\D/g,''),emp_no:$('#eno_'+id).value.trim(),title:$('#etl_'+id).value.trim()};if($('#ea_'+id)&&$('#ea_'+id).checked)q.active=false;
       const r=await api(q);if(!r.ok)return $('#em_'+id).innerHTML=`<div class="err">${esc(r.error)}</div>`;viewTeam()}})}
+/* the new random PINs, shown once: send each person his own on WhatsApp, or print the list */
+function showPins(L){if(!L||!L.length)return $('#pins').innerHTML='<div class="card sub">Nobody needed a PIN. · ما فيه أحد يحتاج رقم.</div>';
+  const link=location.origin+location.pathname,num=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('05'))d='966'+d.slice(1);return d};
+  const msg=x=>`السلام عليكم ${x.name}\n${x.worker?'رقمك السري المؤقت':'كلمة السر المؤقتة'} لنظام التشغيل والصيانة: ${x.pin}\nادخل برقم جوالك و${x.worker?'هالرقم':'هالكلمة'}، وأول مرة بيطلب منك تختار ${x.worker?'رقم':'كلمة سر'} خاص فيك.\n${link}`;
+  $('#pins').innerHTML=`<div class="card" id="pinlist" style="border-color:#b07a00"><b><span>New PINs · الأرقام الجديدة</span> <span>(${L.length})</span></b><p class="sub" style="margin:4px 0 8px;font-size:13px">Shown only now: send them before leaving this page. · تطلع الحين بس، أرسلها قبل ما تطلع من الصفحة.</p>
+  <table class="tbl" style="width:100%" data-raw>${L.map(x=>`<tr data-pin="${esc(x.id)}"><td>${esc(x.name)}<div class="sub" style="margin:0;font-size:12px" dir="ltr">${esc(x.phone)}</div></td><td dir="ltr" style="font-family:monospace;font-size:16px"><b>${esc(x.pin)}</b></td><td>${num(x.phone)?`<a class="btn sm grn" target="_blank" rel="noopener" href="https://wa.me/${num(x.phone)}?text=${encodeURIComponent(msg(x))}">WhatsApp</a>`:''}</td></tr>`).join('')}</table>
+  <button class="btn sm sec" id="pinpr" style="margin-top:8px">Print · طباعة</button></div>`;
+  $('#pinpr').onclick=()=>{$('#print').innerHTML=`<h2 style="font-family:sans-serif">AL-Iwaa O&M · temporary PINs</h2><table border="1" cellpadding="6" style="border-collapse:collapse;font-family:sans-serif">${L.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td style="font-family:monospace">${esc(x.pin)}</td></tr>`).join('')}</table>`;setTimeout(()=>window.print(),100)};
+  $('#pinlist').scrollIntoView({block:'start'})}
 const tradeChecks=(p,sel)=>`<div class="chips" style="flex-wrap:wrap">${(D.cfg.trades||[]).map((t,i)=>`<label class="chip" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" name="${p}" value="${esc(t)}" ${sel.includes(t)?'checked':''} style="width:auto">${esc(t)}</label>`).join('')}</div>`;
 const checked=p=>[...document.querySelectorAll(`input[name="${p}"]:checked`)].map(x=>x.value);
 
