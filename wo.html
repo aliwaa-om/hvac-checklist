@@ -231,7 +231,10 @@ const engsFor=w=>{const e=D.staff.filter(s=>s.role==='engineer'),m=e.filter(s=>t
 const isMyTrade=w=>engsFor(w).some(s=>s.id===ME.id);
 const ST={new:'New',assigned:'Assigned',in_progress:'In progress',eng_review:'Engineer review',sm_review:'Site Manager review',moh_review:'MOH review',closed:'Closed',cancelled:'Cancelled'};
 const NEXT={eng_review:'engineer',sm_review:'site_manager',moh_review:'moh'};
-let D={staff:[],cfg:{},items:[],wos:[],visits:[],quotes:[],evals:[],rosters:[],checks:[]},ME=null,AUTH=null,TAB='orders',FIL='mine',WTAB={cat:'Consumable',trade:'All',q:''};
+/* ?go=new opens the new work order form once after sign in (link in the management summary PDF) */
+let GO=new URLSearchParams(location.search).get('go')==='new'?'new':'';
+const goTab=()=>{const t=GO||'orders';GO='';try{const u=new URL(location.href);if(u.searchParams.has('go')){u.searchParams.delete('go');history.replaceState(null,'',u.toString())}}catch(e){}return t};
+let D={staff:[],cfg:{},items:[],wos:[],visits:[],quotes:[],evals:[],rosters:[],checks:[]},ME=null,AUTH=null,TAB=GO||'orders',FIL='mine',WTAB={cat:'Consumable',trade:'All',q:''};
 
 /* Speed (11 Dec 2026): after the first full load the page sends 'since' (the server's last sync mark) and gets back only
    the rows that changed, plus the ids of each list ('keys') to keep the order and drop removed rows. If a kept id is
@@ -374,7 +377,7 @@ async function viewLogin(){
   $('#go').onclick=async()=>{AUTH=Object.assign(who(),{pin:$('#pn').value});D.ts=null;ME=null;store.del('om_cache');const r=await api({action:'load'});
     if(!r.ok){AUTH=null;$('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
     AUTH.uid=ME.id;
-    if($('#rm').checked){store.set('om_auth',JSON.stringify(AUTH));saveCache()}TAB='orders';FIL='mine';render()};
+    if($('#rm').checked){store.set('om_auth',JSON.stringify(AUTH));saveCache()}TAB=goTab();FIL='mine';render()};
 }
 
 /* ---------- orders ---------- */
@@ -1403,7 +1406,7 @@ function padData(k){const st=PADS[k];if(!st||!st.ink)return null;const{c,x}=st;c
     const out=()=>{AUTH=null;ME=null;D.ts=null;store.del('om_auth');store.del('om_cache')};
     if(c&&c.v===1&&c.ME&&c.uid===AUTH.uid){
       /* open at once from the copy on the phone, then refresh quietly; redraw only if the user has not touched anything yet */
-      Object.assign(D,c.D);ME=c.ME;render();let touched=false;const t=()=>{touched=true};
+      Object.assign(D,c.D);ME=c.ME;TAB=goTab();render();let touched=false;const t=()=>{touched=true};
       addEventListener('pointerdown',t,true);addEventListener('keydown',t,true);
       const r=await api({action:'load'},true);removeEventListener('pointerdown',t,true);removeEventListener('keydown',t,true);
       if(r.ok){if(!touched)render()}else if(r.error!==NET_ERR){out();render()}
@@ -1411,6 +1414,7 @@ function padData(k){const st=PADS[k];if(!st||!st.ink)return null;const{c,x}=st;c
     const r=await api({action:'load'});
     if(!r.ok&&r.error===NET_ERR){$('#app').innerHTML=`<div class="err" style="margin-top:20px">${esc(r.error)}</div><button class="btn" id="rt">Try again</button>`;$('#rt').onclick=()=>location.reload();return}
     if(!r.ok)out()}
+  if(ME)TAB=goTab();
   render()})();
 }
 </script>
