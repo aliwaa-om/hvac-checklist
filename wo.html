@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>التشغيل والصيانة · مشروع الإيواء وملحقاته</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0B5E5A">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="الإيواء O&amp;M">
 <style>
 @font-face{font-family:Almarai;font-weight:400;font-display:swap;src:url(fonts/almarai-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
 @font-face{font-family:Almarai;font-weight:400;font-display:swap;src:url(fonts/almarai-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-21FF}
@@ -51,6 +53,13 @@ textarea{min-height:84px;line-height:1.6}
 .p-Emergency{border-inline-start-color:var(--red)}.p-High{border-inline-start-color:var(--amber)}
 .it{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#fff;border:0;border-radius:14px;padding:12px 14px;margin:8px 0;cursor:pointer;box-shadow:0 2px 10px rgba(16,40,37,.05)}
 .it .q{font-weight:800;font-size:19px;color:var(--navy);text-align:end;white-space:nowrap}.it.low{background:#FFF7F6;box-shadow:inset 0 0 0 1.5px #F2B8B5}.it.low .q{color:var(--red)}
+.b-hold{background:#FFE3D6;color:#8A2E00}.hl{color:#B26A00;font-weight:700}.card.hold{background:#FFF6EC;box-shadow:inset 0 0 0 1.5px #F5C894}
+.anb{margin:8px 0}.anb .ar{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:8px;align-items:center;margin:5px 0;font-size:13px}.anb .al{color:var(--mut)}
+.anb .at{display:flex;height:16px;background:var(--soft);border-radius:5px;overflow:hidden}.anb .at i{display:block;height:100%;-webkit-print-color-adjust:exact;print-color-adjust:exact}.anb b{font-size:13px;white-space:nowrap}
+.ank{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:2px 0 8px}.ank i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#print .anb .ar{grid-template-columns:7em 1fr 6em;font-size:9pt}#print .anb .at{background:#eee}#print .stat{display:flex;gap:16px}#print .stat div{display:flex;flex-direction:column}
+.seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;margin:6px 0}.seg button{flex:1;border:0;background:none;padding:9px;border-radius:10px;font:700 14px Almarai,system-ui,sans-serif;color:var(--ink2);cursor:pointer}.seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.1)}.seg .cnt{display:inline-block;background:var(--red);color:#fff;border-radius:99px;font-style:normal;font-size:11px;padding:1px 7px}
+.steps{display:flex;gap:4px;margin:8px 0}.steps div{flex:1;text-align:center;font-size:11px;color:var(--mut)}.steps i{display:block;height:6px;border-radius:9px;background:var(--soft);margin-bottom:4px}.steps .on i{background:var(--navy)}.steps .on{color:var(--navy);font-weight:700}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}.kv b{color:var(--mut);font-weight:400}
 table.t{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:12px;overflow:hidden}table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px;text-align:start}table.t th{background:var(--acc-soft);color:var(--navy-d)}
 .nav{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:10px 14px calc(12px + env(safe-area-inset-bottom));z-index:5;pointer-events:none}
@@ -77,6 +86,12 @@ table.t{width:100%;border-collapse:collapse;font-size:13px;background:#fff;borde
 canvas.pad{width:100%;height:150px;border:1.5px dashed #9AA8A5;border-radius:12px;background:#fff;touch-action:none;display:block}
 .sigimg{max-height:56px;max-width:180px}
 .load{position:fixed;inset:0;background:rgba(244,246,245,.6);display:none;align-items:center;justify-content:center;z-index:9;font-weight:700;color:var(--navy)}
+.load.soft{background:transparent;color:transparent}
+#upd{position:fixed;left:12px;right:12px;bottom:84px;z-index:11;background:#0B5E5A;color:#fff;border-radius:12px;padding:12px 14px;display:none;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.2);font-weight:700}
+#upd.show{display:flex}#upd button{margin-inline-start:auto;background:#fff;color:#0B5E5A;border:0;border-radius:8px;padding:8px 12px;font:inherit}
+#pbar{position:fixed;top:0;left:0;right:0;height:3px;z-index:10;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .15s}#pbar.on{opacity:1}
+#pbar::before{content:'';position:absolute;top:0;bottom:0;width:40%;background:#2BB3A3;animation:pb 1s linear infinite}
+@keyframes pb{from{left:-40%}to{left:100%}}
 .stat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stat div{background:#fff;border:0;border-radius:14px;padding:10px 4px;text-align:center;box-shadow:0 4px 16px rgba(16,40,37,.06)}.stat b{display:block;font-size:24px;font-weight:800;color:var(--navy)}.stat span{font-size:11px;color:var(--ink2)}
 #print{display:none}
 @media print{body>*:not(#print){display:none!important}#print{display:block!important;font:10pt Arial,sans-serif}
@@ -91,7 +106,8 @@ body{background:#fff}.psg{display:grid;grid-template-columns:repeat(4,1fr);gap:8
 <main class="wrap" id="app"><p class="sub" style="margin-top:20px">Loading…</p></main>
 <nav class="nav" id="nav" style="display:none"></nav>
 <div class="menu" id="menu"><div class="sh"></div><aside class="pn" id="mp"></aside></div>
-<div class="load" id="load">Please wait…</div>
+<div class="load" id="load">Please wait…</div><div id="pbar"></div>
+<div id="upd" data-raw><span>نسخة جديدة من النظام جاهزة · New version ready</span><button id="updb" type="button">تحديث · Update</button></div>
 <div id="print"></div>
 <script>
 {
@@ -120,7 +136,7 @@ const AR={
 'Set your security question':'ضع سؤال الأمان','so you can reset your PIN yourself if you forget it.':'عشان تقدر تغيّر رقمك بنفسك لو نسيته.',
 'New':'جديد','Assigned':'مُسند','In progress':'قيد التنفيذ','Engineer review':'مراجعة المهندس','Site Manager review':'مراجعة مدير الموقع','MOH review':'مراجعة مدير الشؤون الهندسية','Cancelled':'ملغي',
 'Technician':'فني','Craftsman':'حرفي','Engineer':'مهندس','Site Manager':'مدير الموقع','MOH Engineer':'مدير الشؤون الهندسية','Not assigned':'غير مُسند',
-'HVAC':'تكييف','Mechanical':'ميكانيكا','Plumbing':'سباكة','Electrical':'كهرباء','Low Current':'تيار خفيف','Civil':'مدني','Carpentry':'نجارة',
+'HVAC':'تكييف','Mechanical':'ميكانيكا','Plumbing':'سباكة','Electrical':'كهرباء','Low Current':'تيار خفيف','Civil':'مدني','Carpentry':'نجارة','Painting':'دهان',
 'Shelter Center':'مركز الإيواء','Court Building':'مبنى المحكمة','Shariyan':'الشريان','Hospitality Building':'مبنى الضيافة',
 'Emergency':'طارئ','High':'عالي','Medium':'متوسط','Low':'منخفض','Corrective':'تصحيحي','Preventive':'وقائي','Inspection':'فحص','PPM':'صيانة وقائية PPM','Testing & Commissioning':'اختبار وتشغيل',
 'New work order':'أمر عمل جديد','Problem description *':'وصف المشكلة *','Building':'المبنى','Location / room':'الموقع / الغرفة','Trade':'التخصص','Asset code':'رمز المعدة','Type':'النوع','Priority':'الأولوية',
@@ -150,7 +166,7 @@ const AR={
 '＋ Add item':'＋ إضافة صنف','Add item':'إضافة صنف','Edit item':'تعديل الصنف','Item name *':'اسم الصنف *','Item':'الصنف','Code':'الرمز','Category':'الفئة','Unit':'الوحدة','Min stock':'الحد الأدنى',
 'Store location':'مكان التخزين','Opening balance':'الرصيد الافتتاحي','Balance':'الرصيد','Bal.':'الرصيد','Receive stock':'استلام مخزون','Return':'إرجاع','Actual qty':'الكمية الفعلية',
 'Note (PO / supplier)':'ملاحظة (أمر شراء / مورد)','Movements':'الحركات','No movements yet.':'لا توجد حركات.','Date':'التاريخ','WO / note':'أمر العمل / ملاحظة','Item / material':'الصنف / المادة',
-'pcs, m, kg, L':'حبة، م، كجم، لتر','e.g. Shelf A3':'مثال: رف A3','Save':'حفظ','Save changes':'حفظ التعديلات','Edit':'تعديل','Change':'تغيير','Enter your mobile number and password.':'اكتب رقم جوالك وكلمة السر.','Enter your mobile number and PIN.':'اكتب رقم جوالك والرقم السري.','Engineers and managers: your password.':'المهندسين والمدراء: اكتبوا كلمة السر.','Wrong mobile number or PIN':'رقم الجوال أو الرقم السري غلط','This mobile number is not registered. Ask the engineer.':'هذا الرقم غير مسجل، كلّم المهندس.','Mobile number is required: it is used to sign in':'رقم الجوال مطلوب لأن الدخول يكون به','My password':'كلمة السر','Change my password (6-30 characters)':'غيّر كلمة السر (6 إلى 30 حرف أو رقم)','Password changed.':'تم تغيير كلمة السر.','New password (6-30 characters)':'كلمة سر جديدة (6 إلى 30)','Type your mobile number first, then tap "Forgot?".':'اكتب رقم جوالك أولاً، ثم اضغط "نسيت".','Wrong mobile number or password':'رقم الجوال أو كلمة السر غلط','Engineers and managers sign in with mobile number and password.':'المهندسين والمدراء يدخلون برقم الجوال وكلمة السر.','Password must be 6-30 characters, no spaces':'كلمة السر لازم تكون من 6 إلى 30 حرف أو رقم بدون مسافات','This mobile number is not on an engineer or manager account.':'هذا الرقم غير مسجل لمهندس أو مدير.','This mobile number is on more than one account. Ask the engineer.':'هذا الرقم مسجل على أكثر من حساب، كلّم المهندس.','🖨 Print poster':'🖨 طباعة الملصق','Copied':'تم النسخ','Copy link':'نسخ الرابط',
+'pcs, m, kg, L':'حبة، م، كجم، لتر','e.g. Shelf A3':'مثال: رف A3','Save':'حفظ','Save changes':'حفظ التعديلات','✎ Edit the technician\'s text':'✎ تعديل نص الفني','Edit the text':'تعديل النص','Saved with your name in the history. Signatures stay as they are.':'التعديل يُحفظ باسمك في السجل، والتواقيع تبقى كما هي.','Changes saved.':'تم حفظ التعديلات.','Edit':'تعديل','Change':'تغيير','Enter your mobile number and password.':'اكتب رقم جوالك وكلمة السر.','Enter your mobile number and PIN.':'اكتب رقم جوالك والرقم السري.','Engineers and managers: your password.':'المهندسين والمدراء: اكتبوا كلمة السر.','Wrong mobile number or PIN':'رقم الجوال أو الرقم السري غلط','This mobile number is not registered. Ask the engineer.':'هذا الرقم غير مسجل، كلّم المهندس.','Mobile number is required: it is used to sign in':'رقم الجوال مطلوب لأن الدخول يكون به','My password':'كلمة السر','Change my password (6-30 characters)':'غيّر كلمة السر (6 إلى 30 حرف أو رقم)','Password changed.':'تم تغيير كلمة السر.','New password (6-30 characters)':'كلمة سر جديدة (6 إلى 30)','Type your mobile number first, then tap "Forgot?".':'اكتب رقم جوالك أولاً، ثم اضغط "نسيت".','Wrong mobile number or password':'رقم الجوال أو كلمة السر غلط','Engineers and managers sign in with mobile number and password.':'المهندسين والمدراء يدخلون برقم الجوال وكلمة السر.','Password must be 6-30 characters, no spaces':'كلمة السر لازم تكون من 6 إلى 30 حرف أو رقم بدون مسافات','This mobile number is not on an engineer or manager account.':'هذا الرقم غير مسجل لمهندس أو مدير.','This mobile number is on more than one account. Ask the engineer.':'هذا الرقم مسجل على أكثر من حساب، كلّم المهندس.','🖨 Print poster':'🖨 طباعة الملصق','Copied':'تم النسخ','Copy link':'نسخ الرابط',
 'Change my PIN (4-6 digits)':'تغيير رقمي السري (4-6 أرقام)','Security question':'سؤال الأمان','not set':'غير محدد','✓ set':'✓ محدد','Answer':'الجواب',
 'If you forget your PIN, answer this to set a new one yourself.':'لو نسيت رقمك تجاوب عليه وتغيّره بنفسك.','Security question saved.':'تم حفظ سؤال الأمان.',
 'My notifications':'إشعاراتي','Install the free':'نزّل تطبيق','app, tap':'المجاني، اضغط','and subscribe to this topic. You will get a phone alert for work that is yours.':'واشترك في هذا الموضوع عشان توصلك تنبيهات شغلك.',
@@ -185,13 +201,24 @@ const AR={
 'Write the quotation amount':'اكتب مبلغ العرض','Describe the work in the quotation':'اكتب الأعمال في العرض','Choose the visit date':'اختر تاريخ الزيارة','Nothing to approve':'لا يوجد شيء للاعتماد',
 'Write the answer':'اكتب الجواب','Choose a question':'اختر سؤال','You cannot deactivate yourself':'ما تقدر تحذف نفسك','No security question set. Ask the engineer to reset your PIN.':'ما فيه سؤال أمان. اطلب من المهندس يغيّر رقمك.',
 'Too many wrong answers. Try again in 30 minutes or ask the engineer.':'إجابات خاطئة كثيرة. حاول بعد 30 دقيقة أو اسأل المهندس.','Choose your name first':'اختر اسمك أولاً',
-'Choose the technician':'اختر الفني','Choose the month':'اختر الشهر','Choose the week':'اختر الأسبوع','Give every criterion a score within its maximum':'أعط كل بند درجة ضمن حدّه الأعلى'
+'Choose the technician':'اختر الفني','Choose the month':'اختر الشهر','Choose the week':'اختر الأسبوع','Give every criterion a score within its maximum':'أعط كل بند درجة ضمن حدّه الأعلى',
+'Requester name':'اسم مقدّم الطلب','Requester mobile':'جوال مقدّم الطلب','📱 Requested by':'📱 مقدّم الطلب','Materials used':'المواد المستخدمة','Materials used *':'المواد المستخدمة *','Reason *':'السبب *','Add the consumables used.':'أضف المستهلكات المستخدمة.','Add the spare parts used.':'أضف قطع الغيار المستخدمة.','Add the consumables used':'أضف المستهلكات المستخدمة','Add the spare parts used':'أضف قطع الغيار المستخدمة','Choose the materials used: none, consumables or spare parts.':'اختر المواد المستخدمة: لا يوجد، مستهلكات، أو قطع غيار.','Choose the materials used: none, consumables or spare parts':'اختر المواد المستخدمة: لا يوجد، مستهلكات، أو قطع غيار','You chose no materials but added items':'اخترت لا يوجد مواد لكنك أضفت أصناف','Unknown materials choice':'اختيار مواد غير معروف','Request a part':'اطلب قطعة','On hold':'متوقف','Back to work':'رجوع للعمل','Put on hold':'إيقاف مؤقت','Other':'أخرى','Note':'ملاحظة','Waiting for parts':'بانتظار قطع الغيار','Waiting for subcontractor':'بانتظار المقاول','Request a part that is not in stock':'اطلب قطعة غير موجودة في المخزون','The engineer is told it is not ordered yet. The order waits for the parts.':'يوصل للمهندس إنها ما انطلبت للحين، وأمر العمل ينتظر القطع.','Request it':'اطلبها','Not ordered yet':'ما انطلبت للحين','Sent to Oracle':'مرسل على Oracle','Quotation received':'وصل عرض السعر','Received':'تم الاستلام','Stock':'المخزون','Requests':'الطلبات','All stores':'كل المستودعات','New request':'طلب جديد','Store':'المستودع','Work order':'أمر العمل','Work order (optional)':'أمر العمل (اختياري)','Oracle request no.':'رقم طلب Oracle','Oracle request no. (if already sent)':'رقم طلب Oracle (إذا انرسل)','Oracle quotation':'عرض سعر Oracle','Oracle quotation (PDF)':'عرض سعر Oracle (PDF)','Save: sent to Oracle':'حفظ: انرسل على Oracle','Save: quotation received':'حفظ: وصل عرض السعر','✓ Approved':'✓ تمت الموافقة','Received into stock':'تم الاستلام في المخزون','Write what arrived. The stock goes up at once.':'اكتب اللي وصل، والمخزون يزيد على طول.','Receive into stock':'استلام في المخزون','Cancel request':'إلغاء الطلب','Save request':'حفظ الطلب','Not in the list (new item)':'مو موجود في القائمة (صنف جديد)','New item name':'اسم الصنف الجديد','Parts not ordered yet':'قطع ما انطلبت للحين','Saved.':'تم الحفظ.','Add at least one item with a quantity.':'أضف صنف واحد على الأقل مع الكمية.','Add at least one item with a quantity':'أضف صنف واحد على الأقل مع الكمية','Attach the Oracle quotation (PDF).':'أرفق عرض سعر Oracle (PDF).','Attach the Oracle quotation (PDF)':'أرفق عرض سعر Oracle (PDF)','Write the Oracle request number.':'اكتب رقم طلب Oracle.','Write the Oracle request number':'اكتب رقم طلب Oracle','Write the reason.':'اكتب السبب.','Write the quantity received':'اكتب الكمية المستلمة','The quotation must be a PDF':'عرض السعر لازم يكون PDF','Request not found':'الطلب غير موجود','Unknown reason':'سبب غير معروف','Choose the trade':'اختر التخصص','Mobile number must be like 05XXXXXXXX':'رقم الجوال لازم يكون مثل 05XXXXXXXX','Started work':'بدأ العمل',
+'All departments':'كل الأقسام','Late':'متأخر','Average days to finish':'متوسط أيام الإنجاز','Why work orders waited':'ليش انتظرت أوامر العمل','By department':'حسب القسم','Items':'الأصناف','Reorder now':'اطلبها الحين','At Oracle':'عند Oracle','Reorder now (at or below the minimum)':'اطلبها الحين (عند الحد الأدنى أو أقل)','Left':'المتبقي','Min':'الحد الأدنى','Used and received in these months':'المستخدم والمستلم في هالشهور','Used':'المستخدم','Requests received in these months':'طلبات استلمت في هالشهور','Same day':'نفس اليوم','Missing':'ناقص','Daily: same day':'اليومي: نفس اليوم','Daily: late':'اليومي: متأخر','Daily: missing':'اليومي: ناقص','Monthly split A/C':'الشهري للسبليت','Not yet':'للحين','On time':'في وقته','Late, no reason given':'متأخر بدون سبب','No work order waited.':'ما فيه أمر عمل انتظر.',
+'Technicians\' needs':'احتياجات الفنيين','Tool':'عدة','Safety gear (PPE)':'معدات السلامة (PPE)','Uniform':'زي العمل','Ordered':'انطلب','Delivered':'تم التسليم','What technicians ask for themselves: tools, safety gear, uniform. Not for a work order.':'اللي يطلبه الفنيين لأنفسهم: عدة، معدات سلامة، زي عمل. مو لأمر عمل.','My requests':'طلباتي','Tools, safety gear and uniform for yourself. For a part a work order needs, use “Request a part” on the work order.':'عدة ومعدات سلامة وزي عمل لك أنت. القطعة اللي يحتاجها أمر عمل اطلبها من «اطلب قطعة» داخل أمر العمل.','You have not asked for anything yet.':'ما طلبت شي للحين.','What do you need?':'إيش تحتاج؟','Item *':'الصنف *','e.g. Digital clamp meter, safety shoes size 43':'مثلاً: أفوميتر كلامب، جزمة سلامة مقاس 43','Qty *':'الكمية *','pcs, pair, set':'حبة، زوج، طقم','Why (optional)':'السبب (اختياري)','e.g. the old one broke':'مثلاً: القديمة خربت','Send request':'أرسل الطلب','Write what you need.':'اكتب إيش تحتاج.','Write the quantity.':'اكتب الكمية.','Sent. The engineer is told.':'انرسل، ووصل إشعار للمهندس.','✓ Approve':'✓ موافقة','Oracle request no. (optional)':'رقم طلب Oracle (اختياري)','Save: ordered':'حفظ: انطلب','✓ Delivered to the technician':'✓ تم التسليم للفني','＋ New request':'＋ طلب جديد','Choose what you need':'اختر إيش تحتاج','Write what you need':'اكتب إيش تحتاج','Requested':'انطلب'
 };
 const MON_EN=['January','February','March','April','May','June','July','August','September','October','November','December'],MON_AR2=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const AR_RX=[[/^(\d+) days$/,m=>m[1]+' يوم'],[/^(\d+) people$/,m=>m[1]+' أشخاص'],[/^Edit schedule (.+)$/,m=>'تعديل الجدول '+m[1]],[/^✎ Edit( \/ submit| and resubmit)?$/,m=>'✎ تعديل'+(m[1]?' وإرسال':'')],[/^There is already a (.+) schedule for (.+) \((.+)\)$/,m=>'فيه جدول '+(AR[m[1]]||m[1])+' لشهر '+m[2]+' ('+m[3]+')'],[/^Days of (.+) are not complete$/,m=>'أيام '+m[1]+' غير مكتملة'],[/^(\d+) of (\d+) days so far$/,m=>m[1]+' من '+m[2]+' يوم حتى الآن'],[/^(\d+) fully approved( ·)?$/,m=>m[1]+' معتمد نهائياً'+(m[2]||'')],[/^(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})$/,m=>MON_AR2[MON_EN.indexOf(m[1])]+' '+m[2]],
  [/^(.+) \((\d+)\)$/,m=>(AR[m[1]]||m[1])+' ('+m[2]+')'],[/^(\d+)\. (.+)$/,m=>m[1]+'. '+(AR[m[2]]||m[2])],[/^(.+) Engineer$/,m=>'مهندس '+m[1].split(' / ').map(x=>AR[x]||x).join(' / ')],
  [/^Cancel (.+)\?$/,m=>'إلغاء '+m[1]+'؟'],[/^(\d+) day\(s\) missing$/,m=>'ناقص '+m[1]+' يوم'],[/^(\d+) of (\d+) days so far · (\d+) fully approved ·$/,m=>m[1]+' من '+m[2]+' يوم حتى الآن · '+m[3]+' معتمد نهائياً ·'],[/^Waiting for (.+)$/,m=>'بانتظار '+(AR[m[1]]||m[1])],[/^Not enough stock for (.+)$/,m=>'المخزون ما يكفي: '+m[1]],[/^(.+) already has an evaluation for this week \((.+)\)$/,m=>m[1]+' عنده تقييم لهذا الأسبوع ('+m[2]+')'],
- [/^Approve as (.+)$/,m=>'اعتماد بصفة '+(AR[m[1]]||m[1])],[/^(\d+) days? so far ·?$/,m=>m[1]+' يوم حتى الآن ·'],[/^Wrong answer \((.+)\)$/,m=>'جواب غلط ('+m[1]+')'],[/^This mobile number is already on (.+)$/,m=>'هذا الرقم مسجل باسم '+m[1]]];
+ [/^Approve as (.+)$/,m=>'اعتماد بصفة '+(AR[m[1]]||m[1])],[/^(\d+) days? so far ·?$/,m=>m[1]+' يوم حتى الآن ·'],[/^Wrong answer \((.+)\)$/,m=>'جواب غلط ('+m[1]+')'],[/^This mobile number is already on (.+)$/,m=>'هذا الرقم مسجل باسم '+m[1]],
+ [/^(.+) \(stock (.+)\)$/,m=>(AR[m[1]]||m[1])+' (المخزون '+m[2]+')'],[/^(.+) \(min (\d+)\)$/,m=>m[1]+' (الحد الأدنى '+m[2]+')'],[/^Only (.+) in stock\. Use “Request a part” above\.$/,m=>'المتوفر '+m[1]+' فقط. استخدم «اطلب قطعة» فوق.'],
+ [/^Requested for (.+): not in stock, not ordered yet$/,m=>'انطلبت لأمر العمل '+m[1]+': مو موجودة في المخزون وما انطلبت للحين'],[/^Sent to Oracle: (.+)$/,m=>'انرسل على Oracle: '+m[1]],[/^Received into stock: (.+)$/,m=>'تم الاستلام في المخزون: '+m[1]],
+ [/^Requested (consumables|spare parts) \((.+)\): (.+) - waiting for parts$/,m=>'طلب '+(m[1]==='consumables'?'مستهلكات':'قطع غيار')+' ('+m[2]+'): '+m[3]+' - بانتظار القطع'],[/^Parts received \((.+)\)$/,m=>'وصلت القطع ('+m[1]+')'],[/^Waiting for parts \((.+)\)$/,m=>'بانتظار القطع ('+m[1]+')'],
+ [/^Request (.+) cancelled$/,m=>'انلغى الطلب '+m[1]],[/^Cancelled: (.+)$/,m=>'ملغي: '+m[1]],[/^On hold: ([^-]+?)( - (.+))?$/,m=>'متوقف: '+(AR[m[1]]||m[1])+(m[3]?' - '+m[3]:'')],[/^Back to work( \(was: (.+)\))?$/,m=>'رجوع للعمل'+(m[2]?' (كان: '+(AR[m[2]]||m[2])+')':'')],
+ [/^Assigned to (.+)$/,m=>'تم التعيين لـ '+m[1]],[/^Received (SR-\S+)( \(Oracle (.+)\))?$/,m=>'استلام '+m[1]+(m[3]?' (Oracle '+m[3]+')':'')],[/^Oracle (.+)$/,m=>'Oracle '+m[1]],
+ [/^Not in stock and not ordered yet: (.+)$/,m=>'مو موجودة في المخزون وما انطلبت للحين: '+m[1]],[/^Tick (Consumables|Spare parts) for the items you added$/,m=>'اختر '+AR[m[1]]+' للأصناف اللي أضفتها'],[/^Last (\d+) months$/,m=>'آخر '+m[1]+' شهور'],[/^(\d+) late$/,m=>m[1]+' متأخر'],[/^On hold now: (.+)$/,m=>'متوقف الحين: '+(AR[m[1]]||m[1])],
+ [/^Reject (TN-\S+)\?$/,m=>'رفض '+m[1]+'؟'],[/^Only (.+) can cancel this request$/,m=>'بس '+m[1]+' يقدر يلغي هالطلب'],[/^(TN-\S+) is already (\w+)\. Ask the engineer\.$/,m=>m[1]+' صار '+(AR[NDST[m[2]]]||m[2])+'. كلم المهندس.'],
+ [/^Approved: (.+)$/,m=>'تمت الموافقة: '+m[1]],[/^Ordered( \(Oracle (.+?)\))?(: (.+))?$/,m=>'انطلب'+(m[2]?' (Oracle '+m[2]+')':'')+(m[4]?': '+m[4]:'')],[/^Delivered to (.+?)(: (.+))?$/,m=>'تم التسليم لـ '+m[1]+(m[3]?': '+m[3]:'')],[/^Rejected: (.+)$/,m=>'مرفوض: '+m[1]]];
 const hasAr=t=>/[؀-ۿ]/.test(t),hasEn=t=>/[A-Za-z]/.test(t);
 function trText(t){const m=t.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];if(!core||!hasEn(core))return t;
   /* "English · عربي" → one side */
@@ -225,7 +252,7 @@ const tradesOf=s=>String(s&&s.trade||'').split(/[|,]/).map(x=>x.trim()).filter(B
 const WORKER=s=>!!s&&(s.role==='technician'||s.role==='craftsman');
 const RN=s=>{if(!s)return'';if(s.role!=='engineer'||!tradesOf(s).length)return ROLE[s.role]||'';const t=tradesOf(s),d=[];
   if(t.some(x=>!['Electrical','Low Current'].includes(x)))d.push('Mechanical');if(t.some(x=>['Electrical','Low Current'].includes(x)))d.push('Electrical');return d.join(' / ')+' Engineer'};
-const TAR={HVAC:'تكييف',Mechanical:'ميكانيكا',Plumbing:'سباكة',Electrical:'كهرباء','Low Current':'تيار خفيف / إلكترونيات',Civil:'مدني',Carpentry:'نجارة'};
+const TAR={HVAC:'تكييف',Mechanical:'ميكانيكا',Plumbing:'سباكة',Electrical:'كهرباء','Low Current':'تيار خفيف / إلكترونيات',Civil:'مدني',Carpentry:'نجارة',Painting:'دهان'};
 /* engineers who cover the order's trade (all engineers if nobody covers it) */
 const engsFor=w=>{const e=D.staff.filter(s=>s.role==='engineer'),m=e.filter(s=>tradesOf(s).includes(w.trade));return m.length?m:e};
 const isMyTrade=w=>engsFor(w).some(s=>s.id===ME.id);
@@ -234,41 +261,49 @@ const NEXT={eng_review:'engineer',sm_review:'site_manager',moh_review:'moh'};
 /* ?go=new opens the new work order form once after sign in (link in the management summary PDF) */
 let GO=new URLSearchParams(location.search).get('go')==='new'?'new':'';
 const goTab=()=>{const t=GO||'orders';GO='';try{const u=new URL(location.href);if(u.searchParams.has('go')){u.searchParams.delete('go');history.replaceState(null,'',u.toString())}}catch(e){}return t};
-let D={staff:[],cfg:{},items:[],wos:[],visits:[],quotes:[],evals:[],rosters:[],checks:[]},ME=null,AUTH=null,TAB=GO||'orders',FIL='mine',WTAB={cat:'Consumable',trade:'All',q:''};
+let D={staff:[],cfg:{},items:[],wos:[],visits:[],quotes:[],evals:[],rosters:[],checks:[],sreqs:[],needs:[]},ME=null,AUTH=null,TAB=GO||'orders',FIL='mine',WTAB={cat:'Consumable',store:'All',q:'',view:'stock',rf:'needed'};
 
 /* Speed (11 Dec 2026): after the first full load the page sends 'since' (the server's last sync mark) and gets back only
    the rows that changed, plus the ids of each list ('keys') to keep the order and drop removed rows. If a kept id is
    missing from our copy, it asks for everything once. An older backend ignores 'since' and sends everything, which also works.
    Once an hour it asks for everything anyway, so changes typed straight into the Google Sheet also reach the phones.
    With "Keep me signed in", the data is kept on the phone (om_cache) so the app opens at once and refreshes quietly. */
-const LISTS={items:'code',wos:'no',visits:'no',quotes:'no',evals:'no',rosters:'no',checks:'no'};
+const LISTS={items:'code',wos:'no',visits:'no',quotes:'no',evals:'no',rosters:'no',checks:'no',sreqs:'no',needs:'no'};
 const NET_ERR='Connection problem. Check internet and try again.';
 function mergeData(j){
   if(!j.delta){for(const L in LISTS)D[L]=j[L]||[];D.full=Date.now()}
-  else{const nx={};for(const L in LISTS){const k=LISTS[L],m=new Map((D[L]||[]).map(x=>[String(x[k]),x]));(j[L]||[]).forEach(x=>m.set(String(x[k]),x));
+  else{const nx={},sm=j.same||[];for(const L in LISTS){if(sm.includes(L)&&D[L]){nx[L]=D[L];continue}const k=LISTS[L],m=new Map((D[L]||[]).map(x=>[String(x[k]),x]));(j[L]||[]).forEach(x=>m.set(String(x[k]),x));
     const ks=(j.keys||{})[L]||[];if(ks.some(id=>!m.has(id)))return false;nx[L]=ks.map(id=>m.get(id))}Object.assign(D,nx)}
-  D.staff=j.staff;D.cfg=j.cfg;ME=j.me;D.ts=j.ts||null;saveCache();return true}
+  D.staff=j.staff;D.cfg=j.cfg;ME=j.me;D.ts=j.ts||null;D.vers=j.vers||null;saveCache();return true}
 function saveCache(){if(!store.get('om_auth')||!ME)return;try{localStorage.setItem('om_cache',JSON.stringify({v:1,uid:ME.id,D,ME}))}catch(e){store.del('om_cache')}}
 async function post(q){const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({},AUTH||{},q))});return r.json()}
+/* Speed 2 (13 Dec 2026): 'vers' = the version mark of each list we hold; lists whose sheet tab has not changed are not
+   read or sent again ('same'). While a call runs, a thin bar shows at the top and the screen stays as it is: taps wait
+   behind a clear layer, and "Please wait" shows only if a save takes more than half a second or a read more than 1.5 s. */
+const READ_ACT={load:1,hc_get:1,file_get:1,report:1,analytics:1,moves:1,hc_legacy:1};
+function busy(on,read){const l=$('#load'),b=$('#pbar');busy.n=Math.max(0,(busy.n||0)+(on?1:-1));
+  if(!busy.n){clearTimeout(busy.t);l.style.display='none';l.classList.remove('soft');if(b)b.classList.remove('on');return}
+  if(!on)return;if(b)b.classList.add('on');if(l.style.display!=='flex'){l.classList.add('soft');l.style.display='flex';clearTimeout(busy.t);busy.t=setTimeout(()=>l.classList.remove('soft'),read?1500:500)}}
 async function api(q,quiet){
-  if(!quiet)$('#load').style.display='flex';
-  try{const j=await post(D.ts&&ME&&AUTH&&ME.id===AUTH.uid&&Date.now()-(D.full||0)<36e5?Object.assign({since:D.ts},q):q);
+  if(!quiet)busy(true,READ_ACT[q.action]);
+  try{const j=await post(D.ts&&ME&&AUTH&&ME.id===AUTH.uid&&Date.now()-(D.full||0)<36e5?Object.assign({since:D.ts},D.vers?{vers:D.vers}:{},q):q);
     if(j.ok&&j.me&&!mergeData(j)){const f=await post({action:'load'});if(f.ok&&f.me)mergeData(f)}
     /* the admin asked this person to choose a new PIN (temporary PIN or official launch): only the PIN page until then */
     if(!j.ok&&j.must_change&&ME&&!ME.must_change){ME.must_change=true;saveCache();setTimeout(()=>{TAB='pin';render()})}
     return j}catch(e){return{ok:false,error:NET_ERR}}
-  finally{$('#load').style.display='none'}
+  finally{if(!quiet)busy(false)}
 }
 /* ---------- right-side menu (UI v2, 11 Dec 2026) ----------
    No bottom bar: only a floating "New work order" button. Everything else is in the menu behind the
    three-line button at the top (right in Arabic, left in English). Checklists and Settings open into sub-items. */
 const ICO={ro:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>',orders:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',
   hc:'<path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/>',vis:'<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>',ev:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
-  wh:'<path d="M3 8l9-5 9 5v11l-9 5-9-5zM3 8l9 5 9-5M12 13v11"/>',qt:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',rep:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  wh:'<path d="M3 8l9-5 9 5v11l-9 5-9-5zM3 8l9 5 9-5M12 13v11"/>',qt:'<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',rep:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',an:'<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
   set:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   lo:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
 const SVG=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const GRP={hc:1,vis:1,set:1};
+/* menu groups start closed every time the menu opens, and only one is open at a time (owner, 13 Dec 2026) */
+const GRP={};
 function menuHTML(){const W=WORKER(ME),isEng=ME.role==='engineer',qn=W?0:qWaiting().length,ev=W?0:evWaiting().length,ro=W?0:roWaiting().length,hc=hcWaiting().length,mine=D.wos.filter(mineNeeds).length;
   const on=t=>TAB===t||t==='hcmech'&&['hchvac','hcd','hcm'].includes(TAB)?' on':'',cnt=c=>c?`<i class="cnt">${c}</i>`:'';
   const it=(t,ic,l,c)=>`<button class="mi${on(t)}" data-tab="${t}">${ic?SVG(ICO[ic]):''}<span>${l}</span>${cnt(c)}</button>`;
@@ -277,11 +312,13 @@ function menuHTML(){const W=WORKER(ME),isEng=ME.role==='engineer',qn=W?0:qWaitin
   return `<div class="mh"><div><b>${esc(ME.name)}</b><small>${esc(RN(ME))}</small></div><button class="x" id="mx" type="button" aria-label="Close">✕</button></div>
   ${W?'':it('ro','ro','Technicians schedule · جدول الفنيين',ro)}
   ${it('orders','orders','Work orders · أوامر العمل',mine)}
+  ${W?it('mn','wh','My requests · طلباتي'):''}
   ${grp('hc','Checklists · التشييكات',hc,HC_DEPTS.map(d=>it('hc'+d.k,'',d.en+' · '+d.ar,d.k==='mech'?hc:0)).join(''))}
   ${W?'':grp('vis','Subcontractor visits · زيارة مقاولي الباطن',qn,it('vis','','Visit reports · تقارير الزيارات')+it('qt','','Quotations · عروض الأسعار',qn))}
   ${W?'':it('ev','ev','Technician evaluations · تقييمات الفنيين',ev)}
-  ${W?'':it('wh','wh','Warehouse · المستودع')}
+  ${W?'':it('wh','wh','Warehouse · المستودع',srNeeds().length+ndNeeds().length)}
   ${W?'':it('rep','rep','Monthly report · التقرير الشهري')}
+  ${W?'':it('an','an','Analytics · تحليل')}
   ${W?'':grp('set','Settings · الإعدادات',0,(ME.admin?it('team','','Team · الفريق'):'')+(ME.admin?it('pin','',WORKER(ME)?'My PIN · رقمي السري':'My password · كلمة السر'):'')+it('sq','','Security question · سؤال الأمان')
     +(ME.topic&&!W?it('notif','','My notifications · إشعاراتي'):'')+(isEng?it('qr','','Request link & QR · رابط البلاغات'):'')+it('lang','','Language · اللغة')
     +(isEng?'<a class="mi" href="import.html">Old checklists · إدخال التشيكات القديمة</a>':''))}
@@ -297,24 +334,26 @@ const seenKey=()=>'om_seen_'+(ME&&ME.id);
 function seen(){try{return JSON.parse(store.get(seenKey())||'[]')}catch(e){return[]}}
 function markSeen(nos){const s=new Set(seen());nos.forEach(n=>s.add(n));store.set(seenKey(),JSON.stringify([...s].slice(-300)))}
 function bell(){const b=$('#bl');if(!b)return;b.classList.toggle('off',!ME);if(!ME){$('#bp').classList.remove('open');$('#tst').classList.remove('show');b.innerHTML=b.innerHTML.replace(/<i class="cnt">.*?<\/i>/,'');return}
-  const L=D.wos.filter(mineNeeds),S=new Set(seen()),nw=L.filter(w=>!S.has(w.no));
-  b.innerHTML=b.innerHTML.replace(/<i class="cnt">.*?<\/i>/,'')+(L.length?`<i class="cnt">${L.length}</i>`:'');
+  const L=D.wos.filter(mineNeeds),S=new Set(seen()),nw=L.filter(w=>!S.has(w.no)),n=L.length+srNeeds().length;
+  b.innerHTML=b.innerHTML.replace(/<i class="cnt">.*?<\/i>/,'')+(n?`<i class="cnt">${n}</i>`:'');
   const t=$('#tst');if(nw.length&&!bell.shown.has(nw[0].no)){nw.forEach(w=>bell.shown.add(w.no));const w=nw[0];
     t.innerHTML=`🔔 <b>New work order for you</b><br><span data-raw>${esc(w.no)} · ${esc(String(w.desc).slice(0,70))}</span>${nw.length>1?` <b>(+${nw.length-1})</b>`:''}`;
     t.classList.add('show');clearTimeout(bell.t);bell.t=setTimeout(()=>t.classList.remove('show'),8000);
     t.onclick=()=>{t.classList.remove('show');markSeen([w.no]);closeMenu();$('#bp').classList.remove('open');viewWO(w.no);bell()}}}
 bell.shown=new Set();
 function bellPanel(){const p=$('#bp');if(p.classList.contains('open'))return p.classList.remove('open');const L=D.wos.filter(mineNeeds),S=new Set(seen());
-  p.innerHTML=`<div class="bh">Work orders for you</div>`+(L.map(w=>`<button class="bi${S.has(w.no)?'':' nw'}" data-bn="${esc(w.no)}"><b data-raw>${esc(w.no)}</b> · <span class="badge b-${esc(w.status)}">${esc(ST[w.status]||w.status)}</span>${S.has(w.no)?'':' <b style="color:#B26A00">new</b>'}<small data-raw>${esc(String(w.desc).slice(0,80))} · ${esc(w.building)}</small></button>`).join('')||'<div class="be">Nothing new for you.</div>');
+  const R=srNeeds();
+  p.innerHTML=(R.length?`<div class="bh">Parts not ordered yet</div>`+R.map(x=>`<button class="bi nw" data-bs="${esc(x.no)}"><b data-raw>${esc(x.no)}</b> · <span class="badge b-hold">${esc(SRST.needed)}</span><small data-raw>${esc(srLine(x).slice(0,80))}${x.wo?' · '+esc(x.wo):''}</small></button>`).join(''):'')+`<div class="bh">Work orders for you</div>`+(L.map(w=>`<button class="bi${S.has(w.no)?'':' nw'}" data-bn="${esc(w.no)}"><b data-raw>${esc(w.no)}</b> · <span class="badge b-${esc(w.status)}">${esc(ST[w.status]||w.status)}</span>${S.has(w.no)?'':' <b style="color:#B26A00">new</b>'}<small data-raw>${esc(String(w.desc).slice(0,80))} · ${esc(w.building)}</small></button>`).join('')||'<div class="be">Nothing new for you.</div>');
   p.classList.add('open');$('#tst').classList.remove('show');markSeen(L.map(w=>w.no));
-  p.querySelectorAll('[data-bn]').forEach(x=>x.onclick=()=>{p.classList.remove('open');closeMenu();viewWO(x.dataset.bn);bell()})}
-function openMenu(){if(!ME)return;nav();$('#menu').classList.add('open')}
+  p.querySelectorAll('[data-bn]').forEach(x=>x.onclick=()=>{p.classList.remove('open');closeMenu();viewWO(x.dataset.bn);bell()});
+  p.querySelectorAll('[data-bs]').forEach(x=>x.onclick=()=>{p.classList.remove('open');closeMenu();TAB='wh';nav();viewSR(x.dataset.bs)})}
+function openMenu(){if(!ME)return;for(const k in GRP)delete GRP[k];nav();$('#menu').classList.add('open')}
 function closeMenu(){$('#menu').classList.remove('open')}
 function signOut(){store.del('om_auth');store.del('om_cache');AUTH=null;ME=null;D.ts=null;TAB='orders';render()}
 function setupMenu(){$('#mb').onclick=openMenu;$('#bl').onclick=e=>{e.stopPropagation();bellPanel()};document.addEventListener('click',e=>{const p=$('#bp');if(p&&p.classList.contains('open')&&!e.target.closest('#bp,#bl'))p.classList.remove('open')});
   $('#nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;TAB=b.dataset.tab;render()};
   $('#menu').onclick=e=>{if(e.target.classList.contains('sh')||e.target.closest('#mx'))return closeMenu();
-    const g=e.target.closest('[data-g]');if(g){GRP[g.dataset.g]=!GRP[g.dataset.g];g.parentNode.classList.toggle('open',!!GRP[g.dataset.g]);return}
+    const g=e.target.closest('[data-g]');if(g){const k=g.dataset.g,o=!GRP[k];for(const x in GRP)delete GRP[x];$('#mp').querySelectorAll('.grp.open').forEach(x=>x.classList.remove('open'));if(o){GRP[k]=1;g.parentNode.classList.add('open')}return}
     if(e.target.closest('#lo')){closeMenu();return signOut()}
     const b=e.target.closest('[data-tab]');if(b){TAB=b.dataset.tab;closeMenu();render()}};
   addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()})}
@@ -333,10 +372,10 @@ function viewLang(first){
     if(v===LANG){if(first)return render();TAB='orders';return render()}
     const u=new URL(location.href);u.searchParams.delete('lang');location.href=u.toString()})}
 function render(){nav();closeMenu();window.scrollTo(0,0);if(!ME)return needLang()?viewLang(true):viewLogin();
-  const W=WORKER(ME);if(W&&!['orders','new','hc','hcmech','hcelec','hchvac','hcd','hcm','sq'].includes(TAB)||TAB==='team'&&!ME.admin||TAB==='qr'&&ME.role!=='engineer'||TAB==='pin'&&!ME.admin||TAB==='notif'&&W||TAB==='more')TAB='orders';
+  const W=WORKER(ME);if(W&&!['orders','new','mn','hc','hcmech','hcelec','hccivil','hchvac','hcd','hcm','sq'].includes(TAB)||TAB==='team'&&!ME.admin||TAB==='qr'&&ME.role!=='engineer'||TAB==='pin'&&!ME.admin||TAB==='notif'&&W||TAB==='more')TAB='orders';
   if(ME.must_change)TAB='pin';
-  ({orders:viewOrders,vis:viewVisits,wh:viewWH,new:viewNew,ro:viewRosters,ev:()=>viewEvals(),hc:()=>viewChecks(),hcmech:()=>viewHcDept('mech'),hcelec:()=>viewHcDept('elec'),hchvac:()=>viewHcSys('hvac'),hcd:()=>viewChecks(null,'daily'),hcm:()=>viewChecks(null,'monthly'),
-    qt:viewQuotes,rep:viewReport,team:viewTeam,pin:viewPin,sq:viewSQ,notif:viewNotif,qr:viewQR,lang:()=>viewLang(false)}[TAB]||viewOrders)()}
+  ({orders:viewOrders,vis:viewVisits,wh:viewWH,mn:viewMyNeeds,new:viewNew,ro:viewRosters,ev:()=>viewEvals(),hc:()=>viewChecks(),hcmech:()=>viewHcDept('mech'),hcelec:()=>viewHcDept('elec'),hccivil:()=>viewHcDept('civil'),hchvac:()=>viewHcSys('hvac'),hcd:()=>viewChecks(null,'daily'),hcm:()=>viewChecks(null,'monthly'),
+    qt:viewQuotes,rep:viewReport,an:viewAnalytics,team:viewTeam,pin:viewPin,sq:viewSQ,notif:viewNotif,qr:viewQR,lang:()=>viewLang(false)}[TAB]||viewOrders)()}
 
 /* ---------- login ---------- */
 async function viewLogin(){
@@ -386,7 +425,7 @@ const mineNeeds=w=>{if(!ME)return false;const r=ME.role;
   if(r==='engineer')return ((w.status==='new'||w.status==='eng_review')&&isMyTrade(w))||(w.tech===ME.name&&['assigned','in_progress'].includes(w.status));
   if(r==='site_manager')return w.status==='sm_review';if(r==='moh')return w.status==='moh_review';return false};
 function woCard(w){return `<div class="wo p-${esc(w.priority)}" data-no="${esc(w.no)}"><div class="h"><span>${esc(w.no)}</span><span class="badge b-${esc(w.status)}">${esc(ST[w.status]||w.status)}</span></div>
-  <div class="d">${w.src==='request'?'📱 ':''}${(w.files||[]).length?'📎 ':''}${esc(w.desc)}</div><div class="m">${esc(w.building)}${w.location?' · '+esc(w.location):''} · ${esc(w.trade)} · ${esc(w.priority)}${w.tech?' · 👷 '+esc(w.tech):''}</div></div>`}
+  <div class="d">${w.src==='request'?'📱 ':''}${(w.files||[]).length?'📎 ':''}${esc(w.desc)}</div><div class="m">${esc(w.building)}${w.location?' · '+esc(w.location):''} · ${esc(w.trade)} · ${esc(w.priority)}${w.tech?' · 👷 '+esc(w.tech):''}${onHold(w)?` · <b class="hl">⏸ ${esc(HOLD_WHY[w.hold.why]||'')}</b>`:''}</div></div>`}
 function viewOrders(){
   const W=D.wos.filter(w=>w.status!=='cancelled');
   const sets={mine:D.wos.filter(mineNeeds),open:W.filter(w=>w.status!=='closed'),closed:W.filter(w=>w.status==='closed'),all:D.wos};
@@ -409,7 +448,12 @@ function viewWO(no){
   let act='';
   if(isEng&&['new','assigned','in_progress'].includes(w.status))act+=`<div class="card"><b>Assign technician</b><div class="row" style="margin-top:6px"><select id="as">${w.tech?'':'<option value="">— Choose technician —</option>'}${techOpts(w.tech)}</select><button class="btn sm" id="asb">Assign</button></div></div>`;
   if((isTech||isEng)&&w.status==='assigned')act+=`<button class="btn" id="stb">▶ Start work</button>`;
+  const canHold=(isTech||isEng)&&['new','assigned','in_progress'].includes(w.status);
+  act+=holdHTML(w,canHold&&w.status!=='new'||isEng&&canHold);
   if((isTech||isEng)&&w.status==='in_progress')act+=completeForm(w);
+  if(isEng&&w.status==='eng_review'&&isMyTrade(w))act+=`<button class="btn sec" id="edb" style="margin-bottom:10px">✎ Edit the technician's text</button><div class="card" id="edf" style="display:none"><b style="color:var(--navy)">Edit the text</b><p class="sub" style="margin:4px 0">Saved with your name in the history. Signatures stay as they are.</p>
+    <label class="f">Problem description *</label>${fpBox('ed','wo:'+w.trade,w.desc,true)}<label class="f">Work performed *</label><textarea id="ewd">${esc(w.work_done||'')}</textarea><label class="f">Root cause</label>${fpBox('erc','rc:'+w.trade,w.root_cause,false)}
+    <div id="edm"></div><div class="row" style="margin-top:10px"><button class="btn sec" id="edx" style="flex:0 0 110px">Close</button><button class="btn" id="esb">Save changes</button></div></div>`;
   if(NEXT[w.status]===ME.role)act+=`${sigBlock('ap','Approve as '+RN(ME))}<label class="f">Comment (required to return)</label><input id="apn"><div id="msg"></div><div class="row" style="margin-top:8px"><button class="btn red" id="rtb" style="flex:0 0 110px">Return</button><button class="btn" id="apb">Approve</button></div>`;
   if(isEng&&!['closed','cancelled'].includes(w.status))act+=`<button class="btn sec" id="cnb" style="margin-top:10px">Cancel work order</button><div id="cnf" class="card" style="display:none"><b>Cancel ${esc(w.no)}?</b><p class="sub" style="margin:4px 0 6px">Any parts used go back to the warehouse.</p><label class="f">Reason</label><input type="text" id="cnr" placeholder="e.g. created by mistake"><div class="row" style="margin-top:10px"><button class="btn sec" id="cnx">Keep it</button><button class="btn red" id="cny">Cancel order</button></div></div>`;
   $('#app').innerHTML=`<p style="margin:12px 0 0"><button class="btn sec sm" id="bk">← Back</button></p>
@@ -419,7 +463,7 @@ function viewWO(no){
   <b>Trade</b><span>${esc(w.trade)}</span><b>Type</b><span>${esc(w.type)}</span><b>Priority</b><span>${esc(w.priority)}</span>
   <b>Technician</b><span>${esc(w.tech)||'—'}</span><b>Created</b><span>${esc(w.created)} · ${esc(w.by)}</span>
   ${w.started?`<b>Started</b><span>${esc(w.started)}</span>`:''}${w.completed?`<b>Completed</b><span>${esc(w.completed)}</span>`:''}</div>${filesHTML(w.files)}</div>
-  ${w.req_phone?`<div class="card"><b>📱 Requested by</b><p style="margin:4px 0">${esc(w.req_name)} · <span dir="ltr">${esc(w.req_phone)}</span></p>${ME.role==='engineer'?`<div class="row" style="margin-top:6px"><a class="btn sec sm" href="tel:${esc(w.req_phone)}">📞 Call</a><a class="btn grn sm" target="_blank" rel="noopener" href="https://wa.me/966${esc(String(w.req_phone).slice(1))}?text=${encodeURIComponent(reqMsg(w))}">${w.status==='closed'?'✓ Tell him it is fixed':'WhatsApp'}</a></div>`:''}</div>`:''}
+  ${w.req_name||w.req_phone?`<div class="card"><b>📱 Requested by</b><p style="margin:4px 0">${esc(w.req_name)}${w.req_phone?` · <span dir="ltr">${esc(w.req_phone)}</span>`:''}</p>${ME.role==='engineer'&&w.req_phone&&w.req_name!==ME.name?`<div class="row" style="margin-top:6px"><a class="btn sec sm" href="tel:${esc(w.req_phone)}">📞 Call</a><a class="btn grn sm" target="_blank" rel="noopener" href="https://wa.me/966${esc(String(w.req_phone).slice(1))}?text=${encodeURIComponent(reqMsg(w))}">${w.status==='closed'?'✓ Tell him it is fixed':'WhatsApp'}</a></div>`:''}</div>`:''}
   ${w.pdf?`<div class="card"><b>🗄 Archive</b>${filesHTML([{id:w.pdf,name:w.no+' archive PDF'}])}</div>`:w.status==='closed'&&['engineer','moh'].includes(ME.role)?`<button class="btn sec sm" id="arb" style="margin:6px 0">🗄 Make archive PDF</button>`:''}
   ${w.work_done?`<div class="card"><b>Work performed</b><p style="margin:4px 0">${esc(w.work_done)}</p>${w.root_cause?`<b>Root cause</b><p style="margin:4px 0">${esc(w.root_cause)}</p>`:''}
   ${(w.parts||[]).length?`<table class="t"><tr><th>Code</th><th>Item</th><th>Qty</th></tr>${w.parts.map(p=>`<tr><td>${esc(p.code)}</td><td>${esc(p.name)}</td><td>${esc(p.qty)} ${esc(p.unit)}</td></tr>`).join('')}</table>`:'<p class="sub">No parts used.</p>'}</div>`:''}
@@ -436,7 +480,12 @@ function viewWO(no){
   if($('#apb')){bindPad('ap');$('#apb').onclick=async()=>{const s=padData('ap');if(!s)return $('#msg').innerHTML='<div class="err">Please sign first.</div>';const sig=Object.assign({name:ME.name,at:nowTxt()},s);let html='';if(w.status==='moh_review'){try{html=await archiveHTML(Object.assign({},w,{status:'closed',sigs:Object.assign({},w.sigs,{moh:sig})}))}catch(e){}}
     go({action:'wo_approve',sig,note:$('#apn').value,html},'approve')};
     $('#rtb').onclick=()=>go({action:'wo_return',note:$('#apn').value},'return')}
+  bindHold(w,go);
   if($('#cpb'))bindComplete(w,go);
+  if($('#edb')){$('#edb').onclick=()=>{$('#edb').style.display='none';$('#edf').style.display='block'};$('#edx').onclick=()=>{$('#edf').style.display='none';$('#edb').style.display=''};
+    $('#esb').onclick=async()=>{const q={action:'wo_edit',no:w.no,desc:$('#ed').value.trim(),work_done:$('#ewd').value.trim(),root_cause:$('#erc').value.trim()};
+      if(!q.desc)return $('#edm').innerHTML='<div class="err">Write the problem description.</div>';if(!q.work_done)return $('#edm').innerHTML='<div class="err">Write the work performed.</div>';
+      const r=await api(q);if(!r.ok)return $('#edm').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewWO(w.no);$('#msg2').innerHTML='<div class="ok">Changes saved.</div>'}}
   if($('#arb'))$('#arb').onclick=async()=>{const html=await archiveHTML(w);go({action:'wo_archive',html})};
   bindFiles();
 }
@@ -445,18 +494,32 @@ function sigsHTML(w){const S=w.sigs||{};const L=[['tech','Technician'],['eng','E
   if(!Object.keys(S).length)return '';return `<div class="card"><b style="color:var(--navy)">Signatures</b>${L.map(([k,t])=>`<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--soft);padding:6px 0"><span><b style="font-size:14px">${t}</b><br><small>${S[k]?esc(S[k].name)+' · '+esc(S[k].at||''):'Pending'}</small></span>${S[k]?`<img class="sigimg" src="${sigURL(S[k])}">`:''}</div>`).join('')}</div>`}
 function completeForm(w){return `<div class="card"><b style="color:var(--navy)">Complete the work</b>
   <label class="f">Work performed *</label><textarea id="wd">${esc(w.work_done||'')}</textarea>
-  <label class="f">Root cause</label><input id="rc" value="${esc(w.root_cause||'')}">
-  <label class="f">Parts / materials used from warehouse</label>
-  <div class="row"><select id="pi" style="flex:3">${partOpts(w.trade)}</select><input id="pq" type="number" inputmode="decimal" min="0" step="any" placeholder="Qty" style="flex:1"><button class="btn sm" id="pa" style="flex:0 0 auto">Add</button></div>
-  <div id="pl"></div></div>${sigBlock('tech','Technician signature')}<div id="msg"></div><button class="btn" id="cpb">✓ Complete & send to engineer</button>`}
-function partOpts(trade){const its=D.items.slice().sort((a,b)=>(a.trade===trade?0:1)-(b.trade===trade?0:1)||String(a.name).localeCompare(b.name));
+  <label class="f">Root cause</label>${fpBox('rc','rc:'+w.trade,w.root_cause,false)}
+  <label class="f">Materials used *</label>
+  <div class="chips" id="mat">${[['None','None'],['Consumable','Consumables'],['Spare Part','Spare parts']].map(([k,l])=>`<button type="button" class="chip" data-mat="${k}">${l}</button>`).join('')}</div>
+  <div id="pw" style="display:none"><div class="row"><select id="pi" style="flex:3"></select><input id="pq" type="number" inputmode="decimal" min="0" step="any" placeholder="Qty" style="flex:1"><button class="btn sm" id="pa" style="flex:0 0 auto">Add</button></div>
+  <div id="pst"></div></div><div id="pl"></div></div>${sigBlock('tech','Technician signature')}<div id="msg"></div><button class="btn" id="cpb">✓ Complete & send to engineer</button>`}
+function partOpts(trade,kinds){const its=D.items.filter(i=>!kinds||kinds.includes(i.category==='Consumable'?'Consumable':'Spare Part')).sort((a,b)=>(a.trade===trade?0:1)-(b.trade===trade?0:1)||String(a.name).localeCompare(b.name));
   return '<option value="">Choose item…</option>'+its.map(i=>`<option value="${esc(i.code)}">${esc(i.name)} · ${esc(i.code)} (stock ${esc(i.qty)} ${esc(i.unit)})</option>`).join('')}
-function bindComplete(w,go){let parts=(w.parts||[]).map(p=>({code:p.code,qty:p.qty}));
-  const draw=()=>{$('#pl').innerHTML=parts.length?`<table class="t" style="margin-top:6px"><tr><th>Item</th><th>Qty</th><th></th></tr>${parts.map((p,i)=>{const it=D.items.find(x=>x.code===p.code)||{};return `<tr><td>${esc(it.name||p.code)}</td><td>${esc(p.qty)} ${esc(it.unit||'')}</td><td><button class="btn sec sm" data-rm="${i}">✕</button></td></tr>`}).join('')}</table>`:'<p class="sub" style="margin:6px 0">No parts added.</p>'};draw();
-  $('#pa').onclick=()=>{const c=$('#pi').value,q=+$('#pq').value;if(!c||!(q>0))return;const ex=parts.find(p=>p.code===c);ex?ex.qty+=q:parts.push({code:c,qty:q});$('#pq').value='';draw()};
+/* materials on completion (owner, 13 Dec 2026): None, Consumables, Spare parts (both can be ticked); the list shows only
+   the ticked kinds, and more than the stock is refused with a pointer to "Request a part" */
+function bindComplete(w,go){let parts=(w.parts||[]).map(p=>({code:p.code,qty:p.qty}));const kindOf=c=>{const it=D.items.find(x=>x.code===c)||{};return it.category==='Consumable'?'Consumable':'Spare Part'};
+  const mats=new Set(w.mat&&parts.length?String(w.mat).split('|'):parts.map(p=>kindOf(p.code)));
+  const draw=()=>{const k=[...mats].filter(x=>x!=='None');
+    $('#mat').querySelectorAll('[data-mat]').forEach(b=>b.classList.toggle('on',mats.has(b.dataset.mat)));
+    $('#pw').style.display=k.length?'':'none';const cur=$('#pi').value;$('#pi').innerHTML=partOpts(w.trade,k);$('#pi').value=cur;$('#pst').innerHTML='';
+    $('#pl').innerHTML=parts.length?`<table class="t" style="margin-top:6px"><tr><th>Item</th><th>Qty</th><th></th></tr>${parts.map((p,i)=>{const it=D.items.find(x=>x.code===p.code)||{};return `<tr><td>${esc(it.name||p.code)}</td><td>${esc(p.qty)} ${esc(it.unit||'')}</td><td><button class="btn sec sm" data-rm="${i}">✕</button></td></tr>`}).join('')}</table>`:k.length?'<p class="sub" style="margin:6px 0">No parts added.</p>':''};draw();
+  $('#mat').onclick=e=>{const b=e.target.closest('[data-mat]');if(!b)return;const m=b.dataset.mat;
+    if(m==='None'){mats.clear();mats.add('None');parts=[]}else{mats.delete('None');if(mats.has(m)){mats.delete(m);parts=parts.filter(p=>kindOf(p.code)!==m)}else mats.add(m)}draw()};
+  $('#pa').onclick=()=>{const c=$('#pi').value,q=+$('#pq').value;if(!c||!(q>0))return;const it=D.items.find(x=>x.code===c)||{},ex=parts.find(p=>p.code===c),tot=q+(ex?+ex.qty:0)-((w.parts||[]).find(p=>p.code===c)||{qty:0}).qty;
+    if(tot>+it.qty)return $('#pst').innerHTML=`<div class="err">Only ${esc(it.qty)} ${esc(it.unit)} in stock. Use “Request a part” above.</div>`;
+    ex?ex.qty+=q:parts.push({code:c,qty:q});$('#pq').value='';draw()};
   $('#pl').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){parts.splice(+b.dataset.rm,1);draw()}};
-  bindPad('tech');$('#cpb').onclick=()=>{const s=padData('tech');if(!$('#wd').value.trim())return $('#msg').innerHTML='<div class="err">Write the work performed.</div>';if(!s)return $('#msg').innerHTML='<div class="err">Please sign first.</div>';
-    go({action:'wo_complete',work_done:$('#wd').value.trim(),root_cause:$('#rc').value.trim(),parts,sig:Object.assign({name:ME.name,at:new Date().toISOString().slice(0,16).replace('T',' ')},s)},'complete')}}
+  bindPad('tech');$('#cpb').onclick=()=>{const s=padData('tech'),k=[...mats];if(!$('#wd').value.trim())return $('#msg').innerHTML='<div class="err">Write the work performed.</div>';
+    if(!k.length)return $('#msg').innerHTML='<div class="err">Choose the materials used: none, consumables or spare parts.</div>';
+    for(const m of k)if(m!=='None'&&!parts.some(p=>kindOf(p.code)===m))return $('#msg').innerHTML=`<div class="err">${m==='Consumable'?'Add the consumables used.':'Add the spare parts used.'}</div>`;
+    if(!s)return $('#msg').innerHTML='<div class="err">Please sign first.</div>';
+    go({action:'wo_complete',work_done:$('#wd').value.trim(),root_cause:$('#rc').value.trim(),parts,mat:k,sig:Object.assign({name:ME.name,at:new Date().toISOString().slice(0,16).replace('T',' ')},s)},'complete')}}
 function afterAct(no,kind){const w=D.wos.find(x=>x.no===no);let to=null,msg='';
   if(kind==='tech'){to=D.staff.find(s=>s.name===w.tech);msg=`New work order ${no} assigned to you: ${w.desc}. Open: `}
   else if(kind==='complete'||kind==='approve'){const r=NEXT[w.status];to=r==='engineer'?engsFor(w)[0]:r?person(r):engsFor(w)[0];msg=w.status==='closed'?`Work order ${no} is approved and closed. `:`Work order ${no} is waiting for your approval. Open: `}
@@ -469,34 +532,42 @@ function afterAct(no,kind){const w=D.wos.find(x=>x.no===no);let to=null,msg='';
   $('#vw').onclick=()=>viewWO(no);$('#ls').onclick=()=>viewOrders()}
 
 /* ---------- new order ---------- */
-function viewNew(){const c=D.cfg,isEng=ME.role==='engineer';const opt=a=>(a||[]).map(x=>`<option>${esc(x)}</option>`).join('');
+function viewNew(){const c=D.cfg,isEng=ME.role==='engineer',tr0=(c.trades||[]).find(t=>tradesOf(ME).includes(t))||(c.trades||[])[0]||'';const opt=a=>(a||[]).map(x=>`<option>${esc(x)}</option>`).join('');
   $('#app').innerHTML=`<h1>New work order</h1><div class="card">
-  <label class="f">Problem description *</label><textarea id="ds" placeholder="e.g. Split AC not cooling"></textarea>
+  <div class="row"><div><label class="f">Trade</label><select id="tr">${(c.trades||[]).map(x=>`<option value="${esc(x)}"${x===tr0?' selected':''}>${esc(x)}${TAR[x]?' · '+TAR[x]:''}</option>`).join('')}</select></div><div><label class="f">Asset code</label><input id="ac" placeholder="optional"></div></div>
+  <label class="f">Problem description *</label><div id="dsw">${fpBox('ds','wo:'+tr0,'',true,'e.g. Split AC not cooling')}</div>
   <div class="row"><div><label class="f">Building</label><select id="bd">${opt(c.buildings)}</select></div><div><label class="f">Location / room</label><input id="lc"></div></div>
-  <div class="row"><div><label class="f">Trade</label><select id="tr">${(c.trades||[]).map(x=>`<option value="${esc(x)}">${esc(x)}${TAR[x]?' · '+TAR[x]:''}</option>`).join('')}</select></div><div><label class="f">Asset code</label><input id="ac" placeholder="optional"></div></div>
   <div class="row"><div><label class="f">Type</label><select id="ty"><option>Corrective</option><option>Preventive</option><option>Emergency</option><option>Inspection</option></select></div>
   <div><label class="f">Priority</label><select id="pr"><option>Medium</option><option>High</option><option>Emergency</option><option>Low</option></select></div></div>
+  ${WORKER(ME)?'':`<div class="row"><div><label class="f">Requester name</label><input id="rqnm" value="${esc(ME.name)}"></div><div><label class="f">Requester mobile</label><input id="rqph" dir="ltr" inputmode="tel" value="${esc(phone05(ME.phone))}" placeholder="05XXXXXXXX"></div></div>`}
   ${fileInput('wf',true)}
   <div id="msg"></div><button class="btn" id="sv" style="margin-top:12px">Create work order</button></div>`;
   $('#app').onclick=null;
+  $('#tr').onchange=()=>{const o=$('#ds_s'),v=!o||o.value===FP_OTHER?$('#ds').value:'';$('#dsw').innerHTML=fpBox('ds','wo:'+$('#tr').value,v,true,'e.g. Split AC not cooling')};
   $('#sv').onclick=async()=>{const q={action:'wo_create',desc:$('#ds').value.trim(),building:$('#bd').value,location:$('#lc').value.trim(),trade:$('#tr').value,asset:$('#ac').value.trim(),type:$('#ty').value,priority:$('#pr').value};
+    if($('#rqnm')){q.req_name=$('#rqnm').value.trim();q.req_phone=$('#rqph').value.trim()}
     if(!q.desc)return $('#msg').innerHTML='<div class="err">Write the problem description.</div>';
     try{q.newfiles=await readFiles('wf',25,3)}catch(e){return $('#msg').innerHTML=`<div class="err">${esc(e.message)}</div>`}
     const r=await api(q);if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;TAB='orders';nav();viewWO(r.res.no);if(isEng&&$('#as'))$('#act').scrollIntoView({block:'center'})}}
 
 /* ---------- warehouse ---------- */
-function viewWH(){const isEng=ME.role==='engineer',c=D.cfg;
-  const list=D.items.filter(i=>i.category===WTAB.cat&&(WTAB.trade==='All'||i.trade===WTAB.trade)&&(!WTAB.q||(i.name+' '+i.code).toLowerCase().includes(WTAB.q.toLowerCase())));
+function viewWH(){const isEng=ME.role==='engineer',c=D.cfg,inStore=t=>WTAB.store==='All'||storeOf(t)===WTAB.store;
+  const list=D.items.filter(i=>i.category===WTAB.cat&&inStore(i.trade)&&(!WTAB.q||(i.name+' '+i.code).toLowerCase().includes(WTAB.q.toLowerCase())));
+  const nNeed=(D.sreqs||[]).filter(x=>x.status==='needed').length,nNd=(D.needs||[]).filter(x=>x.status==='new').length;
   $('#app').innerHTML=`<h1>Warehouse</h1>
-  <div class="chips">${(c.categories||['Consumable','Spare Part']).map(x=>`<button class="chip ${WTAB.cat===x?'on':''}" data-cat="${esc(x)}">${esc(x==='Consumable'?'Consumables':'Spare parts')}</button>`).join('')}</div>
-  <div class="chips">${['All'].concat(c.trades||[]).map(x=>`<button class="chip ${WTAB.trade===x?'on':''}" data-tr="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+  <div class="seg">${[['stock','Stock'],['req','Requests'],['nd',"Technicians' needs"]].map(([k,l])=>{const n=k==='req'?nNeed:k==='nd'?nNd:0;return `<button class="${WTAB.view===k?'on':''}" data-wv="${k}">${l}${n?` <i class="cnt">${n}</i>`:''}</button>`}).join('')}</div>
+  <div class="chips">${['All'].concat(Object.keys(STORES)).map(x=>`<button class="chip ${WTAB.store===x?'on':''}" data-st="${esc(x)}">${esc(x==='All'?'All stores':x)}</button>`).join('')}</div>
+  ${WTAB.view==='req'?viewSRList():WTAB.view==='nd'?viewNDList():`<div class="chips">${(c.categories||['Consumable','Spare Part']).map(x=>`<button class="chip ${WTAB.cat===x?'on':''}" data-cat="${esc(x)}">${esc(x==='Consumable'?'Consumables':'Spare parts')}</button>`).join('')}</div>
   <input id="sq" placeholder="Search name or code" value="${esc(WTAB.q)}" style="margin:6px 0">
   ${isEng?`<button class="btn" id="ad">＋ Add item</button>`:''}
-  <div id="il">${list.length?list.map(i=>`<div class="it ${+i.qty<=+i.min?'low':''}" data-code="${esc(i.code)}"><div><b>${esc(i.name)}</b><div class="sub" style="margin:0;font-size:12px">${esc(i.code)} · ${esc(i.trade)}${i.location?' · '+esc(i.location):''}${+i.qty<=+i.min?' · LOW':''}</div></div><div class="q">${esc(i.qty)}<div class="sub" style="margin:0;font-size:12px">${esc(i.unit)} (min ${esc(i.min)})</div></div></div>`).join(''):'<div class="card sub">No items yet.</div>'}</div>`;
-  $('#app').onclick=e=>{const a=e.target.closest('[data-cat]');if(a){WTAB.cat=a.dataset.cat;return viewWH()}const t=e.target.closest('[data-tr]');if(t){WTAB.trade=t.dataset.tr;return viewWH()}const it=e.target.closest('[data-code]');if(it)viewItem(it.dataset.code)};
-  $('#sq').oninput=e=>{WTAB.q=e.target.value;clearTimeout(viewWH.t);viewWH.t=setTimeout(()=>{viewWH();const s=$('#sq');s.focus();s.setSelectionRange(s.value.length,s.value.length)},400)};
-  if($('#ad'))$('#ad').onclick=()=>itemForm()}
-function itemForm(it){const c=D.cfg;const opt=(a,v)=>(a||[]).map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');it=it||{category:WTAB.cat,trade:WTAB.trade==='All'?'':WTAB.trade};
+  <div id="il">${list.length?list.map(i=>`<div class="it ${+i.qty<=+i.min?'low':''}" data-code="${esc(i.code)}"><div><b>${esc(i.name)}</b><div class="sub" style="margin:0;font-size:12px">${esc(i.code)} · ${esc(i.trade)}${i.location?' · '+esc(i.location):''}${+i.qty<=+i.min?' · LOW':''}</div></div><div class="q">${esc(i.qty)}<div class="sub" style="margin:0;font-size:12px">${esc(i.unit)} (min ${esc(i.min)})</div></div></div>`).join(''):'<div class="card sub">No items yet.</div>'}</div>`}`;
+  $('#app').onclick=e=>{const v=e.target.closest('[data-wv]');if(v){WTAB.view=v.dataset.wv;return viewWH()}const st=e.target.closest('[data-st]');if(st){WTAB.store=st.dataset.st;return viewWH()}
+    const rf=e.target.closest('[data-rf]');if(rf){WTAB.rf=rf.dataset.rf;return viewWH()}const sr=e.target.closest('[data-sr]');if(sr)return viewSR(sr.dataset.sr);
+    const nf=e.target.closest('[data-nf]');if(nf){WTAB.nf=nf.dataset.nf;return viewWH()}const nd=e.target.closest('[data-nd]');if(nd)return viewND(nd.dataset.nd);
+    const a=e.target.closest('[data-cat]');if(a){WTAB.cat=a.dataset.cat;return viewWH()}const it=e.target.closest('[data-code]');if(it)viewItem(it.dataset.code)};
+  if($('#sq'))$('#sq').oninput=e=>{WTAB.q=e.target.value;clearTimeout(viewWH.t);viewWH.t=setTimeout(()=>{viewWH();const s=$('#sq');s.focus();s.setSelectionRange(s.value.length,s.value.length)},400)};
+  if($('#ad'))$('#ad').onclick=()=>itemForm();if($('#srn'))$('#srn').onclick=()=>srNewForm()}
+function itemForm(it){const c=D.cfg;const opt=(a,v)=>(a||[]).map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');it=it||{category:WTAB.cat,trade:WTAB.store==='All'?'':STORES[WTAB.store][0]};
   $('#app').innerHTML=`<p style="margin:12px 0 0"><button class="btn sec sm" id="bk">← Back</button></p><h1>${it.code?'Edit item':'Add item'}</h1><div class="card">
   <label class="f">Item name *</label><input id="nm" value="${esc(it.name||'')}">
   <div class="row"><div><label class="f">Category</label><select id="ct">${opt(c.categories,it.category)}</select></div><div><label class="f">Trade</label><select id="tr">${opt(c.trades,it.trade)}</select></div></div>
@@ -519,6 +590,165 @@ async function viewItem(code){const i=D.items.find(x=>x.code===code);if(!i)retur
   if(isEng){$('#ib').onclick=()=>go({action:'stock_in',qty:+$('#iq').value,note:$('#inn').value});$('#ab').onclick=()=>go({action:'stock_adjust',qty:+$('#aq').value,note:$('#an').value});$('#ed').onclick=()=>itemForm(i)}
   const r=await api({action:'moves',code},true);const m=(r.ok&&r.res.moves)||[];
   if($('#mv'))$('#mv').innerHTML=m.length?`<table class="t"><tr><th>Date</th><th>Type</th><th>Qty</th><th>Bal.</th><th>WO / note</th></tr>${m.map(x=>`<tr><td>${esc(x.at)}</td><td>${esc(x.type)}</td><td style="color:${x.qty<0?'var(--red)':'var(--green)'}">${x.qty>0?'+':''}${esc(x.qty)}</td><td>${esc(x.balance)}</td><td>${esc(x.wo||'')} ${esc(x.note||'')}<br><small>${esc(x.by)}</small></td></tr>`).join('')}</table>`:'No movements yet.'}
+
+/* ---------- warehouse requests (owner, 13 Dec 2026): stores Mechanical / Electrical / Civil, requests for consumables and
+   spare parts with the Oracle request no. and quotation PDF; "request it" from a work order when a part is not in stock ---------- */
+const phone05=p=>{let d=String(p||'').replace(/\D/g,'');if(/^9665\d{8}$/.test(d))d='0'+d.slice(3);if(/^5\d{8}$/.test(d))d='0'+d;return /^05\d{8}$/.test(d)?d:''};
+const STORES={Mechanical:['HVAC','Mechanical','Plumbing'],Electrical:['Electrical','Low Current'],Civil:['Civil','Carpentry','Painting']};
+const storeOf=t=>Object.keys(STORES).find(k=>STORES[k].includes(t))||'Mechanical';
+const SR_FLOW=['needed','sent','quoted','approved','received'];
+const SRST={needed:'Not ordered yet',sent:'Sent to Oracle',quoted:'Quotation received',approved:'Approved',received:'Received',cancelled:'Cancelled'};
+const SRB={needed:'b-hold',sent:'b-in_progress',quoted:'b-eng_review',approved:'b-new',received:'b-closed',cancelled:'b-cancelled'};
+const HOLD_WHY={parts:'Waiting for parts',subcontractor:'Waiting for subcontractor',approval:'Waiting for approval',other:'Other'};
+const KIND=k=>k==='Consumable'?'Consumables':'Spare parts';
+const onHold=w=>!!(w&&w.hold&&w.hold.why);
+/* requests not ordered yet, for the engineers of their trade */
+const srNeeds=()=>ME&&ME.role==='engineer'?(D.sreqs||[]).filter(x=>x.status==='needed'&&engsFor({trade:x.trade}).some(s=>s.id===ME.id)):[];
+const srLine=x=>(x.items||[]).map(i=>`${i.qty} ${i.unit} ${i.name}`).join(', ');
+function srCard(x){return `<div class="wo" data-sr="${esc(x.no)}" style="border-inline-start-color:${x.status==='needed'?'var(--red)':x.status==='received'?'var(--green)':x.status==='cancelled'?'#999':'#B26A00'}"><div class="h"><span>${esc(x.no)} · ${esc(KIND(x.kind))}</span><span class="badge ${SRB[x.status]||''}">${esc(SRST[x.status]||x.status)}</span></div>
+  <div class="d" data-raw>${esc(srLine(x))}</div><div class="m">${esc(x.store)} · ${esc(x.trade)}${x.wo?' · '+esc(x.wo):''}${x.oracle_no?' · Oracle '+esc(x.oracle_no):''} · ${esc(x.by)}</div></div>`}
+function srSteps(x){const i=SR_FLOW.indexOf(x.status);if(x.status==='cancelled')return '';
+  return `<div class="steps">${SR_FLOW.map((s,k)=>`<div class="${k<=i?'on':''}"><i></i><span>${esc(SRST[s])}</span></div>`).join('')}</div>`}
+function viewSRList(){const isEng=ME.role==='engineer',A=(D.sreqs||[]).filter(x=>(WTAB.store==='All'||x.store===WTAB.store));
+  const sets={needed:A.filter(x=>x.status==='needed'),open:A.filter(x=>['sent','quoted','approved'].includes(x.status)),received:A.filter(x=>x.status==='received'),all:A};
+  const L=sets[WTAB.rf]||sets.needed;
+  return `<div class="chips">${[['needed','Not ordered yet'],['open','In progress'],['received','Received'],['all','All']].map(c=>`<button class="chip ${WTAB.rf===c[0]?'on':''}" data-rf="${c[0]}">${c[1]} (${sets[c[0]].length})</button>`).join('')}</div>
+  ${isEng?`<button class="btn" id="srn">＋ New request</button>`:''}
+  <div id="srl">${L.length?L.map(srCard).join(''):'<div class="card sub">Nothing here.</div>'}</div>`}
+function viewSR(no){const x=(D.sreqs||[]).find(r=>r.no===no);if(!x){WTAB.view='req';return viewWH()}
+  const isEng=ME.role==='engineer',open=!['received','cancelled'].includes(x.status),i=SR_FLOW.indexOf(x.status);
+  let act='';
+  if(isEng&&open){
+    if(x.status==='needed')act+=`<div class="card"><b style="color:var(--navy)">Sent to Oracle</b><label class="f">Oracle request no. *</label><input id="son" dir="ltr"><button class="btn" id="ssb" style="margin-top:10px">Save: sent to Oracle</button></div>`;
+    if(x.status==='sent')act+=`<div class="card"><b style="color:var(--navy)">Quotation received</b><label class="f">Oracle quotation (PDF) *</label><input type="file" id="sqf" accept="application/pdf"><button class="btn" id="sqb" style="margin-top:10px">Save: quotation received</button></div>`;
+    if(x.status==='quoted')act+=`<button class="btn" id="sab">✓ Approved</button>`;
+    if(i>=1)act+=`<div class="card"><b style="color:var(--navy)">Received into stock</b><p class="sub" style="margin:4px 0">Write what arrived. The stock goes up at once.</p>${x.items.map((it,k)=>`<div class="row" style="align-items:center;margin-top:6px"><span style="flex:3" data-raw>${esc(it.name)}</span><input type="number" inputmode="decimal" min="0" step="any" data-got="${k}" value="${esc(it.qty)}" style="flex:1"><span style="flex:0 0 auto" data-raw>${esc(it.unit)}</span></div>`).join('')}<button class="btn grn" id="srb" style="margin-top:10px">Receive into stock</button></div>`;
+    act+=`<button class="btn sec" id="scb" style="margin-top:10px">Cancel request</button><div id="scf" class="card" style="display:none"><b>Cancel ${esc(x.no)}?</b><label class="f">Reason</label><input id="scr"><div class="row" style="margin-top:10px"><button class="btn sec" id="scx">Keep it</button><button class="btn red" id="scy">Cancel request</button></div></div>`}
+  $('#app').innerHTML=`<p style="margin:12px 0 0"><button class="btn sec sm" id="bk">← Back</button></p>
+  <h1>${esc(x.no)} <span class="badge ${SRB[x.status]||''}">${esc(SRST[x.status]||x.status)}</span></h1>${srSteps(x)}
+  <div class="card"><div class="kv"><b>Store</b><span>${esc(x.store)}</span><b>Trade</b><span>${esc(x.trade)}</span><b>Type</b><span>${esc(KIND(x.kind))}</span>
+  <b>Work order</b><span>${x.wo?`<a href="#" data-wo="${esc(x.wo)}">${esc(x.wo)}</a>`:'—'}</span><b>Oracle request no.</b><span dir="ltr">${esc(x.oracle_no)||'—'}</span><b>Created</b><span>${esc(x.created)} · ${esc(x.by)}</span></div>
+  ${x.note?`<p style="margin:8px 0 0" data-raw>${esc(x.note)}</p>`:''}
+  <table class="t" style="margin-top:8px"><tr><th>Item</th><th>Qty</th>${x.status==='received'?'<th>Received</th>':''}</tr>${x.items.map(it=>`<tr><td data-raw>${esc(it.name)}${it.code?`<br><small>${esc(it.code)}</small>`:''}</td><td>${esc(it.qty)} ${esc(it.unit)}</td>${x.status==='received'?`<td>${esc(it.got||0)}</td>`:''}</tr>`).join('')}</table>
+  ${(x.files||[]).length?`<b style="display:block;margin-top:8px">Oracle quotation</b>${filesHTML(x.files)}`:''}</div>
+  <div id="act">${act}</div><div id="msg"></div>
+  <details class="card"><summary><b>History</b></summary>${(x.history||[]).map(h=>`<p class="sub" style="margin:4px 0">${esc(h.at)} · <b>${esc(h.by)}</b> · ${esc(h.act)}</p>`).join('')}</details>`;
+  $('#app').onclick=e=>{const a=e.target.closest('[data-wo]');if(a){e.preventDefault();viewWO(a.dataset.wo)}};
+  $('#bk').onclick=()=>{WTAB.view='req';viewWH()};
+  const go=async q=>{const r=await api(Object.assign({action:'sr_step',no:x.no},q));if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewSR(x.no);$('#msg').innerHTML='<div class="ok">Saved.</div>'};
+  if($('#ssb'))$('#ssb').onclick=()=>{const o=$('#son').value.trim();if(!o)return $('#msg').innerHTML='<div class="err">Write the Oracle request number.</div>';go({to:'sent',oracle_no:o})};
+  if($('#sqb'))$('#sqb').onclick=async()=>{let f;try{f=await readFiles('sqf',25,1)}catch(e){return $('#msg').innerHTML=`<div class="err">${esc(e.message)}</div>`}
+    if(!f.length)return $('#msg').innerHTML='<div class="err">Attach the Oracle quotation (PDF).</div>';go({to:'quoted',newfiles:f})};
+  if($('#sab'))$('#sab').onclick=()=>go({to:'approved'});
+  if($('#srb'))$('#srb').onclick=()=>{const got={};document.querySelectorAll('[data-got]').forEach(n=>got[n.dataset.got]=+n.value||0);go({to:'received',got})};
+  if($('#scb')){$('#scb').onclick=()=>{$('#scb').style.display='none';$('#scf').style.display='block'};$('#scx').onclick=()=>{$('#scf').style.display='none';$('#scb').style.display=''};
+    $('#scy').onclick=()=>{const n=$('#scr').value.trim();if(!n)return $('#msg').innerHTML='<div class="err">Write the reason for cancelling.</div>';go({to:'cancelled',note:n})}}
+  bindFiles()}
+/* lines of a request: pick from stock or type a new item; shared by the engineer's form and "request it" on a work order */
+function srLinesHTML(p,kind,trade){const its=D.items.filter(i=>(i.category==='Consumable'?'Consumable':'Spare Part')===kind).sort((a,b)=>(a.trade===trade?0:1)-(b.trade===trade?0:1)||String(a.name).localeCompare(b.name));
+  return `<label class="f">Item</label><select id="${p}i"><option value="">Choose item…</option>${its.map(i=>`<option value="${esc(i.code)}">${esc(i.name)} · ${esc(i.code)} (stock ${esc(i.qty)} ${esc(i.unit)})</option>`).join('')}<option value="__new">＋ Not in the list (new item)</option></select>
+  <input id="${p}n" placeholder="New item name" style="display:none;margin-top:6px">
+  <div class="row" style="margin-top:6px"><input id="${p}q" type="number" inputmode="decimal" min="0" step="any" placeholder="Qty" style="flex:1"><input id="${p}u" placeholder="pcs, m, kg, L" value="pcs" style="flex:1;display:none"><button class="btn sm" id="${p}a" style="flex:0 0 auto">Add</button></div><div id="${p}l"></div>`}
+function bindSRLines(p,lines){const draw=()=>{$('#'+p+'l').innerHTML=lines.length?`<table class="t" style="margin-top:6px"><tr><th>Item</th><th>Qty</th><th></th></tr>${lines.map((l,i)=>`<tr><td data-raw>${esc(l.name)}</td><td>${esc(l.qty)} ${esc(l.unit)}</td><td><button class="btn sec sm" data-rl="${i}">✕</button></td></tr>`).join('')}</table>`:''};draw();
+  $('#'+p+'i').onchange=()=>{const nw=$('#'+p+'i').value==='__new';$('#'+p+'n').style.display=nw?'':'none';$('#'+p+'u').style.display=nw?'':'none'};
+  $('#'+p+'a').onclick=()=>{const c=$('#'+p+'i').value,q=+$('#'+p+'q').value;if(!c||!(q>0))return;let l;
+    if(c==='__new'){const n=$('#'+p+'n').value.trim();if(!n)return;l={name:n,qty:q,unit:$('#'+p+'u').value.trim()||'pcs'}}
+    else{const it=D.items.find(i=>i.code===c)||{};l={code:c,name:it.name||c,qty:q,unit:it.unit||''}}
+    lines.push(l);$('#'+p+'q').value='';$('#'+p+'n').value='';draw()};
+  $('#'+p+'l').onclick=e=>{const b=e.target.closest('[data-rl]');if(b){lines.splice(+b.dataset.rl,1);draw()}}}
+function srNewForm(){const c=D.cfg,tr0=(c.trades||[]).find(t=>tradesOf(ME).includes(t))||(c.trades||[])[0]||'';let kind='Spare Part',trade=tr0;const lines=[];
+  const wos=()=>D.wos.filter(w=>w.trade===trade&&['new','assigned','in_progress'].includes(w.status));
+  const draw=()=>{$('#app').innerHTML=`<p style="margin:12px 0 0"><button class="btn sec sm" id="bk">← Back</button></p><h1>New request</h1><div class="card">
+  <div class="chips">${['Consumable','Spare Part'].map(k=>`<button class="chip ${kind===k?'on':''}" data-k="${k}">${KIND(k)}</button>`).join('')}</div>
+  <div class="row"><div><label class="f">Trade</label><select id="srt">${(c.trades||[]).map(x=>`<option value="${esc(x)}"${x===trade?' selected':''}>${esc(x)}${TAR[x]?' · '+TAR[x]:''}</option>`).join('')}</select></div><div><label class="f">Store</label><input value="${esc(storeOf(trade))}" disabled></div></div>
+  ${srLinesHTML('sl',kind,trade)}
+  <label class="f">Work order (optional)</label><select id="srw"><option value="">—</option>${wos().map(w=>`<option value="${esc(w.no)}">${esc(w.no)} · ${esc(String(w.desc).slice(0,40))}</option>`).join('')}</select>
+  <label class="f">Oracle request no. (if already sent)</label><input id="sro" dir="ltr">
+  <label class="f">Note</label><input id="srnt">
+  <div id="msg"></div><button class="btn" id="srs" style="margin-top:12px">Save request</button></div>`;
+  $('#app').onclick=e=>{const k=e.target.closest('[data-k]');if(k&&k.dataset.k!==kind){kind=k.dataset.k;lines.length=0;draw()}};
+  $('#bk').onclick=()=>{WTAB.view='req';viewWH()};$('#srt').onchange=()=>{trade=$('#srt').value;lines.length=0;draw()};bindSRLines('sl',lines);
+  $('#srs').onclick=async()=>{if(!lines.length)return $('#msg').innerHTML='<div class="err">Add at least one item with a quantity.</div>';
+    const r=await api({action:'sr_create',trade,kind,items:lines,wo:$('#srw').value,oracle_no:$('#sro').value.trim(),note:$('#srnt').value.trim()});
+    if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewSR(r.res.no)}};draw()}
+/* ---------- technicians' own needs (owner, 13 Dec 2026): tools, safety gear, uniform for the technician himself, not for a
+   work order. He asks under "My requests"; the engineer approves, orders and hands it over from Warehouse > Technicians' needs ---------- */
+const ND_TYPES={tool:'Tool',ppe:'Safety gear (PPE)',uniform:'Uniform',other:'Other'},ND_IC={tool:'🛠️',ppe:'🦺',uniform:'👕',other:'📦'};
+const ND_FLOW=['new','approved','ordered','delivered'];
+const NDST={new:'New',approved:'Approved',ordered:'Ordered',delivered:'Delivered',rejected:'Rejected',cancelled:'Cancelled'};
+const NDB={new:'b-hold',approved:'b-new',ordered:'b-in_progress',delivered:'b-closed',rejected:'b-cancelled',cancelled:'b-cancelled'};
+const ndOpen=x=>['new','approved','ordered'].includes(x.status);
+/* new needs, for the engineers of the technician's trade */
+const ndNeeds=()=>ME&&ME.role==='engineer'?(D.needs||[]).filter(x=>x.status==='new'&&engsFor({trade:x.trade}).some(s=>s.id===ME.id)):[];
+function ndCard(x){return `<div class="wo" data-nd="${esc(x.no)}" style="border-inline-start-color:${x.status==='new'?'var(--red)':x.status==='delivered'?'var(--green)':['rejected','cancelled'].includes(x.status)?'#999':'#B26A00'}"><div class="h"><span><span data-raw>${ND_IC[x.type]||''} ${esc(x.no)} ·</span> <span>${esc(ND_TYPES[x.type]||x.type)}</span></span><span class="badge ${NDB[x.status]||''}">${esc(NDST[x.status]||x.status)}</span></div>
+  <div class="d" data-raw>${esc(x.qty)} ${esc(x.unit)} ${esc(x.item)}</div><div class="m"><span data-raw>${esc(x.by)}</span> · <span>${esc(x.trade)}</span> · <span data-raw>${esc(String(x.created).slice(0,10))}</span></div></div>`}
+function ndSteps(x){if(!ND_FLOW.includes(x.status))return '';const i=ND_FLOW.indexOf(x.status);
+  return `<div class="steps">${ND_FLOW.map((s,k)=>`<div class="${k<=i?'on':''}"><i></i><span>${esc(NDST[s])}</span></div>`).join('')}</div>`}
+function ndSets(A){return {new:A.filter(x=>x.status==='new'),open:A.filter(x=>['approved','ordered'].includes(x.status)),done:A.filter(x=>!ndOpen(x)),all:A}}
+function viewNDList(){const A=(D.needs||[]).filter(x=>WTAB.store==='All'||x.store===WTAB.store),sets=ndSets(A),L=sets[WTAB.nf]||sets.new;
+  return `<p class="sub" style="margin:6px 0">What technicians ask for themselves: tools, safety gear, uniform. Not for a work order.</p>
+  <div class="chips">${[['new','New'],['open','In progress'],['done','Closed'],['all','All']].map(c=>`<button class="chip ${(WTAB.nf||'new')===c[0]?'on':''}" data-nf="${c[0]}">${c[1]} (${sets[c[0]].length})</button>`).join('')}</div>
+  <div id="ndl">${L.length?L.map(ndCard).join(''):'<div class="card sub">Nothing here.</div>'}</div>`}
+/* the technician's own page */
+function viewMyNeeds(){const A=(D.needs||[]).filter(x=>x.by_id===ME.id);
+  $('#app').innerHTML=`<h1>My requests</h1><p class="sub" style="margin:4px 0 10px">Tools, safety gear and uniform for yourself. For a part a work order needs, use “Request a part” on the work order.</p>
+  <button class="btn" id="ndn">＋ New request</button>
+  <div id="ndl">${A.length?A.map(ndCard).join(''):'<div class="card sub">You have not asked for anything yet.</div>'}</div>`;
+  $('#app').onclick=e=>{const c=e.target.closest('[data-nd]');if(c)viewND(c.dataset.nd)};$('#ndn').onclick=()=>ndForm()}
+function ndForm(){const mine=tradesOf(ME).filter(t=>(D.cfg.trades||[]).includes(t)),T=mine.length?mine:(D.cfg.trades||[]);let type='tool';
+  const draw=()=>{$('#app').innerHTML=`<p style="margin:12px 0 0"><button class="btn sec sm" id="bk">← Back</button></p><h1>New request</h1><div class="card">
+  <label class="f">What do you need?</label><div class="chips">${Object.keys(ND_TYPES).map(k=>`<button class="chip ${type===k?'on':''}" data-ty="${k}">${ND_IC[k]} ${esc(ND_TYPES[k])}</button>`).join('')}</div>
+  <label class="f">Item *</label><input id="ndi" placeholder="e.g. Digital clamp meter, safety shoes size 43">
+  <div class="row"><div><label class="f">Qty *</label><input id="ndq" type="number" inputmode="decimal" min="0" step="any" value="1"></div><div><label class="f">Unit</label><input id="ndu" value="pcs" placeholder="pcs, pair, set"></div></div>
+  ${T.length>1?`<label class="f">Trade</label><select id="ndt">${T.map(x=>`<option value="${esc(x)}">${esc(x)}${TAR[x]?' · '+TAR[x]:''}</option>`).join('')}</select>`:''}
+  <label class="f">Why (optional)</label><input id="ndr" placeholder="e.g. the old one broke">
+  <div id="msg"></div><button class="btn" id="nds" style="margin-top:12px">Send request</button></div>`;
+  $('#app').onclick=e=>{const k=e.target.closest('[data-ty]');if(k&&k.dataset.ty!==type){const keep={i:$('#ndi').value,q:$('#ndq').value,u:$('#ndu').value,r:$('#ndr').value};type=k.dataset.ty;draw();$('#ndi').value=keep.i;$('#ndq').value=keep.q;$('#ndu').value=keep.u;$('#ndr').value=keep.r}};
+  $('#bk').onclick=()=>TAB==='mn'?viewMyNeeds():(WTAB.view='nd',viewWH());
+  $('#nds').onclick=async()=>{const item=$('#ndi').value.trim(),qty=+$('#ndq').value;
+    if(!item)return $('#msg').innerHTML='<div class="err">Write what you need.</div>';if(!(qty>0))return $('#msg').innerHTML='<div class="err">Write the quantity.</div>';
+    const r=await api({action:'need_create',type,item,qty,unit:$('#ndu').value.trim(),trade:$('#ndt')?$('#ndt').value:T[0],reason:$('#ndr').value.trim()});
+    if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewND(r.res.no);$('#msg').innerHTML='<div class="ok">Sent. The engineer is told.</div>'}};draw()}
+function viewND(no){const x=(D.needs||[]).find(r=>r.no===no),back=()=>TAB==='mn'?viewMyNeeds():(WTAB.view='nd',viewWH());if(!x)return back();
+  const isEng=ME.role==='engineer',open=ndOpen(x);let act='';
+  if(isEng&&open){
+    if(x.status==='new')act+=`<button class="btn grn" id="nap">✓ Approve</button>`;
+    if(x.status==='approved')act+=`<div class="card"><b style="color:var(--navy)">Ordered</b><label class="f">Oracle request no. (optional)</label><input id="non" dir="ltr"><button class="btn" id="nob" style="margin-top:10px">Save: ordered</button></div>`;
+    if(['approved','ordered'].includes(x.status))act+=`<button class="btn grn" id="ndv" style="margin-top:10px">✓ Delivered to the technician</button>`;
+    act+=`<button class="btn sec" id="nrb" style="margin-top:10px">Reject</button><div id="nrf" class="card" style="display:none"><b>Reject ${esc(x.no)}?</b><label class="f">Reason *</label><input id="nrr"><div class="row" style="margin-top:10px"><button class="btn sec" id="nrx">Keep it</button><button class="btn red" id="nry">Reject</button></div></div>`}
+  if(x.by_id===ME.id&&x.status==='new')act+=`<button class="btn sec" id="ncb" style="margin-top:10px">Cancel request</button><div id="ncf" class="card" style="display:none"><b>Cancel ${esc(x.no)}?</b><div class="row" style="margin-top:10px"><button class="btn sec" id="ncx">Keep it</button><button class="btn red" id="ncy">Cancel request</button></div></div>`;
+  $('#app').innerHTML=`<p style="margin:12px 0 0"><button class="btn sec sm" id="bk">← Back</button></p>
+  <h1>${esc(x.no)} <span class="badge ${NDB[x.status]||''}">${esc(NDST[x.status]||x.status)}</span></h1>${ndSteps(x)}
+  <div class="card"><div class="kv"><b>Type</b><span>${ND_IC[x.type]||''} ${esc(ND_TYPES[x.type]||x.type)}</span><b>Item</b><span data-raw>${esc(x.item)}</span><b>Qty</b><span data-raw>${esc(x.qty)} ${esc(x.unit)}</span>
+  <b>Requested by</b><span data-raw>${esc(x.by)} · ${esc(x.created)}</span><b>Trade</b><span>${esc(x.trade)}</span><b>Store</b><span>${esc(x.store)}</span>
+  <b>Reason</b><span data-raw>${esc(x.reason)||'—'}</span><b>Oracle request no.</b><span dir="ltr">${esc(x.oracle_no)||'—'}</span>${x.note?`<b>Note</b><span data-raw>${esc(x.note)}</span>`:''}</div></div>
+  <div id="act">${act}</div><div id="msg"></div>
+  <details class="card"><summary><b>History</b></summary>${(x.history||[]).map(h=>`<p class="sub" style="margin:4px 0">${esc(h.at)} · <b>${esc(h.by)}</b> · ${esc(h.act)}</p>`).join('')}</details>`;
+  $('#app').onclick=null;$('#bk').onclick=back;
+  const go=async q=>{const r=await api(Object.assign({action:'need_step',no:x.no},q));if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewND(x.no);$('#msg').innerHTML='<div class="ok">Saved.</div>'};
+  const pair=(b,f,c,y,fn)=>{if(!$(b))return;$(b).onclick=()=>{$(b).style.display='none';$(f).style.display='block'};$(c).onclick=()=>{$(f).style.display='none';$(b).style.display=''};$(y).onclick=fn};
+  if($('#nap'))$('#nap').onclick=()=>go({to:'approved'});
+  if($('#nob'))$('#nob').onclick=()=>go({to:'ordered',oracle_no:$('#non').value.trim()});
+  if($('#ndv'))$('#ndv').onclick=()=>go({to:'delivered'});
+  pair('#nrb','#nrf','#nrx','#nry',()=>{const n=$('#nrr').value.trim();if(!n)return $('#msg').innerHTML='<div class="err">Write the reason.</div>';go({to:'rejected',note:n})});
+  pair('#ncb','#ncf','#ncx','#ncy',()=>go({to:'cancelled'}))}
+/* on the work order page: waiting reason, and "request it" for a part that is not in stock */
+function holdHTML(w,can){const h=onHold(w)?w.hold:null,x=h&&h.sr?(D.sreqs||[]).find(r=>r.no===h.sr):null;let s='';
+  if(h)s+=`<div class="card hold"><b>⏸ ${esc(HOLD_WHY[h.why]||h.why)}</b>${h.note?`<p style="margin:4px 0" data-raw>${esc(h.note)}</p>`:''}${x?`<p style="margin:4px 0"><a href="#" data-srl="${esc(x.no)}">${esc(x.no)}</a> · <span class="badge ${SRB[x.status]||''}">${esc(SRST[x.status]||x.status)}</span></p>`:''}<small class="sub">${esc(h.at)} · ${esc(h.by)}</small>${can?`<button class="btn sec sm" id="hdx" style="margin-top:8px">▶ Back to work</button>`:''}</div>`;
+  if(!can)return s;
+  s+=`<div class="row" style="margin:8px 0"><button class="btn sec sm" id="rqb">🛒 Request a part</button>${h?'':`<button class="btn sec sm" id="hdb">⏸ On hold</button>`}</div>
+  <div class="card" id="hdf" style="display:none"><b style="color:var(--navy)">Put on hold</b><label class="f">Reason *</label><select id="hdw">${Object.keys(HOLD_WHY).filter(k=>k!=='parts').map(k=>`<option value="${k}">${HOLD_WHY[k]}</option>`).join('')}</select><label class="f">Note</label><input id="hdn"><div class="row" style="margin-top:10px"><button class="btn sec" id="hdc">Close</button><button class="btn" id="hds">Save</button></div></div>
+  <div class="card" id="rqf" style="display:none"><b style="color:var(--navy)">Request a part that is not in stock</b><p class="sub" style="margin:4px 0">The engineer is told it is not ordered yet. The order waits for the parts.</p>
+  <div class="chips">${['Spare Part','Consumable'].map((k,i)=>`<button class="chip ${i?'':'on'}" data-rk="${k}">${KIND(k)}</button>`).join('')}</div><div id="rql">${srLinesHTML('rl','Spare Part',w.trade)}</div>
+  <label class="f">Note</label><input id="rqn"><div id="rqm"></div><div class="row" style="margin-top:10px"><button class="btn sec" id="rqc">Close</button><button class="btn" id="rqs">Request it</button></div></div>`;return s}
+function bindHold(w,go){if($('[data-srl]'))$('[data-srl]').onclick=e=>{e.preventDefault();viewSR(e.target.dataset.srl)};
+  if($('#hdx'))$('#hdx').onclick=()=>go({action:'wo_hold',why:''});if(!$('#rqb'))return;
+  if($('#hdb')){$('#hdb').onclick=()=>{$('#hdf').style.display='block'};$('#hdc').onclick=()=>{$('#hdf').style.display='none'};
+    $('#hds').onclick=()=>{const why=$('#hdw').value,note=$('#hdn').value.trim();if(why==='other'&&!note)return $('#msg2').innerHTML='<div class="err">Write the reason.</div>';go({action:'wo_hold',why,note})}}
+  let kind='Spare Part',lines=[];bindSRLines('rl',lines);
+  $('#rqb').onclick=()=>{$('#rqf').style.display='block';$('#rqf').scrollIntoView({block:'center'})};$('#rqc').onclick=()=>{$('#rqf').style.display='none'};
+  $('#rqf').querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{kind=b.dataset.rk;$('#rqf').querySelectorAll('[data-rk]').forEach(x=>x.classList.toggle('on',x===b));lines=[];$('#rql').innerHTML=srLinesHTML('rl',kind,w.trade);bindSRLines('rl',lines)});
+  $('#rqs').onclick=()=>{if(!lines.length)return $('#rqm').innerHTML='<div class="err">Add at least one item with a quantity.</div>';go({action:'wo_need',kind,items:lines,note:$('#rqn').value.trim()})}}
 
 /* ---------- subcontractor visits & quotations ---------- */
 const QST={sm_review:'Site Manager review',moh_review:'MOH review',approved:'Approved',rejected:'Rejected'};
@@ -777,6 +1007,72 @@ function printReport(){const m=REP.month;
   <div class="psg" style="grid-template-columns:repeat(3,1fr)">${['MECHANICAL ENGINEER','SITE MANAGER','MOH ENGINEER'].map(t=>`<div><div class="tt">${t}</div><p>Name:</p><p>Signature:</p><p>Date:</p></div>`).join('')}</div>`;
   setTimeout(()=>window.print(),80)}
 
+/* ---------- Analytics (owner, 13 Dec 2026): like a small Power BI page. Work orders open/closed/late and why they waited,
+   warehouse used / received / left with what to reorder, HVAC checklists done the same day or late, by month and by
+   department. The server sends small sums (analytics action); the page draws bars as plain HTML rows. ---------- */
+let ANL={months:6,dept:'All',x:null};
+const anStore=t=>Object.keys(STORES).find(k=>STORES[k].includes(t))||'Other';
+const anMon=(m,en)=>{const[y,mo]=m.split('-');return LANG==='ar'&&!en?MON_AR2[+mo-1]+' '+y:new Date(+y,+mo-1,1).toLocaleString('en',{month:'short'})+' '+y.slice(2)};
+const WO_B={closed:'closed',cancelled:'cancelled'},anB=s=>WO_B[s]||(/review/.test(s)?'appr':'open');
+function anData(){const X=ANL.x,dep=ANL.dept,inD=t=>dep==='All'||anStore(t)===dep;
+  const W=X.wos.filter(w=>inD(w[1])).map(w=>({m:w[0],tr:w[1],st:w[2],b:anB(w[2]),days:w[3],late:w[4],holds:w[5],now:w[6]}));
+  const live=W.filter(w=>w.b!=='cancelled'),done=live.filter(w=>w.days!=null);
+  const byM=X.months.map(m=>{const L=W.filter(w=>w.m===m);return{m,n:L.length,closed:L.filter(w=>w.b==='closed').length,appr:L.filter(w=>w.b==='appr').length,open:L.filter(w=>w.b==='open').length,late:L.filter(w=>w.late).length}});
+  const why={parts:0,subcontractor:0,approval:0,other:0,none:0};live.forEach(w=>{w.holds.forEach(h=>why[h]=(why[h]||0)+1);if(w.late&&!w.holds.length)why.none++});
+  const hold={};W.filter(w=>w.now&&w.b==='open').forEach(w=>hold[w.now]=(hold[w.now]||0)+1);
+  const byS=Object.keys(STORES).map(s=>{const L=live.filter(w=>anStore(w.tr)===s);return{s,n:L.length,closed:L.filter(w=>w.b==='closed').length,open:L.filter(w=>w.b!=='closed').length,late:L.filter(w=>w.late).length}}).filter(x=>x.n);
+  /* warehouse */
+  const its=D.items.filter(i=>dep==='All'||anStore(i.trade)===dep),code={};its.forEach(i=>code[i.code]=i);
+  const mv={};X.moves.forEach(([m,c,k,q])=>{if(!code[c])return;mv[c]=mv[c]||{used:0,in:0};mv[c][k]+=q});
+  const used=its.map(i=>({i,used:(mv[i.code]||{}).used||0,got:(mv[i.code]||{}).in||0})).filter(x=>x.used||x.got).sort((a,b)=>b.used-a.used);
+  const low=its.filter(i=>+i.qty<=+i.min).sort((a,b)=>(+a.qty-+a.min)-(+b.qty-+b.min));
+  const SR=(D.sreqs||[]).filter(r=>(dep==='All'||r.store===dep)&&r.status!=='cancelled'),srIn=SR.filter(r=>String(r.created).slice(0,7)>=X.months[0]);
+  const sr={needed:SR.filter(r=>r.status==='needed').length,oracle:SR.filter(r=>['sent','quoted','approved'].includes(r.status)).length,got:srIn.filter(r=>r.status==='received').length};
+  /* HVAC checklists: a day counts when a daily checklist was saved for it; "same day" when the first save was on that day */
+  const ck=(dep==='All'||dep==='Mechanical')?X.months.map(m=>{const[y,mo]=m.split('-').map(Number),dim=new Date(y,mo,0).getDate(),last=X.today.slice(0,7)===m?+X.today.slice(8,10):dim;
+    const D2=X.checks.filter(c=>c[0]==='daily'&&c[1].slice(0,7)===m&&+c[1].slice(8,10)<=last),same=D2.filter(c=>c[2]<=c[1]).length,mon=X.checks.find(c=>c[0]==='monthly'&&c[1]===m);
+    return{m,days:last,same,late:D2.length-same,miss:Math.max(0,last-D2.length),full:D2.filter(c=>c[3]>=4).length,mon:mon?(mon[2].slice(0,7)<=m?'On time':'Late'):(X.today.slice(0,7)===m?'Not yet':'Missing')}}):null;
+  return{W,n:W.length,closed:live.filter(w=>w.b==='closed').length,appr:live.filter(w=>w.b==='appr').length,open:live.filter(w=>w.b==='open').length,canc:W.length-live.length,
+    late:live.filter(w=>w.late).length,avg:done.length?done.reduce((t,w)=>t+w.days,0)/done.length:null,byM,why,hold,byS,its,used,low,sr,ck}}
+const HOLD_TXT={parts:'Waiting for parts',subcontractor:'Waiting for subcontractor',approval:'Waiting for approval',other:'Other',none:'Late, no reason given'};
+function anBars(rows,max,pr){/* rows: [label, [[value, colour], ...], text at the end] */max=Math.max(1,max);
+  return `<div class="anb">${rows.map(([l,parts,t])=>`<div class="ar"><span class="al">${l}</span><span class="at">${parts.filter(p=>p[0]>0).map(([v,c])=>`<i style="width:${(v/max*100).toFixed(1)}%;background:${c}"${pr?` bgcolor="${c}"`:''}></i>`).join('')}</span><b>${t}</b></div>`).join('')}</div>`}
+const AC={g:'#1E7D3A',b:'#2F6FB0',a:'#E0A800',r:'#B42318',n:'#0B5E5A',m:'#8A9592'};
+function anHTML(pr){const A=anData(),T=pr?'pk':'t',H=t=>pr?`<div class="pt" style="font-size:11pt;padding:4px 8px">${t}</div>`:`<h2>${t}</h2>`,mx=Math.max(...A.byM.map(x=>x.n));
+  const key=L=>`<div class="ank">${L.map(([t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>`;
+  const tbl=(h,rows)=>`<table class="${T}"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.length?rows.join(''):`<tr><td colspan="${h.length}">None</td></tr>`}</table>`;
+  const whyR=Object.entries(A.why).filter(e=>e[1]),wm=Math.max(0,...whyR.map(e=>e[1]));
+  return `${H('Work orders')}
+  <div class="stat"><div><b>${A.n}</b><span>Created</span></div><div><b style="color:var(--green)">${A.closed}</b><span>Closed</span></div><div><b>${A.open+A.appr}</b><span>Not closed</span></div><div><b style="color:${A.late?'var(--red)':''}">${A.late}</b><span>Late</span></div></div>
+  <p class="sub">Average days to finish: <b>${A.avg==null?'—':A.avg.toFixed(1)}</b> · Cancelled: ${A.canc}</p>
+  ${anBars(A.byM.map(x=>[anMon(x.m,pr),[[x.closed,AC.g],[x.appr,AC.b],[x.open,AC.a]],x.n+(x.late?` · <span style="color:var(--red)">${x.late} late</span>`:'')]),mx,pr)}
+  ${key([['Closed',AC.g],['Waiting for approval',AC.b],['Open',AC.a]])}
+  ${H('Why work orders waited')}
+  ${whyR.length?anBars(whyR.map(([k,v])=>[HOLD_TXT[k],[[v,k==='none'?AC.r:AC.n]],v]),wm,pr):'<p class="sub">No work order waited.</p>'}
+  ${Object.keys(A.hold).length?`<p class="sub">On hold now: ${Object.entries(A.hold).map(([k,v])=>`${HOLD_TXT[k]} <b>${v}</b>`).join(' · ')}</p>`:''}
+  ${ANL.dept==='All'&&A.byS.length?H('By department')+tbl(['Department','Created','Closed','Not closed','Late'],A.byS.map(x=>`<tr><td>${x.s}</td><td>${x.n}</td><td>${x.closed}</td><td>${x.open}</td><td>${x.late}</td></tr>`)):''}
+  ${H('Warehouse')}
+  <div class="stat"><div><b>${A.its.length}</b><span>Items</span></div><div><b style="color:${A.low.length?'var(--red)':''}">${A.low.length}</b><span>Reorder now</span></div><div><b style="color:${A.sr.needed?'var(--red)':''}">${A.sr.needed}</b><span>Not ordered yet</span></div><div><b>${A.sr.oracle}</b><span>At Oracle</span></div></div>
+  ${A.low.length?`<h3>Reorder now (at or below the minimum)</h3>`+tbl(['Item','Left','Min'],A.low.slice(0,15).map(i=>`<tr><td data-raw>${esc(i.name)} <small>${esc(i.code)}</small></td><td><b style="color:var(--red)">${esc(i.qty)}</b> <span data-raw>${esc(i.unit)}</span></td><td>${esc(i.min)}</td></tr>`)):''}
+  <h3>Used and received in these months</h3>${tbl(['Item','Used','Received','Left'],A.used.slice(0,12).map(x=>`<tr><td data-raw>${esc(x.i.name)}</td><td>${+x.used.toFixed(2)}</td><td>${+x.got.toFixed(2)}</td><td>${esc(x.i.qty)} <span data-raw>${esc(x.i.unit)}</span></td></tr>`))}
+  <p class="sub">Requests received in these months: <b>${A.sr.got}</b></p>
+  ${A.ck?H('HVAC checklists')+anBars(A.ck.map(c=>[anMon(c.m,pr),[[c.same,AC.g],[c.late,AC.a],[c.miss,AC.r]],`${c.same+c.late} / ${c.days}`]),Math.max(...A.ck.map(c=>c.days)),pr)
+    +key([['Same day',AC.g],['Late',AC.a],['Missing',AC.r]])+tbl(['Month','Daily: same day','Daily: late','Daily: missing','Monthly split A/C'],A.ck.map(c=>`<tr><td>${anMon(c.m,pr)}</td><td>${c.same}</td><td>${c.late}</td><td>${c.miss}</td><td>${c.mon}</td></tr>`)):''}`}
+async function viewAnalytics(){
+  const draw=()=>{$('#app').innerHTML=`<button class="btn sec sm" id="bk" style="margin-top:12px">← Back</button><h1>Analytics · تحليل</h1>
+    <div class="row"><select id="anm">${[3,6,12].map(n=>`<option value="${n}" ${n===ANL.months?'selected':''}>Last ${n} months</option>`).join('')}</select><button class="btn sm" id="anp" style="flex:0 0 auto">PDF</button></div>
+    <div class="chips" style="margin-top:8px">${['All',...Object.keys(STORES)].map(d=>`<button class="chip${ANL.dept===d?' on':''}" data-and="${d}">${d==='All'?'All departments':d}</button>`).join('')}</div>
+    <div id="anx">${ANL.x?anHTML(false):'<p class="sub">Loading…</p>'}</div>`;
+    $('#bk').onclick=openMenu;$('#anm').onchange=e=>{ANL.months=+e.target.value;ANL.x=null;load()};$('#anp').onclick=()=>ANL.x&&printAnalytics();
+    $('#app').onclick=e=>{const b=e.target.closest('[data-and]');if(b){ANL.dept=b.dataset.and;draw()}}};
+  const load=async()=>{draw();const r=await api({action:'analytics',months:ANL.months},true);if(r.ok){ANL.x=r.res;draw()}else $('#anx').innerHTML=`<div class="err">${esc(r.error)}</div>`};
+  ANL.x=null;load()}
+function printAnalytics(){
+  $('#print').innerHTML=`<div class="ph"><img src="logos/sraco.jpg"><div style="text-align:center"><b style="color:#1b3a5c;font-size:13pt">SRACO Company</b><br>AL-Iwaa Project · Operation & Maintenance</div><img src="logos/jazan-health-cluster.jpg"></div>
+  <div class="pt">ANALYTICS — ${esc(anMon(ANL.x.months[0],1).toUpperCase())} TO ${esc(anMon(ANL.x.months[ANL.x.months.length-1],1).toUpperCase())} · ${esc((ANL.dept==='All'?'ALL DEPARTMENTS':ANL.dept).toUpperCase())}</div>
+  <p style="margin:2px 0 6px;font-size:9pt">Prepared by ${esc(ME.name)} · ${esc(new Date().toLocaleString('en-GB'))}</p>${anHTML(true)}`;
+  setTimeout(()=>window.print(),80)}
+
 /* ---------- requester message and archive PDF ---------- */
 const nowTxt=()=>{const t=new Date(),z=n=>String(n).padStart(2,'0');return t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate())+' '+z(t.getHours())+':'+z(t.getMinutes())};
 function reqMsg(w){const d=String(w.desc).slice(0,60),bn=BAR[w.building]||w.building;
@@ -800,7 +1096,7 @@ async function archiveHTML(w){const S=w.sigs||{},a=await logoData('sraco.jpg'),b
   <p style="font-size:8pt;color:#555">Archived ${nowTxt()} from the AL-Iwaa O&amp;M system.</p></body></html>`}
 
 /* ---------- monthly duty schedule (one per department and month) ---------- */
-const RO_DEPTS={Mechanical:['HVAC','Mechanical','Plumbing','Civil','Carpentry'],Electrical:['Electrical','Low Current']};
+const RO_DEPTS={Mechanical:['HVAC','Mechanical','Plumbing','Civil','Carpentry','Painting'],Electrical:['Electrical','Low Current']};
 const RO_ST={draft:'Draft',sm_review:'Site Manager review',moh_review:'MOH review',approved:'Approved',returned:'Returned to engineer',cancelled:'Removed'};
 const RO_NEXT={sm_review:'site_manager',moh_review:'moh'};
 const WD=['Su','Mo','Tu','We','Th','Fr','Sa'];
@@ -1013,7 +1309,7 @@ function evForm(old){const techs=D.staff.filter(WORKER);const t=new Date();const
   let F=old?(old.form||'tech'):'tech',C=evCrit(F);
   const S={sc:old?old.scores.slice():C.map(()=>null),nt:old?(old.notes||[]).slice():C.map(()=>''),wk:old?+old.week:Math.min(5,Math.ceil(t.getDate()/7))};
   const bl=D.cfg.buildings||[];
-  const tr=Array.from(new Set((D.cfg.trades||[]).concat(['HVAC','Mechanical','Plumbing','Electrical','Low Current','Civil','Carpentry'])));
+  const tr=Array.from(new Set((D.cfg.trades||[]).concat(['HVAC','Mechanical','Plumbing','Electrical','Low Current','Civil','Carpentry','Painting'])));
   $('#app').innerHTML=evCSS+`<div class="ev"><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
   <h1>${old?'تعديل التقييم '+esc(old.no):'تقييم أسبوعي جديد'}</h1>${old&&old.status==='returned'?`<div class="err">سبب الإعادة: ${esc((old.history.slice().reverse().find(h=>/^Returned/.test(h.act))||{}).act||'')}</div>`:''}
   <div class="card"><label class="f">الفني / الحرفي</label><select id="et"><option value="">— اختر —</option>${techs.map(s=>`<option ${old&&old.tech===s.name?'selected':''}>${esc(s.name)}</option>`).join('')}</select>
@@ -1116,6 +1412,59 @@ const HC_SPLIT=HC_ASSETS.filter(a=>a.t==='Split A/C');
 const HC_GROUPS=[['Shelter Center','Concealed A/C','Shelter Center — Concealed A/C'],['Shelter Center','Split A/C','Shelter Center — Split A/C'],['Hospitality Building',null,'Hospitality Building — Inverter Package A/C'],['Court Building',null,'Court Building — Split A/C'],['Shariyan',null,'Shariyan']];
 const hcGrp=g=>HC_ASSETS.filter(a=>a.b===g[0]&&(!g[1]||a.t===g[1]));
 const HC_TASKS=['Visual Inspection for all components','Filter Inspection (clean / replace)','Decorative Cover Cleaning Check','Fan Motor Inspection','Blower Inspection','Drain Line Inspection','Compressor Operation Check','Outdoor Unit Checking'];
+/* ---------- fault pick lists (owner, 13 Dec 2026) ----------
+   Technicians pick a common fault instead of writing it; "Other" opens a text box.
+   The English words are what is saved (the paper forms and PDFs are English). [English, Arabic, recommendation] */
+const FP_OTHER='__other';
+const FL_TASK=[
+ [['Unit body / cover damaged','جسم الوحدة أو الغطاء مكسور','Repair or replace the damaged part'],['Loose or missing screws / brackets','براغي أو حوامل مفكوكة أو ناقصة','Tighten or replace screws and brackets'],['Rust / corrosion on the unit','صدأ أو تآكل في الوحدة','Clean the rust and paint, or replace the part'],['Pipe insulation damaged','عازل المواسير تالف','Replace the pipe insulation'],['Loose or damaged wiring','أسلاك مفكوكة أو تالفة','Tighten or replace the wiring'],['Unit dirty / dust build-up','الوحدة متسخة أو فيها غبار','Clean the unit']],
+ [['Filter dirty / clogged','الفلتر متسخ أو مسدود','Clean the filter'],['Filter damaged / torn','الفلتر تالف أو مقطوع','Replace the filter'],['Filter missing','الفلتر غير موجود','Install a new filter']],
+ [['Cover dirty','الغطاء متسخ','Clean the cover'],['Cover cracked / broken','الغطاء مشقوق أو مكسور','Replace the cover'],['Cover loose','الغطاء مفكوك','Fix the cover'],['Louver (flap) not moving / broken','الريشة لا تتحرك أو مكسورة','Repair the louver motor or flap']],
+ [['Fan motor not running','موتور المروحة لا يشتغل','Check the capacitor and motor, replace if faulty'],['Abnormal noise from fan motor','صوت غير طبيعي من موتور المروحة','Check the bearings, lubricate or replace'],['Fan motor overheating','موتور المروحة يسخن زيادة','Check the motor and capacitor'],['Fan capacitor faulty','كباستور المروحة تالف','Replace the capacitor'],['Fan blade damaged / loose','ريشة المروحة تالفة أو مفكوكة','Tighten or replace the fan blade']],
+ [['Blower not running','البلاور لا يشتغل','Check the blower motor and PCB'],['Blower wheel dirty','مروحة البلاور متسخة','Clean the blower wheel'],['Abnormal noise / vibration from blower','صوت أو اهتزاز من البلاور','Check the bearings and balance'],['Low air flow','الهواء ضعيف','Clean the filter, coil and blower'],['Blower wheel loose / damaged','مروحة البلاور مفكوكة أو تالفة','Tighten or replace the blower wheel']],
+ [['Drain line blocked','خط التصريف مسدود','Flush and clean the drain line'],['Water leakage from indoor unit','تسريب ماء من الوحدة الداخلية','Clear the drain and check the slope'],['Drain pan dirty / rusty','صحن التصريف متسخ أو صدئ','Clean the drain pan'],['Drain pipe disconnected / damaged','ماسورة التصريف مفصولة أو تالفة','Reconnect or replace the drain pipe']],
+ [['Compressor not starting','الكمبروسر لا يشتغل','Check the capacitor, contactor and power supply'],['Compressor tripping (overload)','الكمبروسر يفصل','Check the refrigerant charge and current'],['Abnormal noise from compressor','صوت غير طبيعي من الكمبروسر','Check the mounting and the compressor'],['Compressor overheating','الكمبروسر يسخن زيادة','Clean the condenser coil and check the charge'],['High current (amps)','أمبير عالي','Check the voltage and refrigerant charge'],['Refrigerant leakage / low gas','تسريب فريون أو الغاز ناقص','Find and repair the leak, then recharge the refrigerant']],
+ [['Condenser coil dirty','كويل المكثف متسخ','Wash the condenser coil'],['Refrigerant leakage (oil traces)','تسريب فريون (آثار زيت)','Find and repair the leak, then recharge'],['Outdoor fan not running','مروحة الوحدة الخارجية لا تشتغل','Check the fan motor and capacitor'],['Abnormal noise / vibration','صوت أو اهتزاز غير طبيعي','Check the mounting and the fan'],['Base / bracket rusty or loose','القاعدة أو الحامل صدئ أو مفكوك','Fix or replace the bracket'],['Pipe insulation damaged','عازل المواسير تالف','Replace the pipe insulation'],['Electrical connection loose / burnt','توصيلة كهرباء مفكوكة أو محروقة','Tighten or replace the connection']]];
+const FL_DAILY=[['Not cooling / weak cooling','لا يبرد أو التبريد ضعيف'],['Water leakage from the unit','تسريب ماء من الوحدة'],['Abnormal noise / vibration','صوت أو اهتزاز غير طبيعي'],['Unit not turning on','الوحدة لا تشتغل'],['Unit tripping (breaker)','الوحدة تفصل (القاطع)'],['Remote / thermostat not working','الريموت أو الثرموستات لا يعمل'],['Bad smell from the unit','رائحة كريهة من الوحدة'],['Filter dirty','الفلتر متسخ'],['Ice on pipes / coil','ثلج على المواسير أو الكويل'],['Unit switched off (room not in use)','الوحدة مطفأة (الغرفة غير مستخدمة)'],['Under maintenance','تحت الصيانة']];
+const FL_WO={
+ HVAC:[['AC not cooling','المكيف لا يبرد'],['Weak cooling','التبريد ضعيف'],['Water leakage from AC','تسريب ماء من المكيف'],['AC not turning on','المكيف لا يشتغل'],['Abnormal noise / vibration','صوت أو اهتزاز غير طبيعي'],['Bad smell from AC','رائحة كريهة من المكيف'],['Remote / thermostat not working','الريموت أو الثرموستات لا يعمل'],['Refrigerant leakage','تسريب فريون'],['AC tripping the breaker','المكيف يفصل القاطع'],['Exhaust fan not working','شفاط لا يعمل']],
+ Mechanical:[['Pump not working','المضخة لا تعمل'],['Pump leaking','تسريب من المضخة'],['Water heater not working','السخان لا يعمل'],['Exhaust fan not working','شفاط لا يعمل'],['Abnormal noise / vibration','صوت أو اهتزاز غير طبيعي'],['Valve leaking / stuck','محبس يسرّب أو عالق']],
+ Plumbing:[['Water leakage','تسريب ماء'],['Blocked drain / sink','تصريف أو مغسلة مسدودة'],['Toilet blocked','المرحاض مسدود'],['Toilet flush not working','السيفون لا يعمل'],['Tap leaking / broken','الحنفية تسرّب أو مكسورة'],['No water','لا يوجد ماء'],['Low water pressure','ضغط الماء ضعيف'],['Water heater not working','السخان لا يعمل'],['Bad smell from drain','رائحة كريهة من التصريف'],['Shower mixer broken','خلاط الدش مكسور']],
+ Electrical:[['No power','لا توجد كهرباء'],['Light not working','الإضاءة لا تعمل'],['Socket not working','الفيش لا يعمل'],['Breaker tripping','القاطع يفصل'],['Switch broken','المفتاح مكسور'],['Burning smell / sparks','رائحة احتراق أو شرار'],['Loose / exposed wiring','أسلاك مفكوكة أو مكشوفة'],['Emergency light not working','إضاءة الطوارئ لا تعمل']],
+ 'Low Current':[['Fire alarm fault / false alarm','عطل في إنذار الحريق أو إنذار كاذب'],['Smoke detector fault','عطل في كاشف الدخان'],['CCTV camera not working','كاميرا المراقبة لا تعمل'],['Phone line not working','خط الهاتف لا يعمل'],['Network / internet not working','الشبكة أو الإنترنت لا يعمل'],['Nurse call / bell not working','جرس الاستدعاء لا يعمل'],['Access control / card reader not working','نظام الدخول أو قارئ البطاقة لا يعمل']],
+ Civil:[['Wall crack','شق في الجدار'],['Paint damaged','الدهان تالف'],['Ceiling tile damaged / stained','بلاطة السقف تالفة أو عليها بقع'],['Floor tile broken','بلاط الأرضية مكسور'],['Damp / water stain on wall','رطوبة أو بقع ماء على الجدار'],['Door frame damaged','إطار الباب تالف']],
+ Carpentry:[['Door not closing / stuck','الباب لا يقفل أو عالق'],['Door lock broken','قفل الباب مكسور'],['Door handle broken','مقبض الباب مكسور'],['Hinge loose / broken','المفصلة مفكوكة أو مكسورة'],['Cabinet door broken','باب الخزانة مكسور'],['Drawer broken','الدرج مكسور'],['Window not closing','النافذة لا تقفل']],
+ Painting:[['Paint peeling / flaking','الدهان متقشر'],['Paint stained / dirty','الدهان متسخ أو عليه بقع'],['Wall needs repainting','الجدار يحتاج إعادة دهان'],['Damp marks on paint','آثار رطوبة على الدهان'],['Scratches / marks on wall','خدوش أو آثار على الجدار']]};
+const FL_RC_GEN=[['Wear and tear','استهلاك طبيعي'],['Dirt / dust build-up','تراكم أوساخ أو غبار'],['Loose connection','توصيلة مفكوكة'],['Faulty part (needs replacement)','قطعة تالفة (تحتاج تبديل)'],['Wrong use by the user','سوء استخدام من المستخدم'],['Power / voltage problem','مشكلة في الكهرباء أو الجهد'],['No preventive maintenance','عدم وجود صيانة وقائية']];
+const FL_RC={
+ HVAC:[['Low refrigerant (leak)','نقص فريون (تسريب)'],['Blocked drain line','خط التصريف مسدود'],['Dirty filter / coil','فلتر أو كويل متسخ'],['Faulty capacitor','كباستور تالف'],['Faulty PCB / sensor','بوردة أو حساس تالف']],
+ Mechanical:[['Worn seal / bearing','جلدة أو رولمان مستهلك'],['Faulty motor','موتور تالف']],
+ Plumbing:[['Blockage (waste / grease)','انسداد (فضلات أو دهون)'],['Worn washer / seal','جلدة مستهلكة'],['Broken pipe / fitting','ماسورة أو وصلة مكسورة']],
+ Electrical:[['Overload','حمل زائد'],['Short circuit','التماس كهربائي'],['Faulty breaker','قاطع تالف']],
+ 'Low Current':[['Faulty device / sensor','جهاز أو حساس تالف'],['Cable cut / loose','كيبل مقطوع أو مفكوك']],
+ Civil:[['Water leakage from above','تسريب ماء من فوق'],['Impact damage','تلف بسبب ضربة']],
+ Carpentry:[['Impact damage','تلف بسبب ضربة'],['Loose screws','براغي مفكوكة']],
+ Painting:[['Damp / water from behind the wall','رطوبة أو ماء من خلف الجدار'],['Impact / scratches','ضرب أو خدوش'],['Old paint','دهان قديم']]};
+const FL=k=>{const[t,x]=String(k).split(':');if(t==='t')return FL_TASK[+x]||[];if(t==='daily')return FL_DAILY;if(t==='wo')return FL_WO[x]||[];if(t==='rc')return (FL_RC[x]||[]).concat(FL_RC_GEN);return []};
+/* the drop-down; the text box that holds the value must come right after it (class fpo) */
+function fpSelect(key,val,attr){const L=FL(key),known=L.some(x=>x[0]===val),oth=!!val&&!known;
+  return `<select class="fp" data-fl="${esc(key)}" ${attr||''}><option value="">— اختر · Choose —</option>${L.map(x=>`<option value="${esc(x[0])}"${x[0]===val?' selected':''}>${esc(x[1])} · ${esc(x[0])}</option>`).join('')}<option value="${FP_OTHER}"${oth?' selected':''}>أخرى (اكتب بنفسك) · Other</option></select>`}
+const fpHide=(key,val)=>FL(key).length&&!(val&&!FL(key).some(x=>x[0]===val))?' style="display:none"':'';
+/* select + text box with this id (the id keeps the value, so the rest of the page reads it as before) */
+function fpBox(id,key,val,area,ph){const v=val||'',hid=fpHide(key,v),txt=area?`<textarea id="${id}" class="fpo" placeholder="${esc(ph||'اكتب هنا · Write here')}"${hid}>${esc(v)}</textarea>`:`<input id="${id}" class="fpo" placeholder="${esc(ph||'اكتب هنا · Write here')}" value="${esc(v)}"${hid}>`;
+  return (FL(key).length?fpSelect(key,v,`id="${id}_s"`):'')+txt}
+/* a choice fills the text box; Other shows it empty for typing. data-rp = recommendation box to fill when empty */
+function fpPick(sel){const o=sel.nextElementSibling;if(!o||!o.classList.contains('fpo'))return;const v=sel.value,L=FL(sel.dataset.fl);
+  if(v===FP_OTHER){if(L.some(x=>x[0]===o.value))o.value='';o.style.display='';o.focus()}else{o.value=v;o.style.display='none'}
+  o.dispatchEvent(new Event('input',{bubbles:true}));
+  const it=L.find(x=>x[0]===v),rp=sel.dataset.rp&&document.querySelector(`[data-hi="${sel.dataset.rp}"]`);
+  if(it&&it[2]&&rp&&!rp.value.trim()){rp.value=it[2];rp.dispatchEvent(new Event('input',{bubbles:true}))}}
+document.addEventListener('change',e=>{const s=e.target;if(s&&s.matches&&s.matches('select.fp'))fpPick(s)});
+/* finding + recommendation of one monthly task: a NO gets the fault list */
+const hcNote=(P,x,j)=>x.s==='NO'?`<div style="margin-top:4px"><span class="k">العطل · Finding</span>${fpSelect('t:'+j,x.d,`data-rp="${P}.t.${j}.r"`)}<input class="fpo" data-hi="${P}.t.${j}.d" placeholder="اكتب العطل · Write the finding" value="${esc(x.d)}"${fpHide('t:'+j,x.d)}><input data-hi="${P}.t.${j}.r" placeholder="Recommendation · التوصية" value="${esc(x.r)}" style="margin-top:6px"></div>`
+  :`<div class="row"><input data-hi="${P}.t.${j}.d" placeholder="Finding · الملاحظة" value="${esc(x.d)}"><input data-hi="${P}.t.${j}.r" placeholder="Recommendation · التوصية" value="${esc(x.r)}"></div>`;
+/* daily remarks of one unit, from the list or typed */
+const hcRm=(P,r)=>`<div style="margin-top:8px"><span class="k">ملاحظات · Remarks</span>${fpSelect('daily',r.rm)}<input class="fpo" data-hi="${P}.rm" placeholder="اكتب الملاحظة · Write the remark" value="${esc(r.rm)}"${fpHide('daily',r.rm)}></div>`;
 const HC_F={daily:{no:'AIW-HVAC-F01',t:'Daily HVAC Operational Checklist & Log Sheet',ar:'تشييك التكييف اليومي'},monthly:{no:'AIW-HVAC-F02',t:'Monthly Preventive Maintenance Checklist — Split A/C',ar:'تشييك السبليت الشهري'}};
 const HC_ST={draft:'مسودة',returned:'مُعاد للفني',eng_review:'بانتظار المهندس',sm_review:'بانتظار مدير الموقع',moh_review:'بانتظار مهندس الوزارة',approved:'معتمد نهائياً'};
 const HC_NEXT={eng_review:'engineer',sm_review:'site_manager',moh_review:'moh'};
@@ -1153,22 +1502,30 @@ const hcCSS=`<style>.hc{direction:rtl;text-align:right}.hc h1{font-size:21px}.hc
 
 /* list: Checklists > Mechanical, then the checklists waiting for me and the latest ones */
 /* one list per checklist form: the overview only links to each form's own page */
-/* Checklists in three levels (owner, 12 Dec 2026): department (Mechanical / Electrical) > system > check type
+/* Checklists in three levels (owner, 12 Dec 2026; 13 Dec: three departments Mechanical (HVAC, Fire system), Electrical, Civil (Carpentry, Plumbing, Building, Painting)): department (Mechanical / Electrical) > system > check type
    (daily, weekly, monthly, annual). A system with no forms yet shows "added when its forms arrive". To add a system,
    add a line here; to give it a form, put the form key in forms (and in HC_F). */
 const HC_DEPTS=[
   {k:'mech',ar:'ميكانيكا',en:'Mechanical',ic:'⚙️',sys:[
     {k:'hvac',ar:'التكييف',en:'HVAC',ic:'❄️',forms:['daily','monthly'],soon:'Weekly · Annual: يُضاف لما توصل نماذجها'},
-    {k:'plumb',ar:'السباكة',en:'Plumbing',ic:'🚰'}]},
+    {k:'fire',ar:'نظام الحريق',en:'Fire system',ic:'🧯'}]},
   {k:'elec',ar:'كهرباء',en:'Electrical',ic:'⚡',sys:[
     {k:'power',ar:'الكهرباء',en:'Electrical power',ic:'🔌'},
-    {k:'lc',ar:'التيار الخفيف',en:'Low Current',ic:'📡'}]}];
+    {k:'lc',ar:'التيار الخفيف',en:'Low Current',ic:'📡'}]},
+  {k:'civil',ar:'مدني',en:'Civil',ic:'🏗️',sys:[
+    {k:'carp',ar:'النجارة',en:'Carpentry',ic:'🪚',wo:['Carpentry']},
+    {k:'plumb',ar:'السباكة',en:'Plumbing',ic:'🚰',wo:['Plumbing']},
+    {k:'build',ar:'البناء',en:'Building',ic:'🧱',wo:['Civil']},
+    {k:'paint',ar:'الدهان',en:'Painting',ic:'🎨',wo:['Painting']}]}];
+/* Civil systems keep no forms: each one lists the work orders of its trade that were closed (owner, 13 Dec 2026).
+   Building takes the general Civil trade. */
+const hcWos=x=>D.wos.filter(w=>w.status==='closed'&&(x.wo||[]).includes(w.trade)).sort((a,b)=>String(b.updated).localeCompare(String(a.updated)));
 const hcSysOf=k=>{for(const d of HC_DEPTS){const x=d.sys.find(y=>y.k===k);if(x)return[d,x]}return[HC_DEPTS[0],HC_DEPTS[0].sys[0]]};
 const hcFormSys=form=>{for(const d of HC_DEPTS)for(const x of d.sys)if((x.forms||[]).includes(form))return x.k;return 'hvac'};
 const hcSysWait=x=>hcWaiting().filter(v=>(x.forms||[]).includes(v.form)).length;
 const hcSysTotal=x=>(D.checks||[]).filter(v=>(x.forms||[]).includes(v.form)).length;
 const hcBadge=n=>n?`<span class="badge b-sm_review" style="margin-top:4px;display:inline-block">بانتظارك ${n}</span>`:'';
-/* level 1: the two departments */
+/* level 1: the departments */
 function hcTop(){
   $('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
   <div class="hero"><b>التشييكات · Checklists</b><span>اختر القسم · Choose the department</span></div>
@@ -1181,11 +1538,19 @@ function hcTop(){
 function viewHcDept(k){const d=HC_DEPTS.find(x=>x.k===k)||HC_DEPTS[0];
   $('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ كل الأقسام</button></p>
   <div class="hero"><b>${d.ic} ${d.ar} · ${d.en}</b><span>اختر النظام · Choose the system</span></div>
-  ${d.sys.map(x=>(x.forms||[]).length?`<div class="fc" data-sys="${x.k}" style="cursor:pointer"><div><b>${x.ic} ${x.ar} · ${x.en}</b><small>${x.forms.map(f=>HC_F[f].ar).join(' · ')} · total ${hcSysTotal(x)}</small>${hcBadge(hcSysWait(x))}</div><span>←</span></div>`
+  ${d.sys.map(x=>x.wo?`<div class="fc" data-wsys="${x.k}" style="cursor:pointer"><div><b>${x.ic} ${x.ar} · ${x.en}</b><small>أوامر العمل المقفلة · Closed work orders: ${hcWos(x).length}</small></div><span>←</span></div>`:(x.forms||[]).length?`<div class="fc" data-sys="${x.k}" style="cursor:pointer"><div><b>${x.ic} ${x.ar} · ${x.en}</b><small>${x.forms.map(f=>HC_F[f].ar).join(' · ')} · total ${hcSysTotal(x)}</small>${hcBadge(hcSysWait(x))}</div><span>←</span></div>`
     :`<div class="fc soon"><div><b>${x.ic} ${x.ar} · ${x.en}</b><small>يُضاف لما توصل نماذجه · Added when its forms arrive</small></div></div>`).join('')}</div>`;
   $('#app').onclick=null;$('#bk').onclick=()=>{TAB='hc';nav();hcTop()};
   document.querySelectorAll('[data-sys]').forEach(b=>b.onclick=()=>{TAB='hchvac';nav();viewHcSys(b.dataset.sys)});
+  document.querySelectorAll('[data-wsys]').forEach(b=>b.onclick=()=>viewHcWos(b.dataset.wsys));
 }
+/* a Civil system: its closed work orders, newest first; a card opens the work order */
+function viewHcWos(k){const [d,x]=hcSysOf(k),L=hcWos(x);
+  $('#app').innerHTML=hcCSS+`<div class="hc"><p style="margin:12px 0 0" data-raw><button class="btn sec sm" id="bk">→ ${d.ar}</button></p>
+  <div class="hero" data-raw><b>${x.ic} ${x.ar} · ${x.en}</b><span>أوامر العمل المقفلة · Closed work orders (${L.length})</span></div>
+  ${L.length?L.map(woCard).join(''):'<p class="sub" style="margin-top:14px" data-raw>ما فيه أوامر عمل مقفلة هنا للحين · No closed work orders here yet.</p>'}</div>`;
+  $('#app').onclick=e=>{const w=e.target.closest('[data-no]');if(w)viewWO(w.dataset.no)};
+  $('#bk').onclick=()=>viewHcDept(d.k)}
 /* level 3 is viewChecks with a system: one card per check type; a form's own list is viewChecks(.., form) */
 function viewHcSys(k){viewChecks(null,'',k)}
 function hcList(form,sk){TAB=form==='daily'?'hcd':form==='monthly'?'hcm':'hchvac';nav();viewChecks(null,form,sk)}
@@ -1238,10 +1603,10 @@ async function hcForm(old,form){if(old&&!old.data){old=await hcGet(old.no);if(!o
   const rowHTML=a=>{const r=S.data.rows[a.c],P='rows.'+a.c;return `<div class="u ${hcRowFlag(r)?'flag':hcRowDone(r)?'done':''}" id="u_${a.c}"><div class="uh"><span dir="ltr">${esc(a.l)}</span><small>${esc(a.c.replace('ASSET-',''))} · ${esc(a.t)}</small></div>
     <div class="g"><div><span class="k">Unit Power</span>${seg(P+'.p',['ON','OFF'])}</div>${r.p==='OFF'?'':`<div><span class="k">Room Temp °C</span><input class="t" inputmode="decimal" data-hi="${P}.rt" value="${esc(r.rt)}"></div><div><span class="k">Set Temp °C</span><input class="t" inputmode="decimal" data-hi="${P}.st" value="${esc(r.st)}"></div>`}
     <div><span class="k">Noise / Vibration</span>${seg(P+'.nz',['Yes','No'])}</div><div><span class="k">Water Leakage</span>${seg(P+'.lk',['Yes','No'])}</div><div><span class="k">Status</span>${seg(P+'.s',['OK','NO'])}</div></div>
-    <input data-hi="${P}.rm" placeholder="Remarks · ملاحظات" value="${esc(r.rm)}" style="margin-top:8px"></div>`};
+    ${hcRm(P,r)}</div>`};
   const unitHTML=(a,i)=>{const u=S.data.units[a.c],P='units.'+a.c;return `<details class="u ${hcUnitFlag(u)?'flag':hcUnitDone(u)?'done':''}" id="u_${a.c}" ${S.open===a.c?'open':''}><summary><div class="uh"><span dir="ltr">${i+1}. ${esc(a.l)}</span><small>${esc(a.c.replace('ASSET-',''))} · ${esc(a.b)} · ${u.t.filter(x=>x.s).length}/8</small></div></summary>
     <div class="row" style="margin-top:8px;align-items:end"><div><label class="f">Date · التاريخ</label><input type="date" data-hi="${P}.date" value="${esc(u.date)}"></div><button type="button" class="btn sec sm" data-allok="${a.c}" style="flex:0 0 auto">✓ كل المهام OK</button></div>
-    ${HC_TASKS.map((tk,j)=>`<div class="tk"><b>${j+1}. ${esc(tk)}</b><div style="margin:6px 0">${seg(P+'.t.'+j+'.s',['OK','NO','N/A'])}</div><div class="row"><input data-hi="${P}.t.${j}.d" placeholder="Finding · الملاحظة" value="${esc(u.t[j].d)}"><input data-hi="${P}.t.${j}.r" placeholder="Recommendation · التوصية" value="${esc(u.t[j].r)}"></div></div>`).join('')}
+    ${HC_TASKS.map((tk,j)=>`<div class="tk"><b>${j+1}. ${esc(tk)}</b><div style="margin:6px 0">${seg(P+'.t.'+j+'.s',['OK','NO','N/A'])}</div>${hcNote(P,u.t[j],j)}</div>`).join('')}
     <input data-hi="${P}.rm" placeholder="Remarks · ملاحظات" value="${esc(u.rm)}" style="margin-top:6px"></details>`};
   const body=()=>form==='daily'?HC_GROUPS.map((g,gi)=>{const L=hcGrp(g);return `<div class="gh"><span>${esc(g[2])} · ${L.length} units</span><button type="button" data-gok="${gi}">✓ الكل يعمل بدون ملاحظات</button></div>${L.map(rowHTML).join('')}`}).join('')
     :HC_SPLIT.map(unitHTML).join('');
@@ -1291,7 +1656,7 @@ async function hcForm(old,form){if(old&&!old.data){old=await hcGet(old.no);if(!o
 async function viewCheck(no){const s=(D.checks||[]).find(x=>x.no===no);if(!s)return viewChecks();
   $('#app').innerHTML='<p class="sub" style="margin-top:30px;text-align:center">جاري فتح التشييك…</p>';
   const v=await hcGet(no);if(!v)return viewChecks();const S=v.sigs||{},data=hcFull(v.form,v.data),daily=v.form==='daily';
-  const step=hcMine(v),edit=['draft','returned'].includes(v.status)&&hcCan(ME);
+  const step=hcMine(v),ned=v.status==='eng_review'&&hcEngMe(),edit=['draft','returned'].includes(v.status)&&hcCan(ME);
   const iss=hcIssues(v,data);
   const woOk=ME.role==='engineer'&&iss.length&&['sm_review','moh_review','approved','eng_review'].includes(v.status);
   const tbl=daily?HC_GROUPS.map(g=>{const L=hcGrp(g);return `<details class="card" style="padding:8px" ${L.some(a=>hcRowFlag(data.rows[a.c]))?'open':''}><summary><b style="color:var(--navy)" dir="ltr">${esc(g[2])}</b> <small>· ${L.length}${L.filter(a=>hcRowFlag(data.rows[a.c])).length?' · <span class="bad">'+L.filter(a=>hcRowFlag(data.rows[a.c])).length+' ⚠</span>':''}</small></summary>
@@ -1307,6 +1672,7 @@ async function viewCheck(no){const s=(D.checks||[]).find(x=>x.no===no);if(!s)ret
   <h2>القراءات</h2>${tbl}
   <div class="card"><b style="color:var(--navy)">التواقيع</b>${HC_SIG.map(([k,,ar])=>`<div class="sgl"><span><b style="font-size:14px">${ar}</b><br><small>${S[k]?esc(S[k].name)+' · '+esc(S[k].at||''):'لم يوقّع بعد'}</small>${S[k]&&S[k].note?`<br><small>${esc(S[k].note)}</small>`:''}</span>${S[k]&&S[k].b?`<img class="sigimg" src="${sigURL(S[k])}">`:''}</div>`).join('')}</div>
   ${v.pdf?`<div class="card"><b>🗄 الأرشيف</b>${filesHTML([{id:v.pdf,name:v.no+'.pdf'}])}</div>`:v.status==='approved'&&['engineer','moh'].includes(ME.role)?'<button class="btn sec sm" id="arb" style="margin:6px 0">🗄 إنشاء PDF في الأرشيف</button>':''}
+  ${ned?'<button class="btn sec" id="hne" style="margin-top:8px">✎ تعديل ملاحظات الفني قبل الاعتماد</button>':''}
   ${step?`<div class="card"><b>اعتمادك · ${{engineer:'المهندس الميكانيكي',site_manager:'مدير الموقع',moh:'مهندس الوزارة'}[ME.role]}</b><label class="f">ملاحظة (إلزامية عند الإعادة)</label><textarea id="qn"></textarea><div dir="ltr">${padHTML('hcd')}</div><div id="msg"></div>
    <button class="btn grn" id="hap" style="margin-top:10px">✓ اعتماد وتوقيع</button><button class="btn red" id="hrj" style="margin-top:8px">↩ إعادة للفني للتعديل</button></div>`:''}
   ${edit?'<div id="msg"></div><button class="btn" id="hed">✎ متابعة التعبئة</button>':''}
@@ -1316,6 +1682,7 @@ async function viewCheck(no){const s=(D.checks||[]).find(x=>x.no===no);if(!s)ret
   $('#bk').onclick=()=>hcList(v.form);
   $('#hpr').onclick=()=>{$('#print').innerHTML=hcBody(v,data,'logos/sraco.jpg','logos/jazan-health-cluster.jpg');setTimeout(()=>window.print(),120)};
   if($('#hed'))$('#hed').onclick=()=>hcForm(v);
+  if($('#hne'))$('#hne').onclick=()=>hcNotes(v,data);
   if($('#arb'))$('#arb').onclick=async()=>{const r=await api({action:'hc_archive',no,html:await hcArchiveHTML(v,data)});if(!r.ok)return alertMsg(r.error);delete HCD[no];viewCheck(no)};
   if($('#mkwo'))$('#mkwo').onclick=async()=>{const b=$('#mkwo');b.disabled=true;
     const r=await api({action:'ck_wo',ref:v.no+' '+(daily?'Daily HVAC '+v.period+' '+v.shift:'Monthly split '+v.period),items:iss.map(x=>Object.assign({trade:'HVAC',priority:'Medium'},x))});
@@ -1325,6 +1692,27 @@ async function viewCheck(no){const s=(D.checks||[]).find(x=>x.no===no);if(!s)ret
     $('#hap').onclick=async()=>{const s=padData('hcd');if(!s)return alertMsg('وقّع أولاً.');const sig=Object.assign({name:ME.name},s);let html='';
       if(v.status==='moh_review'){const f=Object.assign({},v,{status:'approved',sigs:Object.assign({},S,{moh:Object.assign({note:$('#qn').value.trim()},sig)})});html=await hcArchiveHTML(f,data)}go({sig,note:$('#qn').value.trim(),html})};
     $('#hrj').onclick=()=>{if(!$('#qn').value.trim())return alertMsg('اكتب سبب الإعادة.');go({decision:'return',note:$('#qn').value.trim()})}}}
+
+/* engineer review: correct the technician's findings, recommendations and remarks (states and signatures stay) */
+function hcNotes(v,data){const daily=v.form==='daily',N=JSON.parse(JSON.stringify(data));
+  const unit=(a,i)=>{const P='units.'+a.c,u=N.units[a.c],fl=hcUnitFlag(u);return `<details class="u ${fl?'flag':''}" ${fl?'open':''}><summary><div class="uh"><span dir="ltr">${i+1}. ${esc(a.l)}</span><small>${esc(a.c.replace('ASSET-',''))}${fl?' · <span class="bad">⚠</span>':''}</small></div></summary>
+    ${HC_TASKS.map((tk,j)=>`<div class="tk"><b>${j+1}. ${esc(tk)}</b> <span class="${u.t[j].s==='NO'?'bad':''}" dir="ltr">${esc(u.t[j].s||'—')}</span>${hcNote(P,u.t[j],j)}</div>`).join('')}
+    <input data-hi="${P}.rm" placeholder="Remarks · ملاحظات" value="${esc(u.rm)}" style="margin-top:6px"></details>`};
+  const row=a=>{const P='rows.'+a.c,r=N.rows[a.c];return `<div class="u ${hcRowFlag(r)?'flag':''}"><div class="uh"><span dir="ltr">${esc(a.l)}</span><small dir="ltr">${esc(a.c.replace('ASSET-',''))} · ${esc(r.p||'—')} · ${r.s==='NO'?'<span class="bad">NO</span>':esc(r.s||'—')}${r.lk==='Yes'?' · <span class="bad">Leak</span>':''}${r.nz==='Yes'?' · <span class="bad">Noise</span>':''}</small></div>${hcRm(P,r)}</div>`};
+  const fa=daily?HC_ASSETS.filter(a=>hcRowFlag(N.rows[a.c])):[],ok=daily?HC_ASSETS.filter(a=>!hcRowFlag(N.rows[a.c])):[];
+  const body=daily?fa.map(row).join('')+(ok.length?`<details class="card" style="padding:8px"><summary><b>باقي الوحدات (${ok.length})</b></summary>${ok.map(row).join('')}</details>`:''):HC_SPLIT.map(unit).join('');
+  $('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
+  <h1>تعديل ملاحظات الفني · <span dir="ltr">${esc(v.no)}</span></h1><p class="sub">عدّل العطل والتوصية والملاحظات. التعديل يُحفظ باسمك في سجل التشييك، والحالات (OK / NO) وتوقيع الفني تبقى كما هي.</p>
+  <div id="hn">${body}</div><div id="msg"></div><button class="btn" id="hns" style="margin-top:10px">💾 حفظ التعديلات</button></div>`;
+  $('#app').onclick=null;
+  $('#bk').onclick=()=>viewCheck(v.no);
+  $('#hn').oninput=e=>{const i=e.target;if(!i.dataset.hi)return;const k=i.dataset.hi.split('.'),last=k.pop();k.reduce((o,x)=>o[x],N)[last]=i.value.trim()};
+  $('#hns').onclick=async()=>{const notes={};
+    if(daily){for(const c in N.rows)if(N.rows[c].rm!==data.rows[c].rm)notes[c]={rm:N.rows[c].rm}}
+    else for(const c in N.units){const a=N.units[c],b=data.units[c];if(a.rm!==b.rm||a.t.some((x,j)=>x.d!==b.t[j].d||x.r!==b.t[j].r))notes[c]={rm:a.rm,t:a.t.map(x=>({d:x.d,r:x.r}))}}
+    if(!Object.keys(notes).length)return alertMsg('ما فيه تعديل.');
+    const r=await api({action:'hc_notes',no:v.no,notes});if(!r.ok)return alertMsg(r.error);delete HCD[v.no];await viewCheck(v.no);
+    $('#app').insertAdjacentHTML('afterbegin','<div class="ok" style="margin-top:10px" dir="rtl">تم حفظ التعديلات. راجعها ثم اعتمد.</div>')}}
 
 /* units with issues, in the words used for work orders (same as the old page) */
 function hcIssues(v,data){if(v.form==='daily')return HC_ASSETS.filter(a=>hcRowFlag(data.rows[a.c])).map(a=>{const r=data.rows[a.c];
@@ -1399,8 +1787,15 @@ function padData(k){const st=PADS[k];if(!st||!st.ink)return null;const{c,x}=st;c
   const p=ox.getImageData(0,0,o.width,o.height).data;const bits=new Uint8Array(Math.ceil(o.width*o.height/8));for(let i=0;i<o.width*o.height;i++)if(p[i*4+3]>70)bits[i>>3]|=128>>(i&7);
   const t=new Date();return{w:o.width,h:o.height,b:b64u(bits),at:t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')+' '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')}}
 
+/* ---------- home-screen app (PWA, 13 Dec 2026): sw.js keeps the page, fonts and logos on the phone so the app opens
+   without waiting for GitHub; when a new version of the page is out, a bar offers to reload. Data always comes live
+   from the server. ?nosw=1 skips it (tests). */
+function setupSW(){if(!('serviceWorker' in navigator)||/[?&]nosw=1/.test(location.search))return;
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.type==='updated')$('#upd').classList.add('show')});
+  $('#updb').onclick=()=>location.reload();
+  navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* ---------- boot ---------- */
-(async()=>{setupLang();setupMenu();if(API.includes('__API'))return $('#app').innerHTML='<div class="err" style="margin-top:20px">The system is being set up. Try again later.</div>';
+(async()=>{setupLang();setupMenu();setupSW();if(API.includes('__API'))return $('#app').innerHTML='<div class="err" style="margin-top:20px">The system is being set up. Try again later.</div>';
   try{AUTH=JSON.parse(store.get('om_auth')||'null')}catch(e){}
   if(AUTH){let c=null;try{c=JSON.parse(store.get('om_cache')||'null')}catch(e){}
     const out=()=>{AUTH=null;ME=null;D.ts=null;store.del('om_auth');store.del('om_cache')};
