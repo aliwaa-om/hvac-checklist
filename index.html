@@ -114,11 +114,13 @@ table.pinfo,table.pt2{width:100%;border-collapse:collapse}
 .psg .l{padding:3px 7px;font-size:8pt;min-height:18px}.psg .sg{display:flex;align-items:center;gap:6px;min-height:40px}.psg .sg img{max-height:38px;max-width:150px}
 .pf{display:flex;justify-content:space-between;font-size:7pt;color:#555;border-top:1px solid #c9d1da;margin-top:5px;padding-top:2px}
 }
+.spin{display:inline-block;width:30px;height:30px;border-radius:50%;border:3.5px solid rgba(11,94,90,.18);border-top-color:#0B5E5A;animation:sp .7s linear infinite;vertical-align:middle}.spin.s{width:18px;height:18px;border-width:3px;border-color:rgba(255,255,255,.35);border-top-color:#fff}
+@keyframes sp{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 <header class="top"><div class="logos"><span><img data-logo="sraco" alt="SRACO"></span><span class="mid"><b>SRACO Company</b>AL-Iwaa Project · Mechanical Dept.</span><span><img data-logo="jhc" alt="Jazan Health Cluster"></span></div></header>
-<main class="wrap" id="app"><p class="sub" style="margin-top:20px">Loading…</p></main>
+<main class="wrap" id="app"><div style="display:flex;justify-content:center;padding:28px 0"><i class="spin"></i></div></main>
 <div class="foot hidden" id="foot"><div class="in" id="footin"></div></div>
 <div class="toast" id="toast"></div>
 <div id="print"></div>
@@ -414,7 +416,7 @@ function woBox(signHint){const L=ckIssues();if(S.stage<2||!L.length)return '';co
 return `<div class="card" style="border-left:5px solid var(--navy)"><b style="color:var(--navy)">🛠 Work orders for the issues · أوامر عمل للملاحظات</b>
 <p class="sub" style="margin:4px 0 10px">${L.length} unit${L.length>1?'s':''} with issues. One work order per unit goes to the Work Orders app. A unit already sent from this checklist is not sent twice.</p>
 ${A?`<button class="btn" id="mkwo">Create ${L.length} work order${L.length>1?'s':''}</button>`:`<a class="btn sec" style="display:block;text-align:center;text-decoration:none;line-height:20px" href="wo.html" target="_blank" rel="noopener">Sign in to Work Orders (engineer)</a><p class="sub" style="margin:8px 0 0;font-size:13px">Tick "Remember me" when you sign in, then open this checklist link again.</p>`}<div id="womsg"></div></div>`}
-function bindWo(){const b=$('#mkwo');if(!b)return;b.onclick=async()=>{const A=woAuth();b.disabled=true;b.textContent='Sending…';
+function bindWo(){const b=$('#mkwo');if(!b)return;b.onclick=async()=>{const A=woAuth();b.disabled=true;b.innerHTML='<i class="spin s"></i>';
 let r=null;try{r=await srv(Object.assign({action:'ck_wo',uid:A.uid,ref:ckRef(),items:ckIssues()},A.token?{token:A.token}:{pin:A.pin}),30000)}catch(e){}b.disabled=false;
 if(!r||!r.ok){b.textContent='Try again';$('#womsg').innerHTML=`<div class="err" style="margin-top:8px">${esc((r&&r.error)||'Connection problem. Try again.')}</div>`;return}
 const x=r.res||{},m=x.made||[],k=x.skip||[];b.style.display='none';

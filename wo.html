@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>التشغيل والصيانة · مشروع الإيواء وملحقاته</title>
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0B5E5A">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="الإيواء O&amp;M">
 <style>
@@ -88,7 +89,11 @@ table.t{width:100%;border-collapse:collapse;font-size:13px;background:#fff;borde
 canvas.pad{width:100%;height:150px;border:1.5px dashed #9AA8A5;border-radius:12px;background:#fff;touch-action:none;display:block}
 .sigimg{max-height:56px;max-width:180px}
 .load{position:fixed;inset:0;background:rgba(244,246,245,.6);display:none;align-items:center;justify-content:center;z-index:9;font-weight:700;color:var(--navy)}
-.load.soft{background:transparent;color:transparent}
+.load.soft{background:transparent}.load.soft .spin{opacity:0}
+.spin{display:inline-block;width:34px;height:34px;border-radius:50%;border:3.5px solid rgba(11,94,90,.18);border-top-color:#0B5E5A;animation:sp .7s linear infinite;transition:opacity .15s;vertical-align:middle}
+.spin.s{width:22px;height:22px;border-width:3px}.spinbox{display:flex;justify-content:center;padding:28px 0}
+@keyframes sp{to{transform:rotate(360deg)}}
+#tlog{position:fixed;left:6px;bottom:6px;z-index:12;background:rgba(0,0,0,.75);color:#fff;font:12px/1.4 monospace;padding:4px 7px;border-radius:6px;direction:ltr;pointer-events:none;max-width:70vw}
 #upd{position:fixed;left:12px;right:12px;bottom:84px;z-index:11;background:#0B5E5A;color:#fff;border-radius:12px;padding:12px 14px;display:none;align-items:center;gap:10px;box-shadow:0 6px 20px rgba(0,0,0,.2);font-weight:700}
 #upd.show{display:flex}#upd button{margin-inline-start:auto;background:#fff;color:#0B5E5A;border:0;border-radius:8px;padding:8px 12px;font:inherit}
 #pbar{position:fixed;top:0;left:0;right:0;height:3px;z-index:10;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .15s}#pbar.on{opacity:1}
@@ -105,10 +110,10 @@ body{background:#fff}.psg{display:grid;grid-template-columns:repeat(4,1fr);gap:8
 </head>
 <body>
 <header class="top"><div class="bar"><button class="hb off" id="mb" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span class="mid"><b>Operation & Maintenance</b>AL-Iwaa Project & Annexes</span><button class="hb off" id="bl" type="button" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button></div><div id="bp" class="bp"></div><div id="tst" class="tst"></div></header>
-<main class="wrap" id="app"><p class="sub" style="margin-top:20px">Loading…</p></main>
+<main class="wrap" id="app"><div class="spinbox"><i class="spin"></i></div></main>
 <nav class="nav" id="nav" style="display:none"></nav>
 <div class="menu" id="menu"><div class="sh"></div><aside class="pn" id="mp"></aside></div>
-<div class="load" id="load">Please wait…</div><div id="pbar"></div>
+<div class="load" id="load" role="status" aria-label="Please wait"><i class="spin"></i></div><div id="pbar"></div>
 <div id="upd" data-raw><span>نسخة جديدة من النظام جاهزة · New version ready</span><button id="updb" type="button">تحديث · Update</button></div>
 <div id="print"></div>
 <script>
@@ -284,14 +289,23 @@ function saveCache(){if(!store.get('om_auth')||!ME)return;
   try{let s=JSON.stringify({v:1,uid:ME.id,D,ME});
     for(const n of s.length>CACHE_MAX?[120,60,30,15,0]:[]){const T=Object.assign({},D,{ts:null,vers:null,full:0});TRIM.forEach(L=>{if(Array.isArray(D[L]))T[L]=D[L].slice(0,n)});s=JSON.stringify({v:1,uid:ME.id,D:T,ME});if(s.length<=CACHE_MAX)break}
     localStorage.setItem('om_cache',s)}catch(e){store.del('om_cache')}}
-async function post(q){const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({},AUTH||{},q))});return r.json()}
+const SPIN='<div class="spinbox"><i class="spin"></i></div>';
+/* Timing (14 Dec 2026): how long each call to the server takes, kept on the phone (last 40, om_t). Open the page with ?t=1
+   to see the last call's time at the bottom corner, so slowness can be measured on the real system. */
+const TSHOW=/[?&]t=1/.test(location.search);
+function tlog(a,ms){try{const L=JSON.parse(localStorage.getItem('om_t')||'[]');L.push([a,Math.round(ms),Date.now()]);localStorage.setItem('om_t',JSON.stringify(L.slice(-40)))}catch(e){}
+  if(TSHOW){let b=$('#tlog');if(!b){b=document.createElement('div');b.id='tlog';b.dataset.raw='1';document.body.appendChild(b)}b.textContent=a+' '+(ms/1000).toFixed(1)+'s'}}
+async function post(q){const t0=performance.now();const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({},AUTH||{},q))});const j=await r.json();tlog(q.action,performance.now()-t0);return j}
 /* Speed 2 (13 Dec 2026): 'vers' = the version mark of each list we hold; lists whose sheet tab has not changed are not
    read or sent again ('same'). While a call runs, a thin bar shows at the top and the screen stays as it is: taps wait
-   behind a clear layer, and "Please wait" shows only if a save takes more than half a second or a read more than 1.5 s. */
+   behind a clear layer, and a moving circle (no word, owner 14 Dec 2026) shows if a save takes more than 0.3 s or a read more than 0.8 s. */
+/* a background refresh: only the thin moving bar at the top, the screen stays usable */
+async function quietLoad(){const b=$('#pbar');quietLoad.n=(quietLoad.n||0)+1;if(b)b.classList.add('on');
+  try{return await api({action:'load'},true)}finally{if(!--quietLoad.n&&!busy.n&&b)b.classList.remove('on')}}
 const READ_ACT={load:1,hc_get:1,file_get:1,report:1,analytics:1,moves:1,hc_legacy:1};
 function busy(on,read){const l=$('#load'),b=$('#pbar');busy.n=Math.max(0,(busy.n||0)+(on?1:-1));
-  if(!busy.n){clearTimeout(busy.t);l.style.display='none';l.classList.remove('soft');if(b)b.classList.remove('on');return}
-  if(!on)return;if(b)b.classList.add('on');if(l.style.display!=='flex'){l.classList.add('soft');l.style.display='flex';clearTimeout(busy.t);busy.t=setTimeout(()=>l.classList.remove('soft'),read?1500:500)}}
+  if(!busy.n){clearTimeout(busy.t);l.style.display='none';l.classList.remove('soft');if(b&&!quietLoad.n)b.classList.remove('on');return}
+  if(!on)return;if(b)b.classList.add('on');if(l.style.display!=='flex'){l.classList.add('soft');l.style.display='flex';clearTimeout(busy.t);busy.t=setTimeout(()=>l.classList.remove('soft'),read?800:300)}}
 /* Safe retry (audit, 14 Dec 2026): every save carries a request id 'rid'. If the answer is lost (connection drops after the server
    saved), tapping the same button again with the same data re-sends the SAME id and the server returns the first result instead
    of saving twice (no double work orders). A different payload, or one after a clear answer, gets a new id. */
@@ -402,7 +416,7 @@ function render(){nav();closeMenu();window.scrollTo(0,0);if(!ME)return needLang(
 
 /* ---------- login ---------- */
 async function viewLogin(){
-  const app=$('#app');app.innerHTML='<p class="sub" style="margin-top:20px">Loading…</p>';
+  const app=$('#app');app.innerHTML=SPIN;
   const j=await api({action:'staff'},true);
   if(!j.ok){app.innerHTML=`<div class="err" style="margin-top:20px">${esc(j.error)}</div><button class="btn" id="rt">Try again</button>`;$('#rt').onclick=viewLogin;return}
   D.staff=j.staff;D.cfg=j.cfg;
@@ -418,7 +432,7 @@ async function viewLogin(){
   <button class="lnk" id="fg" style="display:block;margin:14px auto 2px;background:none;border:0;color:var(--blue,#1d3b5c);text-decoration:underline;font-size:14px;cursor:pointer">Forgot PIN? · نسيت الرقم السري؟</button></div>`;
   const who=()=>({lphone:$('#lp').value.replace(/\D/g,'')});
   $('#fg').onclick=async()=>{const uid=who();if(!uid.lphone){$('#msg').innerHTML='<div class="err">Type your mobile number first, then tap "Forgot PIN?".<br>اكتب رقم جوالك أولاً</div>';return}
-    $('#msg').innerHTML='<p class="sub">Loading…</p>';const q=await api(Object.assign({action:'sq_get'},uid),true);
+    $('#msg').innerHTML=SPIN;const q=await api(Object.assign({action:'sq_get'},uid),true);
     if(!q.ok){$('#msg').innerHTML=`<div class="err">${esc(q.error)}</div>`;return}
     if(q.sq){$('#msg').innerHTML=`<div class="card" style="margin:8px 0;padding:12px"><b>Reset your PIN · غيّر رقمك</b>
       <label class="f">${esc(q.sq)}</label><input id="fa" autocomplete="off" placeholder="Your answer · جوابك">
@@ -430,7 +444,7 @@ async function viewLogin(){
         $('#pn').value=$('#fp').value;$('#msg').innerHTML='<div class="ok">PIN changed. Tap Sign in. · تم تغيير الرقم، اضغط Sign in.</div>'};
       $('#fe').onclick=()=>askEng(uid);return}
     askEng(uid)};
-  async function askEng(uid){$('#msg').innerHTML='<p class="sub">Sending…</p>';const r=await api(Object.assign({action:'forgot'},uid),true);
+  async function askEng(uid){$('#msg').innerHTML=SPIN;const r=await api(Object.assign({action:'forgot'},uid),true);
     if(!r.ok){$('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
     if(r.self){$('#msg').innerHTML='<div class="ok">Open the database sheet (tab Staff) and set a new PIN in the pin column.<br>افتح الجدول، تبويب Staff، واكتب رقم جديد في عمود pin.</div>';return}
     const me=r.name||'';
@@ -460,7 +474,7 @@ function viewOrders(){
   <button class="btn sec sm" id="rf" style="margin:4px 0">↻ Refresh</button>
   ${list.length?list.map(woCard).join(''):'<div class="card sub">Nothing here.</div>'}`;
   $('#app').onclick=e=>{const c=e.target.closest('[data-f]');if(c){FIL=c.dataset.f;return viewOrders()}const w=e.target.closest('[data-no]');if(w)viewWO(w.dataset.no)};
-  $('#rf').onclick=async()=>{D.ts=null;await api({action:'load'});viewOrders()};
+  $('#rf').onclick=async()=>{const b=$('#rf');b.disabled=true;b.innerHTML='<i class="spin s"></i>';D.ts=null;await quietLoad();if(TAB==='orders')viewOrders()};
   if($('#sqb'))$('#sqb').onclick=e=>{e.stopPropagation();TAB='sq';render()};
 }
 const person=role=>D.staff.find(s=>s.role===role);
@@ -607,7 +621,7 @@ async function viewItem(code){const i=D.items.find(x=>x.code===code);if(!i)retur
   ${isEng?`<div class="card"><b>Receive stock</b><div class="row" style="margin-top:6px"><input id="iq" type="number" inputmode="decimal" placeholder="Qty"><input id="inn" placeholder="Note (PO / supplier)"><button class="btn sm" id="ib" style="flex:0 0 auto">Add</button></div>
   <b style="display:block;margin-top:10px">Stock count (adjust)</b><div class="row" style="margin-top:6px"><input id="aq" type="number" inputmode="decimal" placeholder="Actual qty"><input id="an" placeholder="Reason"><button class="btn sec sm" id="ab" style="flex:0 0 auto">Set</button></div><div id="msg"></div>
   <button class="btn sec" id="ed" style="margin-top:10px">Edit item</button></div>`:''}
-  <h2>Movements</h2><div id="mv" class="sub">Loading…</div>`;
+  <h2>Movements</h2><div id="mv">${SPIN}</div>`;
   $('#app').onclick=null;$('#bk').onclick=()=>viewWH();
   const go=async q=>{const r=await api(Object.assign({code},q));if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewItem(code)};
   if(isEng){$('#ib').onclick=()=>go({action:'stock_in',qty:+$('#iq').value,note:$('#inn').value});$('#ab').onclick=()=>go({action:'stock_adjust',qty:+$('#aq').value,note:$('#an').value});$('#ed').onclick=()=>itemForm(i)}
@@ -1011,9 +1025,9 @@ function repHTML(m,pr){const R=repData(m),C=repCk(m,REP.x),P=repParts(REP.x),T=p
   ${H('3. By type, priority and trade')}${tbl(['Type','Created','Closed','Still open'],g3(R.byT))}${tbl(['Priority','Created','Closed','Still open'],g3(R.byP))}${tbl(['Trade','Created','Closed','Still open'],g3(R.byTr))}
   ${H('4. Overdue work orders (all months)')}<p class="sub" style="margin:2px 0 4px;font-size:12px">Not done within: Emergency 1 day · High 3 · Medium 7 · Low 14.</p>${tbl(['No.','Problem','Building','Priority','Days open','Technician'],R.over.map(w=>`<tr><td>${esc(w.no)}</td><td>${esc(String(w.desc).slice(0,70))}</td><td>${esc(w.building)}</td><td>${esc(w.priority)}</td><td>${Math.floor(dd(pd(w.created),new Date()))}</td><td>${esc(w.tech||'Not assigned')}</td></tr>`))}
   ${H('5. Repeated faults (same unit or location, 2+ orders this month)')}${tbl(['Building | unit / location','Orders'],R.repeat.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.length}: ${v.map(esc).join(', ')}</td></tr>`))}
-  ${H('6. HVAC checklists')}${REP.x?tbl(['Checklist','Result'],[`<tr><td>Daily checklists</td><td>${days.size} of ${lastDay} days so far · ${full} fully approved${days.size<lastDay?` · <b style="color:var(--red)">${lastDay-days.size} day(s) missing</b>`:''}</td></tr>`,`<tr><td>Monthly Split A/C</td><td>${C.mon?esc(CKST[Math.min(C.mon.stage,4)])+' · '+esc(C.mon.tech):'<b style="color:var(--red)">Not started</b>'}</td></tr>`]):'<p class="sub">Loading…</p>'}
+  ${H('6. HVAC checklists')}${REP.x?tbl(['Checklist','Result'],[`<tr><td>Daily checklists</td><td>${days.size} of ${lastDay} days so far · ${full} fully approved${days.size<lastDay?` · <b style="color:var(--red)">${lastDay-days.size} day(s) missing</b>`:''}</td></tr>`,`<tr><td>Monthly Split A/C</td><td>${C.mon?esc(CKST[Math.min(C.mon.stage,4)])+' · '+esc(C.mon.tech):'<b style="color:var(--red)">Not started</b>'}</td></tr>`]):SPIN}
   ${H('7. Subcontractor visits and quotations')}${kv([['Subcontractor visits',R.V.length],['Visits that found issues',R.vIss],['Quotations submitted',R.Q.length],['Quotations approved',R.qApp.length+(R.qApp.length?' · '+R.qApp.reduce((t,q)=>t+(+q.amount||0),0).toLocaleString('en')+' SAR':'')],['Waiting for approval',R.qPend.length],['Rejected',R.qRej.length]])}
-  ${H('8. Spare parts used (top 10)')}${REP.x?tbl(['Code','Item','Qty used'],P.map(([c,v])=>`<tr><td>${esc(c)}</td><td>${esc(v.name)}</td><td>${v.q}</td></tr>`)):'<p class="sub">Loading…</p>'}`}
+  ${H('8. Spare parts used (top 10)')}${REP.x?tbl(['Code','Item','Qty used'],P.map(([c,v])=>`<tr><td>${esc(c)}</td><td>${esc(v.name)}</td><td>${v.q}</td></tr>`)):SPIN}`}
 const monthName=m=>{const [y,mo]=m.split('-');return new Date(+y,+mo-1,1).toLocaleString('en',{month:'long',year:'numeric'})};
 async function viewReport(){if(!REP.month){const t=new Date();REP.month=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')}
   const ms=[];{const t=new Date();for(let i=0;i<12;i++){const d=new Date(t.getFullYear(),t.getMonth()-i,1);ms.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}}
@@ -1085,7 +1099,7 @@ async function viewAnalytics(){
   const draw=()=>{$('#app').innerHTML=`<button class="btn sec sm" id="bk" style="margin-top:12px">← Back</button><h1>Analytics · تحليل</h1>
     <div class="row"><select id="anm">${[3,6,12].map(n=>`<option value="${n}" ${n===ANL.months?'selected':''}>Last ${n} months</option>`).join('')}</select><button class="btn sm" id="anp" style="flex:0 0 auto">PDF</button></div>
     <div class="chips" style="margin-top:8px">${['All',...Object.keys(STORES)].map(d=>`<button class="chip${ANL.dept===d?' on':''}" data-and="${d}">${d==='All'?'All departments':d}</button>`).join('')}</div>
-    <div id="anx">${ANL.x?anHTML(false):'<p class="sub">Loading…</p>'}</div>`;
+    <div id="anx">${ANL.x?anHTML(false):SPIN}</div>`;
     $('#bk').onclick=openMenu;$('#anm').onchange=e=>{ANL.months=+e.target.value;ANL.x=null;load()};$('#anp').onclick=()=>ANL.x&&printAnalytics();
     $('#app').onclick=e=>{const b=e.target.closest('[data-and]');if(b){ANL.dept=b.dataset.and;draw()}}};
   const load=async()=>{draw();const r=await api({action:'analytics',months:ANL.months},true);if(r.ok){ANL.x=r.res;draw()}else $('#anx').innerHTML=`<div class="err">${esc(r.error)}</div>`};
@@ -1834,7 +1848,7 @@ function setupSW(){if(!('serviceWorker' in navigator)||/[?&]nosw=1/.test(locatio
       /* open at once from the copy on the phone, then refresh quietly; redraw only if the user has not touched anything yet */
       Object.assign(D,c.D);ME=c.ME;TAB=goTab();render();let touched=false;const t=()=>{touched=true};
       addEventListener('pointerdown',t,true);addEventListener('keydown',t,true);
-      const r=await api({action:'load'},true);removeEventListener('pointerdown',t,true);removeEventListener('keydown',t,true);
+      const r=await quietLoad();removeEventListener('pointerdown',t,true);removeEventListener('keydown',t,true);
       if(r.ok){if(!touched)render()}else if(r.error!==NET_ERR){out();render()}
       return}
     const r=await api({action:'load'});
