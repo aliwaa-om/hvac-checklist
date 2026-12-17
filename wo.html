@@ -308,9 +308,10 @@ const SPIN='<div class="spinbox"><i class="spin"></i></div>';
 /* Timing (14 Dec 2026): how long each call to the server takes, kept on the phone (last 40, om_t). Open the page with ?t=1
    to see the last call's time at the bottom corner, so slowness can be measured on the real system. */
 const TSHOW=/[?&]t=1/.test(location.search);
-function tlog(a,ms){try{const L=JSON.parse(localStorage.getItem('om_t')||'[]');L.push([a,Math.round(ms),Date.now()]);localStorage.setItem('om_t',JSON.stringify(L.slice(-40)))}catch(e){}
-  if(TSHOW){let b=$('#tlog');if(!b){b=document.createElement('div');b.id='tlog';b.dataset.raw='1';document.body.appendChild(b)}b.textContent=a+' '+(ms/1000).toFixed(1)+'s'}}
-async function post(q){const t0=performance.now();const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({},AUTH||{},q))});const j=await r.json();tlog(q.action,performance.now()-t0);return j}
+/* Speed 3 (17 Dec 2026): the server also says how long it spent inside ('sms'); the rest is Google's start-up and the network */
+function tlog(a,ms,srv){try{const L=JSON.parse(localStorage.getItem('om_t')||'[]');L.push([a,Math.round(ms),Date.now(),srv==null?null:srv]);localStorage.setItem('om_t',JSON.stringify(L.slice(-40)))}catch(e){}
+  if(TSHOW){let b=$('#tlog');if(!b){b=document.createElement('div');b.id='tlog';b.dataset.raw='1';document.body.appendChild(b)}b.textContent=a+' '+(ms/1000).toFixed(1)+'s'+(srv==null?'':' · server '+(srv/1000).toFixed(1)+'s')}}
+async function post(q){const t0=performance.now();const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({},AUTH||{},q))});const j=await r.json();tlog(q.action,performance.now()-t0,j&&typeof j.sms==='number'?j.sms:null);return j}
 /* Speed 2 (13 Dec 2026): 'vers' = the version mark of each list we hold; lists whose sheet tab has not changed are not
    read or sent again ('same'). While a call runs, a thin bar shows at the top and the screen stays as it is: taps wait
    behind a clear layer, and a moving circle (no word, owner 14 Dec 2026) shows if a save takes more than 0.3 s or a read more than 0.8 s. */
