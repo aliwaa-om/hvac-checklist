@@ -415,7 +415,7 @@ async function signOut(){
   const a=AUTH;
   /* end the session on the server first (3 s at most, so a bad connection never blocks signing out), then clear the phone */
   if(a&&a.token){try{await Promise.race([fetch(API,{method:'POST',body:JSON.stringify(Object.assign({},a,{action:'logout'}))}),new Promise(r=>setTimeout(r,3000))])}catch(e){}}
-  store.del('om_auth');store.del('om_cache');AUTH=null;ME=null;D.ts=null;TAB='orders';outBar.bad='';outBar();render()}
+  store.del('om_auth');store.del('om_cache');AUTH=null;ME=null;D.ts=null;TAB='orders';LANG_OK=!!new URLSearchParams(location.search).get('lang');outBar.bad='';outBar();render()}
 function setupMenu(){$('#mb').onclick=openMenu;$('#bl').onclick=e=>{e.stopPropagation();bellPanel()};document.addEventListener('click',e=>{const p=$('#bp');if(p&&p.classList.contains('open')&&!e.target.closest('#bp,#bl'))p.classList.remove('open')});
   $('#nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;TAB=b.dataset.tab;render()};
   $('#menu').onclick=e=>{if(e.target.classList.contains('sh')||e.target.closest('#mx'))return closeMenu();
@@ -424,7 +424,9 @@ function setupMenu(){$('#mb').onclick=openMenu;$('#bl').onclick=e=>{e.stopPropag
     const b=e.target.closest('[data-tab]');if(b){TAB=b.dataset.tab;closeMenu();render()}};
   addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()})}
 /* first visit: choose the language before signing in; later from Menu > Settings > Language */
-const needLang=()=>!store.get('om_lang');
+/* whoever is not signed in chooses the language first, on every visit; a kept sign in opens straight in (owner, 17 Dec 2026). ?lang= skips it */
+let LANG_OK=!!new URLSearchParams(location.search).get('lang');
+const needLang=()=>!LANG_OK;
 function viewLang(first){
   $('#app').innerHTML=`<div data-raw>${first?'':`<p style="margin:12px 0 0"><button class="btn sec sm" id="bk">${LANG==='ar'?'→ رجوع':'← Back'}</button></p>`}
   <div class="card" style="text-align:center;margin-top:${first?'30px':'12px'};padding:22px 18px">
@@ -434,7 +436,7 @@ function viewLang(first){
   ${[['ar','العربية','Arabic'],['en','English','الإنجليزية']].map((x,i)=>`<button class="btn${i?' sec':''}" data-lg="${x[0]}" style="flex-direction:column;gap:2px;margin-top:${i?10:0}px${!first&&LANG===x[0]?';box-shadow:0 0 0 3px #9fd3cb':''}">${x[1]}<small style="font-weight:400;font-size:12px;opacity:.85">${x[2]}</small></button>`).join('')}
   ${first?'<p class="sub" style="margin:16px 0 0;font-size:12px">تقدر تغيّرها بعدين من القائمة ← الإعدادات<br><span dir="ltr">You can change it later from Menu → Settings</span></p>':''}</div></div>`;
   $('#app').onclick=null;if($('#bk'))$('#bk').onclick=openMenu;
-  document.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{setLang(b.dataset.lg);if(!first)TAB='orders';render()})}
+  document.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{LANG_OK=true;setLang(b.dataset.lg);if(!first)TAB='orders';render()})}
 function render(){nav();closeMenu();window.scrollTo(0,0);if(!ME)return needLang()?viewLang(true):viewLogin();
   const W=WORKER(ME);if(W&&!['orders','new','mn','ro','mw','hc','hcmech','hcelec','hccivil','hchvac','hcd','hcm','sq'].includes(TAB)||TAB==='team'&&!ME.admin||TAB==='qr'&&ME.role!=='engineer'||TAB==='pin'&&!ME.admin||TAB==='notif'&&W||TAB==='more')TAB='orders';
   if(ME.must_change)TAB='pin';
