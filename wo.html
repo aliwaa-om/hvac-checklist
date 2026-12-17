@@ -247,6 +247,8 @@ const TR_DONE=new WeakMap(); /* text nodes already translated: never translate t
 const TR_SRC=new WeakMap(); /* the English text a node or attribute had before translation, to switch language without reloading */
 function trNode(n){if(n.nodeType===3){if(n.parentNode&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName))return;if(TR_DONE.get(n)===n.nodeValue)return;const v=trText(n.nodeValue);if(v!==n.nodeValue){if(!TR_SRC.has(n))TR_SRC.set(n,n.nodeValue);n.nodeValue=v;TR_DONE.set(n,v)}return}
   if(n.nodeType!==1||n.id==='print'||n.closest&&n.closest('#print,[data-raw]'))return;
+  /* an option with no value would send its translated label: keep the English one (17 Dec 2026) */
+  if(n.nodeName==='OPTION'&&!n.hasAttribute('value'))n.setAttribute('value',n.textContent);
   for(const a of['placeholder','title','aria-label'])if(n.hasAttribute&&n.hasAttribute(a)){const v=trText(n.getAttribute(a));if(v!==n.getAttribute(a)){const o=TR_SRC.get(n)||{};if(!(a in o))o[a]=n.getAttribute(a);TR_SRC.set(n,o);n.setAttribute(a,v)}}
   if(n.nodeName==='INPUT'&&/^(button|submit)$/.test(n.type)){const v=trText(n.value);if(v!==n.value)n.value=v}
   for(let c=n.firstChild;c;c=c.nextSibling)trNode(c)}
@@ -600,22 +602,43 @@ function afterAct(no,kind){const w=D.wos.find(x=>x.no===no);let to=null,msg='';
   $('#vw').onclick=()=>viewWO(no);$('#ls').onclick=()=>viewOrders()}
 
 /* ---------- new order ---------- */
-function viewNew(){const c=D.cfg,isEng=ME.role==='engineer',tr0=(c.trades||[]).find(t=>tradesOf(ME).includes(t))||(c.trades||[])[0]||'';const opt=a=>(a||[]).map(x=>`<option>${esc(x)}</option>`).join('');
-  $('#app').innerHTML=`<h1>New work order</h1><div class="card">
-  <div class="row"><div><label class="f">Trade</label><select id="tr">${(c.trades||[]).map(x=>`<option value="${esc(x)}"${x===tr0?' selected':''}>${esc(x)}${TAR[x]?' · '+TAR[x]:''}</option>`).join('')}</select></div><div><label class="f">Asset code</label><input id="ac" placeholder="optional"></div></div>
+/* New work order looks like the public request page (owner, 17 Dec 2026): trade buttons, building names in Arabic,
+   camera / video / gallery buttons and the urgent box. The fields and what is sent to the server are unchanged. */
+const NW_TR={HVAC:['❄️','تكييف','مكيف، تبريد، تهوية'],Mechanical:['⚙️','ميكانيكا','مضخات، أبواب أوتوماتيك، معدات'],Plumbing:['🚰','سباكة','تسريب، انسداد، مياه'],Electrical:['⚡','كهرباء','إنارة، أفياش، فصل كهرباء'],'Low Current':['📡','تيار خفيف / إلكترونيات','نداء التمريض، كاميرات، شبكة'],Civil:['🧱','مدني','جدران، أرضيات، أسقف، بلاط'],Carpentry:['🪚','نجارة','أبواب، خزائن، أثاث'],Painting:['🎨','دهان','دهان الجدران والأسقف']};
+const NW_BAR={'Shelter Center':'الإيواء','Court Building':'المحكمة','Shariyan':'الشريان','Hospitality Building':'الضيافة'};
+const NW_CSS=`<style>.nwf .trb{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.nwf .trb button{border:1.5px solid #E2E8E6;background:#fff;border-radius:14px;padding:10px 6px;font:600 15px inherit;color:var(--ink);cursor:pointer;text-align:center}
+.nwf .trb button b{display:block;font-size:24px;line-height:1.2}.nwf .trb button small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.nwf .trb button.on{border-color:#0B5E5A;background:#E8F2F0;box-shadow:inset 0 0 0 1.5px #0B5E5A}
+.nwf #tr{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;min-height:0;padding:0;margin:0;border:0}
+.nwf .pick{display:flex;gap:8px}.nwf .pick label{flex:1;margin:0;border:1.5px dashed #0B5E5A;border-radius:14px;padding:14px 6px;text-align:center;color:#0B5E5A;font-weight:600;cursor:pointer;background:#fff}
+.nwf .pick input{display:none}.nwf .th{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.nwf .th div{position:relative;width:86px;height:86px}
+.nwf .th img,.nwf .th video{width:100%;height:100%;object-fit:cover;border-radius:10px}.nwf .th button{position:absolute;top:-6px;inset-inline-end:-6px;width:26px;height:26px;border-radius:50%;border:0;background:#B3261E;color:#fff;font-size:16px;cursor:pointer}
+.nwf .urg{display:flex;gap:10px;align-items:flex-start;border-radius:12px;background:#FDE7E5;padding:10px;margin-top:12px;font-size:15px}.nwf .urg input{width:22px;height:22px;flex:0 0 22px;margin-top:2px}</style>`;
+function viewNew(){const ar=LANG==='ar',NF=[],c=D.cfg,isEng=ME.role==='engineer',tr0=(c.trades||[]).find(t=>tradesOf(ME).includes(t))||(c.trades||[])[0]||'';const opt=a=>(a||[]).map(x=>`<option>${esc(x)}</option>`).join('');
+  $('#app').innerHTML=NW_CSS+`<h1>New work order</h1><div class="card nwf">
+  <label class="f" style="margin-top:0">Trade</label><div class="trb" id="trb" data-raw>${(c.trades||[]).map(x=>{const t=NW_TR[x]||['🔧',TAR[x]||x,''];return `<button type="button" data-t="${esc(x)}" class="${x===tr0?'on':''}"><b>${t[0]}</b>${esc(ar?t[1]:x)}<small>${esc(ar?t[2]:'')}</small></button>`}).join('')}</div>
+  <select id="tr">${(c.trades||[]).map(x=>`<option value="${esc(x)}"${x===tr0?' selected':''}>${esc(x)}${TAR[x]?' · '+TAR[x]:''}</option>`).join('')}</select><label class="f">Asset code</label><input id="ac" placeholder="optional">
   <label class="f">Problem description *</label><div id="dsw">${fpBox('ds','wo:'+tr0,'',true,'e.g. Split AC not cooling')}</div>
-  <div class="row"><div><label class="f">Building</label><select id="bd">${opt(c.buildings)}</select></div><div><label class="f">Location / room</label><input id="lc"></div></div>
+  <div class="row"><div><label class="f">Building</label><select id="bd">${(c.buildings||[]).map(x=>`<option value="${esc(x)}">${esc(ar&&NW_BAR[x]?NW_BAR[x]+' · '+x:x)}</option>`).join('')}</select></div><div><label class="f">Location / room</label><input id="lc" placeholder="${ar?'مثال: الدور الأول - غرفة 12':'e.g. First floor - room 12'}"></div></div>
   <div class="row"><div><label class="f">Type</label><select id="ty"><option>Corrective</option><option>Preventive</option><option>Emergency</option><option>Inspection</option></select></div>
   <div><label class="f">Priority</label><select id="pr"><option>Medium</option><option>High</option><option>Emergency</option><option>Low</option></select></div></div>
   ${WORKER(ME)?'':`<div class="row"><div><label class="f">Requester name</label><input id="rqnm" value="${esc(ME.name)}"></div><div><label class="f">Requester mobile</label><input id="rqph" dir="ltr" inputmode="tel" value="${esc(phone05(ME.phone))}" placeholder="05XXXXXXXX"></div></div>`}
-  ${fileInput('wf',true)}
+  <div data-raw><label class="f">${ar?'صورة أو فيديو (اختياري، حتى 3)':'Photo or video (optional, up to 3)'}</label>
+  <div class="pick"><label>📷 ${ar?'صوّر':'Camera'}<input type="file" id="nwcam" accept="image/*" capture="environment"></label><label>🎥 ${ar?'فيديو':'Video'}<input type="file" id="nwvid" accept="video/*" capture="environment"></label><label>🖼 ${ar?'من المعرض':'Gallery'}<input type="file" id="wf" multiple accept="image/*,video/*"></label></div><div class="th" id="nwth"></div>
+  <label class="urg"><input type="checkbox" id="ur"><span>${ar?'<b>عاجل</b> · يأثر على المرضى أو السلامة (تسريب كبير، انقطاع كهرباء، توقف تكييف في منطقة حرجة)':'<b>Urgent</b> · affects patients or safety (big leak, power cut, no cooling in a critical area)'}</span></label></div>
   <div id="msg"></div><button class="btn" id="sv" style="margin-top:12px">Create work order</button></div>`;
   $('#app').onclick=null;
-  $('#tr').onchange=()=>{const o=$('#ds_s'),v=!o||o.value===FP_OTHER?$('#ds').value:'';$('#dsw').innerHTML=fpBox('ds','wo:'+$('#tr').value,v,true,'e.g. Split AC not cooling')};
+  const thumbs=()=>{$('#nwth').innerHTML=NF.map((f,i)=>`<div>${/^video/.test(f.type)?`<video src="${URL.createObjectURL(f)}" muted playsinline></video>`:`<img src="${URL.createObjectURL(f)}" alt="">`}<button type="button" data-rm="${i}">×</button></div>`).join('')};
+  ['nwcam','nwvid','wf'].forEach(id=>$('#'+id).onchange=e=>{$('#msg').innerHTML='';for(const f of e.target.files){if(NF.length>=3){$('#msg').innerHTML=`<div class="err">${ar?'الحد 3 ملفات':'Up to 3 files'}</div>`;break}NF.push(f)}e.target.value='';thumbs()});
+  $('#nwth').onclick=e=>{const x=e.target.closest('[data-rm]');if(x){NF.splice(+x.dataset.rm,1);thumbs()}};
+  $('#trb').onclick=e=>{const x=e.target.closest('[data-t]');if(x){$('#tr').value=x.dataset.t;$('#tr').dispatchEvent(new Event('change',{bubbles:true}))}};
+  let was='';$('#ur').onchange=e=>{if(e.target.checked){was=$('#pr').value;if(was!=='Emergency')$('#pr').value='High'}else $('#pr').value=was||'Medium'};
+  $('#tr').onchange=()=>{document.querySelectorAll('#trb button').forEach(b=>b.classList.toggle('on',b.dataset.t===$('#tr').value));const o=$('#ds_s'),v=!o||o.value===FP_OTHER?$('#ds').value:'';$('#dsw').innerHTML=fpBox('ds','wo:'+$('#tr').value,v,true,'e.g. Split AC not cooling')};
   $('#sv').onclick=async()=>{const q={action:'wo_create',desc:$('#ds').value.trim(),building:$('#bd').value,location:$('#lc').value.trim(),trade:$('#tr').value,asset:$('#ac').value.trim(),type:$('#ty').value,priority:$('#pr').value};
     if($('#rqnm')){q.req_name=$('#rqnm').value.trim();q.req_phone=$('#rqph').value.trim()}
     if(!q.desc)return $('#msg').innerHTML='<div class="err">Write the problem description.</div>';
-    try{q.newfiles=await readFiles('wf',25,3)}catch(e){return $('#msg').innerHTML=`<div class="err">${esc(e.message)}</div>`}
+    try{q.newfiles=await readList(NF,25)}catch(e){return $('#msg').innerHTML=`<div class="err">${esc(e.message)}</div>`}
     const r=await api(q);if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;TAB='orders';nav();viewWO(r.res.no);if(isEng&&$('#as'))$('#act').scrollIntoView({block:'center'})}}
 
 /* ---------- warehouse ---------- */
@@ -861,7 +884,8 @@ function viewVisits(){const sys=SYS(),W=qWaiting();
   if($('#nv'))$('#nv').onclick=e=>{e.stopPropagation();visitForm()}}
 const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
 function fileInput(id,media){return media?`<label class="f">Photos or a short video (up to 3, video up to 25 MB)</label><input type="file" id="${id}" multiple accept="image/*,video/*"><div id="${id}_l" class="sub" style="margin:4px 0"></div>`:`<label class="f">Attach files (PDF or photos, up to 5, 8 MB each)</label><input type="file" id="${id}" multiple accept="application/pdf,image/*"><div id="${id}_l" class="sub" style="margin:4px 0"></div>`}
-async function readFiles(id,max,n){max=max||8;const fs=[...($('#'+id).files||[])].slice(0,n||5),out=[];
+async function readFiles(id,max,n){return readList([...($('#'+id).files||[])].slice(0,n||5),max)}
+async function readList(fs,max){max=max||8;const out=[];
   for(const f of fs){let blob=f;if(/^image\//.test(f.type)&&!/gif/.test(f.type)&&f.size>3e5)blob=await shrink(f);if(blob.size>max*1024*1024)throw new Error(f.name+' is larger than '+max+' MB');
     const data=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(blob)});
     out.push({name:blob===f?f.name:f.name.replace(/\.\w+$/,'')+'.jpg',mime:blob.type||f.type,data})}return out}
