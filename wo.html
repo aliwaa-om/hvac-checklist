@@ -409,10 +409,12 @@ function bellPanel(){const p=$('#bp');if(p.classList.contains('open'))return p.c
   p.querySelectorAll('[data-bs]').forEach(x=>x.onclick=()=>{p.classList.remove('open');closeMenu();TAB='wh';nav();viewSR(x.dataset.bs)})}
 function openMenu(){if(!ME)return;for(const k in GRP)delete GRP[k];nav();$('#menu').classList.add('open')}
 function closeMenu(){$('#menu').classList.remove('open')}
-async function signOut(){const a=AUTH;
+async function signOut(){
+  if(outMine().length&&!confirm(LANG==='ar'?'فيه إرسال ما وصل بعد، وبينرسل لما تدخل مرة ثانية. تسجّل خروج؟':'Something is not sent yet. It will be sent when you sign in again. Sign out?'))return;
+  const a=AUTH;
   /* end the session on the server first (3 s at most, so a bad connection never blocks signing out), then clear the phone */
   if(a&&a.token){try{await Promise.race([fetch(API,{method:'POST',body:JSON.stringify(Object.assign({},a,{action:'logout'}))}),new Promise(r=>setTimeout(r,3000))])}catch(e){}}
-  store.del('om_auth');store.del('om_cache');AUTH=null;ME=null;D.ts=null;TAB='orders';render()}
+  store.del('om_auth');store.del('om_cache');AUTH=null;ME=null;D.ts=null;TAB='orders';outBar.bad='';outBar();render()}
 function setupMenu(){$('#mb').onclick=openMenu;$('#bl').onclick=e=>{e.stopPropagation();bellPanel()};document.addEventListener('click',e=>{const p=$('#bp');if(p&&p.classList.contains('open')&&!e.target.closest('#bp,#bl'))p.classList.remove('open')});
   $('#nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;TAB=b.dataset.tab;render()};
   $('#menu').onclick=e=>{if(e.target.classList.contains('sh')||e.target.closest('#mx'))return closeMenu();
@@ -435,6 +437,7 @@ function viewLang(first){
 function render(){nav();closeMenu();window.scrollTo(0,0);if(!ME)return needLang()?viewLang(true):viewLogin();
   const W=WORKER(ME);if(W&&!['orders','new','mn','ro','mw','hc','hcmech','hcelec','hccivil','hchvac','hcd','hcm','sq'].includes(TAB)||TAB==='team'&&!ME.admin||TAB==='qr'&&ME.role!=='engineer'||TAB==='pin'&&!ME.admin||TAB==='notif'&&W||TAB==='more')TAB='orders';
   if(ME.must_change)TAB='pin';
+  setTimeout(()=>{outBar();flush();prefetch()},400);
   ({orders:viewOrders,vis:viewVisits,wh:viewWH,mn:viewMyNeeds,new:viewNew,ro:viewRosters,mw:viewMyWOs,ev:()=>viewEvals(),hc:()=>viewChecks(),hcmech:()=>viewHcDept('mech'),hcelec:()=>viewHcDept('elec'),hccivil:()=>viewHcDept('civil'),hchvac:()=>viewHcSys('hvac'),hcd:()=>viewChecks(null,'daily'),hcm:()=>viewChecks(null,'monthly'),
     qt:viewQuotes,rep:viewReport,an:viewAnalytics,team:viewTeam,pin:viewPin,sq:viewSQ,notif:viewNotif,qr:viewQR,lang:()=>viewLang(false)}[TAB]||viewOrders)()}
 
@@ -1584,14 +1587,51 @@ const hcCan=s=>!!s&&(WORKER(s)||s.role==='engineer')&&tradesOf(s).some(t=>t==='H
 /* name printed when a checklist is not signed yet: looked up in the team by role (and the HVAC engineer for 'eng'); empty if nobody matches */
 const hcDefName=x=>{const r=x==='eng'?engsFor({trade:'HVAC'})[0]:D.staff.find(s=>s.role===(x==='sm'?'site_manager':'moh'));return r?r.name:''};
 const hcEngMe=()=>ME.role==='engineer'&&engsFor({trade:'HVAC'}).some(s=>s.id===ME.id);
-const hcMine=v=>HC_NEXT[v.status]===ME.role&&(v.status!=='eng_review'||hcEngMe());
+const hcMine=v=>!pending(v.no)&&HC_NEXT[v.status]===ME.role&&(v.status!=='eng_review'||hcEngMe());
 const hcWaiting=()=>(D.checks||[]).filter(v=>hcMine(v)||(['draft','returned'].includes(v.status)&&hcCan(ME)&&(v.status==='returned'||v.by===ME.name)));
 const hcPeriod=v=>v.form==='daily'?`${v.period} · ${v.shift==='Night'?'ليلي':'نهاري'} (${v.shift})`:v.form==='np'?`${v.period} · Week ${npWeek(v.period)}`:`${MON_AR[+String(v.period).slice(5,7)-1]||''} ${String(v.period).slice(0,4)}`;
 const hcEmpty=form=>{const d={};if(form==='daily'){d.rows={};HC_ASSETS.forEach(a=>d.rows[a.c]={p:'',rt:'',st:'',nz:'',lk:'',s:'',rm:''})}else{d.units={};HC_SPLIT.forEach(a=>d.units[a.c]={date:'',by:'',t:HC_TASKS.map(()=>({s:'',d:'',r:''})),rm:''})}return d};
 /* readings of a record, with every unit of the form present (a unit added to the list later starts empty) */
 const hcFull=(form,data)=>{const e=hcEmpty(form);if(form==='daily'){const R=(data&&data.rows)||{};for(const c in e.rows)if(R[c])e.rows[c]=Object.assign(e.rows[c],R[c])}else{const U=(data&&data.units)||{};for(const c in e.units)if(U[c]){const u=U[c];e.units[c]={date:u.date||'',by:u.by||'',rm:u.rm||'',t:HC_TASKS.map((_,i)=>Object.assign({s:'',d:'',r:''},(u.t||[])[i]||{}))}}}return e};
 const HCD={};  /* full records already opened: no -> record */
-async function hcGet(no){const s=(D.checks||[]).find(x=>x.no===no);if(HCD[no]&&s&&HCD[no].updated===s.updated)return HCD[no];const r=await api({action:'hc_get',no});if(!r.ok){alertMsg(r.error);return null}return HCD[no]=r.res.rec}
+const HCP={};
+async function hcGet(no,quiet){const s=(D.checks||[]).find(x=>x.no===no);if(HCD[no]&&s&&HCD[no].updated===s.updated)return HCD[no];
+  if(!HCP[no])HCP[no]=api({action:'hc_get',no},true).finally(()=>delete HCP[no]);
+  if(!quiet)busy(true,true);let r;try{r=await HCP[no]}finally{if(!quiet)busy(false)}
+  if(!r.ok){if(!quiet)alertMsg(r.error);return null}return HCD[no]=r.res.rec}
+/* Speed (17 Dec 2026): the checklists this person is likely to open next are fetched quietly ahead of the tap */
+async function prefetch(){if(prefetch.on||!ME||ME.must_change)return;prefetch.on=true;
+  try{for(const v of hcBell().concat((D.checks||[]).filter(v=>v.status==='draft'&&hcCan(ME)&&v.by===ME.name)).slice(0,4)){if(!ME)break;await hcGet(v.no,true)}}finally{prefetch.on=false}}
+/* Send in the background (17 Dec 2026): submit and approve are kept on the phone (om_out) until the server has answered,
+   so the person carries on at once. A lost connection is retried with the same request id; a refusal is shown in red. */
+const outAll=()=>{try{return JSON.parse(localStorage.getItem('om_out')||'[]')}catch(e){return[]}};
+const outMine=()=>ME?outAll().filter(x=>x.uid===ME.id):[];
+const outPut=L=>localStorage.setItem('om_out',JSON.stringify(L));
+const pending=no=>!!no&&outMine().some(x=>x.no===no);
+function outBar(net){let b=$('#outbar');if(!b){b=document.createElement('div');b.id='outbar';b.dataset.raw='1';document.body.appendChild(b);
+    b.style.cssText='position:fixed;left:10px;right:10px;bottom:10px;z-index:60;padding:10px 12px;border-radius:12px;color:#fff;font-size:14px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.25)'}
+  const n=outMine().length,ar=LANG==='ar';
+  if(outBar.bad){b.style.background='#B3261E';b.textContent=(ar?'✖ ما انقبل ':'✖ Not accepted ')+outBar.bad+(ar?' · اضغط للإغلاق':' · tap to close');b.onclick=()=>{outBar.bad='';outBar()};b.style.display='block';return}
+  if(!n){b.style.display='none';return}
+  b.style.background=net?'#B26A00':'#0B5E5A';
+  b.textContent=net?(ar?`⚠ ما انرسل بعد (${n}) · اضغط لإعادة المحاولة`:`⚠ Not sent yet (${n}) · tap to retry`):(ar?`⏳ جاري الإرسال (${n})`:`⏳ Sending (${n})`);
+  b.onclick=()=>flush();b.style.display='block'}
+async function flush(){if(flush.on||!ME)return;const uid=ME.id;flush.on=true;clearTimeout(flush.t);
+  try{let it;while(ME&&ME.id===uid&&(it=outMine()[0])){outBar();const r=await api(it.q,true);
+      if(!r.ok&&(r.error===NET_ERR||r.expired||r.must_change)){outBar(true);flush.t=setTimeout(flush,15000);return}
+      outPut(outAll().filter(x=>x.id!==it.id));delete HCD[it.no];const here=document.querySelector(`#bgs[data-id="${it.id}"]`);
+      if(!r.ok){outBar.bad=(it.no?it.no+': ':'')+r.error;if(here)viewChecks()}
+      else{if(it.lk)store.del(it.lk);nav();if(here)afterCheck((r.res&&r.res.no)||it.no)}}
+    outBar()}finally{flush.on=false}
+  setTimeout(prefetch,300)}
+addEventListener('online',()=>flush());
+function sendingView(id,form){$('#app').innerHTML=`<div id="bgs" data-id="${esc(id)}" data-raw dir="rtl" style="text-align:right"><h1 style="margin-top:20px">✓ تم التوقيع</h1>
+  <div class="ok">جاري الإرسال في الخلفية. تقدر تكمّل شغلك.</div><button class="btn sec" id="ls" style="margin-top:8px">كل التشييكات</button></div>`;
+  $('#app').onclick=null;$('#ls').onclick=()=>hcList(form);window.scrollTo(0,0)}
+/* true = queued. false = the phone has no room for it, so the caller sends it the old way and waits. */
+function sendLater(q,no,form,lk){const id=newRid();
+  try{outPut(outAll().concat({id,uid:ME.id,no:no||'',lk:lk||'',q:Object.assign({},q,{rid:id})}))}catch(e){return false}
+  outBar.bad='';sendingView(id,form);nav();flush();return true}
 const hcCSS=`<style>.hc{direction:rtl;text-align:right}.hc h1{font-size:21px}.hc .hero{background:linear-gradient(135deg,#0B5E5A,#147A73);color:#fff;border-radius:14px;padding:16px;margin:12px 0}
 .hc .hero b{font-size:18px;display:block}.hc .hero span{opacity:.88;font-size:13px}.hc .sec{font-weight:800;color:var(--navy);margin:18px 0 6px;font-size:15px}
 .hc .fc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}.hc .fc b{color:var(--navy)}.hc .fc small{display:block;color:var(--mut);font-size:12px;direction:ltr;text-align:right}
@@ -1761,7 +1801,9 @@ async function hcForm(old,form){if(old&&!old.data){old=await hcGet(old.no);if(!o
     if(submit){const L=form==='daily'?HC_ASSETS.filter(a=>!hcRowDone(S.data.rows[a.c])):HC_SPLIT.filter(a=>!hcUnitDone(S.data.units[a.c]));
       if(L.length){const el=$('#u_'+L[0].c);if(el){if(el.tagName==='DETAILS')el.open=true;el.scrollIntoView({block:'center'})}return alertMsg(`باقي ${L.length} وحدة ما اكتملت (أولها ${L[0].l} · ${L[0].c}).`)}
       sig=padData('hc');if(!sig){$('#sgc').scrollIntoView({block:'center'});return alertMsg('وقّع أولاً.')}}
-    const r=await api({action:'hc_save',no:S.no,form,period:S.period,shift:form==='daily'?S.shift:'',data:S.data,submit:!!submit,sig});
+    const q={action:'hc_save',no:S.no,form,period:S.period,shift:form==='daily'?S.shift:'',data:S.data,submit:!!submit,sig};
+    if(submit&&sendLater(q,S.no,form,lk))return;
+    const r=await api(q);
     if(!r.ok)return alertMsg(r.error);store.del(lk);delete HCD[r.res.no];
     if(submit)return afterCheck(r.res.no);
     const s=D.checks.find(x=>x.no===r.res.no);if(!S.no){S.no=r.res.no;store.del(lk)}
@@ -1772,6 +1814,7 @@ async function hcForm(old,form){if(old&&!old.data){old=await hcGet(old.no);if(!o
 
 /* one checklist: issues first, then all readings, signatures, approval */
 async function viewCheck(no){const s=(D.checks||[]).find(x=>x.no===no);if(!s)return viewChecks();
+  if(pending(no)){const it=outMine().find(x=>x.no===no);sendingView(it.id,s.form);return flush()}
   $('#app').innerHTML='<p class="sub" style="margin-top:30px;text-align:center">جاري فتح التشييك…</p>';
   const v=await hcGet(no);if(!v)return viewChecks();if(v.form==='np'||HC_F[v.form]&&HC_F[v.form].fx)return fxView(v);const S=v.sigs||{},data=hcFull(v.form,v.data),daily=v.form==='daily';
   const step=hcMine(v),ned=v.status==='eng_review'&&hcEngMe(),edit=['draft','returned'].includes(v.status)&&hcCan(ME);
@@ -1806,7 +1849,7 @@ async function viewCheck(no){const s=(D.checks||[]).find(x=>x.no===no);if(!s)ret
     const r=await api({action:'ck_wo',ref:v.no+' '+(daily?'Daily HVAC '+v.period+' '+v.shift:'Monthly split '+v.period),items:iss.map(x=>Object.assign({trade:'HVAC',priority:'Medium'},x))});
     if(!r.ok){b.disabled=false;return $('#wom').innerHTML=`<div class="err">${esc(r.error)}</div>`}
     const m=r.res.made||[],k=r.res.skip||[];b.remove();$('#wom').innerHTML=`<div class="ok">${m.length?'انعملت '+m.length+' أوامر عمل: <span dir="ltr">'+esc(m.join(', '))+'</span>':''}${k.length?'<br>موجودة من قبل: <span dir="ltr">'+esc(k.join(', '))+'</span>':''}</div>`};
-  if(step){bindPad('hcd');const go=async x=>{const r=await api(Object.assign({action:'hc_decide',no},x));if(!r.ok)return alertMsg(r.error);delete HCD[no];afterCheck(no)};
+  if(step){bindPad('hcd');const go=async x=>{const q=Object.assign({action:'hc_decide',no},x);if(sendLater(q,no,v.form))return;const r=await api(q);if(!r.ok)return alertMsg(r.error);delete HCD[no];afterCheck(no)};
     $('#hap').onclick=async()=>{const s=padData('hcd');if(!s)return alertMsg('وقّع أولاً.');const sig=Object.assign({name:ME.name},s);let html='';
       if(v.status==='moh_review'){const f=Object.assign({},v,{status:'approved',sigs:Object.assign({},S,{moh:Object.assign({note:$('#qn').value.trim()},sig)})});html=await hcArchiveHTML(f,data)}go({sig,note:$('#qn').value.trim(),html})};
     $('#hrj').onclick=()=>{if(!$('#qn').value.trim())return alertMsg('اكتب سبب الإعادة.');go({decision:'return',note:$('#qn').value.trim()})}}}
@@ -1951,7 +1994,9 @@ async function fxForm(old,form){const F=FX[form],lk='om_hc_'+(old?old.no:'new_'+
     if(submit){if(!L.length)return alertMsg('أضف بند واحد على الأقل.');const i=S.items.findIndex(u=>(u.loc||u.id||u.t.some(x=>x.s))&&!fxDone(u));
       if(i>=0){const el=$('#x_'+i);if(el){el.open=true;el.scrollIntoView({block:'center'})}return alertMsg(`باقي ${S.items.filter(u=>(u.loc||u.id||u.t.some(x=>x.s))&&!fxDone(u)).length} بند ما اكتمل (اكتب الموقع واختر كل البنود).`)}
       sig=padData('hc');if(!sig){$('#sgc').scrollIntoView({block:'center'});return alertMsg('وقّع أولاً.')}}
-    const r=await api({action:'hc_save',no:S.no,form,period:S.period,shift:'',data:{items:L},submit:!!submit,sig});
+    const q={action:'hc_save',no:S.no,form,period:S.period,shift:'',data:{items:L},submit:!!submit,sig};
+    if(submit&&sendLater(q,S.no,form,lk))return;
+    const r=await api(q);
     if(!r.ok)return alertMsg(r.error);store.del(lk);delete HCD[r.res.no];
     if(submit)return afterCheck(r.res.no);
     const s=D.checks.find(x=>x.no===r.res.no);
@@ -2067,7 +2112,7 @@ function fxView(v){const np=v.form==='np',S=v.sigs||{},no=v.no;
   if($('#hed'))$('#hed').onclick=()=>hcForm(v);
   const arch=f=>np?npArchiveHTML(f,data):fxArchiveHTML(f,data);
   if($('#arb'))$('#arb').onclick=async()=>{const r=await api({action:'hc_archive',no,html:await arch(v)});if(!r.ok)return alertMsg(r.error);delete HCD[no];viewCheck(no)};
-  if(step){bindPad('hcd');const go=async x=>{const r=await api(Object.assign({action:'hc_decide',no},x));if(!r.ok)return alertMsg(r.error);delete HCD[no];afterCheck(no)};
+  if(step){bindPad('hcd');const go=async x=>{const q=Object.assign({action:'hc_decide',no},x);if(sendLater(q,no,v.form))return;const r=await api(q);if(!r.ok)return alertMsg(r.error);delete HCD[no];afterCheck(no)};
     $('#hap').onclick=async()=>{const s=padData('hcd');if(!s)return alertMsg('وقّع أولاً.');const sig=Object.assign({name:ME.name},s),k=np?'eng':{engineer:'eng',site_manager:'sm',moh:'moh'}[ME.role];let html='';
       if(hcFinal(v))html=await arch(Object.assign({},v,{status:'approved',sigs:Object.assign({},S,{[k]:Object.assign({note:$('#qn').value.trim()},sig)})}));go({sig,note:$('#qn').value.trim(),html})};
     $('#hrj').onclick=()=>{if(!$('#qn').value.trim())return alertMsg('اكتب سبب الإعادة.');go({decision:'return',note:$('#qn').value.trim()})}}}
