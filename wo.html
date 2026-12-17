@@ -57,6 +57,10 @@ textarea{min-height:84px;line-height:1.6}
 .b-hold{background:#FFE3D6;color:#8A2E00}.hl{color:#B26A00;font-weight:700}.card.hold{background:#FFF6EC;box-shadow:inset 0 0 0 1.5px #F5C894}
 .anb{margin:8px 0}.anb .ar{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:8px;align-items:center;margin:5px 0;font-size:13px}.anb .al{color:var(--mut)}
 .anb .at{display:flex;height:16px;background:var(--soft);border-radius:5px;overflow:hidden}.anb .at i{display:block;height:100%;-webkit-print-color-adjust:exact;print-color-adjust:exact}.anb b{font-size:13px;white-space:nowrap}
+.dn{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:10px 0}.dn .dc{position:relative;width:136px;height:136px;flex:0 0 auto}.dn svg{width:100%;height:100%;display:block}
+.dn .dm{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}.dn .dm b{font-size:24px}.dn .dm small{font-size:11px;color:var(--mut)}
+.dn .dk{display:flex;flex-direction:column;gap:7px;font-size:13px;min-width:0}.dn .dk span{display:flex;align-items:center;gap:6px}.dn .dk i{display:inline-block;width:11px;height:11px;border-radius:3px;flex:0 0 auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}.dn .dk b{margin-inline-start:2px}.dn .dk small{color:var(--mut)}
+#print .dn .dc{width:110px;height:110px}#print .dn .dm b{font-size:16pt}#print .dn .dk{font-size:9pt}
 .ank{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:2px 0 8px}.ank i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #print .anb .ar{grid-template-columns:7em 1fr 6em;font-size:9pt}#print .anb .at{background:#eee}#print .stat{display:flex;gap:16px}#print .stat div{display:flex;flex-direction:column}
 .seg{display:flex;background:var(--soft);border-radius:12px;padding:3px;margin:6px 0}.seg button{flex:1;border:0;background:none;padding:9px;border-radius:10px;font:700 14px Almarai,system-ui,sans-serif;color:var(--ink2);cursor:pointer}.seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.1)}.seg .cnt{display:inline-block;background:var(--red);color:#fff;border-radius:99px;font-style:normal;font-size:11px;padding:1px 7px}
@@ -128,10 +132,10 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
    The page is written in English. In Arabic mode a MutationObserver translates text nodes,
    placeholders and titles through AR below. "English · عربي" labels show only the side of the current language.
    #print (paper / archive) is never touched. */
-const LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ar'){store.set('om_lang',q);return q}return store.get('om_lang')||'ar'})();
+let LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ar'){store.set('om_lang',q);return q}return store.get('om_lang')||'ar'})();
 const AR={
 'Removed after approval, photo kept in the PDF':'حُذف بعد الاعتماد، والصورة محفوظة في ملف PDF',
-'Operation & Maintenance':'التشغيل والصيانة','Notifications':'التنبيهات','Work orders for you':'أوامر العمل اللي تخصك','Nothing new for you.':'ما فيه شي جديد لك.','New work order for you':'أمر عمل جديد لك','new':'جديد','AL-Iwaa Project & Annexes':'مشروع الإيواء وملحقاته','Menu':'القائمة','Close':'إغلاق','Waiting for your approval':'بانتظار اعتمادك','All quotations':'كل عروض الأسعار','Notifications are not set for you yet.':'التنبيهات غير مفعّلة لك حتى الآن.','Loading…':'جاري التحميل…','Please wait…':'لحظة…',
+'Operation & Maintenance':'التشغيل والصيانة','Notifications':'التنبيهات','Work orders for you':'أوامر العمل اللي تخصك','Nothing new for you.':'ما فيه شي جديد لك.','New work order for you':'أمر عمل جديد لك','Checklists waiting for you':'تشييكات بانتظارك','Checklist waiting for your approval':'تشييك بانتظار اعتمادك','Checklist returned to you':'تشييك مُعاد لك','new':'جديد','AL-Iwaa Project & Annexes':'مشروع الإيواء وملحقاته','Menu':'القائمة','Close':'إغلاق','Waiting for your approval':'بانتظار اعتمادك','All quotations':'كل عروض الأسعار','Notifications are not set for you yet.':'التنبيهات غير مفعّلة لك حتى الآن.','Loading…':'جاري التحميل…','Please wait…':'لحظة…',
 'Orders':'الأوامر','Visits':'الزيارات','Warehouse':'المستودع','New order':'أمر جديد','More':'المزيد',
 'Sign in':'تسجيل الدخول','Choose your name and enter your PIN.':'اختر اسمك واكتب رقمك السري.','Name':'الاسم','PIN':'الرقم السري','Keep me signed in on this phone':'خلّني مسجّل على هذا الجوال',
 'Forgot PIN?':'نسيت الرقم السري؟','Try again':'حاول مرة ثانية','The system is being set up. Try again later.':'النظام قيد التجهيز. حاول لاحقاً.',
@@ -210,7 +214,7 @@ const AR={
 'Too many wrong answers. Try again in 30 minutes or ask the engineer.':'إجابات خاطئة كثيرة. حاول بعد 30 دقيقة أو اسأل المهندس.','Choose your name first':'اختر اسمك أولاً',
 'Choose the technician':'اختر الفني','Choose the month':'اختر الشهر','Choose the week':'اختر الأسبوع','Give every criterion a score within its maximum':'أعط كل بند درجة ضمن حدّه الأعلى',
 'Requester name':'اسم مقدّم الطلب','Requester mobile':'جوال مقدّم الطلب','📱 Requested by':'📱 مقدّم الطلب','Materials used':'المواد المستخدمة','Materials used *':'المواد المستخدمة *','Reason *':'السبب *','Add the consumables used.':'أضف المستهلكات المستخدمة.','Add the spare parts used.':'أضف قطع الغيار المستخدمة.','Add the consumables used':'أضف المستهلكات المستخدمة','Add the spare parts used':'أضف قطع الغيار المستخدمة','Choose the materials used: none, consumables or spare parts.':'اختر المواد المستخدمة: لا يوجد، مستهلكات، أو قطع غيار.','Choose the materials used: none, consumables or spare parts':'اختر المواد المستخدمة: لا يوجد، مستهلكات، أو قطع غيار','You chose no materials but added items':'اخترت لا يوجد مواد لكنك أضفت أصناف','Unknown materials choice':'اختيار مواد غير معروف','Request a part':'اطلب قطعة','On hold':'متوقف','Back to work':'رجوع للعمل','Put on hold':'إيقاف مؤقت','Other':'أخرى','Note':'ملاحظة','Waiting for parts':'بانتظار قطع الغيار','Waiting for subcontractor':'بانتظار المقاول','Request a part that is not in stock':'اطلب قطعة غير موجودة في المخزون','The engineer is told it is not ordered yet. The order waits for the parts.':'يوصل للمهندس إنها ما انطلبت للحين، وأمر العمل ينتظر القطع.','Request it':'اطلبها','Not ordered yet':'ما انطلبت للحين','Sent to Oracle':'مرسل على Oracle','Quotation received':'وصل عرض السعر','Received':'تم الاستلام','Stock':'المخزون','Requests':'الطلبات','All stores':'كل المستودعات','New request':'طلب جديد','Store':'المستودع','Work order':'أمر العمل','Work order (optional)':'أمر العمل (اختياري)','Oracle request no.':'رقم طلب Oracle','Oracle request no. (if already sent)':'رقم طلب Oracle (إذا انرسل)','Oracle quotation':'عرض سعر Oracle','Oracle quotation (PDF)':'عرض سعر Oracle (PDF)','Save: sent to Oracle':'حفظ: انرسل على Oracle','Save: quotation received':'حفظ: وصل عرض السعر','✓ Approved':'✓ تمت الموافقة','Received into stock':'تم الاستلام في المخزون','Write what arrived. The stock goes up at once.':'اكتب اللي وصل، والمخزون يزيد على طول.','Receive into stock':'استلام في المخزون','Cancel request':'إلغاء الطلب','Save request':'حفظ الطلب','Not in the list (new item)':'مو موجود في القائمة (صنف جديد)','New item name':'اسم الصنف الجديد','Parts not ordered yet':'قطع ما انطلبت للحين','Saved.':'تم الحفظ.','Add at least one item with a quantity.':'أضف صنف واحد على الأقل مع الكمية.','Add at least one item with a quantity':'أضف صنف واحد على الأقل مع الكمية','Attach the Oracle quotation (PDF).':'أرفق عرض سعر Oracle (PDF).','Attach the Oracle quotation (PDF)':'أرفق عرض سعر Oracle (PDF)','Write the Oracle request number.':'اكتب رقم طلب Oracle.','Write the Oracle request number':'اكتب رقم طلب Oracle','Write the reason.':'اكتب السبب.','Write the quantity received':'اكتب الكمية المستلمة','The quotation must be a PDF':'عرض السعر لازم يكون PDF','Request not found':'الطلب غير موجود','Unknown reason':'سبب غير معروف','Choose the trade':'اختر التخصص','Mobile number must be like 05XXXXXXXX':'رقم الجوال لازم يكون مثل 05XXXXXXXX','Started work':'بدأ العمل',
-'All departments':'كل الأقسام','Late':'متأخر','Average days to finish':'متوسط أيام الإنجاز','Why work orders waited':'ليش انتظرت أوامر العمل','By department':'حسب القسم','Items':'الأصناف','Reorder now':'اطلبها الحين','At Oracle':'عند Oracle','Reorder now (at or below the minimum)':'اطلبها الحين (عند الحد الأدنى أو أقل)','Left':'المتبقي','Min':'الحد الأدنى','Used and received in these months':'المستخدم والمستلم في هالشهور','Used':'المستخدم','Requests received in these months':'طلبات استلمت في هالشهور','Same day':'نفس اليوم','Missing':'ناقص','Daily: same day':'اليومي: نفس اليوم','Daily: late':'اليومي: متأخر','Daily: missing':'اليومي: ناقص','Monthly split A/C':'الشهري للسبليت','Not yet':'للحين','On time':'في وقته','Late, no reason given':'متأخر بدون سبب','No work order waited.':'ما فيه أمر عمل انتظر.',
+'All departments':'كل الأقسام','Times':'مرة','My work orders':'أوامر عملي','This month':'هذا الشهر','Last 3 months':'آخر 3 شهور','All time':'من البداية','No work orders assigned to you in this period.':'ما فيه أوامر عمل مسندة لك في هالفترة.','Days':'يوم','Month by month':'شهر بشهر','Late':'متأخر','Average days to finish':'متوسط أيام الإنجاز','Why work orders waited':'ليش انتظرت أوامر العمل','By department':'حسب القسم','Items':'الأصناف','Reorder now':'اطلبها الحين','At Oracle':'عند Oracle','Reorder now (at or below the minimum)':'اطلبها الحين (عند الحد الأدنى أو أقل)','Left':'المتبقي','Min':'الحد الأدنى','Used and received in these months':'المستخدم والمستلم في هالشهور','Used':'المستخدم','Requests received in these months':'طلبات استلمت في هالشهور','Same day':'نفس اليوم','Missing':'ناقص','Daily: same day':'اليومي: نفس اليوم','Daily: late':'اليومي: متأخر','Daily: missing':'اليومي: ناقص','Daily: technician off':'اليومي: إجازة الفني','Days off of the HVAC technician in the Mechanical duty schedule are not counted as missing.':'أيام إجازة فني التكييف في جدول دوام الميكانيكا ما تنحسب ناقصة.','Monthly split A/C':'الشهري للسبليت','Not yet':'للحين','On time':'في وقته','Late, no reason given':'متأخر بدون سبب','No work order waited.':'ما فيه أمر عمل انتظر.',
 'Technicians\' needs':'احتياجات الفنيين','Tool':'عدة','Safety gear (PPE)':'معدات السلامة (PPE)','Uniform':'زي العمل','Ordered':'انطلب','Delivered':'تم التسليم','What technicians ask for themselves: tools, safety gear, uniform. Not for a work order.':'اللي يطلبه الفنيين لأنفسهم: عدة، معدات سلامة، زي عمل. مو لأمر عمل.','My requests':'طلباتي','Tools, safety gear and uniform for yourself. For a part a work order needs, use “Request a part” on the work order.':'عدة ومعدات سلامة وزي عمل لك أنت. القطعة اللي يحتاجها أمر عمل اطلبها من «اطلب قطعة» داخل أمر العمل.','You have not asked for anything yet.':'ما طلبت شي للحين.','What do you need?':'إيش تحتاج؟','Item *':'الصنف *','e.g. Digital clamp meter, safety shoes size 43':'مثلاً: أفوميتر كلامب، جزمة سلامة مقاس 43','Qty *':'الكمية *','pcs, pair, set':'حبة، زوج، طقم','Why (optional)':'السبب (اختياري)','e.g. the old one broke':'مثلاً: القديمة خربت','Send request':'أرسل الطلب','Write what you need.':'اكتب إيش تحتاج.','Write the quantity.':'اكتب الكمية.','Sent. The engineer is told.':'انرسل، ووصل إشعار للمهندس.','✓ Approve':'✓ موافقة','Oracle request no. (optional)':'رقم طلب Oracle (اختياري)','Save: ordered':'حفظ: انطلب','✓ Delivered to the technician':'✓ تم التسليم للفني','＋ New request':'＋ طلب جديد','Choose what you need':'اختر إيش تحتاج','Write what you need':'اكتب إيش تحتاج','Requested':'انطلب'
 };
 const MON_EN=['January','February','March','April','May','June','July','August','September','October','November','December'],MON_AR2=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
@@ -240,14 +244,25 @@ function trText(t){const m=t.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];if(!core|
   if(x==null)return t
   return m[1]+x+m[3]}
 const TR_DONE=new WeakMap(); /* text nodes already translated: never translate their result again */
-function trNode(n){if(n.nodeType===3){if(n.parentNode&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName))return;if(TR_DONE.get(n)===n.nodeValue)return;const v=trText(n.nodeValue);if(v!==n.nodeValue){n.nodeValue=v;TR_DONE.set(n,v)}return}
+const TR_SRC=new WeakMap(); /* the English text a node or attribute had before translation, to switch language without reloading */
+function trNode(n){if(n.nodeType===3){if(n.parentNode&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName))return;if(TR_DONE.get(n)===n.nodeValue)return;const v=trText(n.nodeValue);if(v!==n.nodeValue){if(!TR_SRC.has(n))TR_SRC.set(n,n.nodeValue);n.nodeValue=v;TR_DONE.set(n,v)}return}
   if(n.nodeType!==1||n.id==='print'||n.closest&&n.closest('#print,[data-raw]'))return;
-  for(const a of['placeholder','title','aria-label'])if(n.hasAttribute&&n.hasAttribute(a)){const v=trText(n.getAttribute(a));if(v!==n.getAttribute(a))n.setAttribute(a,v)}
+  for(const a of['placeholder','title','aria-label'])if(n.hasAttribute&&n.hasAttribute(a)){const v=trText(n.getAttribute(a));if(v!==n.getAttribute(a)){const o=TR_SRC.get(n)||{};if(!(a in o))o[a]=n.getAttribute(a);TR_SRC.set(n,o);n.setAttribute(a,v)}}
   if(n.nodeName==='INPUT'&&/^(button|submit)$/.test(n.type)){const v=trText(n.value);if(v!==n.value)n.value=v}
   for(let c=n.firstChild;c;c=c.nextSibling)trNode(c)}
+/* switch language in place (owner, 15 Dec 2026: the full reload made English feel slow): put back the English source of
+   every translated node, translate again in the new language, and redraw the current page from the data already here */
+function setLang(v){if(v!=='ar'&&v!=='en')return;store.set('om_lang',v);
+  const u=new URL(location.href);if(u.searchParams.has('lang')){u.searchParams.delete('lang');try{history.replaceState(null,'',u.toString())}catch(e){}}
+  if(v===LANG)return;LANG=v;langHead();
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);for(let n=w.currentNode;n;n=w.nextNode()){const o=TR_SRC.get(n);if(o==null)continue;
+    if(n.nodeType===3)n.nodeValue=o;else for(const a in o)n.setAttribute(a,o[a]);TR_SRC.delete(n);TR_DONE.delete(n)}
+  trNode(document.body)}
+function langHead(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';
+  document.title=LANG==='ar'?'التشغيل والصيانة · مشروع الإيواء وملحقاته':'Operation & Maintenance · AL-Iwaa Project & Annexes'}
 function setupLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';
   document.title=LANG==='ar'?'التشغيل والصيانة · مشروع الإيواء وملحقاته':'Operation & Maintenance · AL-Iwaa Project & Annexes';
-  const b=$('#lang');if(b){b.textContent=LANG==='ar'?'EN':'عربي';b.onclick=()=>{store.set('om_lang',LANG==='ar'?'en':'ar');const u=new URL(location.href);u.searchParams.delete('lang');location.href=u.toString()}}
+  const b=$('#lang');if(b){b.textContent=LANG==='ar'?'EN':'عربي';b.onclick=()=>{setLang(LANG==='ar'?'en':'ar');b.textContent=LANG==='ar'?'EN':'عربي';render()}}
   const roots=[$('header.top'),$('#app'),$('#nav'),$('#menu'),$('#load')];roots.forEach(r=>r&&trNode(r));
   new MutationObserver(L=>{for(const m of L){m.addedNodes.forEach(n=>{if(n.nodeType===3&&n.parentNode&&n.parentNode.closest&&n.parentNode.closest('#print,[data-raw]'))return;trNode(n)})}})
    .observe(document.body,{childList:true,subtree:true})}
@@ -267,14 +282,14 @@ const NEXT={eng_review:'engineer',sm_review:'site_manager',moh_review:'moh'};
 /* ?go=new opens the new work order form once after sign in (link in the management summary PDF) */
 let GO=new URLSearchParams(location.search).get('go')==='new'?'new':'';
 const goTab=()=>{const t=GO||'orders';GO='';try{const u=new URL(location.href);if(u.searchParams.has('go')){u.searchParams.delete('go');history.replaceState(null,'',u.toString())}}catch(e){}return t};
-let D={staff:[],cfg:{},items:[],wos:[],visits:[],quotes:[],evals:[],rosters:[],checks:[],sreqs:[],needs:[]},ME=null,AUTH=null,TAB=GO||'orders',FIL='mine',WTAB={cat:'Consumable',store:'All',q:'',view:'stock',rf:'needed'};
+let D={staff:[],cfg:{},items:[],wos:[],visits:[],quotes:[],evals:[],rosters:[],checks:[],sreqs:[],needs:[],ups:[]},ME=null,AUTH=null,TAB=GO||'orders',FIL='mine',WTAB={cat:'Consumable',store:'All',q:'',view:'stock',rf:'needed'};
 
 /* Speed (11 Dec 2026): after the first full load the page sends 'since' (the server's last sync mark) and gets back only
    the rows that changed, plus the ids of each list ('keys') to keep the order and drop removed rows. If a kept id is
    missing from our copy, it asks for everything once. An older backend ignores 'since' and sends everything, which also works.
    Once an hour it asks for everything anyway, so changes typed straight into the Google Sheet also reach the phones.
    With "Keep me signed in", the data is kept on the phone (om_cache) so the app opens at once and refreshes quietly. */
-const LISTS={items:'code',wos:'no',visits:'no',quotes:'no',evals:'no',rosters:'no',checks:'no',sreqs:'no',needs:'no'};
+const LISTS={items:'code',wos:'no',visits:'no',quotes:'no',evals:'no',rosters:'no',checks:'no',sreqs:'no',needs:'no',ups:'no'};
 const NET_ERR='Connection problem. Check internet and try again.';
 function mergeData(j){
   if(!j.delta){for(const L in LISTS)D[L]=j[L]||[];D.full=Date.now()}
@@ -284,7 +299,7 @@ function mergeData(j){
 /* The phone keeps at most about 5 MB per site. Work orders carry signatures, so months of them could pass that: the copy is held
    to about 3 MB by keeping only the newest rows of the long lists (the server sends newest first). A trimmed copy forgets its sync
    marks, so the first refresh after opening is a full one and nothing old is missing for good. */
-const CACHE_MAX=3e6,TRIM=['wos','checks','sreqs','needs','evals','quotes','visits','rosters'];
+const CACHE_MAX=3e6,TRIM=['wos','checks','sreqs','needs','evals','quotes','visits','rosters','ups'];
 function saveCache(){if(!store.get('om_auth')||!ME)return;
   try{let s=JSON.stringify({v:1,uid:ME.id,D,ME});
     for(const n of s.length>CACHE_MAX?[120,60,30,15,0]:[]){const T=Object.assign({},D,{ts:null,vers:null,full:0});TRIM.forEach(L=>{if(Array.isArray(D[L]))T[L]=D[L].slice(0,n)});s=JSON.stringify({v:1,uid:ME.id,D:T,ME});if(s.length<=CACHE_MAX)break}
@@ -344,8 +359,9 @@ function menuHTML(){const W=WORKER(ME),isEng=ME.role==='engineer',qn=W?0:qWaitin
   const soon=l=>`<div class="mi dis"><span>${l}</span><small>Soon · قريباً</small></div>`;
   const grp=(k,l,c,items)=>`<div class="grp${GRP[k]?' open':''}"><button class="mi" data-g="${k}">${SVG(ICO[k])}<span>${l}</span>${cnt(c)}<span class="ar">▾</span></button><div class="sub2">${items}</div></div>`;
   return `<div class="mh"><div><b>${esc(ME.name)}</b><small>${esc(RN(ME))}</small></div><button class="x" id="mx" type="button" aria-label="Close">✕</button></div>
-  ${W?'':it('ro','ro','Technicians schedule · جدول الفنيين',ro)}
+  ${it('ro','ro','Technicians schedule · جدول الفنيين',ro)}
   ${it('orders','orders','Work orders · أوامر العمل',mine)}
+  ${W?it('mw','an','My work orders · أوامر عملي'):''}
   ${W?it('mn','wh','My requests · طلباتي'):''}
   ${grp('hc','Checklists · التشييكات',hc,HC_DEPTS.map(d=>it('hc'+d.k,'',d.en+' · '+d.ar,d.k==='mech'?hc:0)).join(''))}
   ${W?'':grp('vis','Subcontractor visits · زيارة مقاولي الباطن',qn,it('vis','','Visit reports · تقارير الزيارات')+it('qt','','Quotations · عروض الأسعار',qn))}
@@ -359,7 +375,8 @@ function menuHTML(){const W=WORKER(ME),isEng=ME.role==='engineer',qn=W?0:qWaitin
   <button class="mi lo" id="lo">${SVG(ICO.lo)}<span>Sign out · تسجيل الخروج</span></button>`}
 function nav(){const n=$('#nav'),mb=$('#mb');n.style.display=ME?'flex':'none';mb.classList.toggle('off',!ME);bell();
   if(!ME){closeMenu();n.innerHTML='';mb.innerHTML=mb.innerHTML.replace(/<i class="cnt">.*?<\/i>/,'');return}
-  n.innerHTML=TAB==='new'?'':`<button class="fab" data-tab="new">${SVG(ICO.plus)}<span>New work order</span></button>`;
+  /* no floating "New work order" button over every page (owner, 15 Dec 2026: it caused taps by mistake); it sits in the Work orders page only */
+  n.innerHTML='';
   const W=WORKER(ME),tot=(W?0:qWaiting().length+evWaiting().length+roWaiting().length)+hcWaiting().length;
   mb.innerHTML=mb.innerHTML.replace(/<i class="cnt">.*?<\/i>/,'')+(tot?`<i class="cnt">${tot}</i>`:'');
   $('#mp').innerHTML=menuHTML()}
@@ -368,17 +385,26 @@ const seenKey=()=>'om_seen_'+(ME&&ME.id);
 function seen(){try{return JSON.parse(store.get(seenKey())||'[]')}catch(e){return[]}}
 function markSeen(nos){const s=new Set(seen());nos.forEach(n=>s.add(n));store.set(seenKey(),JSON.stringify([...s].slice(-300)))}
 function bell(){const b=$('#bl');if(!b)return;b.classList.toggle('off',!ME);if(!ME){$('#bp').classList.remove('open');$('#tst').classList.remove('show');b.innerHTML=b.innerHTML.replace(/<i class="cnt">.*?<\/i>/,'');return}
-  const L=D.wos.filter(mineNeeds),S=new Set(seen()),nw=L.filter(w=>!S.has(w.no)),n=L.length+srNeeds().length;
+  const L=D.wos.filter(mineNeeds),S=new Set(seen()),nw=L.filter(w=>!S.has(w.no)),C=hcBell(),n=L.length+srNeeds().length+C.length;
   b.innerHTML=b.innerHTML.replace(/<i class="cnt">.*?<\/i>/,'')+(n?`<i class="cnt">${n}</i>`:'');
   const t=$('#tst');if(nw.length&&!bell.shown.has(nw[0].no)){nw.forEach(w=>bell.shown.add(w.no));const w=nw[0];
     t.innerHTML=`🔔 <b>New work order for you</b><br><span data-raw>${esc(w.no)} · ${esc(String(w.desc).slice(0,70))}</span>${nw.length>1?` <b>(+${nw.length-1})</b>`:''}`;
     t.classList.add('show');clearTimeout(bell.t);bell.t=setTimeout(()=>t.classList.remove('show'),8000);
-    t.onclick=()=>{t.classList.remove('show');markSeen([w.no]);closeMenu();$('#bp').classList.remove('open');viewWO(w.no);bell()}}}
+    t.onclick=()=>{t.classList.remove('show');markSeen([w.no]);closeMenu();$('#bp').classList.remove('open');viewWO(w.no);bell()};return}
+  /* a checklist sent to this person for approval (or returned to the technician): a one-time alert too */
+  const nc=C.filter(v=>!S.has(hcKey(v))&&!bell.shown.has(hcKey(v)));
+  if(nc.length){nc.forEach(v=>bell.shown.add(hcKey(v)));const v=nc[0];
+    t.innerHTML=`🔔 <b>${v.status==='returned'?'Checklist returned to you':'Checklist waiting for your approval'}</b><br><span data-raw>${esc(HC_F[v.form]?HC_F[v.form].ar:v.form)} · ${esc(v.no)}${v.by?' · '+esc(v.by):''}</span>${nc.length>1?` <b>(+${nc.length-1})</b>`:''}`;
+    t.classList.add('show');clearTimeout(bell.t);bell.t=setTimeout(()=>t.classList.remove('show'),8000);
+    t.onclick=()=>{t.classList.remove('show');markSeen([hcKey(v)]);closeMenu();$('#bp').classList.remove('open');viewCheck(v.no);bell()}}}
 bell.shown=new Set();
+const hcBell=()=>ME&&D.checks?(D.checks||[]).filter(v=>hcMine(v)||(v.status==='returned'&&hcCan(ME))):[];
+const hcKey=v=>'hc:'+v.no+':'+v.status;
 function bellPanel(){const p=$('#bp');if(p.classList.contains('open'))return p.classList.remove('open');const L=D.wos.filter(mineNeeds),S=new Set(seen());
-  const R=srNeeds();
-  p.innerHTML=(R.length?`<div class="bh">Parts not ordered yet</div>`+R.map(x=>`<button class="bi nw" data-bs="${esc(x.no)}"><b data-raw>${esc(x.no)}</b> · <span class="badge b-hold">${esc(SRST.needed)}</span><small data-raw>${esc(srLine(x).slice(0,80))}${x.wo?' · '+esc(x.wo):''}</small></button>`).join(''):'')+`<div class="bh">Work orders for you</div>`+(L.map(w=>`<button class="bi${S.has(w.no)?'':' nw'}" data-bn="${esc(w.no)}"><b data-raw>${esc(w.no)}</b> · <span class="badge b-${esc(w.status)}">${esc(ST[w.status]||w.status)}</span>${S.has(w.no)?'':' <b style="color:#B26A00">new</b>'}<small data-raw>${esc(String(w.desc).slice(0,80))} · ${esc(w.building)}</small></button>`).join('')||'<div class="be">Nothing new for you.</div>');
-  p.classList.add('open');$('#tst').classList.remove('show');markSeen(L.map(w=>w.no));
+  const R=srNeeds(),C=hcBell();
+  p.innerHTML=(C.length?`<div class="bh">Checklists waiting for you</div>`+C.map(v=>`<button class="bi${S.has(hcKey(v))?'':' nw'}" data-bc="${esc(v.no)}"><b data-raw>${esc(v.no)}</b> · <span class="badge b-${v.status==='returned'?'hold':'sm_review'}" data-raw>${esc(HC_ST[v.status]||v.status)}</span><small data-raw>${esc(HC_F[v.form]?HC_F[v.form].ar:v.form)} · ${esc(hcPeriod(v))}${v.by?' · '+esc(v.by):''}</small></button>`).join(''):'')+(R.length?`<div class="bh">Parts not ordered yet</div>`+R.map(x=>`<button class="bi nw" data-bs="${esc(x.no)}"><b data-raw>${esc(x.no)}</b> · <span class="badge b-hold">${esc(SRST.needed)}</span><small data-raw>${esc(srLine(x).slice(0,80))}${x.wo?' · '+esc(x.wo):''}</small></button>`).join(''):'')+`<div class="bh">Work orders for you</div>`+(L.map(w=>`<button class="bi${S.has(w.no)?'':' nw'}" data-bn="${esc(w.no)}"><b data-raw>${esc(w.no)}</b> · <span class="badge b-${esc(w.status)}">${esc(ST[w.status]||w.status)}</span>${S.has(w.no)?'':' <b style="color:#B26A00">new</b>'}<small data-raw>${esc(String(w.desc).slice(0,80))} · ${esc(w.building)}</small></button>`).join('')||'<div class="be">Nothing new for you.</div>');
+  p.classList.add('open');$('#tst').classList.remove('show');markSeen(L.map(w=>w.no).concat(C.map(hcKey)));
+  p.querySelectorAll('[data-bc]').forEach(x=>x.onclick=()=>{p.classList.remove('open');closeMenu();viewCheck(x.dataset.bc);bell()});
   p.querySelectorAll('[data-bn]').forEach(x=>x.onclick=()=>{p.classList.remove('open');closeMenu();viewWO(x.dataset.bn);bell()});
   p.querySelectorAll('[data-bs]').forEach(x=>x.onclick=()=>{p.classList.remove('open');closeMenu();TAB='wh';nav();viewSR(x.dataset.bs)})}
 function openMenu(){if(!ME)return;for(const k in GRP)delete GRP[k];nav();$('#menu').classList.add('open')}
@@ -405,13 +431,11 @@ function viewLang(first){
   ${[['ar','العربية','Arabic'],['en','English','الإنجليزية']].map((x,i)=>`<button class="btn${i?' sec':''}" data-lg="${x[0]}" style="flex-direction:column;gap:2px;margin-top:${i?10:0}px${!first&&LANG===x[0]?';box-shadow:0 0 0 3px #9fd3cb':''}">${x[1]}<small style="font-weight:400;font-size:12px;opacity:.85">${x[2]}</small></button>`).join('')}
   ${first?'<p class="sub" style="margin:16px 0 0;font-size:12px">تقدر تغيّرها بعدين من القائمة ← الإعدادات<br><span dir="ltr">You can change it later from Menu → Settings</span></p>':''}</div></div>`;
   $('#app').onclick=null;if($('#bk'))$('#bk').onclick=openMenu;
-  document.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{const v=b.dataset.lg;store.set('om_lang',v);
-    if(v===LANG){if(first)return render();TAB='orders';return render()}
-    const u=new URL(location.href);u.searchParams.delete('lang');location.href=u.toString()})}
+  document.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{setLang(b.dataset.lg);if(!first)TAB='orders';render()})}
 function render(){nav();closeMenu();window.scrollTo(0,0);if(!ME)return needLang()?viewLang(true):viewLogin();
-  const W=WORKER(ME);if(W&&!['orders','new','mn','hc','hcmech','hcelec','hccivil','hchvac','hcd','hcm','sq'].includes(TAB)||TAB==='team'&&!ME.admin||TAB==='qr'&&ME.role!=='engineer'||TAB==='pin'&&!ME.admin||TAB==='notif'&&W||TAB==='more')TAB='orders';
+  const W=WORKER(ME);if(W&&!['orders','new','mn','ro','mw','hc','hcmech','hcelec','hccivil','hchvac','hcd','hcm','sq'].includes(TAB)||TAB==='team'&&!ME.admin||TAB==='qr'&&ME.role!=='engineer'||TAB==='pin'&&!ME.admin||TAB==='notif'&&W||TAB==='more')TAB='orders';
   if(ME.must_change)TAB='pin';
-  ({orders:viewOrders,vis:viewVisits,wh:viewWH,mn:viewMyNeeds,new:viewNew,ro:viewRosters,ev:()=>viewEvals(),hc:()=>viewChecks(),hcmech:()=>viewHcDept('mech'),hcelec:()=>viewHcDept('elec'),hccivil:()=>viewHcDept('civil'),hchvac:()=>viewHcSys('hvac'),hcd:()=>viewChecks(null,'daily'),hcm:()=>viewChecks(null,'monthly'),
+  ({orders:viewOrders,vis:viewVisits,wh:viewWH,mn:viewMyNeeds,new:viewNew,ro:viewRosters,mw:viewMyWOs,ev:()=>viewEvals(),hc:()=>viewChecks(),hcmech:()=>viewHcDept('mech'),hcelec:()=>viewHcDept('elec'),hccivil:()=>viewHcDept('civil'),hchvac:()=>viewHcSys('hvac'),hcd:()=>viewChecks(null,'daily'),hcm:()=>viewChecks(null,'monthly'),
     qt:viewQuotes,rep:viewReport,an:viewAnalytics,team:viewTeam,pin:viewPin,sq:viewSQ,notif:viewNotif,qr:viewQR,lang:()=>viewLang(false)}[TAB]||viewOrders)()}
 
 /* ---------- login ---------- */
@@ -469,11 +493,12 @@ function viewOrders(){
   const cnt=k=>sets[k].length;const list=sets[FIL];
   const open=sets.open.length,rev=W.filter(w=>/review/.test(w.status)).length,low=D.items.filter(i=>+i.qty<=+i.min).length;
   $('#app').innerHTML=`<h1>Work orders</h1><p class="sub">Signed in as <b>${esc(ME.name)}</b> · ${esc(RN(ME))}</p>${ME.has_sq?'':`<div class="card" id="sqb" style="border-color:#e0a800;background:#fff8e1;cursor:pointer;padding:10px 12px;font-size:14px">🔐 <b>Set your security question</b> <span>so you can reset your PIN yourself if you forget it.</span> ←</div>`}
+  <button class="btn" data-tab="new" id="nwo" style="margin:10px 0 4px">＋ <span>New work order</span></button>
   <div class="stat"><div><b>${open}</b><span>Open</span></div><div><b>${rev}</b><span>In approval</span></div><div><b>${cnt('closed')}</b><span>Closed</span></div><div><b style="color:${low?'var(--red)':''}">${low}</b><span>Low stock</span></div></div>
   <div class="chips" style="margin-top:8px">${[['mine','Needs my action'],['open','All open'],['closed','Closed'],['all','All']].map(c=>`<button class="chip ${FIL===c[0]?'on':''}" data-f="${c[0]}">${c[1]} (${cnt(c[0])})</button>`).join('')}</div>
   <button class="btn sec sm" id="rf" style="margin:4px 0">↻ Refresh</button>
   ${list.length?list.map(woCard).join(''):'<div class="card sub">Nothing here.</div>'}`;
-  $('#app').onclick=e=>{const c=e.target.closest('[data-f]');if(c){FIL=c.dataset.f;return viewOrders()}const w=e.target.closest('[data-no]');if(w)viewWO(w.dataset.no)};
+  $('#app').onclick=e=>{if(e.target.closest('#nwo')){TAB='new';return render()}const c=e.target.closest('[data-f]');if(c){FIL=c.dataset.f;return viewOrders()}const w=e.target.closest('[data-no]');if(w)viewWO(w.dataset.no)};
   $('#rf').onclick=async()=>{const b=$('#rf');b.disabled=true;b.innerHTML='<i class="spin s"></i>';D.ts=null;await quietLoad();if(TAB==='orders')viewOrders()};
   if($('#sqb'))$('#sqb').onclick=e=>{e.stopPropagation();TAB='sq';render()};
 }
@@ -508,7 +533,7 @@ function viewWO(no){
   <details class="card"><summary><b>History</b></summary>${(w.history||[]).map(h=>`<p class="sub" style="margin:4px 0">${esc(h.at)} · <b>${esc(h.by)}</b> · ${esc(h.act)}</p>`).join('')}</details>
   <button class="btn sec" id="pdf" style="margin-top:8px">🖨 Print / PDF</button>`;
   $('#app').onclick=null;
-  $('#bk').onclick=()=>viewOrders();$('#pdf').onclick=()=>printWO(w);
+  $('#bk').onclick=()=>TAB==='mw'?viewMyWOs():viewOrders();$('#pdf').onclick=()=>printWO(w);
   const go=async(q,next)=>{const r=await api(Object.assign({no:w.no},q));if(!r.ok){($('#msg')||$('#msg2')).innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
     if(next)return afterAct(w.no,next);viewWO(w.no)};
   if($('#asb'))$('#asb').onclick=()=>{if(!$('#as').value)return $('#msg2').innerHTML='<div class="err">Choose a technician.</div>';go({action:'wo_assign',tech:$('#as').value},'tech')};
@@ -726,6 +751,21 @@ function viewNDList(){const A=(D.needs||[]).filter(x=>WTAB.store==='All'||x.stor
   return `<p class="sub" style="margin:6px 0">What technicians ask for themselves: tools, safety gear, uniform. Not for a work order.</p>
   <div class="chips">${[['new','New'],['open','In progress'],['done','Closed'],['all','All']].map(c=>`<button class="chip ${(WTAB.nf||'new')===c[0]?'on':''}" data-nf="${c[0]}">${c[1]} (${sets[c[0]].length})</button>`).join('')}</div>
   <div id="ndl">${L.length?L.map(ndCard).join(''):'<div class="card sub">Nothing here.</div>'}</div>`}
+/* technicians and craftsmen: their own work orders and how many are open or closed (owner, 15 Dec 2026) */
+let MW={p:'m',f:'open'};
+const ymOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+function viewMyWOs(){const n=new Date(),from=MW.p==='all'?'':ymOf(new Date(n.getFullYear(),n.getMonth()-(MW.p==='3'?2:0),1));
+  const A=D.wos.filter(w=>w.tech===ME.name&&w.status!=='cancelled'&&String(w.created).slice(0,7)>=from);
+  const sets={open:A.filter(w=>['new','assigned','in_progress'].includes(w.status)),appr:A.filter(w=>/review/.test(w.status)),closed:A.filter(w=>w.status==='closed')};
+  const L=sets[MW.f]||sets.open;
+  $('#app').innerHTML=`<p style="margin:12px 0 0"><button class="btn sec sm" id="bk">← Back</button></p><h1>My work orders</h1>
+  <div class="chips">${[['m','This month'],['3','Last 3 months'],['all','All time']].map(c=>`<button class="chip ${MW.p===c[0]?'on':''}" data-mp="${c[0]}">${c[1]}</button>`).join('')}</div>
+  <div class="card">${A.length?anDonut([['Open',sets.open.length,AC.a],['Waiting for approval',sets.appr.length,AC.b],['Closed',sets.closed.length,AC.g]],'Orders'):'<p class="sub" style="margin:0">No work orders assigned to you in this period.</p>'}</div>
+  <div class="chips" style="margin-top:8px">${[['open','Open'],['appr','Waiting for approval'],['closed','Closed']].map(c=>`<button class="chip ${MW.f===c[0]?'on':''}" data-mf="${c[0]}">${c[1]} (${sets[c[0]].length})</button>`).join('')}</div>
+  <div id="mwl">${L.length?L.map(woCard).join(''):'<div class="card sub">Nothing here.</div>'}</div>`;
+  $('#bk').onclick=openMenu;
+  $('#app').onclick=e=>{const p=e.target.closest('[data-mp]');if(p){MW.p=p.dataset.mp;return viewMyWOs()}const f=e.target.closest('[data-mf]');if(f){MW.f=f.dataset.mf;return viewMyWOs()}
+    const w=e.target.closest('[data-no]');if(w)viewWO(w.dataset.no)}}
 /* the technician's own page */
 function viewMyNeeds(){const A=(D.needs||[]).filter(x=>x.by_id===ME.id);
   $('#app').innerHTML=`<h1>My requests</h1><p class="sub" style="margin:4px 0 10px">Tools, safety gear and uniform for yourself. For a part a work order needs, use “Request a part” on the work order.</p>
@@ -999,7 +1039,7 @@ const pd=t=>t?new Date(String(t).replace(' ','T')):null;
 const dd=(a,b)=>(b-a)/864e5;
 function repData(m){const W=D.wos.filter(w=>String(w.created).slice(0,7)===m),now=new Date();
   const live=w=>['new','assigned','in_progress'].includes(w.status),appr=w=>/review/.test(w.status);
-  const done=W.filter(w=>w.completed);const avg=done.length?done.reduce((t,w)=>t+dd(pd(w.created),pd(w.completed)),0)/done.length:null;
+  const done=W.filter(w=>w.completed&&w.status!=='cancelled'&&dd(pd(w.created),pd(w.completed))>=0);const avg=done.length?done.reduce((t,w)=>t+dd(pd(w.created),pd(w.completed)),0)/done.length:null;
   const over=D.wos.filter(w=>live(w)&&dd(pd(w.created),now)>(SLA[w.priority]||7)).sort((a,b)=>a.created<b.created?-1:1);
   const grp=(L,f)=>{const g={};L.forEach(w=>{const k=f(w)||'—';g[k]=g[k]||{n:0,c:0,o:0};g[k].n++;if(w.status==='closed')g[k].c++;else if(w.status!=='cancelled')g[k].o++});return Object.entries(g).sort((a,b)=>b[1].n-a[1].n)};
   const rep={};W.filter(w=>w.status!=='cancelled').forEach(w=>{const k=(w.asset||w.location||'').trim();if(!k)return;const key=w.building+' | '+k;(rep[key]=rep[key]||[]).push(w.no)});
@@ -1051,9 +1091,15 @@ let ANL={months:6,dept:'All',x:null};
 const anStore=t=>Object.keys(STORES).find(k=>STORES[k].includes(t))||'Other';
 const anMon=(m,en)=>{const[y,mo]=m.split('-');return LANG==='ar'&&!en?MON_AR2[+mo-1]+' '+y:new Date(+y,+mo-1,1).toLocaleString('en',{month:'short'})+' '+y.slice(2)};
 const WO_B={closed:'closed',cancelled:'cancelled'},anB=s=>WO_B[s]||(/review/.test(s)?'appr':'open');
+/* the HVAC technician's days off in a month, from the Mechanical duty schedule (approved first, else the newest not cancelled):
+   a day is off when every HVAC technician on it (support rows aside) has O that day. No schedule: null, every day counts. */
+const roHvac=w=>{const s=D.staff.find(x=>x.name===w.name);return s?tradesOf(s).includes('HVAC'):/hvac|a\/c|تكييف/i.test(w.pos||'')};
+const hvacOff=m=>{const r=(D.rosters||[]).filter(x=>x.dept==='Mechanical'&&x.month===m&&x.status!=='cancelled').sort((a,b)=>(b.status==='approved')-(a.status==='approved')||String(b.updated).localeCompare(String(a.updated)))[0];
+  if(!r)return null;const H=(r.rows||[]).filter(w=>!w.support&&roHvac(w));if(!H.length)return null;
+  const off=new Set();for(let d=1;d<=roDays(m);d++)if(H.every(w=>String(w.days||'')[d-1]==='O'))off.add(d);return off};
 function anData(){const X=ANL.x,dep=ANL.dept,inD=t=>dep==='All'||anStore(t)===dep;
   const W=X.wos.filter(w=>inD(w[1])).map(w=>({m:w[0],tr:w[1],st:w[2],b:anB(w[2]),days:w[3],late:w[4],holds:w[5],now:w[6]}));
-  const live=W.filter(w=>w.b!=='cancelled'),done=live.filter(w=>w.days!=null);
+  const live=W.filter(w=>w.b!=='cancelled'),done=live.filter(w=>w.days!=null&&w.days>=0);
   const byM=X.months.map(m=>{const L=W.filter(w=>w.m===m);return{m,n:L.length,closed:L.filter(w=>w.b==='closed').length,appr:L.filter(w=>w.b==='appr').length,open:L.filter(w=>w.b==='open').length,late:L.filter(w=>w.late).length}});
   const why={parts:0,subcontractor:0,approval:0,other:0,none:0};live.forEach(w=>{w.holds.forEach(h=>why[h]=(why[h]||0)+1);if(w.late&&!w.holds.length)why.none++});
   const hold={};W.filter(w=>w.now&&w.b==='open').forEach(w=>hold[w.now]=(hold[w.now]||0)+1);
@@ -1068,13 +1114,21 @@ function anData(){const X=ANL.x,dep=ANL.dept,inD=t=>dep==='All'||anStore(t)===de
   /* HVAC checklists: a day counts when a daily checklist was saved for it; "same day" when the first save was on that day */
   const ck=(dep==='All'||dep==='Mechanical')?X.months.map(m=>{const[y,mo]=m.split('-').map(Number),dim=new Date(y,mo,0).getDate(),last=X.today.slice(0,7)===m?+X.today.slice(8,10):dim;
     const D2=X.checks.filter(c=>c[0]==='daily'&&c[1].slice(0,7)===m&&+c[1].slice(8,10)<=last),same=D2.filter(c=>c[2]<=c[1]).length,mon=X.checks.find(c=>c[0]==='monthly'&&c[1]===m);
-    return{m,days:last,same,late:D2.length-same,miss:Math.max(0,last-D2.length),full:D2.filter(c=>c[3]>=4).length,mon:mon?(mon[2].slice(0,7)<=m?'On time':'Late'):(X.today.slice(0,7)===m?'Not yet':'Missing')}}):null;
+    /* a day with no daily checklist counts as missing, unless the duty schedule has the HVAC technician off that day */
+    const offD=hvacOff(m),have=new Set(D2.map(c=>+c[1].slice(8,10)));let off=0,miss=0;for(let d=1;d<=last;d++){if(have.has(d))continue;if(offD&&offD.has(d))off++;else miss++}
+    return{m,days:last-off,same,late:D2.length-same,miss,off,ros:!!offD,full:D2.filter(c=>c[3]>=4).length,mon:mon?(mon[2].slice(0,7)<=m?'On time':'Late'):(X.today.slice(0,7)===m?'Not yet':'Missing')}}):null;
   return{W,n:W.length,closed:live.filter(w=>w.b==='closed').length,appr:live.filter(w=>w.b==='appr').length,open:live.filter(w=>w.b==='open').length,canc:W.length-live.length,
     late:live.filter(w=>w.late).length,avg:done.length?done.reduce((t,w)=>t+w.days,0)/done.length:null,byM,why,hold,byS,its,used,low,sr,ck}}
 const HOLD_TXT={parts:'Waiting for parts',subcontractor:'Waiting for subcontractor',approval:'Waiting for approval',other:'Other',none:'Late, no reason given'};
 function anBars(rows,max,pr){/* rows: [label, [[value, colour], ...], text at the end] */max=Math.max(1,max);
   return `<div class="anb">${rows.map(([l,parts,t])=>`<div class="ar"><span class="al">${l}</span><span class="at">${parts.filter(p=>p[0]>0).map(([v,c])=>`<i style="width:${(v/max*100).toFixed(1)}%;background:${c}"${pr?` bgcolor="${c}"`:''}></i>`).join('')}</span><b>${t}</b></div>`).join('')}</div>`}
+/* donut chart (owner, 15 Dec 2026: round charts read better than bars). parts: [label, value, colour]; centre: the total and its label */
+function anDonut(parts,mid){const L=parts.filter(p=>p[1]>0),tot=L.reduce((t,p)=>t+p[1],0);let at=0;
+  const seg=L.map(([,v,c])=>{const d=v/tot*100,x=`<circle cx="21" cy="21" r="15.9155" fill="none" stroke="${c}" stroke-width="6.5" stroke-dasharray="${d.toFixed(3)} ${(100-d).toFixed(3)}" stroke-dashoffset="${(-at).toFixed(3)}"/>`;at+=d;return x}).join('');
+  return `<div class="dn"><div class="dc"><svg viewBox="0 0 42 42" style="transform:rotate(-90deg)"><circle cx="21" cy="21" r="15.9155" fill="none" stroke="#E6EAEA" stroke-width="6.5"/>${seg}</svg><div class="dm"><b>${tot}</b><small>${mid}</small></div></div>
+  <div class="dk">${parts.map(([l,v,c])=>`<span><i style="background:${c}"></i><em style="font-style:normal">${l}</em><b>${v}</b>${tot?`<small dir="ltr">${Math.round(v/tot*100)}%</small>`:''}</span>`).join('')}</div></div>`}
 const AC={g:'#1E7D3A',b:'#2F6FB0',a:'#E0A800',r:'#B42318',n:'#0B5E5A',m:'#8A9592'};
+const WHY_C={parts:'#0B5E5A',subcontractor:'#2F6FB0',approval:'#E0A800',other:'#8A9592',none:'#B42318'};
 function anHTML(pr){const A=anData(),T=pr?'pk':'t',H=t=>pr?`<div class="pt" style="font-size:11pt;padding:4px 8px">${t}</div>`:`<h2>${t}</h2>`,mx=Math.max(...A.byM.map(x=>x.n));
   const key=L=>`<div class="ank">${L.map(([t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>`;
   const tbl=(h,rows)=>`<table class="${T}"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.length?rows.join(''):`<tr><td colspan="${h.length}">None</td></tr>`}</table>`;
@@ -1082,10 +1136,10 @@ function anHTML(pr){const A=anData(),T=pr?'pk':'t',H=t=>pr?`<div class="pt" styl
   return `${H('Work orders')}
   <div class="stat"><div><b>${A.n}</b><span>Created</span></div><div><b style="color:var(--green)">${A.closed}</b><span>Closed</span></div><div><b>${A.open+A.appr}</b><span>Not closed</span></div><div><b style="color:${A.late?'var(--red)':''}">${A.late}</b><span>Late</span></div></div>
   <p class="sub">Average days to finish: <b>${A.avg==null?'—':A.avg.toFixed(1)}</b> · Cancelled: ${A.canc}</p>
-  ${anBars(A.byM.map(x=>[anMon(x.m,pr),[[x.closed,AC.g],[x.appr,AC.b],[x.open,AC.a]],x.n+(x.late?` · <span style="color:var(--red)">${x.late} late</span>`:'')]),mx,pr)}
-  ${key([['Closed',AC.g],['Waiting for approval',AC.b],['Open',AC.a]])}
+  ${anDonut([['Closed',A.closed,AC.g],['Waiting for approval',A.appr,AC.b],['Open',A.open,AC.a]],'Created')}
+  <h3>Month by month</h3><div class="anmt">${tbl(['Month','Created','Closed','Waiting for approval','Open','Late'],A.byM.map(x=>`<tr><td>${anMon(x.m,pr)}</td><td>${x.n}</td><td>${x.closed}</td><td>${x.appr}</td><td>${x.open}</td><td>${x.late?`<b style="color:var(--red)">${x.late}</b>`:0}</td></tr>`))}</div>
   ${H('Why work orders waited')}
-  ${whyR.length?anBars(whyR.map(([k,v])=>[HOLD_TXT[k],[[v,k==='none'?AC.r:AC.n]],v]),wm,pr):'<p class="sub">No work order waited.</p>'}
+  ${whyR.length?anDonut(whyR.map(([k,v])=>[HOLD_TXT[k],v,WHY_C[k]]),'Times'):'<p class="sub">No work order waited.</p>'}
   ${Object.keys(A.hold).length?`<p class="sub">On hold now: ${Object.entries(A.hold).map(([k,v])=>`${HOLD_TXT[k]} <b>${v}</b>`).join(' · ')}</p>`:''}
   ${ANL.dept==='All'&&A.byS.length?H('By department')+tbl(['Department','Created','Closed','Not closed','Late'],A.byS.map(x=>`<tr><td>${x.s}</td><td>${x.n}</td><td>${x.closed}</td><td>${x.open}</td><td>${x.late}</td></tr>`)):''}
   ${H('Warehouse')}
@@ -1093,8 +1147,7 @@ function anHTML(pr){const A=anData(),T=pr?'pk':'t',H=t=>pr?`<div class="pt" styl
   ${A.low.length?`<h3>Reorder now (at or below the minimum)</h3>`+tbl(['Item','Left','Min'],A.low.slice(0,15).map(i=>`<tr><td data-raw>${esc(i.name)} <small>${esc(i.code)}</small></td><td><b style="color:var(--red)">${esc(i.qty)}</b> <span data-raw>${esc(i.unit)}</span></td><td>${esc(i.min)}</td></tr>`)):''}
   <h3>Used and received in these months</h3>${tbl(['Item','Used','Received','Left'],A.used.slice(0,12).map(x=>`<tr><td data-raw>${esc(x.i.name)}</td><td>${+x.used.toFixed(2)}</td><td>${+x.got.toFixed(2)}</td><td>${esc(x.i.qty)} <span data-raw>${esc(x.i.unit)}</span></td></tr>`))}
   <p class="sub">Requests received in these months: <b>${A.sr.got}</b></p>
-  ${A.ck?H('HVAC checklists')+anBars(A.ck.map(c=>[anMon(c.m,pr),[[c.same,AC.g],[c.late,AC.a],[c.miss,AC.r]],`${c.same+c.late} / ${c.days}`]),Math.max(...A.ck.map(c=>c.days)),pr)
-    +key([['Same day',AC.g],['Late',AC.a],['Missing',AC.r]])+tbl(['Month','Daily: same day','Daily: late','Daily: missing','Monthly split A/C'],A.ck.map(c=>`<tr><td>${anMon(c.m,pr)}</td><td>${c.same}</td><td>${c.late}</td><td>${c.miss}</td><td>${c.mon}</td></tr>`)):''}`}
+  ${A.ck?H('HVAC checklists')+anDonut([['Same day',A.ck.reduce((t,c)=>t+c.same,0),AC.g],['Late',A.ck.reduce((t,c)=>t+c.late,0),AC.a],['Missing',A.ck.reduce((t,c)=>t+c.miss,0),AC.r]],'Days')+tbl(['Month','Daily: same day','Daily: late','Daily: missing','Daily: technician off','Monthly split A/C'],A.ck.map(c=>`<tr><td>${anMon(c.m,pr)}</td><td>${c.same}</td><td>${c.late}</td><td>${c.miss}</td><td>${c.ros?c.off:'-'}</td><td>${c.mon}</td></tr>`))+`<p class="sub" style="font-size:12px">Days off of the HVAC technician in the Mechanical duty schedule are not counted as missing.</p>`:''}`}
 async function viewAnalytics(){
   const draw=()=>{$('#app').innerHTML=`<button class="btn sec sm" id="bk" style="margin-top:12px">← Back</button><h1>Analytics · تحليل</h1>
     <div class="row"><select id="anm">${[3,6,12].map(n=>`<option value="${n}" ${n===ANL.months?'selected':''}>Last ${n} months</option>`).join('')}</select><button class="btn sm" id="anp" style="flex:0 0 auto">PDF</button></div>
@@ -1155,21 +1208,29 @@ const roCSS=`<style>.ro .cal{display:grid;grid-template-columns:repeat(7,1fr);ga
 .ro .cal button small{display:block;font-size:10px;font-weight:400;color:var(--mut)}.ro .cal button.O{background:#8A9592;border-color:#8A9592;color:#fff}.ro .cal button.O small{color:#E8ECEB}
 .ro .cal button.C{background:#FFF2CC;border-color:#E0B400}.ro .wd{display:flex;gap:4px;flex-wrap:wrap}.ro .wd button{flex:1;min-width:38px;border:1.5px solid var(--field);background:#fff;border-radius:8px;padding:6px 0;font:700 12px Almarai,system-ui,sans-serif;cursor:pointer}
 .ro .wd button.on{background:#8A9592;border-color:#8A9592;color:#fff}.ro .pc{border-inline-start:6px solid var(--navy)}.ro .pc.sup{border-inline-start-color:#E0B400;background:#FFFBEA}
-.ro .pc .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}.ro .wdn{background:var(--acc-soft);color:var(--navy);border-radius:99px;padding:2px 10px;font-weight:800;white-space:nowrap}
+.ro tr.me td{background:#E3F1EF;font-weight:700}.ro tr.me td.o{background:#8A9592}.ro .pc .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}.ro .wdn{background:var(--acc-soft);color:var(--navy);border-radius:99px;padding:2px 10px;font-weight:800;white-space:nowrap}
 .ro .tbl{direction:ltr;overflow-x:auto;background:#fff;border-radius:12px;margin:10px 0}.ro .tbl table{border-collapse:collapse;font-size:11px;direction:ltr}.ro .tbl td,.ro .tbl th{border:1px solid #C9D3D1;padding:3px 4px;text-align:center;white-space:nowrap}
 .ro .tbl th{background:var(--navy);color:#fff;font-weight:700}.ro .tbl td.n{text-align:left;font-weight:700}.ro .tbl td.o{background:#8A9592}.ro .tbl tr.sup td{background:#FFF2B3}.ro .tbl tr.sup td.o{background:#8A9592}
 .ro .seg2{display:inline-flex;border:1.5px solid var(--navy);border-radius:9px;overflow:hidden}.ro .seg2 button{border:0;background:#fff;color:var(--navy);font:700 13px Almarai,system-ui,sans-serif;padding:6px 14px;cursor:pointer}.ro .seg2 button.on{background:var(--navy);color:#fff}</style>`;
 
-function viewRosters(){const L=(D.rosters||[]).filter(v=>v.status!=='cancelled'),W=roWaiting();
+/* two boxes (owner, 15 Dec 2026): Mechanical stays electronic (any number of technicians and craftsmen); Electrical is a
+   PDF or photo uploaded each month. Electronic Electrical schedules made before stay listed under its box. */
+const roMechDepts=()=>roDepts(ME).filter(d=>d!=='Electrical');
+function viewRosters(){const L=(D.rosters||[]).filter(v=>v.status!=='cancelled'),W=roWaiting(),M=L.filter(v=>v.dept!=='Electrical'),E=L.filter(v=>v.dept==='Electrical'),eu=upsOf('roster_elec');
   $('#app').innerHTML=roCSS+`<div class="ro"><p style="margin:30px 0 0"><button class="btn sec sm" id="bk">← Back</button></p><h1>Monthly duty schedule</h1>
-  <p class="sub">Who works which day and shift, per department. Engineer → Site Manager → MOH.</p>
-  ${ME.role==='engineer'&&roDepts(ME).length?`<button class="btn" id="nw">＋ New schedule</button>`:''}
-  ${W.length?`<h2>Needs my action</h2>`+W.map(roCard).join(''):''}<h2>All schedules</h2>${L.map(roCard).join('')||`<p class="sub">No schedules yet.</p>`}</div>`;
-  $('#bk').onclick=openMenu;if($('#nw'))$('#nw').onclick=()=>roForm();document.querySelectorAll('[data-ro]').forEach(b=>b.onclick=()=>viewRoster(b.dataset.ro))}
+  ${W.length?`<h2>Needs my action</h2>`+W.map(roCard).join(''):''}
+  <div class="card" data-raw style="border-inline-start:6px solid var(--navy)"><b style="font-size:17px;color:var(--navy)">⚙️ ميكانيكا · Mechanical</b>
+   <p class="sub" style="margin:4px 0 0">جدول إلكتروني: المهندس ← مدير الموقع ← الوزارة · Engineer → Site Manager → MOH</p>
+   ${ME.role==='engineer'&&roMechDepts().length?`<button class="btn" id="nw" style="margin-top:8px">＋ جدول جديد · New schedule</button>`:''}</div>
+  ${M.map(roCard).join('')||`<p class="sub" data-raw>ما فيه جداول ميكانيكا للحين · No schedules yet.${WORKER(ME)?'<br>يظهر لك الجدول بعد ما يعتمد · You see a schedule once it is approved.':''}</p>`}
+  <div class="card" data-raw style="border-inline-start:6px solid #E0B400;margin-top:18px;cursor:pointer" id="eub"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b style="font-size:17px;color:var(--navy)">⚡ كهرباء · Electrical</b>
+   <span class="sub" style="display:block;margin:4px 0 0">الجدول يُرفع PDF أو صورة · Uploaded as a PDF or photo · ${eu.length} ملف${eu[0]?' · آخر واحد '+esc(upPer('roster_elec',eu[0].period)):''}</span></span><span style="font-size:20px;color:var(--mut)">›</span></div></div>
+  ${E.length?`<p class="sub" data-raw style="font-size:12px">جداول كهرباء إلكترونية سابقة · Earlier electronic Electrical schedules</p>`+E.map(roCard).join(''):''}</div>`;
+  $('#bk').onclick=openMenu;if($('#nw'))$('#nw').onclick=()=>roForm();$('#eub').onclick=()=>viewUpBox('roster_elec');document.querySelectorAll('[data-ro]').forEach(b=>b.onclick=()=>viewRoster(b.dataset.ro))}
 const roCard=v=>`<div class="it" data-ro="${esc(v.no)}"><div><b>${esc(v.dept)}</b> · <span>${esc(roMonthName(v.month))}</span><div style="font-size:12px;color:var(--mut)">${esc(v.no)} · ${v.rows.length} people · ${esc(v.by)}</div></div>
   <span class="badge ${v.status==='approved'?'b-closed':v.status==='returned'?'b-cancelled':v.status==='draft'?'b-new':'b-sm_review'}">${esc(RO_ST[v.status]||v.status)}</span></div>`;
 
-function roForm(old){const deps=roDepts(ME);const t=new Date(),nx=new Date(t.getFullYear(),t.getMonth()+1,1);
+function roForm(old){const deps=old?[old.dept]:roMechDepts();const t=new Date(),nx=new Date(t.getFullYear(),t.getMonth()+1,1);
   const S={dept:old?old.dept:deps[0],month:old?old.month:nx.getFullYear()+'-'+String(nx.getMonth()+1).padStart(2,'0'),rows:old?JSON.parse(JSON.stringify(old.rows)):null};
   const prevOf=()=>{const[y,m]=S.month.split('-').map(Number),p=new Date(y,m-2,1),pm=p.getFullYear()+'-'+String(p.getMonth()+1).padStart(2,'0');return (D.rosters||[]).find(x=>x.dept===S.dept&&x.month===pm&&x.status!=='cancelled')};
   const fresh=()=>{const prev=prevOf();const staff=D.staff.filter(s=>WORKER(s)&&tradesOf(s).some(x=>RO_DEPTS[S.dept].includes(x)));
@@ -1223,7 +1284,7 @@ function viewRoster(no){const v=(D.rosters||[]).find(x=>x.no===no);if(!v)return 
   $('#app').innerHTML=roCSS+`<div class="ro"><p style="margin:30px 0 0"><button class="btn sec sm" id="bk">← Back</button></p>
   <h1>${esc(v.dept)} · ${esc(roMonthName(v.month))}</h1><p class="sub">${esc(v.no)} · <span class="badge">${esc(RO_ST[v.status]||v.status)}</span></p>
   <div class="tbl" data-raw><table><tr><th>No</th><th>Name</th><th>ID #</th><th>Position</th>${Array.from({length:nd},(_,d)=>`<th>${WD[roDow(v.month,d+1)]}<br>${d+1}</th>`).join('')}<th>Work<br>Days</th><th>Mobile</th></tr>
-  ${v.rows.map((r,i)=>`<tr class="${r.support?'sup':''}"><td>${i+1}</td><td class="n">${esc(r.name)}${r.support?'<br><small>SUPPORT ANOTHER PROJECT</small>':''}</td><td>${esc(r.emp_no)}</td><td>${esc(r.pos)}</td>${[...r.days].map(x=>x==='O'?'<td class="o"></td>':`<td><b>${x}</b></td>`).join('')}<td><b>${roWork(r.days)}</b></td><td>${esc(r.phone)}</td></tr>`).join('')}</table></div>
+  ${v.rows.map((r,i)=>`<tr class="${r.support?'sup':''}${r.name===ME.name?' me':''}"><td>${i+1}</td><td class="n">${esc(r.name)}${r.support?'<br><small>SUPPORT ANOTHER PROJECT</small>':''}</td><td>${esc(r.emp_no)}</td><td>${esc(r.pos)}</td>${[...r.days].map(x=>x==='O'?'<td class="o"></td>':`<td><b>${x}</b></td>`).join('')}<td><b>${roWork(r.days)}</b></td><td>${esc(r.phone)}</td></tr>`).join('')}</table></div>
   <div class="card"><b>Signatures</b>${[['eng','Department Engineer'],['sm','Site Manager'],['moh','MOH Engineer']].map(([k,t])=>`<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--soft);padding:7px 0"><span><b style="font-size:14px">${t}</b><br><small>${S[k]?esc(S[k].name)+' · '+esc(S[k].at||''):'Pending'}</small></span>${S[k]?`<img class="sigimg" src="${sigURL(S[k])}">`:''}</div>`).join('')}</div>
   ${v.pdf?`<div class="card"><b>🗄 Archive</b>${filesHTML([{id:v.pdf,name:v.no+'.pdf'}])}</div>`:v.status==='approved'&&['engineer','moh'].includes(ME.role)?`<button class="btn sec sm" id="arb">🗄 Make archive PDF</button>`:''}
   ${step?`<div class="card"><b>Your approval</b><label class="f">Note (required to return)</label><textarea id="qn"></textarea><div dir="ltr">${padHTML('rod')}</div><div id="msg"></div>
@@ -1506,7 +1567,11 @@ const hcNote=(P,x,j)=>x.s==='NO'?`<div style="margin-top:4px"><span class="k">ا
   :`<div class="row"><input data-hi="${P}.t.${j}.d" placeholder="Finding · الملاحظة" value="${esc(x.d)}"><input data-hi="${P}.t.${j}.r" placeholder="Recommendation · التوصية" value="${esc(x.r)}"></div>`;
 /* daily remarks of one unit, from the list or typed */
 const hcRm=(P,r)=>`<div style="margin-top:8px"><span class="k">ملاحظات · Remarks</span>${fpSelect('daily',r.rm)}<input class="fpo" data-hi="${P}.rm" placeholder="اكتب الملاحظة · Write the remark" value="${esc(r.rm)}"${fpHide('daily',r.rm)}></div>`;
-const HC_F={daily:{no:'AIW-HVAC-F01',t:'Daily HVAC Operational Checklist & Log Sheet',ar:'تشييك التكييف اليومي'},monthly:{no:'AIW-HVAC-F02',t:'Monthly Preventive Maintenance Checklist — Split A/C',ar:'تشييك السبليت الشهري'}};
+const HC_F={daily:{no:'AIW-HVAC-F01',t:'Daily HVAC Operational Checklist & Log Sheet',ar:'تشييك التكييف اليومي',k:'يومي'},monthly:{no:'AIW-HVAC-F02',t:'Monthly Preventive Maintenance Checklist — Split A/C',ar:'تشييك السبليت الشهري',k:'شهري',m:1},
+  ext:{no:'AIW-FIRE-F01',t:'Monthly Fire Extinguisher Inspection',ar:'تشييك الطفايات الشهري',k:'شهري',m:1,fx:1},
+  spr:{no:'AIW-FIRE-F02',t:'Monthly Sprinkler System Inspection',ar:'تشييك المرشات الشهري',k:'شهري',m:1,fx:1},
+  fhc:{no:'AIW-FIRE-F03',t:'Monthly Fire Hose Cabinet Inspection',ar:'تشييك صناديق الحريق الشهري',k:'شهري',m:1,fx:1},
+  np:{no:'AIW-HVAC-F03',t:'Negative Pressure Isolation Rooms Weekly Monitoring Log',ar:'الضغط السالب لغرف العزل · أسبوعي',k:'أسبوعي'}};
 const HC_ST={draft:'مسودة',returned:'مُعاد للفني',eng_review:'بانتظار المهندس',sm_review:'بانتظار مدير الموقع',moh_review:'بانتظار مهندس الوزارة',approved:'معتمد نهائياً'};
 const HC_NEXT={eng_review:'engineer',sm_review:'site_manager',moh_review:'moh'};
 const HC_SIG=[['tech','TECHNICIAN','الفني'],['eng','MECHANICAL ENGINEER','المهندس الميكانيكي'],['sm','SITE MANAGER','مدير الموقع'],['moh','MOH ENGINEER','مهندس الوزارة']];
@@ -1521,7 +1586,7 @@ const hcDefName=x=>{const r=x==='eng'?engsFor({trade:'HVAC'})[0]:D.staff.find(s=
 const hcEngMe=()=>ME.role==='engineer'&&engsFor({trade:'HVAC'}).some(s=>s.id===ME.id);
 const hcMine=v=>HC_NEXT[v.status]===ME.role&&(v.status!=='eng_review'||hcEngMe());
 const hcWaiting=()=>(D.checks||[]).filter(v=>hcMine(v)||(['draft','returned'].includes(v.status)&&hcCan(ME)&&(v.status==='returned'||v.by===ME.name)));
-const hcPeriod=v=>v.form==='daily'?`${v.period} · ${v.shift==='Night'?'ليلي':'نهاري'} (${v.shift})`:`${MON_AR[+String(v.period).slice(5,7)-1]||''} ${String(v.period).slice(0,4)}`;
+const hcPeriod=v=>v.form==='daily'?`${v.period} · ${v.shift==='Night'?'ليلي':'نهاري'} (${v.shift})`:v.form==='np'?`${v.period} · Week ${npWeek(v.period)}`:`${MON_AR[+String(v.period).slice(5,7)-1]||''} ${String(v.period).slice(0,4)}`;
 const hcEmpty=form=>{const d={};if(form==='daily'){d.rows={};HC_ASSETS.forEach(a=>d.rows[a.c]={p:'',rt:'',st:'',nz:'',lk:'',s:'',rm:''})}else{d.units={};HC_SPLIT.forEach(a=>d.units[a.c]={date:'',by:'',t:HC_TASKS.map(()=>({s:'',d:'',r:''})),rm:''})}return d};
 /* readings of a record, with every unit of the form present (a unit added to the list later starts empty) */
 const hcFull=(form,data)=>{const e=hcEmpty(form);if(form==='daily'){const R=(data&&data.rows)||{};for(const c in e.rows)if(R[c])e.rows[c]=Object.assign(e.rows[c],R[c])}else{const U=(data&&data.units)||{};for(const c in e.units)if(U[c]){const u=U[c];e.units[c]={date:u.date||'',by:u.by||'',rm:u.rm||'',t:HC_TASKS.map((_,i)=>Object.assign({s:'',d:'',r:''},(u.t||[])[i]||{}))}}}return e};
@@ -1550,19 +1615,24 @@ const hcCSS=`<style>.hc{direction:rtl;text-align:right}.hc h1{font-size:21px}.hc
    add a line here; to give it a form, put the form key in forms (and in HC_F). */
 const HC_DEPTS=[
   {k:'mech',ar:'ميكانيكا',en:'Mechanical',ic:'⚙️',sys:[
-    {k:'hvac',ar:'التكييف',en:'HVAC',ic:'❄️',forms:['daily','monthly'],soon:'Weekly · Annual: يُضاف لما توصل نماذجها'},
-    {k:'fire',ar:'نظام الحريق',en:'Fire system',ic:'🧯'}]},
+    {k:'hvac',ar:'التكييف',en:'HVAC',ic:'❄️',forms:['daily','monthly','np'],wo:['HVAC']},
+    {k:'fire',ar:'نظام الحريق',en:'Fire system',ic:'🧯',forms:['ext','spr','fhc'],wo:['Fire Fighting'],kw:/fire|extingu|sprinkl|hose|حريق|طفاي|مرش|رشاش/i,kwT:['Mechanical']},
+    {k:'mann',ar:'السنوي',en:'Annual check',ic:'📅',ups:['mech_annual']}]},
   {k:'elec',ar:'كهرباء',en:'Electrical',ic:'⚡',sys:[
-    {k:'power',ar:'الكهرباء',en:'Electrical power',ic:'🔌'},
-    {k:'lc',ar:'التيار الخفيف',en:'Low Current',ic:'📡'}]},
+    {k:'power',ar:'الكهرباء',en:'Electrical power',ic:'🔌',ups:['elec_daily','elec_weekly','elec_monthly','elec_annual'],wo:['Electrical']},
+    {k:'lc',ar:'التيار الخفيف',en:'Low Current',ic:'📡',ups:['lc_daily','lc_weekly','lc_monthly'],wo:['Low Current']}]},
   {k:'civil',ar:'مدني',en:'Civil',ic:'🏗️',sys:[
     {k:'carp',ar:'النجارة',en:'Carpentry',ic:'🪚',wo:['Carpentry']},
     {k:'plumb',ar:'السباكة',en:'Plumbing',ic:'🚰',wo:['Plumbing']},
     {k:'build',ar:'البناء',en:'Building',ic:'🧱',wo:['Civil']},
-    {k:'paint',ar:'الدهان',en:'Painting',ic:'🎨',wo:['Painting']}]}];
+    {k:'paint',ar:'الدهان',en:'Painting',ic:'🎨',wo:['Painting']},
+    {k:'cnote',ar:'ملاحظات أخرى',en:'Other notes',ic:'📝',ups:['civil_notes']}]}];
 /* Civil systems keep no forms: each one lists the work orders of its trade that were closed (owner, 13 Dec 2026).
    Building takes the general Civil trade. */
-const hcWos=x=>D.wos.filter(w=>w.status==='closed'&&(x.wo||[]).includes(w.trade)).sort((a,b)=>String(b.updated).localeCompare(String(a.updated)));
+/* 15 Dec 2026: every system has this box. A closed work order stays in it while it is in the live sheet: the nightly archive
+   moves it out 180 days after its last change (Settings 'archive_days'); its PDF stays in Drive "Work Order Archive" for good.
+   Fire system: work orders of a 'Fire Fighting' trade, and Mechanical ones whose text speaks of fire, extinguishers, sprinklers or hoses. */
+const hcWos=x=>D.wos.filter(w=>w.status==='closed'&&((x.wo||[]).includes(w.trade)||x.kw&&(x.kwT||[]).includes(w.trade)&&x.kw.test([w.desc,w.asset,w.location].join(' ')))).sort((a,b)=>String(b.updated).localeCompare(String(a.updated)));
 const hcSysOf=k=>{for(const d of HC_DEPTS){const x=d.sys.find(y=>y.k===k);if(x)return[d,x]}return[HC_DEPTS[0],HC_DEPTS[0].sys[0]]};
 const hcFormSys=form=>{for(const d of HC_DEPTS)for(const x of d.sys)if((x.forms||[]).includes(form))return x.k;return 'hvac'};
 const hcSysWait=x=>hcWaiting().filter(v=>(x.forms||[]).includes(v.form)).length;
@@ -1581,7 +1651,7 @@ function hcTop(){
 function viewHcDept(k){const d=HC_DEPTS.find(x=>x.k===k)||HC_DEPTS[0];
   $('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ كل الأقسام</button></p>
   <div class="hero"><b>${d.ic} ${d.ar} · ${d.en}</b><span>اختر النظام · Choose the system</span></div>
-  ${d.sys.map(x=>x.wo?`<div class="fc" data-wsys="${x.k}" style="cursor:pointer"><div><b>${x.ic} ${x.ar} · ${x.en}</b><small>أوامر العمل المقفلة · Closed work orders: ${hcWos(x).length}</small></div><span>←</span></div>`:(x.forms||[]).length?`<div class="fc" data-sys="${x.k}" style="cursor:pointer"><div><b>${x.ic} ${x.ar} · ${x.en}</b><small>${x.forms.map(f=>HC_F[f].ar).join(' · ')} · total ${hcSysTotal(x)}</small>${hcBadge(hcSysWait(x))}</div><span>←</span></div>`
+  ${d.sys.map(x=>hcSysFull(x)?`<div class="fc" data-sys="${x.k}" style="cursor:pointer"><div><b>${x.ic} ${x.ar} · ${x.en}</b><small>${(x.forms||[]).map(f=>HC_F[f].ar).concat((x.ups||[]).map(b=>UP_B[b].ar)).join(' · ')}${x.wo?' · أوامر العمل المقفلة '+hcWos(x).length:''}</small>${hcBadge(hcSysWait(x))}</div><span>←</span></div>`:x.wo?`<div class="fc" data-wsys="${x.k}" style="cursor:pointer"><div><b>${x.ic} ${x.ar} · ${x.en}</b><small>أوامر العمل المقفلة · Closed work orders: ${hcWos(x).length}</small></div><span>←</span></div>`
     :`<div class="fc soon"><div><b>${x.ic} ${x.ar} · ${x.en}</b><small>يُضاف لما توصل نماذجه · Added when its forms arrive</small></div></div>`).join('')}</div>`;
   $('#app').onclick=null;$('#bk').onclick=()=>{TAB='hc';nav();hcTop()};
   document.querySelectorAll('[data-sys]').forEach(b=>b.onclick=()=>{TAB='hchvac';nav();viewHcSys(b.dataset.sys)});
@@ -1593,32 +1663,36 @@ function viewHcWos(k){const [d,x]=hcSysOf(k),L=hcWos(x);
   <div class="hero" data-raw><b>${x.ic} ${x.ar} · ${x.en}</b><span>أوامر العمل المقفلة · Closed work orders (${L.length})</span></div>
   ${L.length?L.map(woCard).join(''):'<p class="sub" style="margin-top:14px" data-raw>ما فيه أوامر عمل مقفلة هنا للحين · No closed work orders here yet.</p>'}</div>`;
   $('#app').onclick=e=>{const w=e.target.closest('[data-no]');if(w)viewWO(w.dataset.no)};
-  $('#bk').onclick=()=>viewHcDept(d.k)}
+  $('#bk').onclick=()=>hcSysFull(x)?viewHcSys(k):viewHcDept(d.k)}
 /* level 3 is viewChecks with a system: one card per check type; a form's own list is viewChecks(.., form) */
 function viewHcSys(k){viewChecks(null,'',k)}
 function hcList(form,sk){TAB=form==='daily'?'hcd':form==='monthly'?'hcm':'hchvac';nav();viewChecks(null,form,sk)}
+const hcSysFull=x=>(x.forms||[]).length||(x.ups||[]).length;
 function viewChecks(f,fm,sk){if(!fm&&!sk)return hcTop();const [hd,hs]=hcSysOf(fm?hcFormSys(fm):sk);const L=(D.checks||[]).filter(v=>!fm||v.form===fm),W=hcWaiting().filter(v=>!fm||v.form===fm);f=f||(W.length?'wait':'all');const show=f==='wait'?W:L;const can=hcCan(ME);
   const t=new Date(),ym=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0'),td=today();
   const cur=(form,per)=>(D.checks||[]).filter(v=>v.form===form&&String(v.period).startsWith(per));
   const mine=form=>hcWaiting().filter(v=>v.form===form).length,all=form=>(D.checks||[]).filter(v=>v.form===form).length;
   const card=(form,kind,units,per,perTxt)=>`<div class="fc" data-open="${form}" style="cursor:pointer"><div><b>${HC_F[form].ar} · ${kind}</b><small>${HC_F[form].no} · ${units} · ${perTxt} ${cur(form,per).length} · total ${all(form)}</small>${mine(form)?`<span class="badge b-sm_review" style="margin-top:4px;display:inline-block">بانتظارك ${mine(form)}</span>`:''}</div><div style="display:flex;gap:6px;align-items:center">${can?`<span class="btn sm" data-new="${form}">＋ جديد</span>`:''}<span style="color:var(--mut);font-size:20px">‹</span></div></div>`;
-  const old=ME.role!=='technician'&&ME.role!=='craftsman'?'<details style="margin-top:16px"><summary class="btn sec sm" style="display:inline-block">🗂 تشييكات الصفحة القديمة (روابط الواتساب)</summary><div id="hl"><p class="sub">جاري التحميل…</p></div></details>':'';
+  const old=ME.role!=='technician'&&ME.role!=='craftsman'&&hs.k==='hvac'&&(!fm||!HC_F[fm].fx&&fm!=='np')?'<details style="margin-top:16px"><summary class="btn sec sm" style="display:inline-block">🗂 تشييكات الصفحة القديمة (روابط الواتساب)</summary><div id="hl"><p class="sub">جاري التحميل…</p></div></details>':'';
   $('#app').innerHTML=hcCSS+(fm?`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ ${hs.ar}</button></p>
   <div class="hero"><b>${HC_F[fm].ar}</b><span dir="ltr">${HC_F[fm].no} · ${HC_F[fm].t}</span></div>
-  ${can?`<button class="btn" data-new="${fm}" style="margin-top:10px">＋ تشييك ${fm==='daily'?'يومي':'شهري'} جديد</button>`:'<p class="sub" style="font-size:12px">التعبئة لفنيي ومهندسي التكييف والميكانيكا فقط.</p>'}
+  ${can?`<button class="btn" data-new="${fm}" style="margin-top:10px">＋ ${fm==='np'?'سجل ضغط سالب جديد':'تشييك '+HC_F[fm].k+' جديد'}</button>`:'<p class="sub" style="font-size:12px">التعبئة لفنيي ومهندسي التكييف والميكانيكا فقط.</p>'}
   <div class="chips" style="margin-top:12px"><button class="chip ${f==='wait'?'on':''}" data-f="wait">بانتظاري (${W.length})</button><button class="chip ${f==='all'?'on':''}" data-f="all">الكل (${L.length})</button></div>
-  ${show.map(hcCard).join('')||`<p class="sub" style="margin-top:14px">${f==='wait'?'ما فيه شي بانتظارك هنا.':'لا توجد تشييكات '+(fm==='daily'?'يومية':'شهرية')+' بعد.'}</p>`}
+  ${show.map(hcCard).join('')||`<p class="sub" style="margin-top:14px">${f==='wait'?'ما فيه شي بانتظارك هنا.':'ما فيه شي هنا للحين.'}</p>`}
   ${old}</div>`:`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ ${hd.ar}</button></p>
   <div class="hero"><b>${hs.ic} ${hs.ar} · ${hs.en}</b><span>${hd.ar} · ${hd.en} · اختر نوع التشييك</span></div>
-  ${card('daily','يومي',HC_ASSETS.length+' units',td,'today')}
-  ${card('monthly','شهري',HC_SPLIT.length+' split units',ym,'this month')}
-  ${hs.soon?`<div class="fc soon"><div><b>التشييك الأسبوعي والسنوي</b><small>${hs.soon}</small></div></div>`:''}
-  ${can?'':'<p class="sub" style="font-size:12px">التعبئة لفنيي ومهندسي التكييف والميكانيكا فقط.</p>'}
+  ${(hs.forms||[]).map(x=>x==='daily'?card('daily','يومي',HC_ASSETS.length+' units',td,'today'):x==='monthly'?card('monthly','شهري',HC_SPLIT.length+' split units',ym,'this month'):x==='np'?card('np','أسبوعي','5 rooms',ym,'this month'):card(x,'شهري',FX[x].unit,ym,'this month')).join('')}
+  ${(hs.ups||[]).map(upCard).join('')}
+  ${hs.wo?`<div class="fc" data-wbox="${hs.k}" style="cursor:pointer"><div><b>🗂 أوامر العمل المقفلة · Closed work orders</b><small>${hcWos(hs).length} · تبقى هنا 180 يوم، ونسختها PDF في Google Drive</small></div><span>←</span></div>`:''}
+  ${hs.soon?`<div class="fc soon"><div><b>التشييك السنوي</b><small>${hs.soon}</small></div></div>`:''}
+  ${can||!(hs.forms||[]).length?'':'<p class="sub" style="font-size:12px">التعبئة لفنيي ومهندسي التكييف والميكانيكا فقط.</p>'}
   ${old}</div>`);
   $('#app').onclick=null;$('#bk').onclick=fm?()=>hcList('',hs.k):()=>{TAB='hc'+hd.k;nav();viewHcDept(hd.k)};
   document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>viewChecks(b.dataset.f,fm));
   document.querySelectorAll('[data-hc]').forEach(b=>b.onclick=()=>viewCheck(b.dataset.hc));
   document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>hcList(b.dataset.open));
+  document.querySelectorAll('[data-wbox]').forEach(b=>b.onclick=()=>viewHcWos(b.dataset.wbox));
+  document.querySelectorAll('[data-upb]').forEach(b=>b.onclick=()=>viewUpBox(b.dataset.upb,hs.k));
   document.querySelectorAll('[data-new]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(can)hcForm(null,b.dataset.new)});
   const dl=$('.hc details');if(dl)dl.addEventListener('toggle',async()=>{if(!dl.open||dl.dataset.ld)return;dl.dataset.ld=1;const r=await api({action:'hc_legacy'},true);
     if(!r.ok)return $('#hl').innerHTML=`<div class="err">${esc(r.error)}</div>`;
@@ -1626,12 +1700,13 @@ function viewChecks(f,fm,sk){if(!fm&&!sk)return hcTop();const [hd,hs]=hcSysOf(fm
     const m=new Map();(r.res.list||[]).filter(x=>!fm||x.form===fm).forEach(x=>{const k=x.form+'|'+x.period;if(!m.has(k)||x.stage>m.get(k).stage)m.set(k,x)});
     const CK=['عند الفني','بانتظار المهندس','بانتظار مدير الموقع','بانتظار الوزارة','معتمد نهائياً'];
     $('#hl').innerHTML=[...m.values()].map(x=>`<a class="it" style="text-decoration:none;color:inherit" href="./?c=${esc(x.key)}" target="_blank" rel="noopener"><div><b>${x.form==='daily'?'يومي':'شهري'} · <span dir="ltr">${esc(x.period)}</span></b><div class="sub" style="margin:0;font-size:12px">${esc(x.tech)} · ${esc(x.created)}</div></div><span class="badge ${x.stage>=4?'b-closed':'b-sm_review'}">${CK[x.stage]||x.stage}</span></a>`).join('')||'<p class="sub">ما فيه تشييكات قديمة.</p>'})}
-function hcCard(v){const fl=+v.issues;return `<div class="it" data-hc="${esc(v.no)}" style="${fl?'box-shadow:inset 0 0 0 1.5px #F2B8B5':''}"><div><b>${v.form==='daily'?'يومي':'شهري'} · <span dir="ltr">${esc(hcPeriod(v))}</span></b>
+function hcCard(v){const fl=+v.issues;return `<div class="it" data-hc="${esc(v.no)}" style="${fl?'box-shadow:inset 0 0 0 1.5px #F2B8B5':''}"><div><b>${HC_F[v.form]?(HC_F[v.form].fx||v.form==='np'?HC_F[v.form].ar:HC_F[v.form].k):''} · <span dir="ltr">${esc(hcPeriod(v))}</span></b>
   <div class="sub" style="margin:0;font-size:12px"><span dir="ltr">${esc(v.no)}</span> · ${esc(v.tech||v.by)} · ${v.done}/${v.total}${fl?` · <span class="bad">${fl} فيها ملاحظات</span>`:''}</div></div>
   <span class="badge ${v.status==='approved'?'b-closed':v.status==='returned'?'b-cancelled':v.status==='draft'?'b-new':'b-sm_review'}">${esc(HC_ST[v.status]||v.status)}</span></div>`}
 
 /* fill (new, draft or returned) */
 async function hcForm(old,form){if(old&&!old.data){old=await hcGet(old.no);if(!old)return}form=old?old.form:form;
+  if(form==='np')return npForm(old);if(HC_F[form]&&HC_F[form].fx)return fxForm(old,form);
   const t=new Date(),ym=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0');
   const lk='om_hc_'+(old?old.no:'new_'+form);let loc=null;try{loc=JSON.parse(store.get(lk)||'null')}catch(e){}
   const S={no:old?old.no:'',form,period:old?old.period:(form==='daily'?today():ym),shift:old?old.shift:(t.getHours()>=7&&t.getHours()<19?'Day':'Night'),data:hcFull(form,old?old.data:null),open:''};
@@ -1698,7 +1773,7 @@ async function hcForm(old,form){if(old&&!old.data){old=await hcGet(old.no);if(!o
 /* one checklist: issues first, then all readings, signatures, approval */
 async function viewCheck(no){const s=(D.checks||[]).find(x=>x.no===no);if(!s)return viewChecks();
   $('#app').innerHTML='<p class="sub" style="margin-top:30px;text-align:center">جاري فتح التشييك…</p>';
-  const v=await hcGet(no);if(!v)return viewChecks();const S=v.sigs||{},data=hcFull(v.form,v.data),daily=v.form==='daily';
+  const v=await hcGet(no);if(!v)return viewChecks();if(v.form==='np'||HC_F[v.form]&&HC_F[v.form].fx)return fxView(v);const S=v.sigs||{},data=hcFull(v.form,v.data),daily=v.form==='daily';
   const step=hcMine(v),ned=v.status==='eng_review'&&hcEngMe(),edit=['draft','returned'].includes(v.status)&&hcCan(ME);
   const iss=hcIssues(v,data);
   const woOk=ME.role==='engineer'&&iss.length&&['sm_review','moh_review','approved','eng_review'].includes(v.status);
@@ -1766,7 +1841,7 @@ function hcIssues(v,data){if(v.form==='daily')return HC_ASSETS.filter(a=>hcRowFl
 
 function afterCheck(no){nav();const v=D.checks.find(x=>x.no===no);if(!v)return viewChecks();const r=HC_NEXT[v.status];
   const to=r==='engineer'?engsFor({trade:'HVAC'})[0]:r?person(r):D.staff.find(s=>s.name===v.tech);
-  const what=(v.form==='daily'?'تشييك التكييف اليومي ':'تشييك السبليت الشهري ')+hcPeriod(v)+' ('+v.no+')';const link=location.href.split('?')[0].split('#')[0];
+  const what=(HC_F[v.form]?HC_F[v.form].ar+' ':'')+hcPeriod(v)+' ('+v.no+')';const link=location.href.split('?')[0].split('#')[0];
   const msg=r?`السلام عليكم، ${what} بانتظار اعتمادك في نظام الإيواء. `:v.status==='returned'?`${what} رجع لك للتعديل في نظام الإيواء. `:`${what} اعتُمد نهائياً. `;
   $('#app').innerHTML=`<div dir="rtl" style="text-align:right"><h1 style="margin-top:20px">✓ تم</h1><div class="ok"><span dir="ltr">${esc(no)}</span> · ${esc(HC_ST[v.status]||v.status)}</div>
   <p class="sub">وصله تنبيه في تطبيق ntfy. لو تبغى تبلّغه بالواتساب كمان:</p>
@@ -1774,6 +1849,309 @@ function afterCheck(no){nav();const v=D.checks.find(x=>x.no===no);if(!v)return v
   <a class="btn grn" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${esc(String(to.phone).replace(/\D/g,''))}?text=${encodeURIComponent(msg+link)}">إرسال واتساب</a></div>`:''}
   <button class="btn sec" id="vw">عرض التشييك</button><button class="btn sec" id="ls" style="margin-top:8px">كل التشييكات</button></div>`;
   $('#app').onclick=null;$('#vw').onclick=()=>viewCheck(no);$('#ls').onclick=()=>hcList(v.form)}
+
+/* ---------- Fire system monthly checks and the weekly negative pressure log (owner, 15 Dec 2026) ----------
+   Fire system: three short monthly checks (extinguishers, sprinklers, fire hose cabinets). Each lists its items (one
+   extinguisher, sprinkler zone or hose cabinet a row) with a few OK / NO / N/A checks; a new month starts from last
+   month's list of items. Same approval as the HVAC checklists: technician → engineer → site manager → MOH.
+   Negative pressure log: the paper form "NEGATIVE PRESSURE ISOLATION ROOMS WEEKLY MONITORING LOG", filled on the phone.
+   It ends with the HVAC engineer's signature; then it shows and prints in the paper's layout, for Infection Control and
+   the Director to sign on paper. The server keeps the same item counts (FX_TASKS in Code.gs). */
+const FX={
+  ext:{unit:'items',one:'طفاية',add:'＋ طفاية',fields:[['loc','الموقع · Location'],['id','رقم الطفاية · Ext. No.'],['type','النوع · Type',['DCP','CO2','Foam','Water','Wet Chemical']],['size','الحجم (كجم) · Size kg']],tasks:[
+    ['Accessible, visible and sign in place','في مكانها وظاهرة والوصول لها سهل واللوحة موجودة'],
+    ['Pressure gauge in the green zone (CO2: weight checked)','مؤشر الضغط في الأخضر (CO2: الوزن مضبوط)'],
+    ['Safety pin and tamper seal intact','مسمار الأمان والختم سليم'],
+    ['Body, hose and nozzle: no damage, rust or blockage','الجسم والخرطوم والفوهة سليمة بدون صدأ أو انسداد'],
+    ['Instructions label readable','ملصق التعليمات واضح'],
+    ['Inspection tag signed, service date valid','كرت الفحص موقّع وتاريخ الصيانة ساري'],
+    ['Mounted securely at the right height','مثبتة جيداً وعلى الارتفاع الصحيح']]},
+  spr:{unit:'zones',one:'منطقة',add:'＋ منطقة',fields:[['loc','المنطقة · Area / Zone'],['id','رقم المحبس · Valve / Riser No.'],['pr','الضغط (bar) · Pressure']],tasks:[
+    ['Heads clean, not painted, no damage or leak','الرؤوس نظيفة وغير مدهونة ولا فيها تلف أو تسريب'],
+    ['At least 45 cm clear below the heads','مسافة 45 سم على الأقل تحت الرؤوس بدون تخزين'],
+    ['Pipes and hangers: no leak, rust or damage','المواسير والحوامل بدون تسريب أو صدأ أو تلف'],
+    ['Control valve open and locked / supervised','محبس التحكم مفتوح ومقفول'],
+    ['Pressure gauge reading normal','قراءة مقياس الضغط طبيعية'],
+    ['Spare heads and wrench in the spare cabinet','رؤوس احتياط والمفتاح موجودة في صندوقها']]},
+  fhc:{unit:'cabinets',one:'صندوق',add:'＋ صندوق',fields:[['loc','الموقع · Location'],['id','رقم الصندوق · Cabinet No.']],tasks:[
+    ['Accessible, door opens, glass and sign OK','الوصول سهل والباب يفتح والزجاج واللوحة سليمة'],
+    ['Hose racked / reeled right, no cuts or damage','الخرطوم ملفوف صح وبدون قطع أو تلف'],
+    ['Nozzle in place and works','الفوهة موجودة وتشتغل'],
+    ['Valve opens freely, no leak','المحبس يفتح بسهولة وبدون تسريب'],
+    ['Coupling and gasket OK','الوصلة والجلدة سليمة'],
+    ['Extinguisher in the cabinet OK (if any)','الطفاية اللي داخل الصندوق سليمة (إن وجدت)'],
+    ['Clean, no rust, nothing stored inside','نظيف وبدون صدأ ومافيه أغراض']]}};
+const fxEmpty=form=>({loc:'',id:'',type:'',size:'',pr:'',t:FX[form].tasks.map(()=>({s:'',d:''})),rm:''});
+const fxItem=(form,u)=>{const e=fxEmpty(form);u=u||{};return Object.assign(e,{loc:u.loc||'',id:u.id||'',type:u.type||'',size:u.size||'',pr:u.pr||'',rm:u.rm||'',t:e.t.map((x,i)=>Object.assign(x,(u.t||[])[i]||{}))})};
+const fxDone=u=>!!(u&&u.loc&&u.t.every(x=>x.s));
+const fxFlag=u=>!!u&&u.t.some(x=>x.s==='NO');
+/* negative pressure: the rooms on the paper form, and the limits printed at its foot */
+const NP_ROOMS=[['TB','1'],['TB','2'],['TB','3'],['MDR','1'],['MDR','2']];
+const NP_NAMES={eng:'Mohammed Awaji',ipc:"Khalid Za'alah",dir:'Ahmed Moabber'};
+const NP_NOTES=['Negative pressure range should be between -2.5 to -16 Pa (Pascal)','Air Exchange Rate per hour will not be less than 12 times/hrs','Systems must be checked by engineering services','Open job order with Utilities and Maintenance (U & M) if their problem','Notify Infection Prevention & Control Department (IPC)','Isolation Room is Maintaining Negative Pressure weekly and if their patient the Room daily Checked'];
+const npRoom=(r,g,no)=>Object.assign({g:g||'TB',no:no||'',ward:'TB Isolation',floor:'G',f:'Y',t:'',h:'',ach:'',pa:'',rm:'',prob:'',um:'',ipc:''},r||{});
+const npData=d=>{d=d||{};return{info:Object.assign({beds:'35',std:'10'},d.info||{}),hepa:d.hepa||'',ac:d.ac||'',rooms:(d.rooms&&d.rooms.length?d.rooms:NP_ROOMS.map(([g,n])=>({g,no:n}))).map(r=>npRoom(r))}};
+const npNum=x=>x===''||x==null||isNaN(+x)?null:+x;
+const npBad={t:x=>x!==null&&(x<21||x>24),h:x=>x!==null&&(x<20||x>60),ach:x=>x!==null&&x<12,pa:x=>x!==null&&(x>-2.5||x<-16)};
+const npOut=r=>['t','h','ach','pa'].some(k=>npBad[k](npNum(r[k])));
+const npDone=r=>r.f==='N'?!!r.prob:['t','h','ach','pa'].every(k=>r[k]!==''&&r[k]!=null);
+function npWeek(d){const t=new Date(String(d)+'T12:00');if(isNaN(t))return '';const x=new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()));const day=x.getUTCDay()||7;x.setUTCDate(x.getUTCDate()+4-day);const y0=new Date(Date.UTC(x.getUTCFullYear(),0,1));return Math.ceil(((x-y0)/864e5+1)/7)}
+const hcFinal=v=>v.form==='np'?v.status==='eng_review':v.status==='moh_review';
+const hcMonthNow=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')};
+
+/* fill a fire system check (new, draft or returned) */
+async function fxForm(old,form){const F=FX[form],lk='om_hc_'+(old?old.no:'new_'+form);let loc=null;try{loc=JSON.parse(store.get(lk)||'null')}catch(e){}
+  const S={no:old?old.no:'',period:old?old.period:hcMonthNow(),items:null,open:-1};
+  if(old)S.items=((old.data&&old.data.items)||[]).map(u=>fxItem(form,u));
+  else{/* a new month starts with last month's items (place, number, type), the checks empty */
+    const prev=(D.checks||[]).filter(x=>x.form===form&&x.status!=='cancelled').sort((a,b)=>String(b.period).localeCompare(String(a.period)))[0];
+    let p=null;if(prev){$('#app').innerHTML=SPIN;p=await hcGet(prev.no)}
+    S.items=p&&p.data&&(p.data.items||[]).length?p.data.items.map(u=>fxItem(form,{loc:u.loc,id:u.id,type:u.type,size:u.size})):[fxEmpty(form)]}
+  if(loc&&loc.form===form&&(!old||loc.base===old.updated)){S.items=(loc.items||[]).map(u=>fxItem(form,u));if(!old)S.period=loc.period||S.period}
+  if(!S.items.length)S.items=[fxEmpty(form)];
+  const keep=()=>store.set(lk,JSON.stringify({form,base:old?old.updated:'',period:S.period,items:S.items}));
+  const seg=(i,j,v)=>`<span class="sg2">${['OK','NO','N/A'].map(o=>`<button type="button" data-xi="${i}" data-xt="${j}" data-v="${o}" class="${v===o?'on':''}${v===o&&o==='NO'?' bad':''}">${o}</button>`).join('')}</span>`;
+  const item=(u,i)=>`<details class="u ${fxFlag(u)?'flag':fxDone(u)?'done':''}" id="x_${i}" ${S.open===i?'open':''}><summary><div class="uh"><span>${i+1}. ${esc(u.loc||F.one+' جديدة')}${u.id?' · <span dir="ltr">'+esc(u.id)+'</span>':''}</span><small>${u.t.filter(x=>x.s).length}/${u.t.length}${fxFlag(u)?' · <span class="bad">⚠</span>':''}</small></div></summary>
+    <div class="g">${F.fields.map(([k,l,o])=>`<div><span class="k">${l}</span>${o?`<select data-xf="${i}.${k}"><option value=""></option>${o.map(x=>`<option ${u[k]===x?'selected':''}>${x}</option>`).join('')}</select>`:`<input data-xf="${i}.${k}" value="${esc(u[k])}" ${k==='pr'||k==='size'?'inputmode="decimal" dir="ltr"':''}>`}</div>`).join('')}</div>
+    <button type="button" class="btn sec sm" data-xok="${i}" style="margin-top:8px">✓ كل البنود OK</button>
+    ${F.tasks.map((tk,j)=>`<div class="tk"><b>${j+1}. ${esc(tk[1])}</b><small dir="ltr" style="display:block;color:var(--mut);font-size:11px;text-align:right">${esc(tk[0])}</small><div style="margin:6px 0">${seg(i,j,u.t[j].s)}</div>${u.t[j].s==='NO'?`<input data-xf="${i}.t.${j}.d" placeholder="وش المشكلة؟ · Finding" value="${esc(u.t[j].d)}">`:''}</div>`).join('')}
+    <input data-xf="${i}.rm" placeholder="ملاحظات · Remarks" value="${esc(u.rm)}" style="margin-top:6px">
+    <button type="button" class="btn red sm" data-xdel="${i}" style="margin-top:8px">حذف هذا البند</button></details>`;
+  const ret=old&&old.status==='returned'?(old.history||[]).slice().reverse().find(h=>/^Returned/.test(h.act)):null;
+  $('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
+  <h1>${HC_F[form].ar}${old?' · <span dir="ltr">'+esc(old.no)+'</span>':''}</h1><p class="sub" dir="ltr" style="text-align:right">${HC_F[form].no} · ${esc(HC_F[form].t)}</p>
+  ${ret?`<div class="err">رجّعه ${esc(ret.by)}: ${esc(ret.act.replace(/^Returned:\s*/,''))}</div>`:''}
+  <div class="card"><label class="f">Month · الشهر</label><input type="month" id="hd" value="${esc(S.period)}">
+   <p class="sub" style="margin:8px 0 0;font-size:12px">الفني: ${esc(ME.name)} · المهندس: ${esc((engsFor({trade:'HVAC'})[0]||{}).name||'')}</p></div>
+  <div id="xb">${S.items.map(item).join('')}</div>
+  <button type="button" class="btn sec" id="xadd" style="margin-top:6px">${F.add}</button>
+  <div class="card" id="sgc"><b>توقيع الفني · Technician signature</b><div dir="ltr">${padHTML('hc')}</div></div><div id="msg"></div>
+  <div class="bar"><div class="pg"><i id="pgi"></i></div><b id="pgt" dir="ltr" style="font-size:14px"></b></div>
+  <div class="row" style="margin-top:10px"><button class="btn sec" id="hsv">💾 حفظ مسودة</button><button class="btn" id="hsb">إرسال للمهندس ✓</button></div>
+  ${old&&['draft','returned'].includes(old.status)&&(old.by===ME.name||ME.role==='engineer')?'<button class="btn red sm" id="hdel" style="margin-top:12px">حذف المسودة</button>':''}</div>`;
+  bindPad('hc');
+  const upd=()=>{const L=S.items,d=L.filter(fxDone).length,fl=L.filter(fxFlag).length;$('#pgi').style.width=(L.length?d/L.length*100:0)+'%';$('#pgt').innerHTML=`${d}/${L.length}${fl?` · <span class="bad">${fl} ⚠</span>`:''}`};
+  const redraw=i=>{const el=$('#x_'+i);if(!el)return;S.open=i;const tmp=document.createElement('div');tmp.innerHTML=item(S.items[i],i);el.replaceWith(tmp.firstChild);upd()};
+  const all=()=>{$('#xb').innerHTML=S.items.map(item).join('');upd()};
+  upd();
+  $('#bk').onclick=()=>old?viewCheck(old.no):hcList(form);
+  $('#hd').onchange=e=>{S.period=e.target.value;keep()};
+  $('#xadd').onclick=()=>{S.items.push(fxEmpty(form));S.open=S.items.length-1;keep();all();const el=$('#x_'+S.open);if(el)el.scrollIntoView({block:'center'})};
+  const xb=$('#xb');
+  xb.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.xi!=null){const u=S.items[+b.dataset.xi],x=u.t[+b.dataset.xt];x.s=x.s===b.dataset.v?'':b.dataset.v;keep();redraw(+b.dataset.xi);return}
+    if(b.dataset.xok!=null){const u=S.items[+b.dataset.xok];u.t.forEach(x=>{if(!x.s)x.s='OK'});keep();redraw(+b.dataset.xok);return}
+    if(b.dataset.xdel!=null){if(!confirm('حذف هذا البند؟'))return;S.items.splice(+b.dataset.xdel,1);if(!S.items.length)S.items.push(fxEmpty(form));S.open=-1;keep();all()}};
+  const inp=e=>{const i=e.target;if(!i.dataset.xf)return;const p=i.dataset.xf.split('.'),u=S.items[+p[0]];if(p[1]==='t')u.t[+p[2]].d=i.value.trim();else u[p[1]]=i.value.trim();keep();
+    const el=$('#x_'+p[0]);el.classList.toggle('done',fxDone(u)&&!fxFlag(u));el.classList.toggle('flag',fxFlag(u));upd()};
+  xb.oninput=inp;xb.onchange=inp;
+  xb.addEventListener('toggle',e=>{if(e.target.open)S.open=+e.target.id.slice(2)},true);
+  const send=async submit=>{if(!S.period)return alertMsg('اختر الشهر.');let sig=null;
+    const L=S.items.filter(u=>u.loc||u.id||u.t.some(x=>x.s));
+    if(submit){if(!L.length)return alertMsg('أضف بند واحد على الأقل.');const i=S.items.findIndex(u=>(u.loc||u.id||u.t.some(x=>x.s))&&!fxDone(u));
+      if(i>=0){const el=$('#x_'+i);if(el){el.open=true;el.scrollIntoView({block:'center'})}return alertMsg(`باقي ${S.items.filter(u=>(u.loc||u.id||u.t.some(x=>x.s))&&!fxDone(u)).length} بند ما اكتمل (اكتب الموقع واختر كل البنود).`)}
+      sig=padData('hc');if(!sig){$('#sgc').scrollIntoView({block:'center'});return alertMsg('وقّع أولاً.')}}
+    const r=await api({action:'hc_save',no:S.no,form,period:S.period,shift:'',data:{items:L},submit:!!submit,sig});
+    if(!r.ok)return alertMsg(r.error);store.del(lk);delete HCD[r.res.no];
+    if(submit)return afterCheck(r.res.no);
+    const s=D.checks.find(x=>x.no===r.res.no);
+    fxForm(Object.assign({},s,{data:{items:L},history:old?old.history:[]}),form);
+    $('#app').insertAdjacentHTML('afterbegin','<div class="ok" style="margin-top:10px" dir="rtl">تم حفظ المسودة. تقدر تكمّلها من أي جوال بنفس الحساب.</div>')};
+  $('#hsv').onclick=()=>send(false);$('#hsb').onclick=()=>send(true);
+  if($('#hdel'))$('#hdel').onclick=async()=>{if(!confirm('حذف هذي المسودة؟'))return;const r=await api({action:'hc_cancel',no:old.no});if(!r.ok)return alertMsg(r.error);store.del(lk);hcList(form)}}
+
+/* fill the negative pressure log; the HVAC engineer's own log is approved as he signs it */
+function npForm(old){const lk='om_hc_'+(old?old.no:'new_np');let loc=null;try{loc=JSON.parse(store.get(lk)||'null')}catch(e){}
+  const S={no:old?old.no:'',period:old?old.period:today(),data:npData(old&&old.data)};
+  if(loc&&loc.form==='np'&&(!old||loc.base===old.updated)){S.data=npData(loc.data);if(!old)S.period=loc.period||S.period}
+  const eng=hcEngMe();
+  const keep=()=>store.set(lk,JSON.stringify({form:'np',base:old?old.updated:'',period:S.period,data:S.data}));
+  const fld=(i,k,l,rng)=>{const r=S.data.rooms[i],bad=npBad[k]&&npBad[k](npNum(r[k]));return `<div><span class="k">${l}</span><input class="t${bad?' bad':''}" inputmode="decimal" data-nf="${i}.${k}" value="${esc(r[k])}" style="${bad?'border-color:var(--red);color:var(--red)':''}"><small style="display:block;font-size:10px;color:var(--mut);direction:ltr;text-align:center">${rng}</small></div>`};
+  const room=(r,i)=>`<div class="u ${r.f==='N'||npOut(r)?'flag':npDone(r)?'done':''}" id="n_${i}"><div class="uh"><span dir="ltr">${esc(r.g==='MDR'?'MDR ':'TB ')}Room ${esc(r.no)}</span><small dir="ltr">${esc(r.ward)} · Floor ${esc(r.floor)}</small></div>
+    <div style="margin:8px 0"><span class="sg2"><button type="button" data-nfn="${i}" data-v="Y" class="${r.f==='Y'?'on':''}">✓ تعمل · Functional</button><button type="button" data-nfn="${i}" data-v="N" class="${r.f==='N'?'on bad':''}">✗ لا تعمل</button></span></div>
+    ${r.f==='N'?`<p class="sub" style="font-size:12px;margin:4px 0;color:var(--red)">☒ لا تعمل · المشكلة والإجراء في قسم «الغرف اللي لا تعمل» تحت${r.wo?' · <span dir="ltr">'+esc(r.wo)+'</span>':''}</p>`
+     :`<div class="g">${fld(i,'t','Temperature °C','21 – 24')}${fld(i,'h','Humidity %','20 – 60')}${fld(i,'ach','Air Changes/h','≥ 12')}${fld(i,'pa','Pressure Pa','-2.5 to -16')}</div>
+     <input data-nf="${i}.rm" placeholder="Remark · ملاحظة" value="${esc(r.rm)}" style="margin-top:6px">`}
+    <details style="margin-top:6px"><summary class="sub" style="font-size:12px">بيانات الغرفة · Room details</summary><div class="g">
+     <div><span class="k">Room No.</span><input data-nf="${i}.no" value="${esc(r.no)}"></div><div><span class="k">Ward</span><input data-nf="${i}.ward" value="${esc(r.ward)}"></div><div><span class="k">Floor</span><input data-nf="${i}.floor" value="${esc(r.floor)}"></div></div></details></div>`;
+  /* ☒ Rooms Non-functional, as on the paper form: each room with a problem gets an HVAC work order when the log is sent */
+  const rn=r=>(r.g==='MDR'?'MDR ':'TB ')+'Room '+r.no;
+  const nfSec=()=>{const L=S.data.rooms.map((r,i)=>[r,i]).filter(([r])=>r.f==='N'),free=S.data.rooms.map((r,i)=>[r,i]).filter(([r])=>r.f!=='N');
+    return `<b style="color:var(--red)">☒ Rooms Non-functional · الغرف اللي لا تعمل</b><p class="sub" style="font-size:12px;margin:4px 0">لو غرفة فيها مشكلة اخترها هنا واكتب المشكلة. عند الإرسال ينفتح أمر عمل للصيانة (HVAC) لكل غرفة منها، ويطلع رقمه في السجل المطبوع.</p>
+    ${free.length?`<div class="row"><select id="nfs"><option value="">اختر الغرفة · Room</option>${free.map(([r,i])=>`<option value="${i}">${esc(rn(r))}</option>`).join('')}</select><button type="button" class="btn sec sm" id="nfa">＋ إضافة</button></div>`:''}
+    ${L.map(([r,i])=>`<div class="u flag" style="margin-top:8px"><div class="uh"><span dir="ltr">${esc(rn(r))}</span><small dir="ltr">${esc(r.ward)} · Floor ${esc(r.floor)}${r.wo?' · '+esc(r.wo):''}</small></div>
+     <label class="f">Describe Problem · وصف مشكلة الأعطال</label><input data-nf="${i}.prob" value="${esc(r.prob)}">
+     <label class="f">Action Taken · Utility and Maintenance Staff</label><input data-nf="${i}.um" value="${esc(r.um)}">
+     <label class="f">Action Taken · Infection Control Staff</label><input data-nf="${i}.ipc" value="${esc(r.ipc)}">
+     ${r.wo?`<p class="sub" style="font-size:12px;margin:6px 0 0">🔧 أمر العمل <span dir="ltr">${esc(r.wo)}</span> مفتوح للصيانة</p>`:`<button type="button" class="btn sec sm" data-nfn="${i}" data-v="Y" style="margin-top:8px">✓ الغرفة تعمل (إلغاء)</button>`}</div>`).join('')||'<p class="sub" style="font-size:13px;margin:6px 0 0">كل الغرف تعمل ✓</p>'}`};
+  const body=()=>[['TB','TB Isolation rooms'],['MDR','MDR rooms']].map(([g,t])=>`<div class="gh"><span>${t}</span></div>${S.data.rooms.map((r,i)=>r.g===g?room(r,i):'').join('')}`).join('');
+  const ret=old&&old.status==='returned'?(old.history||[]).slice().reverse().find(h=>/^Returned/.test(h.act)):null;
+  const D2=S.data;
+  $('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
+  <h1>سجل الضغط السالب الأسبوعي${old?' · <span dir="ltr">'+esc(old.no)+'</span>':''}</h1><p class="sub" dir="ltr" style="text-align:right">${HC_F.np.no} · NEGATIVE PRESSURE ISOLATION ROOMS WEEKLY MONITORING LOG</p>
+  ${ret?`<div class="err">رجّعه ${esc(ret.by)}: ${esc(ret.act.replace(/^Returned:\s*/,''))}</div>`:''}
+  <div class="card"><div class="row"><div><label class="f">Date · التاريخ</label><input type="date" id="hd" value="${esc(S.period)}"></div><div><label class="f">Week No.</label><b id="wk" dir="ltr" style="font-size:20px;color:var(--navy)">${npWeek(S.period)}</b></div></div>
+   <details style="margin-top:8px"><summary class="sub" style="font-size:12px">بيانات المركز · Hospital Bed Capacity ${esc(D2.info.beds)} · CBHAI AIIR standard ${esc(D2.info.std)}</summary>
+   <div class="row"><div><label class="f">Hospital Bed Capacity</label><input data-ni="beds" inputmode="numeric" value="${esc(D2.info.beds)}"></div><div><label class="f">CBHAI AIIR standard</label><input data-ni="std" inputmode="numeric" value="${esc(D2.info.std)}"></div></div></details></div>
+  <div id="nb">${body()}</div>
+  <div class="card" id="nfc" style="border-inline-start:5px solid var(--red)">${nfSec()}</div>
+  <div class="card"><div class="row"><div><label class="f">HEPA filter last replacement · آخر تغيير فلتر HEPA</label><input type="date" id="hepa" value="${esc(D2.hepa)}"></div>
+   <div><label class="f">Air conditioning · التكييف</label><div><span class="sg2"><button type="button" data-ac="Working" class="${D2.ac==='Working'?'on':''}">Working</button><button type="button" data-ac="Not Working" class="${D2.ac==='Not Working'?'on bad':''}">Not Working</button></span></div></div></div></div>
+  <div class="card" id="sgc"><b>${eng?'توقيعك · Check by Engineer':'توقيع الفني · Technician signature'}</b>${eng?'<p class="sub" style="font-size:12px;margin:4px 0">بتوقيعك يعتمد السجل ويطلع زر الطباعة.</p>':''}<div dir="ltr">${padHTML('hc')}</div></div><div id="msg"></div>
+  <div class="bar"><div class="pg"><i id="pgi"></i></div><b id="pgt" dir="ltr" style="font-size:14px"></b></div>
+  <div class="row" style="margin-top:10px"><button class="btn sec" id="hsv">💾 حفظ مسودة</button><button class="btn" id="hsb">${eng?'✓ توقيع واعتماد':'إرسال للمهندس ✓'}</button></div>
+  ${old&&['draft','returned'].includes(old.status)&&(old.by===ME.name||ME.role==='engineer')?'<button class="btn red sm" id="hdel" style="margin-top:12px">حذف المسودة</button>':''}</div>`;
+  bindPad('hc');
+  const upd=()=>{const L=S.data.rooms,d=L.filter(npDone).length,fl=L.filter(r=>r.f==='N'||npOut(r)).length;$('#pgi').style.width=(L.length?d/L.length*100:0)+'%';$('#pgt').innerHTML=`${d}/${L.length}${fl?` · <span class="bad">${fl} ⚠</span>`:''}`};
+  const redraw=i=>{const el=$('#n_'+i);if(!el)return;const tmp=document.createElement('div');tmp.innerHTML=room(S.data.rooms[i],i);el.replaceWith(tmp.firstChild);upd()};
+  upd();
+  $('#bk').onclick=()=>old?viewCheck(old.no):hcList('np');
+  $('#hd').onchange=e=>{S.period=e.target.value;$('#wk').textContent=npWeek(S.period);keep()};
+  $('#hepa').onchange=e=>{S.data.hepa=e.target.value;keep()};
+  document.querySelectorAll('[data-ac]').forEach(b=>b.onclick=()=>{S.data.ac=S.data.ac===b.dataset.ac?'':b.dataset.ac;document.querySelectorAll('[data-ac]').forEach(x=>{x.classList.toggle('on',x.dataset.ac===S.data.ac);x.classList.toggle('bad',x.dataset.ac==='Not Working'&&S.data.ac==='Not Working')});keep()});
+  document.querySelectorAll('[data-ni]').forEach(i=>i.oninput=()=>{S.data.info[i.dataset.ni]=i.value.trim();keep()});
+  const nb=$('#nb'),nfc=$('#nfc'),nfDraw=()=>{nfc.innerHTML=nfSec()};
+  const setF=(i,v)=>{const r=S.data.rooms[i];if(r.wo&&v==='Y')return;r.f=v;keep();redraw(i);nfDraw();if(v==='N'){const x=nfc.querySelector(`[data-nf="${i}.prob"]`);if(x)x.focus()}};
+  nb.onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.nfn==null)return;setF(+b.dataset.nfn,b.dataset.v)};
+  nfc.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='nfa'){const v=$('#nfs').value;if(v==='')return alertMsg('اختر الغرفة.');return setF(+v,'N')}if(b.dataset.nfn!=null)setF(+b.dataset.nfn,b.dataset.v)};
+  nfc.oninput=e=>nb.oninput(e);
+  nb.oninput=e=>{const i=e.target;if(!i.dataset.nf)return;const[n,k]=i.dataset.nf.split('.'),r=S.data.rooms[+n];r[k]=i.value.trim();keep();
+    if(npBad[k]){const bad=npBad[k](npNum(r[k]));i.style.borderColor=bad?'var(--red)':'';i.style.color=bad?'var(--red)':''}
+    const el=$('#n_'+n);el.classList.toggle('done',npDone(r)&&!npOut(r)&&r.f!=='N');el.classList.toggle('flag',r.f==='N'||npOut(r));upd()};
+  const send=async submit=>{if(!S.period)return alertMsg('اختر التاريخ.');let sig=null,html='';const woNeed=S.data.rooms.some(r=>r.f==='N'&&!r.wo);
+    if(submit){const b=S.data.rooms.findIndex(r=>r.f==='N'&&!r.prob);if(b>=0){$('#nfc').scrollIntoView({block:'center'});return alertMsg('اكتب وصف المشكلة لكل غرفة لا تعمل.')}}
+    if(submit){const i=S.data.rooms.findIndex(r=>!npDone(r));if(i>=0){const el=$('#n_'+i);if(el)el.scrollIntoView({block:'center'});return alertMsg(`باقي ${S.data.rooms.filter(r=>!npDone(r)).length} غرفة ما اكتملت قراءاتها.`)}
+      sig=padData('hc');if(!sig){$('#sgc').scrollIntoView({block:'center'});return alertMsg('وقّع أولاً.')}
+      if(eng&&!woNeed)html=await npArchiveHTML({no:S.no||'',form:'np',period:S.period,status:'approved',sigs:{eng:Object.assign({name:ME.name},sig)},history:[]},S.data)}
+    const r=await api({action:'hc_save',no:S.no,form:'np',period:S.period,shift:'',data:S.data,submit:!!submit,sig,html});
+    if(!r.ok)return alertMsg(r.error);store.del(lk);delete HCD[r.res.no];
+    /* the engineer's own log with rooms sent to maintenance: keep the copy after the work orders have their numbers */
+    if(submit&&eng&&woNeed){try{const g=await api({action:'hc_get',no:r.res.no});const rec=g.ok&&g.res.rec;if(rec&&rec.status==='approved')await api({action:'hc_archive',no:rec.no,html:await npArchiveHTML(rec,npData(rec.data))})}catch(e){}}
+    if(submit)return afterCheck(r.res.no);
+    const s=D.checks.find(x=>x.no===r.res.no);
+    npForm(Object.assign({},s,{data:S.data,history:old?old.history:[]}));
+    $('#app').insertAdjacentHTML('afterbegin','<div class="ok" style="margin-top:10px" dir="rtl">تم حفظ المسودة. تقدر تكمّلها من أي جوال بنفس الحساب.</div>')};
+  $('#hsv').onclick=()=>send(false);$('#hsb').onclick=()=>send(true);
+  if($('#hdel'))$('#hdel').onclick=async()=>{if(!confirm('حذف هذي المسودة؟'))return;const r=await api({action:'hc_cancel',no:old.no});if(!r.ok)return alertMsg(r.error);store.del(lk);hcList('np')}}
+
+/* one fire check or negative pressure log: readings, signatures, approval, print */
+function fxView(v){const np=v.form==='np',S=v.sigs||{},no=v.no;
+  const data=np?npData(v.data):{items:((v.data&&v.data.items)||[]).map(u=>fxItem(v.form,u))};
+  const step=hcMine(v),edit=['draft','returned'].includes(v.status)&&hcCan(ME),F=np?null:FX[v.form];
+  const iss=np?data.rooms.filter(r=>r.f==='N'||npOut(r)):data.items.filter(fxFlag);
+  const sigs=np?[['tech','الفني'],['eng','المهندس · Check by Engineer']].filter(([k])=>k==='eng'||S[k]):HC_SIG.map(([k,,ar])=>[k,ar]);
+  const issTxt=np?iss.map(r=>`<b dir="ltr">${esc(r.g)} Room ${esc(r.no)}</b> · ${r.f==='N'?'لا تعمل: '+esc(r.prob)+(r.wo?' · 🔧 <span dir="ltr">'+esc(r.wo)+'</span>':''):['t','h','ach','pa'].filter(k=>npBad[k](npNum(r[k]))).map(k=>({t:'Temp ',h:'Humidity ',ach:'ACH ',pa:'Pressure '}[k])+esc(r[k])).join(' · ')}`)
+    :iss.map(u=>`<b>${esc(u.loc)}</b> <small dir="ltr">${esc(u.id)}</small><br>${u.t.map((x,j)=>x.s==='NO'?esc(F.tasks[j][1])+(x.d?' ('+esc(x.d)+')':''):'').filter(Boolean).join(' · ')}`);
+  const tbl=np?`<div class="scroll" style="background:#fff;border-radius:12px;padding:8px;direction:ltr;text-align:left">${npBody(v,data,'logos/jazan-health-cluster.jpg')}</div>`
+    :data.items.map((u,i)=>`<details class="card" style="padding:8px" ${fxFlag(u)?'open':''}><summary><b style="color:var(--navy)">${i+1}. ${esc(u.loc)}</b> <small dir="ltr">${esc([u.id,u.type,u.size&&u.size+' kg',u.pr&&u.pr+' bar'].filter(Boolean).join(' · '))}${fxFlag(u)?' · <span class="bad">⚠</span>':''}</small></summary>
+     <div class="scroll"><table class="rv" style="margin-top:6px"><tr><th>Check</th><th>State</th><th>Finding</th></tr>${u.t.map((x,j)=>`<tr style="${x.s==='NO'?'background:#fdecea':''}"><td class="l">${esc(F.tasks[j][0])}</td><td class="${x.s==='NO'?'bad':''}">${esc(x.s)}</td><td class="l">${esc(x.d)}</td></tr>`).join('')}</table></div>${u.rm?`<p class="sub" style="margin:6px 0 0">Remarks: ${esc(u.rm)}</p>`:''}</details>`).join('');
+  const canPrint=!np||v.status==='approved';
+  $('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
+  <div class="hero"><b>${HC_F[v.form].ar} · <span dir="ltr">${esc(hcPeriod(v))}</span></b><span dir="ltr">${esc(no)} · ${HC_F[v.form].no}</span><br><span class="badge" style="margin-top:6px">${esc(HC_ST[v.status]||v.status)}</span></div>
+  <div class="card"><div class="row"><div><b style="font-size:22px;color:var(--navy)">${v.done}/${v.total}</b><br><span class="sub">${np?'غرفة مكتملة':'بند مكتمل'}</span></div><div><b style="font-size:22px;color:${iss.length?'var(--red)':'#1E7D3A'}">${iss.length}</b><br><span class="sub">${np?'غرف خارج الحدود أو لا تعمل':'بنود فيها ملاحظات'}</span></div></div>
+   <p class="sub" style="margin:8px 0 0;font-size:12px">${np?'عبّأه':'الفني'}: ${esc(v.tech)} · بدأه ${esc(v.by)} ${esc(v.created)}</p></div>
+  ${iss.length?`<div class="card" style="border-inline-start:5px solid var(--red)"><b style="color:var(--red)">⚠ ${np?'غرف تحتاج متابعة':'بنود فيها ملاحظات'} (${iss.length})</b>${issTxt.map(x=>`<div style="border-top:1px solid var(--soft);padding:6px 0;font-size:13px">${x}</div>`).join('')}</div>`:''}
+  <h2>${np?'السجل · بنفس شكل الورقة':'القراءات'}</h2>${tbl}
+  <div class="card"><b style="color:var(--navy)">التواقيع</b>${sigs.map(([k,ar])=>`<div class="sgl"><span><b style="font-size:14px">${ar}</b><br><small>${S[k]?esc(S[k].name)+' · '+esc(S[k].at||''):'لم يوقّع بعد'}</small>${S[k]&&S[k].note?`<br><small>${esc(S[k].note)}</small>`:''}</span>${S[k]&&S[k].b?`<img class="sigimg" src="${sigURL(S[k])}">`:''}</div>`).join('')}
+   ${np?`<p class="sub" style="font-size:12px;margin:6px 0 0">مكافحة العدوى (${esc(NP_NAMES.ipc)}) ومدير المركز (${esc(NP_NAMES.dir)}) يوقّعون على الورقة بعد الطباعة.</p>`:''}</div>
+  ${v.pdf?`<div class="card"><b>🗄 الأرشيف</b>${filesHTML([{id:v.pdf,name:no+'.pdf'}])}</div>`:v.status==='approved'&&['engineer','moh'].includes(ME.role)?'<button class="btn sec sm" id="arb" style="margin:6px 0">🗄 إنشاء PDF في الأرشيف</button>':''}
+  ${step?`<div class="card"><b>اعتمادك · ${{engineer:'المهندس الميكانيكي',site_manager:'مدير الموقع',moh:'مهندس الوزارة'}[ME.role]}</b><label class="f">ملاحظة (إلزامية عند الإعادة)</label><textarea id="qn"></textarea><div dir="ltr">${padHTML('hcd')}</div><div id="msg"></div>
+   <button class="btn grn" id="hap" style="margin-top:10px">✓ اعتماد وتوقيع</button><button class="btn red" id="hrj" style="margin-top:8px">↩ إعادة للفني للتعديل</button></div>`:''}
+  ${edit?'<div id="msg"></div><button class="btn" id="hed">✎ متابعة التعبئة</button>':''}
+  ${canPrint?`<button class="btn ${np?'':'sec'}" id="hpr" style="margin-top:8px">🖨 ${np?'طباعة للتوقيع والاعتماد':'طباعة / PDF'}</button>`:'<p class="sub" style="font-size:12px;margin-top:8px">زر الطباعة يطلع بعد توقيع المهندس.</p>'}
+  <p class="sub" style="font-size:12px;margin-top:10px">${(v.history||[]).map(h=>esc(h.at+' · '+h.by+': '+h.act)).join('<br>')}</p></div>`;
+  $('#app').onclick=null;bindFiles();
+  $('#bk').onclick=()=>hcList(v.form);
+  const body=(la,lb)=>np?npBody(v,data,la):fxBody(v,data,la,lb);
+  if($('#hpr'))$('#hpr').onclick=()=>{$('#print').innerHTML=np?body('logos/jazan-health-cluster.jpg'):body('logos/sraco.jpg','logos/jazan-health-cluster.jpg');setTimeout(()=>window.print(),120)};
+  if($('#hed'))$('#hed').onclick=()=>hcForm(v);
+  const arch=f=>np?npArchiveHTML(f,data):fxArchiveHTML(f,data);
+  if($('#arb'))$('#arb').onclick=async()=>{const r=await api({action:'hc_archive',no,html:await arch(v)});if(!r.ok)return alertMsg(r.error);delete HCD[no];viewCheck(no)};
+  if(step){bindPad('hcd');const go=async x=>{const r=await api(Object.assign({action:'hc_decide',no},x));if(!r.ok)return alertMsg(r.error);delete HCD[no];afterCheck(no)};
+    $('#hap').onclick=async()=>{const s=padData('hcd');if(!s)return alertMsg('وقّع أولاً.');const sig=Object.assign({name:ME.name},s),k=np?'eng':{engineer:'eng',site_manager:'sm',moh:'moh'}[ME.role];let html='';
+      if(hcFinal(v))html=await arch(Object.assign({},v,{status:'approved',sigs:Object.assign({},S,{[k]:Object.assign({note:$('#qn').value.trim()},sig)})}));go({sig,note:$('#qn').value.trim(),html})};
+    $('#hrj').onclick=()=>{if(!$('#qn').value.trim())return alertMsg('اكتب سبب الإعادة.');go({decision:'return',note:$('#qn').value.trim()})}}}
+
+/* print / archive of a fire system check: the tasks as numbered columns, a legend under the table */
+function fxBody(v,data,la,lb){const S=v.sigs||{},F=FX[v.form],H=HC_F[v.form],N='#1b3a5c',bd='border:1px solid #8d99a6;padding:3px 4px;font-size:8pt;text-align:center',k=bd+';background:#e9eef3;font-weight:bold;color:'+N,L=bd+';text-align:left';
+  const per=new Date(+String(v.period).slice(0,4),+String(v.period).slice(5,7)-1,15).toLocaleString('en-US',{month:'long',year:'numeric'});
+  const head=`<table width="100%" style="border-bottom:3px solid ${N};border-collapse:collapse"><tr><td style="width:20%">${la?`<img src="${la}" style="height:44px">`:''}</td><td style="text-align:center;font-size:9pt"><b style="color:${N};font-size:12pt">SRACO Company</b><br>AL-Iwaa Project · Mechanical Department · Fire Fighting System</td><td style="width:20%;text-align:right">${lb?`<img src="${lb}" style="height:44px">`:''}</td></tr></table>
+   <table width="100%" style="border-collapse:collapse;margin:6px 0"><tr><td style="font-size:12pt;color:${N}"><b>${esc(H.t.toUpperCase())}</b></td><td style="font-size:8.5pt;text-align:right">Form No: <b>${H.no}</b> · Rev: 00 · Period: <b>${esc(per)}</b> · Ref: ${esc(v.no)}</td></tr></table>`;
+  const cols=F.fields.map(([f,l])=>l.split(' · ')[1]);
+  const rows=data.items.map((u,i)=>`<tr><td style="${bd}">${i+1}</td>${F.fields.map(([f])=>`<td style="${f==='loc'?L:bd}">${esc(u[f])}</td>`).join('')}${u.t.map(x=>`<td style="${bd}${x.s==='NO'?';color:#b42318;font-weight:bold':''}">${esc(x.s)}</td>`).join('')}<td style="${L}">${esc([u.t.map((x,j)=>x.s==='NO'&&x.d?(j+1)+': '+x.d:'').filter(Boolean).join('; '),u.rm].filter(Boolean).join(' · '))}</td></tr>`).join('');
+  const sg=`<table width="100%" style="border-collapse:collapse;margin-top:8px"><tr>${HC_SIG.map(([x,t])=>{const s=S[x];return `<td style="${bd};width:25%;text-align:left;font-size:8.5pt"><b>${t}</b><br>Name: ${esc(s?s.name:x==='tech'?v.tech:hcDefName(x))}<br>Signature: ${s&&s.b?`<img src="${sigURL(s)}" style="height:34px;vertical-align:middle">`:''}<br>Date: ${esc(s?s.at:'')}</td>`}).join('')}</tr></table>`;
+  return `<div style="font-family:Arial,sans-serif;color:#111">${head}<table width="100%" style="border-collapse:collapse"><tr><td style="${k}" bgcolor="#e9eef3">No.</td>${cols.map(c=>`<td style="${k}" bgcolor="#e9eef3">${esc(c)}</td>`).join('')}${F.tasks.map((_,j)=>`<td style="${k}" bgcolor="#e9eef3">${j+1}</td>`).join('')}<td style="${k}" bgcolor="#e9eef3">Findings / Remarks</td></tr>${rows}</table>
+   <table width="100%" style="border-collapse:collapse;margin-top:6px"><tr><td style="${L};font-size:7.5pt">${F.tasks.map((t,j)=>`<b>${j+1}</b> ${esc(t[0])}`).join(' &nbsp;·&nbsp; ')}</td></tr></table>${sg}
+   <p style="font-size:7pt;color:#666;margin-top:6px">${(v.history||[]).map(h=>esc(h.at+' '+h.by+': '+h.act)).join(' · ')}</p></div>`}
+async function fxArchiveHTML(v,data){const a=await logoData('sraco.jpg'),b=await logoData('jazan-health-cluster.jpg');
+  return `<html><head><meta charset="utf-8"></head><body style="margin:14px">${fxBody(v,data,a,b)}<p style="font-size:7pt;color:#666">Archived ${nowTxt()} from the AL-Iwaa O&amp;M system.</p></body></html>`}
+
+/* the negative pressure log in the paper form's layout (Jazan Health Cluster header, room tables, signature lines, notes) */
+function npBody(v,data,logo){const S=v.sigs||{},bd='border:1px solid #333;padding:4px 5px;font-size:9pt;text-align:center',th=bd+';background:#d9e2f3;font-weight:bold',L=bd+';text-align:left';
+  const d=new Date(String(v.period)+'T12:00'),dt=isNaN(d)?esc(v.period):String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+  const R=data.rooms,ok=R.filter(r=>r.f!=='N'),bad=R.filter(r=>r.f==='N');
+  const cell=(r,k)=>{const x=r[k],o=npBad[k](npNum(x));return `<td style="${bd}${o?';color:#b42318;font-weight:bold':''}">${esc(x)}</td>`};
+  const row=r=>`<tr><td style="${bd}">${esc(r.no)}</td><td style="${bd}">${esc(r.ward)}</td><td style="${bd}">${esc(r.floor)}</td>${cell(r,'t')}${cell(r,'h')}${cell(r,'ach')}${cell(r,'pa')}<td style="${L}">${esc(r.rm)}</td></tr>`;
+  const hd=(x,c)=>`<tr><td colspan="${c}" style="${bd};font-weight:bold;background:#f2f2f2" bgcolor="#f2f2f2">${x}</td></tr>`;
+  const fd=d2=>{if(!d2)return '__/__/'+(isNaN(d)?'':d.getFullYear());const p=String(d2).split('-');return p[2]+'/'+p[1]+'/'+p[0]};
+  const sl=(t,n,s)=>`<tr><td style="padding:10px 4px 4px;font-size:10pt;width:55%"><b>${t}</b> ${esc(n)}</td><td style="padding:10px 4px 4px;font-size:10pt">Date &amp; sig: ${s?`<span style="font-size:9pt">${esc(String(s.at||'').slice(0,10))}</span> ${s.b?`<img src="${sigURL(s)}" style="height:34px;vertical-align:middle">`:''}`:'<span style="display:inline-block;width:180px;border-bottom:1px solid #333">&nbsp;</span>'}</td></tr>`;
+  return `<div style="font-family:Arial,sans-serif;color:#111;direction:ltr;text-align:left">
+  <table width="100%" style="border-collapse:collapse;border-bottom:2px solid #1b3a5c"><tr><td style="width:36%;font-size:10pt;font-weight:bold;line-height:1.35">Kingdom of Saudi Arabia<br>Jazan Health Cluster<br>Al-Ewaa Center</td>
+   <td style="text-align:center">${logo?`<img src="${logo}" style="height:58px">`:''}</td><td style="width:36%;font-size:10pt;font-weight:bold;text-align:right;direction:rtl;line-height:1.35">المملكه العربيه السعوديه<br>تجمع جازان الصحي<br>مركز رعاية السجناء - الإيواء</td></tr></table>
+  <p style="text-align:center;font-size:12.5pt;font-weight:bold;margin:10px 0;text-decoration:underline">NEGATIVE PRESSURE ISOLATION ROOMS WEEKLY MONITORING LOG</p>
+  <table width="100%" style="border-collapse:collapse"><tr><td style="${th}" bgcolor="#d9e2f3">Hospital Name</td><td style="${bd}">AL-EWAA Center</td><td style="${th}" bgcolor="#d9e2f3">Hospital Bed Capacity</td><td style="${bd}">${esc(data.info.beds)}</td><td style="${th}" bgcolor="#d9e2f3">CBHAI AIIR standard</td><td style="${bd}">${esc(data.info.std)}</td></tr>
+   <tr><td style="${th}" bgcolor="#d9e2f3">DATE</td><td style="${bd}">${dt}</td><td style="${th}" bgcolor="#d9e2f3">WEEK NO.</td><td style="${bd}" colspan="3">${npWeek(v.period)}</td></tr>
+   <tr><td style="${th}" bgcolor="#d9e2f3">Total AIIR In Hospital</td><td style="${bd}">${R.length}</td><td style="${th}" bgcolor="#d9e2f3">Total AIIR are functional</td><td style="${bd}">${ok.length}</td><td style="${th}" bgcolor="#d9e2f3">Total AIIR Non functional</td><td style="${bd}">${bad.length}</td></tr></table>
+  <p style="margin:10px 0 4px;font-weight:bold;font-size:10pt">☑ Rooms are functional</p>
+  <table width="100%" style="border-collapse:collapse"><tr><td style="${th}" bgcolor="#d9e2f3">Room No.</td><td style="${th}" bgcolor="#d9e2f3">Ward</td><td style="${th}" bgcolor="#d9e2f3">Floor</td><td style="${th}" bgcolor="#d9e2f3">Temperature<br>21-24 °C</td><td style="${th}" bgcolor="#d9e2f3">Humidity<br>20-60 %</td><td style="${th}" bgcolor="#d9e2f3">Air Changes/h ACH<br>(ACH=12)</td><td style="${th}" bgcolor="#d9e2f3">Pressure Reading<br>PASCAL (PA) -2.5</td><td style="${th}" bgcolor="#d9e2f3">Remark</td></tr>
+   ${ok.filter(r=>r.g!=='MDR').map(row).join('')}${ok.some(r=>r.g==='MDR')?hd('MDR',8)+ok.filter(r=>r.g==='MDR').map(row).join(''):''}</table>
+  <p style="margin:8px 0 2px;font-size:10pt"><b>Maintenance (PPM) and of HEPA filter Last Replacement</b> ${fd(data.hepa)}</p>
+  <p style="margin:2px 0 8px;font-size:10pt"><b>Air conditioning/AC:</b> &nbsp; Working ${data.ac==='Working'?'☑':'☐'} &nbsp; / &nbsp; Not Working ${data.ac==='Not Working'?'☑':'☐'}</p>
+  <p style="margin:6px 0 4px;font-weight:bold;font-size:10pt">☒ Rooms Non-functional</p>
+  <table width="100%" style="border-collapse:collapse"><tr><td style="${th}" bgcolor="#d9e2f3" rowspan="2">Room Numb</td><td style="${th}" bgcolor="#d9e2f3" rowspan="2">Ward</td><td style="${th}" bgcolor="#d9e2f3" rowspan="2">Floor</td><td style="${th}" bgcolor="#d9e2f3" rowspan="2">Describe Problem<br>وصف مشكلة الاعطال</td><td style="${th}" bgcolor="#d9e2f3" colspan="2">Action Taken</td></tr>
+   <tr><td style="${th}" bgcolor="#d9e2f3">Utility and Maintenance Staff</td><td style="${th}" bgcolor="#d9e2f3">Infection Control Staff</td></tr>
+   ${bad.length?bad.map(r=>`<tr><td style="${bd}">${esc(r.g==='MDR'?'MDR '+r.no:r.no)}</td><td style="${bd}">${esc(r.ward)}</td><td style="${bd}">${esc(r.floor)}</td><td style="${L}">${esc(r.prob)}</td><td style="${L}">${esc(r.um)}${r.wo?`<br><b>${esc(r.wo)}</b>`:''}</td><td style="${L}">${esc(r.ipc)}</td></tr>`).join(''):`<tr>${'<td style="'+bd+'">&nbsp;</td>'.repeat(6)}</tr>`}</table>
+  <table width="100%" style="border-collapse:collapse;margin-top:8px">${sl('Check by Engineer:',S.eng?S.eng.name:NP_NAMES.eng,S.eng)}${sl('Infection Control Comments',NP_NAMES.ipc,null)}${sl('Director of AL-EWAA Center',NP_NAMES.dir,null)}</table>
+  <div style="margin-top:10px;font-size:9pt;line-height:1.6">${NP_NOTES.map(n=>`☑ ${esc(n)}`).join('<br>')}</div>
+  <p style="font-size:7pt;color:#888;margin-top:6px">${esc(v.no||'')} · ${HC_F.np.no}</p></div>`}
+async function npArchiveHTML(v,data){const a=await logoData('jazan-health-cluster.jpg');
+  return `<html><head><meta charset="utf-8"></head><body style="margin:14px">${npBody(v,data,a)}<p style="font-size:7pt;color:#666">Archived ${nowTxt()} from the AL-Iwaa O&amp;M system.</p></body></html>`}
+
+/* ---------- uploaded checks and schedules (owner, 15 Dec 2026): Electrical daily / weekly / monthly / annual checks and
+   the Electrical duty schedule stay on paper; each one done is uploaded as a PDF or photo to its box (Code.gs UP_BOX). ---------- */
+/* upload boxes (same list as UP_BOX on the server): tr = trades whose technicians and engineers upload; eng = other engineers who may.
+   Low current, Civil other notes and the Mechanical annual check added 15 Dec 2026 (owner). */
+const ELEC_T=['Electrical','Low Current'],MECH_UT=['HVAC','Mechanical','Fire Fighting'],CIVIL_UT=['Civil','Carpentry','Painting','Plumbing'];
+const UP_B={elec_daily:{ar:'التشييك اليومي',en:'Daily check',per:'date',tr:ELEC_T,who:'فنيو ومهندسو الكهرباء'},elec_weekly:{ar:'التشييك الأسبوعي',en:'Weekly check',per:'date',tr:ELEC_T,who:'فنيو ومهندسو الكهرباء'},elec_monthly:{ar:'التشييك الشهري',en:'Monthly check',per:'month',tr:ELEC_T,who:'فنيو ومهندسو الكهرباء'},elec_annual:{ar:'التشييك السنوي',en:'Annual check',per:'year',tr:ELEC_T,who:'فنيو ومهندسو الكهرباء'},
+ lc_daily:{ar:'التشييك اليومي',en:'Daily check',per:'date',tr:ELEC_T,who:'فنيو ومهندسو التيار الخفيف والكهرباء'},lc_weekly:{ar:'التشييك الأسبوعي',en:'Weekly check',per:'date',tr:ELEC_T,who:'فنيو ومهندسو التيار الخفيف والكهرباء'},lc_monthly:{ar:'التشييك الشهري',en:'Monthly check',per:'month',tr:ELEC_T,who:'فنيو ومهندسو التيار الخفيف والكهرباء'},
+ mech_annual:{ar:'التشييك السنوي',en:'Annual check',per:'year',tr:MECH_UT,who:'فنيو ومهندسو الميكانيكا'},
+ civil_notes:{ar:'ملاحظات أخرى',en:'Other notes',per:'date',tr:CIVIL_UT,eng:MECH_UT.concat(['Mechanical']),who:'فنيو المدني والمهندس',note:true},
+ roster_elec:{ar:'جدول فنيي الكهرباء',en:'Electrical duty schedule',per:'month',tr:ELEC_T}};
+const elecMe=()=>tradesOf(ME).some(t=>ELEC_T.includes(t)),upTr=l=>!!l&&tradesOf(ME).some(t=>l.includes(t));
+const upCan=box=>{const B=UP_B[box];return !!ME&&!!B&&(ME.admin||(box==='roster_elec'?ME.role==='engineer'&&elecMe():(WORKER(ME)||ME.role==='engineer')&&upTr(B.tr)||ME.role==='engineer'&&upTr(B.eng)))};
+const upsOf=box=>(D.ups||[]).filter(x=>x.box===box&&x.status!=='cancelled').sort((a,b)=>String(b.period).localeCompare(String(a.period))||String(b.no).localeCompare(String(a.no)));
+const upPer=(box,p)=>UP_B[box].per==='month'?`${MON_AR[+String(p).slice(5,7)-1]||''} ${String(p).slice(0,4)}`:String(p);
+const upCard=box=>{const L=upsOf(box);return `<div class="fc" data-upb="${box}" style="cursor:pointer"><div><b>📎 ${UP_B[box].ar} · ${UP_B[box].en}</b><small>PDF / صورة · ${L.length} ملف${L[0]?' · آخر واحد '+esc(upPer(box,L[0].period)):''}</small></div><span>←</span></div>`};
+function viewUpBox(box,sysk){const B=UP_B[box],L=upsOf(box),can=upCan(box),t=new Date();
+  const def=B.per==='date'?today():B.per==='month'?hcMonthNow():String(t.getFullYear());
+  const back=()=>sysk?viewHcSys(sysk):viewRosters();
+  $('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
+  <div class="hero"><b>📎 ${B.ar} · ${B.en}</b><span>${box==='roster_elec'?'يُرفع الجدول PDF أو صورة كل شهر':B.note?'أي ملاحظة غير أوامر العمل: ارفعها PDF أو صورة':'بعد ما يكتمل التشييك، ارفعه PDF أو صورة'}</span></div>
+  ${can?`<div class="card"><b>رفع ${box==='roster_elec'?'جدول':B.note?'ملاحظة':'تشييك'} · Upload</b>
+   <label class="f">${B.per==='date'?(box==='elec_weekly'?'تاريخ التشييك · Date':'التاريخ · Date'):B.per==='month'?'الشهر · Month':'السنة · Year'}</label>${B.per==='year'?`<input id="upp" inputmode="numeric" dir="ltr" value="${def}">`:`<input type="${B.per}" id="upp" value="${def}">`}
+   <label class="f">الملف · PDF أو صور (حتى 5، كل ملف 15 ميجا)</label><input type="file" id="upf" multiple accept="application/pdf,image/*">
+   <label class="f">ملاحظة (اختياري)</label><input id="upn" maxlength="300">
+   <div id="msg"></div><button class="btn" id="ups" style="margin-top:10px">⬆ رفع</button></div>`:'<p class="sub" style="font-size:12px">'+(box==='roster_elec'?'يرفعه مهندس الكهرباء.':'يرفعه '+B.who+'.')+'</p><div id="msg"></div>'}
+  <h2>الملفات (${L.length})</h2>
+  ${L.map(x=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b style="color:var(--navy)" dir="ltr">${esc(upPer(box,x.period))}</b><small class="sub" dir="ltr">${esc(x.no)}</small></div>
+   <p class="sub" style="margin:4px 0;font-size:12px">${esc(x.by)} · ${esc(x.created)}${x.note?' · '+esc(x.note):''}</p>${filesHTML(x.files)}
+   ${x.by===ME.name||ME.admin||ME.role==='engineer'&&(upTr(B.tr)||upTr(B.eng))?`<button class="btn red sm" data-upd="${esc(x.no)}" style="margin-top:6px">حذف</button>`:''}</div>`).join('')||'<p class="sub">ما فيه ملفات مرفوعة للحين.</p>'}</div>`;
+  $('#app').onclick=null;bindFiles();$('#bk').onclick=back;
+  if($('#ups'))$('#ups').onclick=async()=>{const p=$('#upp').value.trim();if(!p)return alertMsg('اختر '+(B.per==='year'?'السنة':B.per==='month'?'الشهر':'التاريخ')+'.');
+    let files;try{files=await readFiles('upf',15,5)}catch(e){return alertMsg(e.message)}if(!files.length)return alertMsg('اختر الملف (PDF أو صورة).');
+    const r=await api({action:'up_add',box,period:p,note:$('#upn').value.trim(),files});if(!r.ok)return alertMsg(r.error);
+    viewUpBox(box,sysk);$('#app').insertAdjacentHTML('afterbegin','<div class="ok" style="margin-top:10px" dir="rtl">تم الرفع ✓ · '+esc(r.res.no)+'</div>')};
+  document.querySelectorAll('[data-upd]').forEach(b=>b.onclick=async()=>{if(!confirm('حذف هذا الملف؟'))return;const r=await api({action:'up_del',no:b.dataset.upd});if(!r.ok)return alertMsg(r.error);viewUpBox(box,sysk)})}
 
 /* print / archive: same layout as the paper forms, plain tables with bgcolor (Google's PDF converter ignores div backgrounds) */
 function hcBody(v,data,la,lb){const S=v.sigs||{},F=HC_F[v.form],N='#1b3a5c',bd='border:1px solid #8d99a6;padding:3px 4px;font-size:8pt;text-align:center',k=bd+';background:#e9eef3;font-weight:bold;color:'+N,L=bd+';text-align:left';
