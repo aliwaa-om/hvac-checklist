@@ -1736,9 +1736,9 @@ async function hcForm(old,form){if(old&&!old.data){old=await hcGet(old.no);if(!o
    :`<label class="f">Month · الشهر</label><input type="month" id="hd" value="${esc(S.period)}">`}
    <p class="sub" style="margin:8px 0 0;font-size:12px">الفني: ${esc(ME.name)} · المهندس: ${esc((engsFor({trade:'HVAC'})[0]||{}).name||'')}</p></div>
   <div id="hb">${body()}</div>
-  <div class="card" id="sgc"><b>توقيع الفني · Technician signature</b><div dir="ltr">${padHTML('hc')}</div></div><div id="msg"></div>
+  <div class="card" id="sgc"><b>${hcEngMe()?'توقيع المهندس · Engineer signature':'توقيع الفني · Technician signature'}</b><div dir="ltr">${padHTML('hc')}</div></div><div id="msg"></div>
   <div class="bar"><div class="pg"><i id="pgi"></i></div><b id="pgt" dir="ltr" style="font-size:14px"></b></div>
-  <div class="row" style="margin-top:10px"><button class="btn sec" id="hsv">💾 حفظ مسودة</button><button class="btn" id="hsb">إرسال للمهندس ✓</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn sec" id="hsv">💾 حفظ مسودة</button><button class="btn" id="hsb">${hcEngMe()?'✓ توقيع وإرسال لمدير الموقع':'إرسال للمهندس ✓'}</button></div>
   ${old&&['draft','returned'].includes(old.status)&&(old.by===ME.name||ME.role==='engineer')?'<button class="btn red sm" id="hdel" style="margin-top:12px">حذف المسودة</button>':''}</div>`;
   bindPad('hc');
   const upd=()=>{const[d,n,fl]=prog();$('#pgi').style.width=(n?d/n*100:0)+'%';$('#pgt').innerHTML=`${d}/${n}${fl?` · <span class="bad">${fl} ⚠</span>`:''}`};
@@ -1925,9 +1925,9 @@ async function fxForm(old,form){const F=FX[form],lk='om_hc_'+(old?old.no:'new_'+
    <p class="sub" style="margin:8px 0 0;font-size:12px">الفني: ${esc(ME.name)} · المهندس: ${esc((engsFor({trade:'HVAC'})[0]||{}).name||'')}</p></div>
   <div id="xb">${S.items.map(item).join('')}</div>
   <button type="button" class="btn sec" id="xadd" style="margin-top:6px">${F.add}</button>
-  <div class="card" id="sgc"><b>توقيع الفني · Technician signature</b><div dir="ltr">${padHTML('hc')}</div></div><div id="msg"></div>
+  <div class="card" id="sgc"><b>${hcEngMe()?'توقيع المهندس · Engineer signature':'توقيع الفني · Technician signature'}</b><div dir="ltr">${padHTML('hc')}</div></div><div id="msg"></div>
   <div class="bar"><div class="pg"><i id="pgi"></i></div><b id="pgt" dir="ltr" style="font-size:14px"></b></div>
-  <div class="row" style="margin-top:10px"><button class="btn sec" id="hsv">💾 حفظ مسودة</button><button class="btn" id="hsb">إرسال للمهندس ✓</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn sec" id="hsv">💾 حفظ مسودة</button><button class="btn" id="hsb">${hcEngMe()?'✓ توقيع وإرسال لمدير الموقع':'إرسال للمهندس ✓'}</button></div>
   ${old&&['draft','returned'].includes(old.status)&&(old.by===ME.name||ME.role==='engineer')?'<button class="btn red sm" id="hdel" style="margin-top:12px">حذف المسودة</button>':''}</div>`;
   bindPad('hc');
   const upd=()=>{const L=S.items,d=L.filter(fxDone).length,fl=L.filter(fxFlag).length;$('#pgi').style.width=(L.length?d/L.length*100:0)+'%';$('#pgt').innerHTML=`${d}/${L.length}${fl?` · <span class="bad">${fl} ⚠</span>`:''}`};
