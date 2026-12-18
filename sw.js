@@ -1,12 +1,13 @@
 /* AL-Iwaa O&M service worker (13 Dec 2026): makes the site open fast and work as a home-screen app.
-   - Pages (.html): shown at once from the phone's copy, then fetched again in the background. If the new copy differs,
-     the open page gets {type:'updated'} and offers a reload, so a new version reaches people on the next open at most.
+   - Pages (.html): the site is asked first and given 2 seconds; its answer is shown and kept, so a new version is seen
+     on the very next open. With no signal or a slow one, the phone's copy is shown at once and, when the answer comes
+     late and differs, the open page gets {type:'updated'} and offers a reload.
    - Fonts, logos, icons: kept on the phone and used as they are. When one of them changes, bump VERSION below so
      every phone drops its copies and fetches them again.
    - Only GET requests to this site. Calls to the Apps Script server (another site) are never touched, so data is
      always live from the server.
    To switch it off everywhere: replace this file with one that only unregisters itself (see CLAUDE.md, PWA). */
-const VERSION = 'om-v1';
+const VERSION = 'om-v2', WAIT = 2000;
 const PAGE = /\.html$|\/$/;
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => {
@@ -22,14 +23,17 @@ async function page(req) {
   const old = await cache.match(key.href);
   const net = fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(async r => {
     if (r && r.ok && r.type === 'basic') {
-      const changed = old && !(await same(old, r));
       await cache.put(key.href, r.clone());
-      if (changed) tell('updated');
     }
     return r;
   });
-  if (old) { net.catch(() => {}); return old; }
-  return net;
+  if (!old) return net;
+  /* network first (18 Dec 2026): wait up to WAIT ms for the site; if it answers, show that copy, so a new version is
+     seen on the very next open. Slow or no signal: show the phone's copy at once (the late answer still refreshes it). */
+  const late = new Promise(res => setTimeout(() => res(null), WAIT));
+  try { const r = await Promise.race([net, late]); if (r && r.ok) return r; } catch (e) {}
+  net.then(async r => { if (r && r.ok && r.type === 'basic' && !(await same(old, r))) tell('updated'); }).catch(() => {});
+  return old;
 }
 async function asset(req) {
   const cache = await caches.open(VERSION), hit = await cache.match(req);
