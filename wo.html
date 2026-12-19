@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -105,6 +105,19 @@ canvas.pad{width:100%;height:150px;border:1.5px dashed #9AA8A5;border-radius:12p
 @keyframes pb{from{left:-40%}to{left:100%}}
 .stat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stat div{background:#fff;border:0;border-radius:14px;padding:10px 4px;text-align:center;box-shadow:0 4px 16px rgba(16,40,37,.06)}.stat b{display:block;font-size:24px;font-weight:800;color:var(--navy)}.stat span{font-size:11px;color:var(--ink2)}
 #print{display:none}
+html[dir=ltr] .fc>span{display:inline-block;transform:scaleX(-1)}
+/* English reads left to right everywhere, also in the parts written for Arabic (owner, 19 Dec 2026) */
+html[dir=ltr] .ev,html[dir=ltr] .hc,html[dir=ltr] .ev .kv,html[dir=ltr] .ev label.f,html[dir=ltr] .hc label.f{direction:ltr;text-align:left}
+html[dir=ltr] #app [dir=rtl]:not([data-keep] *){direction:ltr;text-align:left}
+html[dir=ltr] #app [style*="text-align:right"]:not([data-keep] *){text-align:left!important}
+html[dir=ltr] #app [style*="direction:rtl"]:not([data-keep] *){direction:ltr!important}
+#pv{position:fixed;inset:0;z-index:30;background:#5E6B69;display:none;flex-direction:column}#pv.show{display:flex}body.pvopen{overflow:hidden}
+#pv .pvb{display:flex;align-items:center;gap:8px;background:#0B5E5A;color:#fff;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))}#pv .pvb b{flex:1;text-align:center;font-size:15px}
+#pv .pvb .btn{width:auto;min-height:38px;padding:8px 12px;margin:0}#pv .pvb .btn.sec{background:#fff;color:#0B5E5A}#pv .pvb #pvp{background:#2BB3A3;color:#fff}
+#pv .pvn{margin:0;background:#FFF8E1;color:#5B4A00;font-size:12px;padding:7px 12px;line-height:1.5}
+#pv iframe{flex:1;width:100%;border:0;background:#5E6B69}
+#pv .pvr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#E6F4F1;color:#0B3D3A;font-size:13px;padding:8px 12px}#pv .pvr[hidden]{display:none}#pv .pvr>span{flex:1 1 100%}#pv .pvr .btn{width:auto;margin:0;min-height:38px;text-decoration:none;display:inline-flex;align-items:center}#pv .pvr .btn[hidden]{display:none}#pv #pvh{flex:1 1 100%;font-size:12px;color:#5B4A00}#pvi{position:absolute;inset:0;background:#5E6B69;display:none;flex-direction:column;z-index:2}#pvi.show{display:flex}#pvi .pvis{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:8px}#pvi .pvis img{display:block;width:100%;max-width:820px;margin:0 auto 10px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+body.langscr #mb,body.langscr #bl,body.langscr #bp{visibility:hidden}
 @media print{body>*:not(#print){display:none!important}#print{display:block!important;font:10pt Arial,sans-serif}
 @page{size:A4;margin:10mm}.ph{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1b3a5c;padding-bottom:6px}.ph img{height:46px}
 .pt{background:#1b3a5c;color:#fff;font-weight:700;font-size:13pt;padding:6px 10px;margin:8px 0}
@@ -132,14 +145,14 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
    The page is written in English. In Arabic mode a MutationObserver translates text nodes,
    placeholders and titles through AR below. "English · عربي" labels show only the side of the current language.
    #print (paper / archive) is never touched. */
-let LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ar'){store.set('om_lang',q);return q}return store.get('om_lang')||'ar'})();
+let LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ar'){store.set('om_lang',q);return q}return store.get('om_lang')||'en'})(); /* English first (owner, 19 Dec 2026); Arabic is the added option */
 const AR={
 'Removed after approval, photo kept in the PDF':'حُذف بعد الاعتماد، والصورة محفوظة في ملف PDF',
 'Operation & Maintenance':'التشغيل والصيانة','Notifications':'التنبيهات','Work orders for you':'أوامر العمل اللي تخصك','Nothing new for you.':'ما فيه شي جديد لك.','New work order for you':'أمر عمل جديد لك','Checklists waiting for you':'تشييكات بانتظارك','Checklist waiting for your approval':'تشييك بانتظار اعتمادك','Checklist returned to you':'تشييك مُعاد لك','new':'جديد','AL-Iwaa Project & Annexes':'مشروع الإيواء وملحقاته','Menu':'القائمة','Close':'إغلاق','Waiting for your approval':'بانتظار اعتمادك','All quotations':'كل عروض الأسعار','Notifications are not set for you yet.':'التنبيهات غير مفعّلة لك حتى الآن.','Loading…':'جاري التحميل…','Please wait…':'لحظة…',
 'Orders':'الأوامر','Visits':'الزيارات','Warehouse':'المستودع','New order':'أمر جديد','More':'المزيد',
 'Sign in':'تسجيل الدخول','Choose your name and enter your PIN.':'اختر اسمك واكتب رقمك السري.','Name':'الاسم','PIN':'الرقم السري','Keep me signed in on this phone':'خلّني مسجّل على هذا الجوال',
 'Forgot PIN?':'نسيت الرقم السري؟','Try again':'حاول مرة ثانية','The system is being set up. Try again later.':'النظام قيد التجهيز. حاول لاحقاً.',
-'Connection problem. Check internet and try again.':'مشكلة اتصال. تأكد من الإنترنت وحاول مرة ثانية.','Choose your name first, then tap "Forgot PIN?".':'اختر اسمك أولاً، بعدين اضغط "نسيت الرقم السري؟".',
+'Connection problem. Check internet and try again.':'مشكلة اتصال. تأكد من الإنترنت وحاول مرة ثانية.','The system is busy. Try again in a moment.':'النظام مشغول الآن. حاول بعد شوي.','Choose your name first, then tap "Forgot PIN?".':'اختر اسمك أولاً، بعدين اضغط "نسيت الرقم السري؟".',
 'Reset your PIN':'غيّر رقمك','New PIN (4-6 digits)':'رقم سري جديد (4-6 أرقام)','Save new PIN':'حفظ الرقم الجديد','Your answer':'جوابك','Forgot the answer? Ask the engineer':'نسيت الجواب؟ اسأل المهندس',
 'has been notified. He will give you a new PIN.':'وصله تنبيه، وبيعطيك رقم جديد.','PIN changed.':'تم تغيير الرقم.','PIN changed. Tap Sign in.':'تم تغيير الرقم، اضغط تسجيل الدخول.',
 'Work orders':'أوامر العمل','Signed in as':'مسجّل باسم','Open':'مفتوحة','In approval':'في الاعتماد','Closed':'مغلقة','Low stock':'مخزون منخفض',
@@ -155,7 +168,7 @@ const AR={
 'e.g. Split AC not cooling':'مثال: مكيف سبليت لا يبرد','optional':'اختياري','Write the problem description.':'اكتب وصف المشكلة.',
 'Location':'الموقع','Asset':'المعدة','Started':'بدأ','Completed':'اكتمل','Problem':'المشكلة','Work performed':'العمل المنفّذ','Root cause':'السبب الجذري',
 'Work performed *':'العمل المنفّذ *','Write the work performed.':'اكتب العمل المنفّذ.','Parts / materials used from warehouse':'القطع والمواد المصروفة من المستودع','Choose item…':'اختر صنف…','Qty':'الكمية',
-'No parts added.':'ما أضفت قطع.','No parts used':'بدون قطع','No parts used.':'بدون قطع.','Add':'إضافة','Add visit report':'إضافة تقرير زيارة','Add quotation from subcontractor':'إضافة عرض سعر من المقاول','Created':'الإنشاء','Assign':'إسناد','Assign technician':'إسناد فني','▶ Start work':'▶ بدء العمل',
+'No parts added.':'ما أضفت قطع.','No parts used':'بدون قطع','No parts used.':'بدون قطع.','Add':'إضافة','Add visit report':'إضافة تقرير زيارة','Add quotation from subcontractor':'إضافة عرض سعر من المقاول','Created':'الإنشاء','Assign':'إسناد','Assign technician':'إسناد فني','Assign craftsman':'إسناد حرفي','Tell him it is fixed':'بلّغه إن المشكلة انحلت','Choose a technician from the team':'اختر فنياً من الفريق','Choose a craftsman from the team':'اختر حرفياً من الفريق','Civil work goes to a craftsman':'الأعمال المدنية تُسند لحرفي','This work goes to a technician':'هذا العمل يُسند لفني','— Choose craftsman —':'— اختر الحرفي —','Choose a craftsman.':'اختر الحرفي.','does not work in':'ما يشتغل في','▶ Start work':'▶ بدء العمل',
 '✓ Complete & send to engineer':'✓ إنهاء وإرسال للمهندس','Complete the work':'إنهاء العمل','Technician signature':'توقيع الفني','Engineer signature':'توقيع المهندس',
 'Approve':'اعتماد','Reject':'رفض','Reason':'السبب','Write the reason for rejection.':'اكتب سبب الرفض.','Cancel order':'إلغاء الأمر','Cancel work order':'إلغاء أمر العمل',
 'Write the reason for cancelling.':'اكتب سبب الإلغاء.','Any parts used go back to the warehouse.':'أي قطع مصروفة ترجع للمستودع.','Keep it':'تراجع','e.g. created by mistake':'مثال: أُنشئ بالخطأ',
@@ -230,28 +243,192 @@ const AR_RX=[[/^(\d+) days$/,m=>m[1]+' يوم'],[/^(\d+) people$/,m=>m[1]+' أش
  [/^Not in stock and not ordered yet: (.+)$/,m=>'مو موجودة في المخزون وما انطلبت للحين: '+m[1]],[/^Tick (Consumables|Spare parts) for the items you added$/,m=>'اختر '+AR[m[1]]+' للأصناف اللي أضفتها'],[/^Last (\d+) months$/,m=>'آخر '+m[1]+' شهور'],[/^(\d+) late$/,m=>m[1]+' متأخر'],[/^On hold now: (.+)$/,m=>'متوقف الحين: '+(AR[m[1]]||m[1])],
  [/^Reject (TN-\S+)\?$/,m=>'رفض '+m[1]+'؟'],[/^Only (.+) can cancel this request$/,m=>'بس '+m[1]+' يقدر يلغي هالطلب'],[/^(TN-\S+) is already (\w+)\. Ask the engineer\.$/,m=>m[1]+' صار '+(AR[NDST[m[2]]]||m[2])+'. كلم المهندس.'],
  [/^Approved: (.+)$/,m=>'تمت الموافقة: '+m[1]],[/^Ordered( \(Oracle (.+?)\))?(: (.+))?$/,m=>'انطلب'+(m[2]?' (Oracle '+m[2]+')':'')+(m[4]?': '+m[4]:'')],[/^Delivered to (.+?)(: (.+))?$/,m=>'تم التسليم لـ '+m[1]+(m[3]?': '+m[3]:'')],[/^Rejected: (.+)$/,m=>'مرفوض: '+m[1]]];
+/* Arabic for parts that stayed English in Arabic mode (19 Dec 2026): checklist screens, team, history lines */
+Object.assign(AR,{'Remarks':'ملاحظات','Remark':'ملاحظة','Yes':'نعم','No':'لا','ON':'تشغيل','OFF':'إطفاء','Status':'الحالة','Room':'الغرفة','Room No.':'رقم الغرفة','Night':'ليلي','Day':'نهاري','Working':'تعمل','Work':'عمل','Unit Power':'تشغيل الوحدة','Power':'الكهرباء',
+ 'Room Temp °C':'حرارة الغرفة °م','Set Temp °C':'الحرارة المضبوطة °م','Set':'مضبوطة','Temperature':'الحرارة','Temperature °C':'الحرارة °م','Humidity':'الرطوبة','Humidity %':'الرطوبة %','Noise':'ضجيج','Noise / Vibration':'ضجيج / اهتزاز','Water Leakage':'تسريب ماء','Leak':'تسريب',
+ 'Unit':'الوحدة','Ward':'القسم','Floor':'الدور','Days':'الأيام','Su':'أحد','Mo':'إثنين','Tu':'ثلاثاء','We':'أربعاء','Th':'خميس','Fr':'جمعة','Sa':'سبت','Load image':'تحميل صورة','Remember my signature on this phone':'احفظ توقيعي في هذا الجوال',
+ 'HVAC Technician':'فني تكييف','Plumber':'سباك','Check by Engineer:':'مراجعة المهندس:','Check by Engineer':'مراجعة المهندس','Date & sig:':'التاريخ والتوقيع:','DATE':'التاريخ','Week No.':'رقم الأسبوع','WEEK NO.':'رقم الأسبوع','ID #':'الرقم',
+ 'Completed work':'العمل المنجز','Comment (required to return)':'ملاحظة (إلزامية عند الإعادة)','Please wait':'انتظر','Choose —':'اختر —','— Choose':'— اختر','Choose':'اختر','Submitted':'أُرسل','Resubmitted':'أُعيد إرساله','Draft started':'بدأ مسودة','Draft':'مسودة',
+ 'AIW-OM-F03 (technicians)':'AIW-OM-F03 (الفنيين)','AIW-OM-F04 (craftsmen)':'AIW-OM-F04 (الحرفيين)','Yes, make the PINs':'نعم، أنشئ الأرقام',
+ 'Best childhood friend?':'ما اسم أعز صديق في الطفولة؟','Your first employer?':'ما اسم أول شركة اشتغلت فيها؟','Your first mobile phone?':'ما هو أول جوال امتلكته؟','Your first village / neighbourhood?':'ما اسم قريتك أو حيّك الأول؟','Your primary school?':'ما اسم مدرستك الابتدائية؟',
+ 'Concealed A/C':'مكيف مخفي','Split A/C':'مكيف سبليت','Inverter Package A/C':'مكيف باكج إنفرتر','units':'وحدة','split units':'وحدة سبليت','rooms':'غرف','items':'بنود','zones':'مناطق','cabinets':'صناديق','today':'اليوم','this month':'هذا الشهر','total':'الإجمالي',
+ 'Mobile':'الجوال','Name':'الاسم','Position':'الوظيفة','Action Taken':'الإجراء المتخذ','Infection Control Staff':'موظف مكافحة العدوى','Utility and Maintenance Staff':'موظف المرافق والصيانة','Air Changes/h':'تغيير الهواء / ساعة','Hospital Bed Capacity':'سعة الأسرّة','CBHAI AIIR standard':'معيار CBAHI لغرف العزل','MDR rooms':'غرف MDR','pcs':'حبة'});
+AR_RX.push([/^(\S+) archive PDF$/,m=>'ملف الأرشيف PDF · '+m[1]]);
+AR_RX.push([/^(.+) does not work in (.+)$/,m=>m[1]+' ما يشتغل في '+(AR[m[2]]||m[2])]);
+AR_RX.push([/^(\d+) people will choose a new PIN at their next sign-in\.$/,m=>m[1]+' أشخاص بيختارون رقم جديد أول ما يدخلون.'],[/^PIN reset for (.+)\. Send it to (him|her|them) privately\.$/,m=>'تم تغيير الرقم السري لـ '+m[1]+'. أرسله له على الخاص.'],
+ [/^Request taken back for (\d+) people\.$/,m=>'انلغى الطلب لـ '+m[1]+' أشخاص.'],[/^(\d+) room\(s\) with issues$/,m=>m[1]+' غرف فيها ملاحظات'],[/^Action: (.+)$/,m=>'الإجراء: '+m[1]],[/^Returned: (.+)$/,m=>'أُرجع: '+m[1]],
+ [/^There is already a daily checklist for (.+) \((Day|Night) shift\): (.+)\. Open it from the list\.$/,m=>'فيه تشييك يومي لتاريخ '+m[1]+' (شفت '+(m[2]==='Day'?'نهاري':'ليلي')+'): '+m[3]+'. افتحه من القائمة.'],
+ [/^(.+) — (Concealed A\/C|Split A\/C|Inverter Package A\/C)( · (\d+) units)?$/,m=>(AR[m[1]]||m[1])+' — '+AR[m[2]]+(m[4]?' · '+m[4]+' وحدة':'')],[/^(.+) · (\d+) units$/,m=>(AR[m[1]]||m[1])+' · '+m[2]+' وحدة'],
+ [/^(Concealed A\/C|Split A\/C|Inverter Package A\/C): Status NO$/,m=>AR[m[1]]+': الحالة NO'],
+ [/^(AIW-\S+) · (\d+) (units|split units|rooms) · (today|this month) (\d+) · total (\d+)$/,m=>m[1]+' · '+m[2]+' '+AR[m[3]]+' · '+AR[m[4]]+' '+m[5]+' · الإجمالي '+m[6]],
+ [/^(AIW-\S+) · (items|zones|cabinets) · this month (\d+) · total (\d+)$/,m=>m[1]+' · '+AR[m[2]]+' · هذا الشهر '+m[3]+' · الإجمالي '+m[4]],
+ [/^Pressure (-?[\d.]+)$/,m=>'الضغط '+m[1]],[/^(\d+) pcs$/,m=>m[1]+' حبة'],
+ [/^([^:]{2,40}): (.+)$/,m=>AR[m[2]]!=null?m[1]+': '+AR[m[2]]:null]);
+/* paper words in Arabic, for printing in Arabic (19 Dec 2026) */
+Object.assign(AR,{'SRACO Company':'شركة سراكو','AL-Iwaa Project · Mechanical Department':'مشروع الإيواء · القسم الميكانيكي','Day off':'إجازة','From':'من','To':'إلى','Key':'المفتاح','Shift':'الشفت','Signature:':'التوقيع:','Signature':'التوقيع',
+ 'MECHANICAL ENGINEER':'المهندس الميكانيكي','MOH ENGINEER':'مهندس الوزارة','SITE MANAGER':'مدير الموقع','ENGINEER':'المهندس','TECHNICIAN':'الفني','ENGINEERING AFFAIRS MANAGER':'مدير الشؤون الهندسية',
+ 'Mechanical Systems — Staff Duty Schedule':'الأنظمة الميكانيكية — جدول دوام الموظفين','Electrical Systems — Staff Duty Schedule':'الأنظمة الكهربائية — جدول دوام الموظفين','Shift Timings — Saudi Staff':'أوقات الشفتات — الموظفين السعوديين','Shift Timings — Non-Saudi Staff':'أوقات الشفتات — الموظفين غير السعوديين',
+ 'Working day (Shift A)':'يوم عمل (شفت A)','Working day (Shift C)':'يوم عمل (شفت C)'});
+{const MS=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],MA=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],mon=x=>MA[MS.indexOf(x.slice(0,3).toUpperCase())];
+ AR_RX.push([/^(\d\d:\d\d) (AM|PM)$/,m=>m[1]+(m[2]==='AM'?' ص':' م')],
+  [/^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d\d)$/,m=>mon(m[1])+' '+m[2]],
+  [/^(JANUARY|FEBRUARY|MARCH|APRIL|MAY|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER) (\d{4})$/,m=>mon(m[1])+' '+m[2]],
+  [/^MONTHLY O&M REPORT — ([A-Z]+) (\d{4})$/,m=>'التقرير الشهري للتشغيل والصيانة — '+mon(m[1])+' '+m[2]],
+  [/^ANALYTICS — ([A-Z]{3}) (\d\d) TO ([A-Z]{3}) (\d\d) · (.+)$/,m=>'التحليلات — من '+mon(m[1])+' '+m[2]+' إلى '+mon(m[3])+' '+m[4]+' · '+({'ALL DEPARTMENTS':'كل الأقسام','MECHANICAL':'الميكانيكا','ELECTRICAL':'الكهرباء','CIVIL':'المدني'}[m[5]]||m[5])],
+  [/^Prepared by (.+)$/,m=>'أعدّه '+m[1]],[/^ANALYTICS — ([A-Z]{3}) (\d\d) TO ([A-Z]{3}) (\d\d)$/,m=>'التحليلات — من '+mon(m[1])+' '+m[2]+' إلى '+mon(m[3])+' '+m[4]],
+  [/^WORK ORDER (\S+) — (.+)$/,m=>'أمر عمل '+m[1]+' — '+arCI(m[2])],[/^SUBCONTRACTOR QUOTATION APPROVAL (\S+) — (.+)$/,m=>'اعتماد عرض سعر مقاول الباطن '+m[1]+' — '+arCI(m[2])])}
+function arCI(x){if(AR[x]!=null)return AR[x];const t=x.charAt(0)+x.slice(1).toLowerCase();if(AR[t]!=null)return AR[t];const k=Object.keys(AR).find(k=>k.toUpperCase()===x);return k?AR[k]:x}
+Object.assign(AR,{'Daily':AR['Daily']||'يومي','Monthly':AR['Monthly']||'شهري','ALL DEPARTMENTS':'كل الأقسام','MECHANICAL':'الميكانيكا','ELECTRICAL':'الكهرباء','CIVIL':'المدني'});
+/* EN_DICT_START */
+/* Arabic -> English for the parts of the page written in Arabic (19 Dec 2026) */
+const EN={
+'تكييف':'HVAC','ميكانيكا':'Mechanical','سباكة':'Plumbing','كهرباء':'Electrical','تيار خفيف / إلكترونيات':'Low current / electronics','مدني':'Civil','نجارة':'Carpentry','دهان':'Painting',
+'التكييف':'HVAC','الكهرباء':'Electrical','التيار الخفيف':'Low current','السباكة':'Plumbing','النجارة':'Carpentry','البناء':'Building','الدهان':'Painting','نظام الحريق':'Fire system','السنوي':'Annual check',
+'مكيف، تبريد، تهوية':'AC, cooling, ventilation','مضخات، أبواب أوتوماتيك، معدات':'Pumps, automatic doors, equipment','تسريب، انسداد، مياه':'Leak, blockage, water','إنارة، أفياش، فصل كهرباء':'Lights, sockets, power cut','نداء التمريض، كاميرات، شبكة':'Nurse call, cameras, network','جدران، أرضيات، أسقف، بلاط':'Walls, floors, ceilings, tiles','أبواب، خزائن، أثاث':'Doors, cabinets, furniture','دهان الجدران والأسقف':'Walls and ceilings paint',
+'الإيواء':'Shelter Center','المحكمة':'Court Building','الشريان':'Shariyan','الضيافة':'Hospitality Building',
+'تصحيحي':'Corrective','وقائي':'Preventive','طارئ':'Emergency','فحص':'Inspection','متوسطة':'Medium','عالية':'High','طارئة':'Emergency','منخفضة':'Low',
+'التشغيل والصيانة':'Operation & Maintenance','مشروع الإيواء وملحقاته':'AL-Iwaa Project & Annexes','التشغيل والصيانة · مشروع الإيواء وملحقاته':'Operation & Maintenance · AL-Iwaa Project & Annexes',
+'العربية':'Arabic','الإنجليزية':'English','عربي':'Arabic','اختر اللغة':'Choose your language',
+'رجوع':'Back','كل الأقسام':'All departments','اختر':'Choose','— اختر':'— Choose','— اختر —':'— Choose —','اختر —':'Choose —','جديد':'New','إضافة':'Add','حذف':'Delete','رفع':'Upload','نعم':'Yes','من':'From','إلى':'To','الكل':'All','قريباً':'Soon','مسودة':'Draft','ملف':'file','صندوق':'Cabinet','طفاية':'Extinguisher','منطقة':'Zone',
+'اختر القسم':'Choose the department','اختر النظام':'Choose the system','اختر نوع التشييك':'Choose the type of check','التشييكات':'Checklists',
+'تشييك التكييف اليومي':'HVAC daily check','تشييك السبليت الشهري':'Split AC monthly check','الضغط السالب لغرف العزل':'Negative pressure isolation rooms','سجل الضغط السالب الأسبوعي':'Weekly negative pressure log',
+'تشييك الطفايات الشهري':'Fire extinguishers monthly check','تشييك المرشات الشهري':'Sprinklers monthly check','تشييك صناديق الحريق الشهري':'Fire hose cabinets monthly check',
+'يومي':'Daily','أسبوعي':'Weekly','شهري':'Monthly','التشييك اليومي':'Daily check','التشييك الأسبوعي':'Weekly check','التشييك الشهري':'Monthly check','التشييك السنوي':'Annual check','ملاحظات أخرى':'Other notes',
+'أوامر العمل المقفلة':'Closed work orders','تبقى هنا 180 يوم، ونسختها PDF في Google Drive':'Kept here 180 days, with a PDF copy in Google Drive',
+'تشييكات الصفحة القديمة':'Old page checklists','تشييكات الصفحة القديمة (روابط الواتساب)':'Old page checklists (WhatsApp links)','ما فيه تشييكات قديمة.':'No old checklists.',
+'تشييك يومي جديد':'New daily check','تشييك شهري جديد':'New monthly check','سجل ضغط سالب جديد':'New negative pressure log',
+'بانتظاري':'Waiting for me','بانتظارك':'Waiting for you','ما فيه شي بانتظارك هنا.':'Nothing is waiting for you here.','ما فيه شي هنا للحين.':'Nothing here yet.',
+'بانتظار المهندس':'Waiting for the engineer','بانتظار مدير الموقع':'Waiting for the site manager','بانتظار مهندس الوزارة':'Waiting for the MOH engineer','بانتظار الوزارة':'Waiting for MOH','معتمد نهائياً':'Fully approved','مُعاد للفني':'Returned to the technician','عند الفني':'With the technician','مفتوح للصيانة':'Open for maintenance',
+'الفني':'Technician','المهندس':'Engineer','الفني / الحرفي':'Technician / craftsman','المهندس الميكانيكي':'Mechanical engineer','مدير الموقع':'Site manager','مهندس الوزارة':'MOH engineer','المقيِّم':'Evaluator',
+'بدأه':'Started by','عبّأه':'Filled by','اعتمادك':'Your approval','التواقيع':'Signatures','لم يوقّع بعد':'Not signed yet','القراءات':'Readings','السجل':'Log','بنفس شكل الورقة':'same layout as the paper','السجل · بنفس شكل الورقة':'Log · same layout as the paper',
+'بند مكتمل':'items done','بنود فيها ملاحظات':'items with remarks','وحدة مكتملة':'units done','وحدات فيها ملاحظات':'units with remarks','غرفة مكتملة':'rooms done','غرف خارج الحدود أو لا تعمل':'rooms out of range or not working','غرف تحتاج متابعة':'Rooms that need follow-up','فيها ملاحظات':'with remarks',
+'الكل يعمل بدون ملاحظات':'All working, no remarks','كل المهام OK':'All tasks OK','كل البنود OK':'All items OK','الغرفة تعمل':'The room is working','الغرفة تعمل (إلغاء)':'The room is working (undo)','لا تعمل':'Not working','تعمل':'Working','كل الغرف تعمل ✓':'All rooms working ✓',
+'الغرف اللي لا تعمل':'Rooms not working','المشكلة والإجراء في قسم «الغرف اللي لا تعمل» تحت':'The problem and the action go in "Rooms not working" below',
+'لو غرفة فيها مشكلة اخترها هنا واكتب المشكلة. عند الإرسال ينفتح أمر عمل للصيانة (HVAC) لكل غرفة منها، ويطلع رقمه في السجل المطبوع.':'If a room has a problem, choose it here and write the problem. On sending, a maintenance work order (HVAC) opens for each such room, and its number shows on the printed log.',
+'بيانات المركز':'Center details','بيانات الغرفة':'Room details','مركز رعاية السجناء - الإيواء':'Inmates Care Center - AL-Iwaa','المملكه العربيه السعوديه':'Kingdom of Saudi Arabia','تجمع جازان الصحي':'Jazan Health Cluster',
+'وصف مشكلة الاعطال':'Describe the problem','وصف مشكلة الأعطال':'Describe the problem','اختر الغرفة':'Choose the room','التاريخ':'Date','الشهر':'Month','السنة':'Year','الأسبوع':'Week','ليلي':'Night','نهاري':'Day',
+'إرسال للمهندس ✓':'Send to the engineer ✓','إرسال للمهندس':'Send to the engineer','إرسال لمدير الموقع للاعتماد':'Send to the site manager for approval','إعادة للفني للتعديل':'Return to the technician to edit','إعادة للمهندس للتعديل':'Return to the engineer to edit',
+'اعتماد وتوقيع':'Approve and sign','توقيع واعتماد':'Sign and approve','توقيع وإرسال لمدير الموقع':'Sign and send to the site manager','حفظ مسودة':'Save draft','حذف المسودة':'Delete the draft','حفظ التعديلات':'Save changes','متابعة التعبئة':'Continue filling','طباعة / PDF':'Print / PDF','طباعة للتوقيع والاعتماد':'Print for signing and approval',
+'تم':'Done','تم التوقيع':'Signed','تم الحفظ':'Saved','ما انقبل':'Not accepted','عرض التشييك':'View the checklist','عرض التقييم':'View the evaluation','كل التشييكات':'All checklists','كل التقييمات':'All evaluations','كل المباني':'All buildings',
+'إنشاء PDF في الأرشيف':'Make archive PDF','الأرشيف':'Archive','أمر العمل':'Work order',
+'ملاحظة':'Remark','ملاحظات':'Remarks','ملاحظة (إلزامية عند الإعادة)':'Note (required to return)','ملاحظة (اختياري)':'Note (optional)','ملاحظة / دليل':'Note / evidence','ملاحظة / دليل (اختياري)':'Note / evidence (optional)',
+'العطل':'Finding','وش المشكلة؟':'What is the problem?','اكتب العطل':'Write the finding','اكتب الملاحظة':'Write the remark','التوصية':'Recommendation',
+'المنطقة':'Area / Zone','الموقع':'Location','النوع':'Type','الحجم (كجم)':'Size (kg)','الضغط (bar)':'Pressure (bar)','رقم الصندوق':'Cabinet No.','رقم الطفاية':'Ext. No.','رقم المحبس':'Valve / Riser No.','حذف هذا البند':'Delete this item','حذف هذا البند؟':'Delete this item?','حذف هذا الملف؟':'Delete this file?','حذف هذي المسودة؟':'Delete this draft?',
+'المبنى':'Building','النظام':'System','النظام / القسم':'System / department','الرقم الوظيفي':'Employee no.','المسمى الوظيفي':'Job title','المسمى':'Job title',
+'التعبئة لفنيي ومهندسي التكييف والميكانيكا فقط.':'Only HVAC and Mechanical technicians and engineers fill this.',
+'بتوقيعك يعتمد السجل ويطلع زر الطباعة.':'Your signature approves the log.',
+'جاري التحميل…':'Loading…','جاري فتح التشييك…':'Opening the checklist…','جاري الإرسال في الخلفية. تقدر تكمّل شغلك.':'Sending in the background. You can carry on working.',
+'تم حفظ المسودة. تقدر تكمّلها من أي جوال بنفس الحساب.':'Draft saved. You can finish it from any phone with the same account.','تم حفظ التعديلات. راجعها ثم اعتمد.':'Changes saved. Check them, then approve.','ما فيه تعديل.':'Nothing changed.',
+'وقّع أولاً.':'Sign first.','اختر الغرفة.':'Choose the room.','اختر الفني أو الحرفي.':'Choose the technician or craftsman.','اختر التاريخ.':'Choose the date.','اختر الشهر.':'Choose the month.','اختر الملف (PDF أو صورة).':'Choose the file (PDF or photo).','اكتب سبب الإعادة.':'Write the reason for returning it.','أضف بند واحد على الأقل.':'Add at least one item.','غرفة ما اكتملت قراءاتها.':'A room has missing readings.','بند ما اكتمل (اكتب الموقع واختر كل البنود).':'An item is not complete (write the location and choose every check).','بدون درجة.':'No score.',
+'اكتب وصف المشكلة لكل غرفة لا تعمل.':'Write the problem for each room that is not working.','انلغى الطلب.':'The request was cancelled.',
+'الملف':'File','الملفات':'Files','PDF أو صور (حتى 5، كل ملف 15 ميجا)':'PDF or photos (up to 5, 15 MB each)','PDF / صورة':'PDF / photo','ما فيه ملفات مرفوعة للحين.':'No files uploaded yet.','تم الرفع ✓':'Uploaded ✓',
+'الجدول يُرفع PDF أو صورة':'The schedule is uploaded as a PDF or photo','يُرفع الجدول PDF أو صورة كل شهر':'The schedule is uploaded as a PDF or photo every month','بعد ما يكتمل التشييك، ارفعه PDF أو صورة':'When the check is done, upload it as a PDF or photo','أي ملاحظة غير أوامر العمل: ارفعها PDF أو صورة':'Any note that is not a work order: upload it as a PDF or photo',
+'يرفعه فنيو ومهندسو الكهرباء.':'Uploaded by the electrical technicians and engineers.','يرفعه مهندس الكهرباء.':'Uploaded by the electrical engineer.','رفع تشييك':'Upload a check','رفع جدول':'Upload a schedule','رفع ملاحظة':'Upload a note',
+'جدول إلكتروني: المهندس ← مدير الموقع ← الوزارة':'Electronic schedule: Engineer → Site Manager → MOH','ما فيه جداول ميكانيكا للحين':'No Mechanical schedules yet','جدول فنيي الكهرباء':'Electrical duty schedule','جدول جديد':'New schedule','جدول':'Schedule','جدول دوام':'Duty schedule',
+'الكهرباء · التيار الخفيف':'Electrical · Low current','يُضاف لما توصل نماذجه':'Added when its forms arrive',
+'نسخة جديدة من النظام جاهزة':'New version ready','تحديث':'Update',
+'التقييم الأسبوعي للفنيين والحرفيين':'Weekly evaluation of technicians and craftsmen','تقييم أسبوعي جديد':'New weekly evaluation','تقييم جديد':'New evaluation','تقييم':'Evaluation','رقم التقييم':'Evaluation no.','لا توجد تقييمات هنا.':'No evaluations here.','بنود التقييم':'Evaluation items',
+'اختر المستوى والدرجة تنحسب تلقائياً، وتقدر تعدّلها يدوياً.':'Choose the level and the score is filled in; you can change it by hand.',
+'ممتاز':'Excellent','جيد جداً':'Very good','جيد':'Good','ضعيف':'Weak','مقبول':'Fair','يحتاج تحسين':'Needs improvement',
+'نقاط القوة':'Strengths','مجالات التحسين':'Areas to improve','خطة الأسبوع القادم':'Next week plan','خطة الأسبوع القادم / توصيات المهندس':'Next week plan / engineer recommendations','خطة التحسين':'Improvement plan','خطة التحسين (إجبارية لضعف في السلامة) / توصيات المهندس':'Improvement plan (required for weak safety) / engineer recommendations','توقيع المهندس المشرف':'Supervising engineer signature','نموذج الحرفي':'Craftsman form','فيه بند سلامة':'A safety item is','سلامة':'safety',
+'المرور اليومي والتشيك البصري':'Daily rounds and visual checks','تنفيذ نقاط الفحص الدوري':'Doing the routine check points','التشغيل السليم والمحافظة على النظام':'Correct operation and care of the system','الصيانة الوقائية المخططة':'Planned preventive maintenance','الصيانة الوقائية المخططة (PPM)':'Planned preventive maintenance (PPM)','التقارير الدورية':'Regular reports','توثيق أوامر العمل وإغلاق البلاغات':'Work order records and closing requests','الكفاءة الفنية':'Technical skill','الالتزام بتوجيهات المهندس':'Following the engineer\'s instructions','الاستجابة للطوارئ':'Emergency response','السلامة المهنية والزي الكامل':'Work safety and full uniform',
+'الالتزام بالمرور اليومي على المعدات والفحص البصري وتسجيل القراءات.':'Daily rounds on the equipment, visual checks and recording the readings.','تنفيذ بنود التشيك اليومي والشهري في وقتها وبدقة.':'Doing the daily and monthly check items on time and accurately.','اتباع إجراءات التشغيل القياسية وتجنّب الأعطال بسبب سوء الاستخدام.':'Following the standard operating procedures and avoiding faults from misuse.','تنفيذ الصيانة الوقائية حسب الجدول ومعايير الجودة.':'Doing preventive maintenance to the schedule and the quality standards.','تقارير دقيقة وفي وقتها عن حالة النظام واحتياجات القطع.':'Accurate, on-time reports on the system and the parts needed.','توثيق العمل والسبب والقطع في أمر العمل وإغلاق البلاغ فور الانتهاء.':'Recording the work, the cause and the parts in the work order and closing the request when done.','دقة التشخيص وجودة الإصلاح من أول مرة وعدم تكرار العطل.':'Accurate diagnosis and a right-first-time repair, with no repeat fault.','سرعة التجاوب وتنفيذ تعليمات المهندس المشرف بدقة.':'Quick response and doing the supervising engineer\'s instructions accurately.','سرعة الاستجابة للبلاغات الطارئة ومتابعتها حتى الإغلاق.':'Quick response to emergency requests and follow-up until closed.','الزي الرسمي كاملاً وبطاقة العمل و PPE، وعزل الطاقة LOTO، ومكافحة العدوى، ونظافة الموقع.':'Full uniform, ID card and PPE, LOTO energy isolation, infection control and a clean site.',
+'رقم عشوائي لكل شخص، وأول ما يدخل يطلب منه يختار رقمه. رقمك أنت ما يتغير، والقائمة تطلع مرة وحدة بس.':'A random PIN for each person; at first sign-in they must choose their own. Your own PIN does not change. The list shows only once.',
+'لو نسيت رقمك تجاوب عليه وتغيره بنفسك.':'If you forget your PIN, answer this to set a new one yourself.','لا تشارك هذي الأسماء.':'Keep these names private.',
+'ما اسم أعز صديق في الطفولة؟':'What is the name of your best childhood friend?','ما اسم أول شركة اشتغلت فيها؟':'What is the name of the first company you worked for?','ما اسم قريتك أو حيّك الأول؟':'What is the name of your first village or neighborhood?','ما اسم مدرستك الابتدائية؟':'What is the name of your primary school?','ما هو أول جوال امتلكته؟':'What was your first mobile phone?',
+'أخرى (اكتب بنفسك)':'Other (write it yourself)','أرفق صور أو فيديو فقط':'Attach photos or videos only','الحد 3 ملفات':'Up to 3 files','الفيديو أكبر من 25 ميجا. صوّر فيديو أقصر (حتى 30 ثانية).':'The video is over 25 MB. Record a shorter one (up to 30 seconds).','اختر المبنى':'Choose the building','اختر نوع العطل':'Choose the type of fault','اكتب الاسم':'Write the name','اكتب الغرفة أو المكان':'Write the room or place','اكتب رقم جوال صحيح يبدأ بـ 05':'Write a correct mobile number starting with 05','اكتب رقم جوالك أولاً':'Write your mobile number first','اكتب وصف المشكلة':'Write the problem description',
+'وصله تنبيه في تطبيق ntfy. لو تبغى تبلّغه بالواتساب كمان:':'They got an alert in the ntfy app. To tell them on WhatsApp as well:','بلّغ الشخص التالي':'Tell the next person','إرسال واتساب':'Send on WhatsApp',
+'فيه إرسال ما وصل بعد، وبينرسل لما تدخل مرة ثانية. تسجّل خروج؟':'Something has not been sent yet; it will be sent when you sign in again. Sign out?',
+'عدّل العطل والتوصية والملاحظات. التعديل يُحفظ باسمك في سجل التشييك، والحالات (OK / NO) وتوقيع الفني تبقى كما هي.':'Edit the finding, recommendation and remarks. The change is saved with your name in the checklist history; the states (OK / NO) and the technician\'s signature stay as they are.',
+'تعديل ملاحظات الفني':'Edit the technician\'s remarks','تعديل ملاحظات الفني قبل الاعتماد':'Edit the technician\'s remarks before approving','رجّعه':'Return it',
+'افتح الجدول، تبويب Staff، واكتب رقم جديد في عمود pin.':'Open the sheet, tab Staff, and type a new PIN in the pin column.',
+'الجسم والخرطوم والفوهة سليمة بدون صدأ أو انسداد':'Body, hose and nozzle sound, no rust or blockage','الخرطوم ملفوف صح وبدون قطع أو تلف':'Hose rolled correctly, no cuts or damage','الرؤوس نظيفة وغير مدهونة ولا فيها تلف أو تسريب':'Heads clean, not painted, no damage or leaks','الطفاية اللي داخل الصندوق سليمة (إن وجدت)':'Extinguisher inside the cabinet in good order (if any)','الفوهة موجودة وتشتغل':'Nozzle present and working','المحبس يفتح بسهولة وبدون تسريب':'Valve opens easily without leaking','المواسير والحوامل بدون تسريب أو صدأ أو تلف':'Pipes and hangers free of leaks, rust or damage','الوصلة والجلدة سليمة':'Coupling and gasket sound','الوصول سهل والباب يفتح والزجاج واللوحة سليمة':'Easy access, door opens, glass and sign intact','رؤوس احتياط والمفتاح موجودة في صندوقها':'Spare heads and the wrench in their box','في مكانها وظاهرة والوصول لها سهل واللوحة موجودة':'In place, visible, easy to reach, sign present','قراءة مقياس الضغط طبيعية':'Pressure gauge reading normal','كرت الفحص موقّع وتاريخ الصيانة ساري':'Inspection tag signed and service date valid','مؤشر الضغط في الأخضر (CO2: الوزن مضبوط)':'Pressure gauge in the green (CO2: correct weight)','محبس التحكم مفتوح ومقفول':'Control valve open and locked','مثبتة جيداً وعلى الارتفاع الصحيح':'Mounted firmly at the correct height','مسافة 45 سم على الأقل تحت الرؤوس بدون تخزين':'At least 45 cm clear below the heads, no storage','مسمار الأمان والختم سليم':'Safety pin and seal intact','ملصق التعليمات واضح':'Instruction label clear','نظيف وبدون صدأ ومافيه أغراض':'Clean, no rust, nothing stored inside','صندوق جديدة':'new cabinet','طفاية جديدة':'new extinguisher','منطقة جديدة':'new zone',
+'إلغاء':'Cancel','حفظ':'Save','تعديل':'Edit','إرسال':'Send','تم الإرسال':'Sent','ناقص':'missing','باقي':'left','بند':'item','فيه':'there is'
+};
+const EN_RX=[
+ [/^(\d+) ملف$/,m=>m[1]+(m[1]==='1'?' file':' files')],[/^(\d+) فيها ملاحظات$/,m=>m[1]+' with remarks'],[/^ناقص (\d+) بند$/,m=>m[1]+' items missing'],[/^باقي (\d+) بند$/,m=>m[1]+' items left'],
+ [/^(\d+)\. (.+)$/,m=>{const x=hasAr(m[2])?enText(m[2],1):m[2];return hasAr(x)?null:m[1]+'. '+x}],
+ [/^آخر واحد (.+)$/,m=>'latest '+(hasAr(m[1])?enText(m[1],1):m[1])],[/^أوامر العمل المقفلة (\d+)$/,m=>'Closed work orders '+m[1]],[/^بانتظارك (\d+)$/,m=>'Waiting for you '+m[1]],
+ [/^باقي (\d+) وحدة ما اكتملت \(أولها (.+)$/,m=>m[1]+' units not complete (first: '+m[2]],[/^باقي الوحدات \((\d+)\)$/,m=>'Remaining units ('+m[1]+')'],
+ [/^بدأه (.+)$/,m=>'Started by '+m[1]],[/^عبّأه: (.+)$/,m=>'Filled by: '+m[1]],[/^الفني: (.+)$/,m=>'Technician: '+m[1]],[/^المهندس: (.+)$/,m=>'Engineer: '+m[1]],[/^لا تعمل: (.+)$/,m=>'Not working: '+m[1]],
+ [/^(\d+) بيختارون رقم جديد أول ما يدخلون\.$/,m=>m[1]+' will choose a new PIN at their next sign-in.'],
+ [/^مكافحة العدوى \((.+)\) ومدير المركز \((.+)\) يوقّعون على الورقة بعد الطباعة\.$/,m=>'Infection control ('+m[1]+') and the center director ('+m[2]+') sign the paper after printing.'],
+ [/^بيانات المركز · (.+)$/,m=>'Center details · '+m[1]],[/^ليلي \((Night)\)$/,()=>'Night'],[/^نهاري \((Day)\)$/,()=>'Day'],
+ [/^(يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر) (\d{4})$/,m=>MON_EN[['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'].indexOf(m[1])]+' '+m[2]],
+ [/^⏳ جاري الإرسال \((\d+)\)$/,m=>'⏳ Sending ('+m[1]+')'],[/^⚠ ما انرسل بعد \((\d+)\)$/,m=>'⚠ Not sent yet ('+m[1]+')'],
+ [/^(.+) (\d+)$/,m=>{if(!hasAr(m[1]))return null;const x=enText(m[1],1);return hasAr(x)?null:x+' '+m[2]}]
+];
+/* evaluation paper and craftsman form (19 Dec 2026) */
+Object.assign(EN,{'تقييم الأداء الأسبوعي للحرفي':'Weekly craftsman performance evaluation','تقييم الأداء الفني والتشغيلي الأسبوعي':'Weekly technical and operational performance evaluation','مشروع الإيواء - التشغيل والصيانة':'AL-Iwaa Project - Operation & Maintenance',
+ 'اسم الفني':'Technician name','اسم الحرفي':'Craftsman name','الحرفي':'Craftsman','الفترة':'Period','من - إلى':'From - to','بند التقييم':'Evaluation item','الدرجة العظمى':'Max score','الدرجة':'Score','المستوى':'Level','المجموع':'Total','السلامة (40)':'Safety (40)','العمل (60)':'Work (60)',
+ 'خطة التحسين / توصيات المهندس':'Improvement plan / engineer recommendations','المهندس المشرف':'Supervising engineer','مدير الشؤون الهندسية':'Engineering affairs manager',
+ 'سلّم التقدير: 90-100 ممتاز · 80-89 جيد جداً · 70-79 جيد · أقل من 70 يحتاج تحسين.':'Grade scale: 90-100 Excellent · 80-89 Very good · 70-79 Good · below 70 Needs improvement.',
+ 'أي مخالفة سلامة جسيمة تُبلّغ فوراً بغض النظر عن الدرجة.':'Any serious safety breach is reported at once, whatever the score.',
+ 'تقدير "ضعيف" في أي بند سلامة يجعل التقدير "يحتاج تحسين" مهما كان المجموع، مع خطة تحسين إلزامية.':'A "Weak" rating on any safety item makes the grade "Needs improvement" whatever the total, with a required improvement plan.',
+ 'الزي الرسمي ومعدات الوقاية الشخصية PPE':'Uniform and personal protective equipment (PPE)','بطاقة العمل، والقفازات والنظارة والكمام وحذاء السلامة حسب نوع العمل.':'ID card, gloves, goggles, mask and safety shoes as the work needs.',
+ 'تصريح العمل وعزل الموقع (ICRA)':'Work permit and site isolation (ICRA)','لا يبدأ في مناطق المرضى إلا بتصريح، ويركّب الحواجز ويتحكم في الغبار ويضع اللوحات التحذيرية.':'Starts in patient areas only with a permit, puts up barriers, controls dust and places warning signs.',
+ 'السلامة في استخدام العدد والمواد':'Safe use of tools and materials','الاستخدام الصحيح للسلالم والعدد، وتخزين الدهانات والكيماويات بشكل آمن، وتهوية المكان.':'Correct use of ladders and tools, safe storage of paints and chemicals, and ventilation.',
+ 'مكافحة العدوى والنظافة بعد العمل':'Infection control and cleanup after work','رفع المخلفات والتخلص منها بشكل صحيح، وعدم ترك غبار أو بقايا في مناطق المرضى.':'Removing and disposing of waste correctly, leaving no dust or debris in patient areas.',
+ 'التبليغ عن المخاطر':'Hazard reporting','التبليغ الفوري عن أي تسريب أو خطر أو حادث وشيك.':'Reporting at once any leak, hazard or near miss.',
+ 'جودة التشطيب والإتقان':'Finish quality and workmanship','العمل صحيح من أول مرة بدون إعادة، مثل حل التسريب نهائياً أو دهان نظيف ومتساوٍ.':'Work right the first time with no redo, such as fixing a leak for good or a clean, even paint finish.',
+ 'الالتزام بالوقت':'On time','إنجاز أوامر العمل المسندة في وقتها.':'Finishing assigned work orders on time.',
+ 'التوثيق وإغلاق أمر العمل':'Records and closing the work order','صور قبل وبعد، وتسجيل المواد المستخدمة، وإغلاق أمر العمل في النظام.':'Before and after photos, recording the materials used, and closing the work order in the system.',
+ 'المحافظة على المواد والعدد':'Care of materials and tools','بدون هدر، وإرجاع الزائد، والمسؤولية عن العهدة.':'No waste, returning what is left, and responsibility for issued items.',
+ 'التعامل في بيئة المستشفى':'Conduct in the hospital','العمل بهدوء، واحترام المرضى وخصوصيتهم، واختيار وقت العمل الذي لا يزعجهم.':'Working quietly, respecting patients and their privacy, and choosing a time that does not disturb them.',
+ 'الالتزام بالتوجيهات والحضور':'Instructions and attendance','تنفيذ تعليمات المهندس، والتعاون، والالتزام بالدوام.':'Following the engineer\'s instructions, cooperating and keeping working hours.'});
+EN_RX.push([/^سلّم التقدير: /,m=>null],[/^الأسبوع (الأول|الثاني|الثالث|الرابع|الخامس) - (\S+) (\d{4})$/,m=>'Week '+(['الأول','الثاني','الثالث','الرابع','الخامس'].indexOf(m[1])+1)+' - '+(MON_EN[MON_AR2.indexOf(m[2])]||m[2])+' '+m[3]]);
+EN_RX.unshift([/^سلّم التقدير: 90-100 ممتاز · 80-89 جيد جداً · 70-79 جيد · أقل من 70 يحتاج تحسين\.(.*)$/,m=>'Grade scale: 90-100 Excellent · 80-89 Very good · 70-79 Good · below 70 Needs improvement.'+(/ضعيف/.test(m[1])?' '+EN['تقدير "ضعيف" في أي بند سلامة يجعل التقدير "يحتاج تحسين" مهما كان المجموع، مع خطة تحسين إلزامية.']:'')+' '+EN['أي مخالفة سلامة جسيمة تُبلّغ فوراً بغض النظر عن الدرجة.']]);
+/* EN_DICT_END */
 const hasAr=t=>/[؀-ۿ]/.test(t),hasEn=t=>/[A-Za-z]/.test(t);
-function trText(t){const m=t.match(/^(\s*)([\s\S]*?)(\s*)$/),core=m[2];if(!core||!hasEn(core))return t;
-  /* "English · عربي" → one side */
-  const bi=core.split(' · ');if(bi.length===2&&hasEn(bi[0])&&!hasAr(bi[0])&&!/\d/.test(bi[0])&&hasAr(bi[1]))return m[1]+(LANG==='ar'?bi[1]:bi[0])+m[3];
-  if(bi.length===2&&hasAr(bi[0])&&!hasEn(bi[0])&&hasEn(bi[1])&&!hasAr(bi[1]))return m[1]+(LANG==='ar'?bi[0]:bi[1])+m[3];
-  if(LANG!=='ar'||hasAr(core)&&AR[core]==null)return t;
+/* Two complete languages (owner, 19 Dec 2026): English is the main language, Arabic the added one, and neither may show the
+   other. The page is written in English (AR translates it to Arabic), but some parts were written in Arabic or with both
+   languages ("Mechanical · ميكانيكا"). So: a two-sided label keeps only the side of the current language, everywhere, also in
+   [data-raw] parts; in English, Arabic text goes through EN (Arabic -> English) and EN_RX; in Arabic, English text goes
+   through AR as before (not inside [data-raw]). What is still left is collected in window.__miss for the tests. */
+const SYM=/^[^A-Za-z0-9\u0600-\u06FF]*/;
+function biPick(core){const P=core.split(' · ');if(P.length<2)return null;
+  const isAr=x=>hasAr(x)&&!/[A-Za-z]{3,}/.test(x.replace(/\b(PDF|HVAC|CO2|HEPA|MOH|ntfy|Oracle|bar|kg|Google Drive|AIW-[A-Z0-9-]+)\b/g,'')),isEn=x=>hasEn(x)&&!hasAr(x);
+  for(let i=0;i<P.length-1;i++){const x=P[i],y=P[i+1],ax=isAr(x),ay=isAr(y),ex=isEn(x),ey=isEn(y);if(!((ax&&ey)||(ex&&ay)))continue;if(/^\s*\d/.test(ax?x:y))continue;
+    const pre=x.match(SYM)[0],xs=x.slice(pre.length),sm=y.match(/\s*(\(\d+\)|:\s*\d+)$/)||y.match(/\s*[^A-Za-z0-9\u0600-\u06FF).?!°]+$/),suf=sm?sm[0]:'',ys=y.slice(0,y.length-suf.length);
+    /* the English side must be a plain label (no digits, dates or codes), so data next to Arabic words is never dropped */
+    const es=ex?xs:ys;if(!/^[A-Za-z][A-Za-z .\/&'+°(),?!:-]*[A-Za-z.)°?!]$/.test(es)&&!(es.split(' ').length>=5&&/^[A-Za-z]/.test(es)&&/[.?!)]$/.test(es)))continue;
+    const keep=LANG==='ar'?(ax?xs:ys):(ex?xs:ys);P.splice(i,2,pre+keep+suf);return P.join(' · ')}
+  return null}
+function trText(t,raw){const m=t.match(/^(\s*)([\s\S]*?)(\s*)$/);let core=m[2];if(!core)return t;
+  {const b=biPick(core);if(b!=null)core=b} /* one pair per text: a second pass could pair a label with a count next to it */
+  if(LANG==='en'){if(!hasAr(core))return m[1]+core+m[3];return m[1]+enText(core)+m[3]}
+  if(!hasEn(core))return m[1]+core+m[3];
+  const bi=core.split(' · ');
+  if(hasAr(core)&&AR[core]==null&&!(bi.length>1))return m[1]+core+m[3];
   if(bi.length>1&&AR[core]==null){const parts=bi.map(x=>trText(x));return m[1]+parts.join(' · ')+m[3]}
   const lead=core.match(/^([·\-–—:]\s+)(.+)$/);if(lead&&AR[core]==null)return m[1]+lead[1]+trText(lead[2])+m[3];
   let x=AR[core];if(x==null){const pre=core.match(/^([^\sA-Za-z0-9]{1,3}\s)(.+)$/);if(pre&&AR[pre[2]]!=null)x=pre[1]+AR[pre[2]]}
-  if(x==null){const st=core.match(/^(.+?)([:.*]?)$/);if(st[2]&&AR[st[1]]!=null)x=AR[st[1]]+st[2]}
-  if(x==null)for(const[r,f]of AR_RX){const g=core.match(r);if(g){x=f(g);break}}
-  if(x==null)return t
+  if(x==null){const st=core.match(/^(.+?)\s*([:.*·]?)$/);if(st[2]&&AR[st[1]]!=null)x=AR[st[1]]+(st[2]==='·'?'  ·':st[2])}
+  if(x==null)for(const[r,f]of AR_RX){const g=core.match(r);if(g){x=f(g);if(x!=null)break}}
+  if(x==null){miss(core);return m[1]+core+m[3]}
   return m[1]+x+m[3]}
+/* only Arabic left in English is collected: in Arabic, names, codes and typed text are English data and would be noise */
+function miss(t){if(LANG==='en')(window.__miss=window.__miss||new Set()).add(LANG+'|'+t)}
+/* Arabic -> English for the parts written in Arabic */
+function enText(core,inner){let x=EN[core];if(x!=null)return x;
+  const pre=core.match(/^([^A-Za-z0-9\u0600-\u06FF(]+)(.+)$/);if(pre){x=EN[pre[2]];if(x==null&&hasAr(pre[2])){const y=enText(pre[2],1);if(!hasAr(y))x=y}if(x!=null)return pre[1].replace('→','←')+x}
+  const st=core.match(/^(.+?)\s*([:.؟?*✓·]|\(\d+\)|:\s*\d+)$/);if(st){const y=EN[st[1]]!=null?EN[st[1]]:hasAr(st[1])?enText(st[1],1):null;if(y!=null&&!hasAr(y))return y+(st[2]==='؟'?'?':(/^[(·]/.test(st[2])?' ':'')+st[2])}
+  const bi=core.split(' · ');if(bi.length>1){const P=bi.map(p=>hasAr(p)?enText(p,1):p);if(!P.some(hasAr))return P.join(' · ')}
+  for(const[r,f]of EN_RX){const g=core.match(r);if(g){x=f(g);if(x!=null)return x}}
+  const pr=core.match(/^(.+?)\s*\((.+)\)$/);if(pr&&hasAr(pr[1])){const a=enText(pr[1],1);if(!hasAr(a))return a+' ('+(hasAr(pr[2])?enText(pr[2],1):pr[2])+')'}
+  const col=core.match(/^([^:]+):\s*(.+)$/);if(col&&hasAr(col[1])&&EN[col[1]]!=null)return EN[col[1]]+': '+(hasAr(col[2])?enText(col[2],1):col[2]);
+  if(!inner)miss(core);return core}
 const TR_DONE=new WeakMap(); /* text nodes already translated: never translate their result again */
 const TR_SRC=new WeakMap(); /* the English text a node or attribute had before translation, to switch language without reloading */
-function trNode(n){if(n.nodeType===3){if(n.parentNode&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName))return;if(TR_DONE.get(n)===n.nodeValue)return;const v=trText(n.nodeValue);if(v!==n.nodeValue){if(!TR_SRC.has(n))TR_SRC.set(n,n.nodeValue);n.nodeValue=v;TR_DONE.set(n,v)}return}
-  if(n.nodeType!==1||n.id==='print'||n.closest&&n.closest('#print,[data-raw]'))return;
+function trNode(n,raw){if(n.nodeType===3){const pa=n.parentNode;if(pa&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(pa.nodeName))return;if(pa&&pa.closest&&pa.closest('#print,#pv,[data-keep]'))return;if(TR_DONE.get(n)===n.nodeValue)return;
+  if(raw==null)raw=!!(pa&&pa.closest&&pa.closest('[data-raw]'));const v=trText(n.nodeValue,raw);if(v!==n.nodeValue){if(!TR_SRC.has(n))TR_SRC.set(n,n.nodeValue);n.nodeValue=v;TR_DONE.set(n,v)}return}
+  if(n.nodeType!==1||n.id==='print'||n.id==='pv'||n.closest&&n.closest('#print,#pv,[data-keep]'))return;
+  raw=!!(n.closest&&n.closest('[data-raw]'));
   /* an option with no value would send its translated label: keep the English one (17 Dec 2026) */
   if(n.nodeName==='OPTION'&&!n.hasAttribute('value'))n.setAttribute('value',n.textContent);
-  for(const a of['placeholder','title','aria-label'])if(n.hasAttribute&&n.hasAttribute(a)){const v=trText(n.getAttribute(a));if(v!==n.getAttribute(a)){const o=TR_SRC.get(n)||{};if(!(a in o))o[a]=n.getAttribute(a);TR_SRC.set(n,o);n.setAttribute(a,v)}}
-  if(n.nodeName==='INPUT'&&/^(button|submit)$/.test(n.type)){const v=trText(n.value);if(v!==n.value)n.value=v}
-  for(let c=n.firstChild;c;c=c.nextSibling)trNode(c)}
+  for(const a of['placeholder','title','aria-label'])if(n.hasAttribute&&n.hasAttribute(a)){const v=trText(n.getAttribute(a),raw);if(v!==n.getAttribute(a)){const o=TR_SRC.get(n)||{};if(!(a in o))o[a]=n.getAttribute(a);TR_SRC.set(n,o);n.setAttribute(a,v)}}
+  if(n.nodeName==='INPUT'&&/^(button|submit)$/.test(n.type)){const v=trText(n.value,raw);if(v!==n.value)n.value=v}
+  for(let c=n.firstChild;c;c=c.nextSibling)trNode(c,c.nodeType===1?null:raw)}
 /* switch language in place (owner, 15 Dec 2026: the full reload made English feel slow): put back the English source of
    every translated node, translate again in the new language, and redraw the current page from the data already here */
 function setLang(v){if(v!=='ar'&&v!=='en')return;store.set('om_lang',v);
@@ -262,11 +439,12 @@ function setLang(v){if(v!=='ar'&&v!=='en')return;store.set('om_lang',v);
   trNode(document.body)}
 function langHead(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';
   document.title=LANG==='ar'?'التشغيل والصيانة · مشروع الإيواء وملحقاته':'Operation & Maintenance · AL-Iwaa Project & Annexes'}
+{const cf=window.confirm.bind(window);window.confirm=m=>cf(trText(String(m)))}
 function setupLang(){document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';
   document.title=LANG==='ar'?'التشغيل والصيانة · مشروع الإيواء وملحقاته':'Operation & Maintenance · AL-Iwaa Project & Annexes';
   const b=$('#lang');if(b){b.textContent=LANG==='ar'?'EN':'عربي';b.onclick=()=>{setLang(LANG==='ar'?'en':'ar');b.textContent=LANG==='ar'?'EN':'عربي';render()}}
-  const roots=[$('header.top'),$('#app'),$('#nav'),$('#menu'),$('#load')];roots.forEach(r=>r&&trNode(r));
-  new MutationObserver(L=>{for(const m of L){m.addedNodes.forEach(n=>{if(n.nodeType===3&&n.parentNode&&n.parentNode.closest&&n.parentNode.closest('#print,[data-raw]'))return;trNode(n)})}})
+  const roots=[$('header.top'),$('#app'),$('#nav'),$('#menu'),$('#load'),$('#upd')];roots.forEach(r=>r&&trNode(r));
+  new MutationObserver(L=>{for(const m of L){m.addedNodes.forEach(n=>{if(n.nodeType===3&&n.parentNode&&n.parentNode.closest&&n.parentNode.closest('#print,#pv,[data-keep]'))return;trNode(n)})}})
    .observe(document.body,{childList:true,subtree:true})}
 const ROLE={technician:'Technician',craftsman:'Craftsman',engineer:'Engineer',site_manager:'Site Manager',moh:'MOH Engineer'};
 const tradesOf=s=>String(s&&s.trade||'').split(/[|,]/).map(x=>x.trim()).filter(Boolean);
@@ -426,20 +604,21 @@ function setupMenu(){$('#mb').onclick=openMenu;$('#bl').onclick=e=>{e.stopPropag
     const b=e.target.closest('[data-tab]');if(b){TAB=b.dataset.tab;closeMenu();render()}};
   addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()})}
 /* first visit: choose the language before signing in; later from Menu > Settings > Language */
-/* whoever is not signed in chooses the language first, on every visit; a kept sign in opens straight in (owner, 17 Dec 2026). ?lang= skips it */
+/* the language choice shows every time the site is opened, signed in or not (owner, 19 Dec 2026: "on entry the language
+   shows"); after the choice a kept sign in goes straight in, otherwise to the sign in. ?lang= skips it (links, tests) */
 let LANG_OK=!!new URLSearchParams(location.search).get('lang');
 const needLang=()=>!LANG_OK;
 function viewLang(first){
-  $('#app').innerHTML=`<div data-raw>${first?'':`<p style="margin:12px 0 0"><button class="btn sec sm" id="bk">${LANG==='ar'?'→ رجوع':'← Back'}</button></p>`}
+  $('#app').innerHTML=`<div data-keep>${first?'':`<p style="margin:12px 0 0"><button class="btn sec sm" id="bk">${LANG==='ar'?'→ رجوع':'← Back'}</button></p>`}
   <div class="card" style="text-align:center;margin-top:${first?'30px':'12px'};padding:22px 18px">
-  <b style="display:block;font-size:19px;color:var(--navy)">التشغيل والصيانة</b><span class="sub" style="display:block;margin:0">مشروع الإيواء وملحقاته</span>
-  <b dir="ltr" style="display:block;font-size:17px;color:var(--navy);margin-top:12px">Operation & Maintenance</b><span class="sub" dir="ltr" style="display:block;margin:0">AL-Iwaa Project & Annexes</span>
-  <p style="margin:20px 0 12px;font-weight:700">اختر اللغة<br><span dir="ltr">Choose your language</span></p>
-  ${[['ar','العربية','Arabic'],['en','English','الإنجليزية']].map((x,i)=>`<button class="btn${i?' sec':''}" data-lg="${x[0]}" style="flex-direction:column;gap:2px;margin-top:${i?10:0}px${!first&&LANG===x[0]?';box-shadow:0 0 0 3px #9fd3cb':''}">${x[1]}<small style="font-weight:400;font-size:12px;opacity:.85">${x[2]}</small></button>`).join('')}
-  ${first?'<p class="sub" style="margin:16px 0 0;font-size:12px">تقدر تغيّرها بعدين من القائمة ← الإعدادات<br><span dir="ltr">You can change it later from Menu → Settings</span></p>':''}</div></div>`;
+  <b dir="ltr" style="display:block;font-size:19px;color:var(--navy)">Operation & Maintenance</b><span class="sub" dir="ltr" style="display:block;margin:0">AL-Iwaa Project & Annexes</span>
+  <b style="display:block;font-size:17px;color:var(--navy);margin-top:12px">التشغيل والصيانة</b><span class="sub" style="display:block;margin:0">مشروع الإيواء وملحقاته</span>
+  <p style="margin:20px 0 12px;font-weight:700"><span dir="ltr">Choose your language</span><br>اختر اللغة</p>
+  ${[['en','English','الإنجليزية'],['ar','العربية','Arabic']].map((x,i)=>`<button class="btn${i?' sec':''}" data-lg="${x[0]}" style="flex-direction:column;gap:2px;margin-top:${i?10:0}px${!first&&LANG===x[0]?';box-shadow:0 0 0 3px #9fd3cb':''}">${x[1]}<small style="font-weight:400;font-size:12px;opacity:.85">${x[2]}</small></button>`).join('')}
+  ${first?'<p class="sub" style="margin:16px 0 0;font-size:12px"><span dir="ltr">You can also change it from Menu → Settings</span><br>تقدر تغيّرها كمان من القائمة ← الإعدادات</p>':''}</div></div>`;
   $('#app').onclick=null;if($('#bk'))$('#bk').onclick=openMenu;
   document.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{LANG_OK=true;setLang(b.dataset.lg);if(!first)TAB='orders';render()})}
-function render(){nav();closeMenu();window.scrollTo(0,0);if(!ME)return needLang()?viewLang(true):viewLogin();
+function render(){nav();closeMenu();window.scrollTo(0,0);document.body.classList.toggle('langscr',needLang());if(needLang())return viewLang(true);if(!ME)return viewLogin();
   const W=WORKER(ME);if(W&&!['orders','new','mn','ro','mw','hc','hcmech','hcelec','hccivil','hchvac','hcd','hcm','sq'].includes(TAB)||TAB==='team'&&!ME.admin||TAB==='qr'&&ME.role!=='engineer'||TAB==='pin'&&!ME.admin||TAB==='notif'&&W||TAB==='more')TAB='orders';
   if(ME.must_change)TAB='pin';
   setTimeout(()=>{outBar();flush();prefetch()},400);
@@ -516,7 +695,7 @@ function viewWO(no){
   const w=D.wos.find(x=>x.no===no);if(!w)return viewOrders();markSeen([no]);bell();
   const isTech=w.tech===ME.name,isEng=ME.role==='engineer';
   let act='';
-  if(isEng&&['new','assigned','in_progress'].includes(w.status))act+=`<div class="card"><b>Assign technician</b><div class="row" style="margin-top:6px"><select id="as">${w.tech?'':'<option value="">— Choose technician —</option>'}${techOpts(w.tech)}</select><button class="btn sm" id="asb">Assign</button></div></div>`;
+  if(isEng&&['new','assigned','in_progress'].includes(w.status))act+=`<div class="card"><b>${CIVIL_WO(w)?'Assign craftsman':'Assign technician'}</b><div class="row" style="margin-top:6px"><select id="as">${w.tech?'':`<option value="">${CIVIL_WO(w)?'— Choose craftsman —':'— Choose technician —'}</option>`}${techOpts(w.tech,w)}</select><button class="btn sm" id="asb">Assign</button></div></div>`;
   if((isTech||isEng)&&w.status==='assigned')act+=`<button class="btn" id="stb">▶ Start work</button>`;
   const canHold=(isTech||isEng)&&['new','assigned','in_progress'].includes(w.status);
   act+=holdHTML(w,canHold&&w.status!=='new'||isEng&&canHold);
@@ -544,7 +723,7 @@ function viewWO(no){
   $('#bk').onclick=()=>TAB==='mw'?viewMyWOs():viewOrders();$('#pdf').onclick=()=>printWO(w);
   const go=async(q,next)=>{const r=await api(Object.assign({no:w.no},q));if(!r.ok){($('#msg')||$('#msg2')).innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
     if(next)return afterAct(w.no,next);viewWO(w.no)};
-  if($('#asb'))$('#asb').onclick=()=>{if(!$('#as').value)return $('#msg2').innerHTML='<div class="err">Choose a technician.</div>';go({action:'wo_assign',tech:$('#as').value},'tech')};
+  if($('#asb'))$('#asb').onclick=()=>{if(!$('#as').value)return $('#msg2').innerHTML=`<div class="err">${CIVIL_WO(w)?'Choose a craftsman.':'Choose a technician.'}</div>`;go({action:'wo_assign',tech:$('#as').value},'tech')};
   if($('#stb'))$('#stb').onclick=()=>go({action:'wo_start'});
   if($('#cnb')){$('#cnb').onclick=()=>{$('#cnb').style.display='none';$('#cnf').style.display='block';$('#cnr').focus()};$('#cnx').onclick=()=>{$('#cnf').style.display='none';$('#cnb').style.display=''};$('#cny').onclick=()=>{const n=$('#cnr').value.trim();if(!n)return $('#msg2').innerHTML='<div class="err">Write the reason for cancelling.</div>';$('#cny').disabled=true;go({action:'wo_cancel',note:n})}}
   if($('#apb')){bindPad('ap');$('#apb').onclick=async()=>{const s=padData('ap');if(!s)return $('#msg').innerHTML='<div class="err">Please sign first.</div>';const sig=Object.assign({name:ME.name,at:nowTxt()},s);let html='';if(w.status==='moh_review'){try{html=await archiveHTML(Object.assign({},w,{status:'closed',sigs:Object.assign({},w.sigs,{moh:sig})}))}catch(e){}}
@@ -559,7 +738,13 @@ function viewWO(no){
   if($('#arb'))$('#arb').onclick=async()=>{const html=await archiveHTML(w);go({action:'wo_archive',html})};
   bindFiles();
 }
-function techOpts(cur){const t=D.staff.filter(s=>WORKER(s)||s.role==='engineer');return t.map(s=>`<option ${s.name===cur?'selected':''}>${esc(s.name)}</option>`).join('')}
+/* who a work order can go to (owner, 19 Dec 2026): civil work (building, plumbing, carpentry, painting) to craftsmen,
+   every other trade to technicians, and only people whose own trade in Team is the order's trade; engineers never.
+   If nobody in Team has that trade yet, everyone of the right kind is listed. Same rule on the server. */
+const CIVIL_T=['Civil','Plumbing','Carpentry','Painting'],CIVIL_WO=w=>CIVIL_T.includes(w&&w.trade);
+const OWN_TRADE=(s,w)=>String(s.trade||'').split(',').map(x=>x.trim()).includes(w&&w.trade);
+function techOpts(cur,w){if(typeof w==='string')w={trade:w};const role=CIVIL_WO(w)?'craftsman':'technician',all=D.staff.filter(s=>s.role===role&&String(s.active).toUpperCase()!=='FALSE'),mine=all.filter(s=>OWN_TRADE(s,w)),L=mine.length?mine:all;
+  const t=L.concat(cur&&!L.some(s=>s.name===cur)?D.staff.filter(s=>s.name===cur):[]);return t.map(s=>`<option ${s.name===cur?'selected':''}>${esc(s.name)}</option>`).join('')}
 function sigsHTML(w){const S=w.sigs||{};const L=[['tech','Technician'],['eng','Engineer'],['sm','Site Manager'],['moh','MOH Engineer']];
   if(!Object.keys(S).length)return '';return `<div class="card"><b style="color:var(--navy)">Signatures</b>${L.map(([k,t])=>`<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--soft);padding:6px 0"><span><b style="font-size:14px">${t}</b><br><small>${S[k]?esc(S[k].name)+' · '+esc(S[k].at||''):'Pending'}</small></span>${S[k]?`<img class="sigimg" src="${sigURL(S[k])}">`:''}</div>`).join('')}</div>`}
 function completeForm(w){return `<div class="card"><b style="color:var(--navy)">Complete the work</b>
@@ -602,44 +787,60 @@ function afterAct(no,kind){const w=D.wos.find(x=>x.no===no);let to=null,msg='';
   $('#vw').onclick=()=>viewWO(no);$('#ls').onclick=()=>viewOrders()}
 
 /* ---------- new order ---------- */
-/* New work order looks like the public request page (owner, 17 Dec 2026): trade buttons, building names in Arabic,
-   camera / video / gallery buttons and the urgent box. The fields and what is sent to the server are unchanged. */
-const NW_TR={HVAC:['❄️','تكييف','مكيف، تبريد، تهوية'],Mechanical:['⚙️','ميكانيكا','مضخات، أبواب أوتوماتيك، معدات'],Plumbing:['🚰','سباكة','تسريب، انسداد، مياه'],Electrical:['⚡','كهرباء','إنارة، أفياش، فصل كهرباء'],'Low Current':['📡','تيار خفيف / إلكترونيات','نداء التمريض، كاميرات، شبكة'],Civil:['🧱','مدني','جدران، أرضيات، أسقف، بلاط'],Carpentry:['🪚','نجارة','أبواب، خزائن، أثاث'],Painting:['🎨','دهان','دهان الجدران والأسقف']};
+/* New work order = the public request page (request.html), same fields in the same order and the same look (owner, 17 and
+   19 Dec 2026): name + mobile, building, room, trade buttons, description, camera / video / gallery, urgent, send.
+   Inside the system the requester is pre-filled, a list of common faults can fill the description, and asset code, type and
+   priority sit under "More details". What is sent to the server is unchanged (wo_create). */
+const NW_TR={HVAC:['❄️','HVAC','AC, cooling, ventilation','تكييف','مكيف، تبريد، تهوية'],Mechanical:['⚙️','Mechanical','Pumps, automatic doors, equipment','ميكانيكا','مضخات، أبواب أوتوماتيك، معدات'],Plumbing:['🚰','Plumbing','Leak, blockage, water','سباكة','تسريب، انسداد، مياه'],Electrical:['⚡','Electrical','Lights, sockets, power cut','كهرباء','إنارة، أفياش، فصل كهرباء'],'Low Current':['📡','Low current / electronics','Nurse call, cameras, network','تيار خفيف / إلكترونيات','نداء التمريض، كاميرات، شبكة'],Civil:['🧱','Civil','Walls, floors, ceilings, tiles','مدني','جدران، أرضيات، أسقف، بلاط'],Carpentry:['🪚','Carpentry','Doors, cabinets, furniture','نجارة','أبواب، خزائن، أثاث'],Painting:['🎨','Painting','Walls and ceilings paint','دهان','دهان الجدران والأسقف']};
 const NW_BAR={'Shelter Center':'الإيواء','Court Building':'المحكمة','Shariyan':'الشريان','Hospitality Building':'الضيافة'};
 const NW_CSS=`<style>.nwf .trb{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .nwf .trb button{border:1.5px solid #E2E8E6;background:#fff;border-radius:14px;padding:10px 6px;font:600 15px inherit;color:var(--ink);cursor:pointer;text-align:center}
 .nwf .trb button b{display:block;font-size:24px;line-height:1.2}.nwf .trb button small{display:block;font-weight:400;color:var(--mut);font-size:12px}
 .nwf .trb button.on{border-color:#0B5E5A;background:#E8F2F0;box-shadow:inset 0 0 0 1.5px #0B5E5A}
-.nwf #tr{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;min-height:0;padding:0;margin:0;border:0}
+.nwf label.f small{font-weight:400;color:var(--mut)}
 .nwf .pick{display:flex;gap:8px}.nwf .pick label{flex:1;margin:0;border:1.5px dashed #0B5E5A;border-radius:14px;padding:14px 6px;text-align:center;color:#0B5E5A;font-weight:600;cursor:pointer;background:#fff}
 .nwf .pick input{display:none}.nwf .th{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.nwf .th div{position:relative;width:86px;height:86px}
 .nwf .th img,.nwf .th video{width:100%;height:100%;object-fit:cover;border-radius:10px}.nwf .th button{position:absolute;top:-6px;inset-inline-end:-6px;width:26px;height:26px;border-radius:50%;border:0;background:#B3261E;color:#fff;font-size:16px;cursor:pointer}
-.nwf .urg{display:flex;gap:10px;align-items:flex-start;border-radius:12px;background:#FDE7E5;padding:10px;margin-top:12px;font-size:15px}.nwf .urg input{width:22px;height:22px;flex:0 0 22px;margin-top:2px}</style>`;
-function viewNew(){const ar=LANG==='ar',NF=[],c=D.cfg,isEng=ME.role==='engineer',tr0=(c.trades||[]).find(t=>tradesOf(ME).includes(t))||(c.trades||[])[0]||'';const opt=a=>(a||[]).map(x=>`<option>${esc(x)}</option>`).join('');
-  $('#app').innerHTML=NW_CSS+`<h1>New work order</h1><div class="card nwf">
-  <label class="f" style="margin-top:0">Trade</label><div class="trb" id="trb" data-raw>${(c.trades||[]).map(x=>{const t=NW_TR[x]||['🔧',TAR[x]||x,''];return `<button type="button" data-t="${esc(x)}" class="${x===tr0?'on':''}"><b>${t[0]}</b>${esc(ar?t[1]:x)}<small>${esc(ar?t[2]:'')}</small></button>`}).join('')}</div>
-  <select id="tr">${(c.trades||[]).map(x=>`<option value="${esc(x)}"${x===tr0?' selected':''}>${esc(x)}${TAR[x]?' · '+TAR[x]:''}</option>`).join('')}</select><label class="f">Asset code</label><input id="ac" placeholder="optional">
-  <label class="f">Problem description *</label><div id="dsw">${fpBox('ds','wo:'+tr0,'',true,'e.g. Split AC not cooling')}</div>
-  <div class="row"><div><label class="f">Building</label><select id="bd">${(c.buildings||[]).map(x=>`<option value="${esc(x)}">${esc(ar&&NW_BAR[x]?NW_BAR[x]+' · '+x:x)}</option>`).join('')}</select></div><div><label class="f">Location / room</label><input id="lc" placeholder="${ar?'مثال: الدور الأول - غرفة 12':'e.g. First floor - room 12'}"></div></div>
-  <div class="row"><div><label class="f">Type</label><select id="ty"><option>Corrective</option><option>Preventive</option><option>Emergency</option><option>Inspection</option></select></div>
-  <div><label class="f">Priority</label><select id="pr"><option>Medium</option><option>High</option><option>Emergency</option><option>Low</option></select></div></div>
-  ${WORKER(ME)?'':`<div class="row"><div><label class="f">Requester name</label><input id="rqnm" value="${esc(ME.name)}"></div><div><label class="f">Requester mobile</label><input id="rqph" dir="ltr" inputmode="tel" value="${esc(phone05(ME.phone))}" placeholder="05XXXXXXXX"></div></div>`}
-  <div data-raw><label class="f">${ar?'صورة أو فيديو (اختياري، حتى 3)':'Photo or video (optional, up to 3)'}</label>
-  <div class="pick"><label>📷 ${ar?'صوّر':'Camera'}<input type="file" id="nwcam" accept="image/*" capture="environment"></label><label>🎥 ${ar?'فيديو':'Video'}<input type="file" id="nwvid" accept="video/*" capture="environment"></label><label>🖼 ${ar?'من المعرض':'Gallery'}<input type="file" id="wf" multiple accept="image/*,video/*"></label></div><div class="th" id="nwth"></div>
-  <label class="urg"><input type="checkbox" id="ur"><span>${ar?'<b>عاجل</b> · يأثر على المرضى أو السلامة (تسريب كبير، انقطاع كهرباء، توقف تكييف في منطقة حرجة)':'<b>Urgent</b> · affects patients or safety (big leak, power cut, no cooling in a critical area)'}</span></label></div>
-  <div id="msg"></div><button class="btn" id="sv" style="margin-top:12px">Create work order</button></div>`;
-  $('#app').onclick=null;
-  const thumbs=()=>{$('#nwth').innerHTML=NF.map((f,i)=>`<div>${/^video/.test(f.type)?`<video src="${URL.createObjectURL(f)}" muted playsinline></video>`:`<img src="${URL.createObjectURL(f)}" alt="">`}<button type="button" data-rm="${i}">×</button></div>`).join('')};
-  ['nwcam','nwvid','wf'].forEach(id=>$('#'+id).onchange=e=>{$('#msg').innerHTML='';for(const f of e.target.files){if(NF.length>=3){$('#msg').innerHTML=`<div class="err">${ar?'الحد 3 ملفات':'Up to 3 files'}</div>`;break}NF.push(f)}e.target.value='';thumbs()});
+.nwf .urg{display:flex;gap:10px;align-items:flex-start;border-radius:12px;background:#FDE7E5;padding:10px;margin-top:12px;font-size:15px}.nwf .urg input{width:22px;height:22px;flex:0 0 22px;margin-top:2px}
+.nwf details.more{margin-top:12px;border:1px solid #E2E8E6;border-radius:12px;padding:8px 12px}.nwf details.more summary{font-weight:700;color:#3E4A48;cursor:pointer}</style>`;
+function viewNew(){const ar=LANG==='ar',NF=[],c=D.cfg,W=WORKER(ME);let TRD='';
+  const L=(en,a)=>ar?a:en,fq=t=>FL('wo:'+t);
+  $('#app').innerHTML=NW_CSS+`<div data-raw><h1>${L('Report a problem','بلّغ عن عطل')}</h1><p class="sub">${L('The order goes straight to the engineer of the trade.','يوصل البلاغ مباشرة للمهندس المختص.')}</p>
+  <div class="card nwf">
+  <div class="row"><div><label class="f" style="margin-top:0">${L('Name','الاسم')}</label><input id="rqnm" value="${esc(ME.name)}"${W?' disabled':''}></div>
+  <div><label class="f" style="margin-top:0">${L('Mobile','الجوال')}</label><input id="rqph" dir="ltr" inputmode="tel" value="${esc(phone05(ME.phone))}" placeholder="05xxxxxxxx"${W?' disabled':''}></div></div>
+  <label class="f">${L('Building','المبنى')}</label><select id="bd"><option value="">${L('Choose the building','اختر المبنى')}</option>${(c.buildings||[]).map(x=>`<option value="${esc(x)}">${esc(ar&&NW_BAR[x]?NW_BAR[x]+' · '+x:x)}</option>`).join('')}</select>
+  <label class="f">${L('Room or place','الغرفة أو المكان')} <small>${L('(e.g. First floor - room 12)','(مثال: الدور الأول - غرفة 12)')}</small></label><input id="lc">
+  <label class="f">${L('Type of fault','نوع العطل')}</label><div class="trb" id="trb">${(c.trades||[]).map(x=>{const t=NW_TR[x]||['🔧',x,'',TAR[x]||x,''];return `<button type="button" data-t="${esc(x)}"><b>${t[0]}</b>${esc(ar?t[3]:t[1])}<small>${esc(ar?t[4]:t[2])}</small></button>`}).join('')}</div>
+  <label class="f">${L('Problem description','وصف المشكلة')}</label><div id="dqw"></div><textarea id="ds" placeholder="${L('Write exactly what the problem is','اكتب وش المشكلة بالضبط')}"></textarea>
+  <label class="f">${L('Photo or video','صورة أو فيديو')} <small>${L('(optional, up to 3, short video up to 30 seconds)','(اختياري، حتى 3، الفيديو قصير حتى 30 ثانية)')}</small></label>
+  <div class="pick"><label>📷 ${L('Camera','صوّر')}<input type="file" id="nwcam" accept="image/*" capture="environment"></label><label>🎥 ${L('Video','فيديو')}<input type="file" id="nwvid" accept="video/*" capture="environment"></label><label>🖼 ${L('Gallery','من المعرض')}<input type="file" id="wf" multiple accept="image/*,video/*"></label></div><div class="th" id="nwth"></div>
+  <label class="urg"><input type="checkbox" id="ur"><span>${L('<b>Urgent</b> · affects patients or safety (big leak, power cut, no cooling in a critical area)','<b>عاجل</b> · يأثر على المرضى أو السلامة (تسريب كبير، انقطاع كهرباء، توقف تكييف في منطقة حرجة)')}</span></label>
+  <details class="more"><summary>${L('More details (optional)','تفاصيل إضافية (اختياري)')}</summary>
+  <label class="f">${L('Asset code','رمز الأصل')}</label><input id="ac" placeholder="${L('optional','اختياري')}">
+  <div class="row"><div><label class="f">${L('Type','النوع')}</label><select id="ty">${[['Corrective','تصحيحي'],['Preventive','وقائي'],['Emergency','طارئ'],['Inspection','فحص']].map(x=>`<option value="${x[0]}">${ar?x[1]:x[0]}</option>`).join('')}</select></div>
+  <div><label class="f">${L('Priority','الأولوية')}</label><select id="pr">${[['Medium','متوسطة'],['High','عالية'],['Emergency','طارئة'],['Low','منخفضة']].map(x=>`<option value="${x[0]}">${ar?x[1]:x[0]}</option>`).join('')}</select></div></div></details>
+  <div id="msg"></div><button class="btn" id="sv" style="margin-top:14px">${L('Send','إرسال البلاغ')}</button></div></div>`;
+  $('#app').onclick=null;const err=t=>$('#msg').innerHTML=`<div class="err">${esc(t)}</div>`;
+  const thumbs=()=>{$('#nwth').innerHTML=NF.map((f,i)=>`<div>${/^video/.test(f.type)?`<video src="${URL.createObjectURL(f)}" muted playsinline></video>`:`<img src="${URL.createObjectURL(f)}" alt="">`}<button type="button" data-rm="${i}" aria-label="${L('Remove','حذف')}">×</button></div>`).join('')};
+  ['nwcam','nwvid','wf'].forEach(id=>$('#'+id).onchange=e=>{$('#msg').innerHTML='';for(const f of e.target.files){if(NF.length>=3){err(L('Up to 3 files','الحد 3 ملفات'));break}
+    if(!/^(image|video)\//.test(f.type)){err(L('Attach photos or videos only','أرفق صور أو فيديو فقط'));continue}
+    if(/^video\//.test(f.type)&&f.size>25*1048576){err(L('The video is over 25 MB. Record a shorter one (up to 30 seconds).','الفيديو أكبر من 25 ميجا. صوّر فيديو أقصر (حتى 30 ثانية).'));continue}NF.push(f)}e.target.value='';thumbs()});
   $('#nwth').onclick=e=>{const x=e.target.closest('[data-rm]');if(x){NF.splice(+x.dataset.rm,1);thumbs()}};
-  $('#trb').onclick=e=>{const x=e.target.closest('[data-t]');if(x){$('#tr').value=x.dataset.t;$('#tr').dispatchEvent(new Event('change',{bubbles:true}))}};
+  /* common faults of the chosen trade fill the description (the box stays open for more words) */
+  const faults=()=>{const F=fq(TRD);$('#dqw').innerHTML=F.length?`<select id="dsq" style="margin-bottom:6px"><option value="">${L('Common faults (optional)','أعطال شائعة (اختياري)')}</option>${F.map(x=>`<option value="${esc(x[0])}">${esc(ar?x[1]:x[0])}</option>`).join('')}</select>`:'';
+    if($('#dsq'))$('#dsq').onchange=e=>{if(e.target.value){const o=F.find(x=>x[0]===e.target.value);$('#ds').value=ar&&o?o[1]+' · '+o[0]:e.target.value}}};
+  $('#trb').onclick=e=>{const x=e.target.closest('[data-t]');if(!x)return;TRD=x.dataset.t;document.querySelectorAll('#trb button').forEach(b=>b.classList.toggle('on',b===x));faults()};
   let was='';$('#ur').onchange=e=>{if(e.target.checked){was=$('#pr').value;if(was!=='Emergency')$('#pr').value='High'}else $('#pr').value=was||'Medium'};
-  $('#tr').onchange=()=>{document.querySelectorAll('#trb button').forEach(b=>b.classList.toggle('on',b.dataset.t===$('#tr').value));const o=$('#ds_s'),v=!o||o.value===FP_OTHER?$('#ds').value:'';$('#dsw').innerHTML=fpBox('ds','wo:'+$('#tr').value,v,true,'e.g. Split AC not cooling')};
-  $('#sv').onclick=async()=>{const q={action:'wo_create',desc:$('#ds').value.trim(),building:$('#bd').value,location:$('#lc').value.trim(),trade:$('#tr').value,asset:$('#ac').value.trim(),type:$('#ty').value,priority:$('#pr').value};
-    if($('#rqnm')){q.req_name=$('#rqnm').value.trim();q.req_phone=$('#rqph').value.trim()}
-    if(!q.desc)return $('#msg').innerHTML='<div class="err">Write the problem description.</div>';
-    try{q.newfiles=await readList(NF,25)}catch(e){return $('#msg').innerHTML=`<div class="err">${esc(e.message)}</div>`}
-    const r=await api(q);if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;TAB='orders';nav();viewWO(r.res.no);if(isEng&&$('#as'))$('#act').scrollIntoView({block:'center'})}}
+  $('#sv').onclick=async()=>{$('#msg').innerHTML='';
+    const q={action:'wo_create',desc:$('#ds').value.trim(),building:$('#bd').value,location:$('#lc').value.trim(),trade:TRD,asset:$('#ac').value.trim(),type:$('#ty').value,priority:$('#pr').value};
+    if(!W){q.req_name=$('#rqnm').value.trim();q.req_phone=$('#rqph').value.trim();
+      if(q.req_name.length<2)return err(L('Write the name','اكتب الاسم'));
+      if(q.req_phone&&!/^(\+?966|0)?5\d{8}$/.test(q.req_phone.replace(/[\s-]/g,'')))return err(L('Write a correct mobile number starting with 05','اكتب رقم جوال صحيح يبدأ بـ 05'))}
+    if(!q.building)return err(L('Choose the building','اختر المبنى'));if(!q.location)return err(L('Write the room or place','اكتب الغرفة أو المكان'));
+    if(!q.trade)return err(L('Choose the type of fault','اختر نوع العطل'));if(q.desc.length<5)return err(L('Write the problem description','اكتب وصف المشكلة'));
+    try{q.newfiles=await readList(NF,25)}catch(e){return err(e.message)}
+    const r=await api(q);if(!r.ok)return err(r.error);TAB='orders';nav();viewWO(r.res.no);if(ME.role==='engineer'&&$('#as'))$('#act').scrollIntoView({block:'center'})}}
 
 /* ---------- warehouse ---------- */
 function viewWH(){const isEng=ME.role==='engineer',c=D.cfg,inStore=t=>WTAB.store==='All'||storeOf(t)===WTAB.store;
@@ -962,7 +1163,7 @@ function printQuote(q){const S=q.sigs||{};const v=(D.visits||[]).find(x=>x.no===
   <table class="pk"><tr><td class="k" style="width:22%">Visit findings</td><td>${esc(v.findings||'')}</td></tr><tr><td class="k">Quoted work</td><td>${esc(q.desc)}</td></tr>
   <tr><td class="k">Attachments</td><td>${(q.files||[]).map(f=>esc(f.name)).join(', ')||'—'}</td></tr><tr><td class="k">History</td><td>${(q.history||[]).map(h=>esc(h.at+' · '+h.by+' · '+h.act)).join('<br>')}</td></tr></table>
   <div class="psg" style="grid-template-columns:repeat(3,1fr)">${L.map(([k,t])=>`<div><div class="tt">${t}</div><p>${S[k]?esc(S[k].name):''}</p>${S[k]?`<img src="${sigURL(S[k])}">`:''}<p>${S[k]?esc(S[k].at||''):''}</p></div>`).join('')}</div>`;
-  setTimeout(()=>window.print(),80)}
+  showPV()}
 
 /* ---------- more ---------- */
 const SQS=['ما اسم مدرستك الابتدائية؟ · Your primary school?','ما اسم قريتك أو حيّك الأول؟ · Your first village / neighbourhood?','ما اسم أعز صديق في الطفولة؟ · Best childhood friend?','ما هو أول جوال امتلكته؟ · Your first mobile phone?','ما اسم أول شركة اشتغلت فيها؟ · Your first employer?'];
@@ -1036,7 +1237,7 @@ function showPins(L){if(!L||!L.length)return $('#pins').innerHTML='<div class="c
   $('#pins').innerHTML=`<div class="card" id="pinlist" style="border-color:#b07a00"><b><span>New PINs · الأرقام الجديدة</span> <span>(${L.length})</span></b><p class="sub" style="margin:4px 0 8px;font-size:13px">Shown only now: send them before leaving this page. · تطلع الحين بس، أرسلها قبل ما تطلع من الصفحة.</p>
   <table class="tbl" style="width:100%" data-raw>${L.map(x=>`<tr data-pin="${esc(x.id)}"><td>${esc(x.name)}<div class="sub" style="margin:0;font-size:12px" dir="ltr">${esc(x.phone)}</div></td><td dir="ltr" style="font-family:monospace;font-size:16px"><b>${esc(x.pin)}</b></td><td>${num(x.phone)?`<a class="btn sm grn" target="_blank" rel="noopener" href="https://wa.me/${num(x.phone)}?text=${encodeURIComponent(msg(x))}">WhatsApp</a>`:''}</td></tr>`).join('')}</table>
   <button class="btn sm sec" id="pinpr" style="margin-top:8px">Print · طباعة</button></div>`;
-  $('#pinpr').onclick=()=>{$('#print').innerHTML=`<h2 style="font-family:sans-serif">AL-Iwaa O&M · temporary PINs</h2><table border="1" cellpadding="6" style="border-collapse:collapse;font-family:sans-serif">${L.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td style="font-family:monospace">${esc(x.pin)}</td></tr>`).join('')}</table>`;setTimeout(()=>window.print(),100)};
+  $('#pinpr').onclick=()=>{$('#print').innerHTML=`<h2 style="font-family:sans-serif">AL-Iwaa O&M · temporary PINs</h2><table border="1" cellpadding="6" style="border-collapse:collapse;font-family:sans-serif">${L.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td style="font-family:monospace">${esc(x.pin)}</td></tr>`).join('')}</table>`;showPV()};
   $('#pinlist').scrollIntoView({block:'start'})}
 const tradeChecks=(p,sel)=>`<div class="chips" style="flex-wrap:wrap">${(D.cfg.trades||[]).map((t,i)=>`<label class="chip" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" name="${p}" value="${esc(t)}" ${sel.includes(t)?'checked':''} style="width:auto">${esc(t)}</label>`).join('')}</div>`;
 const checked=p=>[...document.querySelectorAll(`input[name="${p}"]:checked`)].map(x=>x.value);
@@ -1059,7 +1260,7 @@ async function viewQR(){const L=[{n:'',u:reqBase()}];
       <div style="font-size:30pt;font-weight:bold;color:#1b3a5c;margin-top:12mm" dir="rtl">بلّغ عن أي عطل</div><div style="font-size:18pt;margin:2mm 0 8mm">Report a maintenance problem</div>
       <div style="width:120mm;margin:0 auto">${qrSVG(q,x.u,8)}</div>
       <div style="font-size:14pt;margin-top:4mm" dir="rtl">امسح الكود بكاميرا الجوال، اكتب المشكلة وأرفق صورة</div><div style="font-size:12pt;color:#555">Scan with your phone camera, describe the problem and add a photo</div></div>`).join('');
-    setTimeout(()=>window.print(),120)}}
+    showPV()}}
 const BAR={'Shelter Center':'الإيواء','Court Building':'المحكمة','Shariyan':'الشريان','Hospitality Building':'الضيافة'};
 
 /* ---------- monthly report ---------- */
@@ -1112,7 +1313,7 @@ function printReport(){const m=REP.month;
   $('#print').innerHTML=`<div class="ph"><img src="logos/sraco.jpg"><div style="text-align:center"><b style="color:#1b3a5c;font-size:13pt">SRACO Company</b><br>AL-Iwaa Project · Operation & Maintenance</div><img src="logos/jazan-health-cluster.jpg"></div>
   <div class="pt">MONTHLY O&M REPORT — ${esc(monthName(m).toUpperCase())}</div><p style="margin:2px 0 6px;font-size:9pt">Prepared by ${esc(ME.name)} · ${esc(new Date().toLocaleString('en-GB'))}</p>${repHTML(m,true)}
   <div class="psg" style="grid-template-columns:repeat(3,1fr)">${['MECHANICAL ENGINEER','SITE MANAGER','MOH ENGINEER'].map(t=>`<div><div class="tt">${t}</div><p>Name:</p><p>Signature:</p><p>Date:</p></div>`).join('')}</div>`;
-  setTimeout(()=>window.print(),80)}
+  showPV()}
 
 /* ---------- Analytics (owner, 13 Dec 2026): like a small Power BI page. Work orders open/closed/late and why they waited,
    warehouse used / received / left with what to reorder, HVAC checklists done the same day or late, by month and by
@@ -1191,7 +1392,7 @@ function printAnalytics(){
   $('#print').innerHTML=`<div class="ph"><img src="logos/sraco.jpg"><div style="text-align:center"><b style="color:#1b3a5c;font-size:13pt">SRACO Company</b><br>AL-Iwaa Project · Operation & Maintenance</div><img src="logos/jazan-health-cluster.jpg"></div>
   <div class="pt">ANALYTICS — ${esc(anMon(ANL.x.months[0],1).toUpperCase())} TO ${esc(anMon(ANL.x.months[ANL.x.months.length-1],1).toUpperCase())} · ${esc((ANL.dept==='All'?'ALL DEPARTMENTS':ANL.dept).toUpperCase())}</div>
   <p style="margin:2px 0 6px;font-size:9pt">Prepared by ${esc(ME.name)} · ${esc(new Date().toLocaleString('en-GB'))}</p>${anHTML(true)}`;
-  setTimeout(()=>window.print(),80)}
+  showPV()}
 
 /* ---------- requester message and archive PDF ---------- */
 const nowTxt=()=>{const t=new Date(),z=n=>String(n).padStart(2,'0');return t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate())+' '+z(t.getHours())+':'+z(t.getMinutes())};
@@ -1322,7 +1523,7 @@ function viewRoster(no){const v=(D.rosters||[]).find(x=>x.no===no);if(!v)return 
   ${edit?`<div id="msg"></div><button class="btn" id="red">✎ Edit${v.status==='draft'?' / submit':' and resubmit'}</button>`:''}
   <button class="btn sec" id="rpr" style="margin-top:8px">🖨 Print / PDF</button>
   <p class="sub" style="font-size:12px;margin-top:10px">${(v.history||[]).map(h=>esc(h.at+' · '+h.by+': '+h.act)).join('<br>')}</p></div>`;
-  $('#bk').onclick=()=>viewRosters();$('#rpr').onclick=()=>{$('#print').innerHTML=roBody(v,{a:'logos/sraco.jpg',b:'logos/vision2030.jpg',c:'logos/moh.jpg',d:'logos/jazan-health-cluster.jpg'});setTimeout(()=>window.print(),120)};
+  $('#bk').onclick=()=>viewRosters();$('#rpr').onclick=()=>{$('#print').innerHTML=roBody(v,{a:'logos/sraco.jpg',b:'logos/vision2030.jpg',c:'logos/moh.jpg',d:'logos/jazan-health-cluster.jpg'});showPV()};
   if($('#red'))$('#red').onclick=()=>roForm(v);
   if($('#arb'))$('#arb').onclick=async()=>{const r=await api({action:'ro_archive',no,html:await roArchiveHTML(v)});if(!r.ok)return alertMsg(r.error);viewRoster(no)};
   if(step){bindPad('rod');const go=async x=>{const r=await api(Object.assign({action:'ro_decide',no},x));if(!r.ok)return alertMsg(r.error);afterRoster(no)};
@@ -1413,7 +1614,7 @@ const evPeriod=v=>`الأسبوع ${WK_AR[(+v.week||1)-1]} - ${MON_AR[+String(v.
 /* week n of a month: week 1 runs from day 1 to the first Saturday, then Sunday to Saturday; clipped to the month */
 function evWeek(month,n){const[y,m]=month.split('-').map(Number);const last=new Date(y,m,0).getDate();const d1=new Date(y,m-1,1).getDay();let s=1,e=Math.min(last,7-d1);
   for(let i=1;i<n;i++){s=e+1;e=Math.min(last,s+6)}if(s>last)return null;const f=d=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;return[f(s),f(e)]}
-const evCSS=`<style>.ev{direction:rtl;text-align:right}.ev h1{font-size:21px}.ev .hero{background:linear-gradient(135deg,#0B5E5A,#147A73);color:#fff;border-radius:14px;padding:16px;margin:12px 0}
+const evCSS=`<style>.ev{text-align:start}.ev h1{font-size:21px}.ev .hero{background:linear-gradient(135deg,#0B5E5A,#147A73);color:#fff;border-radius:14px;padding:16px;margin:12px 0}
 .ev .hero b{font-size:19px;display:block}.ev .hero span{opacity:.85;font-size:13px}.ev .ec{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;cursor:pointer;display:flex;gap:12px;align-items:center}
 .ev .ring{flex:none;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:800 18px inherit;color:#fff}
 .ev .cr{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}.ev .cr.done{border-color:#9fc4e6}.ev .cr .t{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
@@ -1424,7 +1625,7 @@ const evCSS=`<style>.ev{direction:rtl;text-align:right}.ev h1{font-size:21px}.ev
 .ev .bar{position:sticky;bottom:64px;z-index:4;background:#fff;border:1.5px solid var(--navy);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.12)}
 .ev .bar b{font-size:24px;direction:ltr}.ev .pill{border-radius:20px;padding:4px 12px;color:#fff;font-weight:700;font-size:14px}.ev .wk{display:flex;gap:6px}.ev .wk button{flex:1;border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:9px;padding:9px 0;font:700 15px inherit}.ev .wk button.on{background:var(--navy);color:#fff}
 .ev .sb{height:8px;background:var(--soft);border-radius:5px;overflow:hidden;margin-top:6px}.ev .sb i{display:block;height:100%;border-radius:5px}
-.ev .sg{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--soft);padding:7px 0}.ev label.f{text-align:right}.ev .kv{direction:rtl}</style>`;
+.ev .sg{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--soft);padding:7px 0}.ev label.f{text-align:start}.ev .kv{direction:inherit}</style>`;
 
 function viewEvals(f){f=f||(evWaiting().length?'wait':'all');const L=(D.evals||[]),W=evWaiting();const show=f==='wait'?W:L;
   $('#app').innerHTML=evCSS+`<div class="ev"><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
@@ -1501,7 +1702,7 @@ function viewEval(no){const v=(D.evals||[]).find(x=>x.no===no);if(!v)return view
   ${edit?`<div id="msg"></div><button class="btn" id="eed">✎ تعديل وإعادة الإرسال</button>`:''}
   <button class="btn sec" id="epr" style="margin-top:8px">🖨 طباعة / PDF</button>
   <p class="sub" style="font-size:12px;margin-top:10px">${(v.history||[]).map(h=>esc(h.at+' · '+h.by+': '+h.act)).join('<br>')}</p></div>`;
-  $('#bk').onclick=()=>viewEvals();$('#epr').onclick=()=>{$('#print').innerHTML=evBody(v,'logos/sraco.jpg','logos/jazan-health-cluster.jpg');setTimeout(()=>window.print(),120)};
+  $('#bk').onclick=()=>viewEvals();$('#epr').onclick=()=>{$('#print').innerHTML=evBody(v,'logos/sraco.jpg','logos/jazan-health-cluster.jpg');showPV()};
   if($('#eed'))$('#eed').onclick=()=>evForm(v);
   if($('#arb'))$('#arb').onclick=async()=>{const r=await api({action:'ev_archive',no,html:await evArchiveHTML(v)});if(!r.ok)return alertMsg(r.error);viewEval(no)};
   if(step){bindPad('evd');const go=async x=>{const r=await api(Object.assign({action:'ev_decide',no},x));if(!r.ok)return alertMsg(r.error);afterEval(no)};
@@ -1512,7 +1713,7 @@ function viewEval(no){const v=(D.evals||[]).find(x=>x.no===no);if(!v)return view
 function afterEval(no){nav();const v=D.evals.find(x=>x.no===no);const r=EV_NEXT[v.status];const to=r?person(r):D.staff.find(s=>s.name===v.by);
   const link=location.href.split('?')[0].split('#')[0];
   const msg=r?`السلام عليكم، تقييم ${EV_WHO(v.form)} ${v.tech} (${evPeriod(v)}) بانتظار اعتمادك. الرابط: `:v.status==='returned'?`تقييم ${v.tech} (${evPeriod(v)}) رجع لك للتعديل. الرابط: `:`تقييم ${v.tech} (${evPeriod(v)}) اعتُمد نهائياً (${v.total}/100). الرابط: `;
-  $('#app').innerHTML=`<div dir="rtl" style="text-align:right"><h1 style="margin-top:20px">✓ تم الحفظ</h1><div class="ok">${esc(no)} · ${esc(EV_ST[v.status])}</div>
+  $('#app').innerHTML=`<div style="text-align:start"><h1 style="margin-top:20px">✓ تم الحفظ</h1><div class="ok">${esc(no)} · ${esc(EV_ST[v.status])}</div>
   ${to&&to.phone&&to.id!==ME.id?`<div class="card"><p class="sub" style="margin:0 0 6px">بلّغ الشخص التالي</p><b style="font-size:18px;color:var(--navy)">${esc(to.name)}</b>
   <a class="btn grn" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${esc(String(to.phone).replace(/\D/g,''))}?text=${encodeURIComponent(msg+link)}">إرسال واتساب</a></div>`:''}
   <button class="btn sec" id="vw">عرض التقييم</button><button class="btn sec" id="ls" style="margin-top:8px">كل التقييمات</button></div>`;
@@ -1645,23 +1846,28 @@ function outBar(net){let b=$('#outbar');if(!b){b=document.createElement('div');b
   b.onclick=()=>flush();b.style.display='block'}
 async function flush(){if(flush.on||!ME)return;const uid=ME.id;flush.on=true;clearTimeout(flush.t);
   try{let it;while(ME&&ME.id===uid&&(it=outMine()[0])){outBar();const r=await api(it.q,true);
-      if(!r.ok&&(r.error===NET_ERR||r.expired||r.must_change)){outBar(true);flush.t=setTimeout(flush,15000);return}
+      if(!r.ok&&(r.error===NET_ERR||r.retry||r.expired||r.must_change)){outBar(true);flush.t=setTimeout(flush,15000);return}
       outPut(outAll().filter(x=>x.id!==it.id));delete HCD[it.no];const here=document.querySelector(`#bgs[data-id="${it.id}"]`);
-      if(!r.ok){outBar.bad=(it.no?it.no+': ':'')+r.error;if(here)viewChecks()}
+      if(!r.ok){outBar.bad=(it.no?it.no+': ':'')+r.error;const d=it.q.data;
+        if(it.dk&&d&&!store.get(it.dk))store.set(it.dk,JSON.stringify({form:it.q.form,base:'',period:it.q.period,shift:it.q.shift,data:d,items:d.items}));
+        if(here)viewChecks()}
       else{if(it.lk)store.del(it.lk);nav();if(here)afterCheck((r.res&&r.res.no)||it.no)}}
     outBar()}finally{flush.on=false}
   setTimeout(prefetch,300)}
 addEventListener('online',()=>flush());
-function sendingView(id,form){$('#app').innerHTML=`<div id="bgs" data-id="${esc(id)}" data-raw dir="rtl" style="text-align:right"><h1 style="margin-top:20px">✓ تم التوقيع</h1>
+function sendingView(id,form){$('#app').innerHTML=`<div id="bgs" data-id="${esc(id)}" data-raw style="text-align:start"><h1 style="margin-top:20px">✓ تم التوقيع</h1>
   <div class="ok">جاري الإرسال في الخلفية. تقدر تكمّل شغلك.</div><button class="btn sec" id="ls" style="margin-top:8px">كل التشييكات</button></div>`;
   $('#app').onclick=null;$('#ls').onclick=()=>hcList(form);window.scrollTo(0,0)}
 /* true = queued. false = the phone has no room for it, so the caller sends it the old way and waits. */
 function sendLater(q,no,form,lk){const id=newRid();
-  try{outPut(outAll().concat({id,uid:ME.id,no:no||'',lk:lk||'',q:Object.assign({},q,{rid:id})}))}catch(e){return false}
+  /* a new checklist (no number yet) shares the draft key with the next new one: the queue item now holds its data, so the
+     draft is cleared here and put back only if the server refuses it (dk) */
+  try{outPut(outAll().concat({id,uid:ME.id,no:no||'',lk:no?lk||'':'',dk:no?'':lk||'',q:Object.assign({},q,{rid:id})}))}catch(e){return false}
+  if(!no&&lk)store.del(lk);
   outBar.bad='';sendingView(id,form);nav();flush();return true}
-const hcCSS=`<style>.hc{direction:rtl;text-align:right}.hc h1{font-size:21px}.hc .hero{background:linear-gradient(135deg,#0B5E5A,#147A73);color:#fff;border-radius:14px;padding:16px;margin:12px 0}
+const hcCSS=`<style>.hc{text-align:start}.hc h1{font-size:21px}.hc .hero{background:linear-gradient(135deg,#0B5E5A,#147A73);color:#fff;border-radius:14px;padding:16px;margin:12px 0}
 .hc .hero b{font-size:18px;display:block}.hc .hero span{opacity:.88;font-size:13px}.hc .sec{font-weight:800;color:var(--navy);margin:18px 0 6px;font-size:15px}
-.hc .fc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}.hc .fc b{color:var(--navy)}.hc .fc small{display:block;color:var(--mut);font-size:12px;direction:ltr;text-align:right}
+.hc .fc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}.hc .fc b{color:var(--navy)}.hc .fc small{display:block;color:var(--mut);font-size:12px;text-align:start}
 .hc .fc.soon{opacity:.55}.hc .u{background:#fff;border:1px solid var(--line);border-inline-start:5px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}.hc .u.done{border-inline-start-color:#1E7D3A}.hc .u.flag{border-inline-start-color:var(--red)}
 .hc .uh{display:flex;justify-content:space-between;gap:8px;font-weight:700;color:var(--navy);font-size:14px}.hc .uh small{font-weight:400;color:var(--mut);direction:ltr;font-size:12px}
 .hc .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:8px}.hc .g .k{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
@@ -1673,7 +1879,7 @@ const hcCSS=`<style>.hc{direction:rtl;text-align:right}.hc h1{font-size:21px}.hc
 .hc .pg{flex:1;height:8px;background:var(--soft);border-radius:5px;overflow:hidden}.hc .pg i{display:block;height:100%;background:#1E7D3A}.hc .bad{color:var(--red);font-weight:700}
 .hc table.rv{width:100%;border-collapse:collapse;font-size:12px;background:#fff;direction:ltr}.hc table.rv th,.hc table.rv td{border:1px solid var(--line);padding:4px 5px;text-align:center}.hc table.rv th{background:var(--soft);color:var(--navy)}.hc table.rv td.l{text-align:left}
 .hc .scroll{overflow-x:auto}.hc .sgl{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--soft);padding:7px 0;gap:8px}.hc details>summary{cursor:pointer;list-style:none}.hc details>summary::-webkit-details-marker{display:none}
-.hc label.f{text-align:right}</style>`;
+.hc label.f{text-align:start}</style>`;
 
 /* list: Checklists > Mechanical, then the checklists waiting for me and the latest ones */
 /* one list per checklist form: the overview only links to each form's own page */
@@ -1797,7 +2003,7 @@ async function hcForm(old,form){if(old&&!old.data){old=await hcGet(old.no);if(!o
     :HC_SPLIT.map(unitHTML).join('');
   const ret=old&&old.status==='returned'?(old.history||[]).slice().reverse().find(h=>/^Returned/.test(h.act)):null;
   $('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
-  <h1>${HC_F[form].ar}${old?' · <span dir="ltr">'+esc(old.no)+'</span>':''}</h1><p class="sub" dir="ltr" style="text-align:right">${HC_F[form].no} · ${esc(HC_F[form].t)}</p>
+  <h1>${HC_F[form].ar}${old?' · <span dir="ltr">'+esc(old.no)+'</span>':''}</h1><p class="sub" dir="ltr" style="text-align:start">${HC_F[form].no} · ${esc(HC_F[form].t)}</p>
   ${ret?`<div class="err">رجّعه ${esc(ret.by)}: ${esc(ret.act.replace(/^Returned:\s*/,''))}</div>`:''}
   <div class="card">${form==='daily'?`<div class="row"><div><label class="f">Date · التاريخ</label><input type="date" id="hd" value="${esc(S.period)}"></div><div><label class="f">Shift · الشفت</label><div><span class="sg2"><button type="button" data-sh="Day" class="${S.shift==='Day'?'on':''}">Day</button><button type="button" data-sh="Night" class="${S.shift==='Night'?'on':''}">Night</button></span></div></div></div>`
    :`<label class="f">Month · الشهر</label><input type="month" id="hd" value="${esc(S.period)}">`}
@@ -1835,7 +2041,7 @@ async function hcForm(old,form){if(old&&!old.data){old=await hcGet(old.no);if(!o
     if(submit)return afterCheck(r.res.no);
     const s=D.checks.find(x=>x.no===r.res.no);if(!S.no){S.no=r.res.no;store.del(lk)}
     hcForm(Object.assign({},s,{data:S.data,history:old?old.history:[]}));
-    $('#app').insertAdjacentHTML('afterbegin','<div class="ok" style="margin-top:10px" dir="rtl">تم حفظ المسودة. تقدر تكمّلها من أي جوال بنفس الحساب.</div>')};
+    $('#app').insertAdjacentHTML('afterbegin','<div class="ok" style="margin-top:10px">تم حفظ المسودة. تقدر تكمّلها من أي جوال بنفس الحساب.</div>')};
   $('#hsv').onclick=()=>send(false);$('#hsb').onclick=()=>send(true);
   if($('#hdel'))$('#hdel').onclick=async()=>{if(!confirm('حذف هذي المسودة؟'))return;const r=await api({action:'hc_cancel',no:old.no});if(!r.ok)return alertMsg(r.error);store.del(lk);viewChecks()}}
 
@@ -1856,7 +2062,7 @@ async function viewCheck(no){const s=(D.checks||[]).find(x=>x.no===no);if(!s)ret
   <div class="card"><div class="row"><div><b style="font-size:22px;color:var(--navy)">${v.done}/${v.total}</b><br><span class="sub">وحدة مكتملة</span></div><div><b style="font-size:22px;color:${iss.length?'var(--red)':'#1E7D3A'}">${iss.length}</b><br><span class="sub">وحدات فيها ملاحظات</span></div></div>
    <p class="sub" style="margin:8px 0 0;font-size:12px">الفني: ${esc(v.tech)} · بدأه ${esc(v.by)} ${esc(v.created)}</p></div>
   ${iss.length?`<div class="card" style="border-inline-start:5px solid var(--red)"><b style="color:var(--red)">⚠ وحدات فيها ملاحظات (${iss.length})</b>${iss.map(x=>`<div style="border-top:1px solid var(--soft);padding:6px 0;direction:ltr;text-align:left;font-size:13px"><b>${esc(x.loc)}</b> <small>${esc(x.asset)}</small><br>${esc(x.problem)}</div>`).join('')}
-   ${woOk?`<div id="wom"></div><button class="btn sm" id="mkwo" style="margin-top:8px">🛠 إنشاء أوامر عمل للوحدات (${iss.length})</button>`:''}</div>`:''}
+   ${woOk?`<div id="wom"></div><button class="btn sm" id="mkwo" style="margin-top:8px">🛠 ${LANG==='ar'?'إنشاء أوامر عمل للوحدات':'Create work orders for these units'} (${iss.length})</button>`:''}</div>`:''}
   <h2>القراءات</h2>${tbl}
   <div class="card"><b style="color:var(--navy)">التواقيع</b>${HC_SIG.map(([k,,ar])=>`<div class="sgl"><span><b style="font-size:14px">${ar}</b><br><small>${S[k]?esc(S[k].name)+' · '+esc(S[k].at||''):'لم يوقّع بعد'}</small>${S[k]&&S[k].note?`<br><small>${esc(S[k].note)}</small>`:''}</span>${S[k]&&S[k].b?`<img class="sigimg" src="${sigURL(S[k])}">`:''}</div>`).join('')}</div>
   ${v.pdf?`<div class="card"><b>🗄 الأرشيف</b>${filesHTML([{id:v.pdf,name:v.no+'.pdf'}])}</div>`:v.status==='approved'&&['engineer','moh'].includes(ME.role)?'<button class="btn sec sm" id="arb" style="margin:6px 0">🗄 إنشاء PDF في الأرشيف</button>':''}
@@ -1868,14 +2074,14 @@ async function viewCheck(no){const s=(D.checks||[]).find(x=>x.no===no);if(!s)ret
   <p class="sub" style="font-size:12px;margin-top:10px">${(v.history||[]).map(h=>esc(h.at+' · '+h.by+': '+h.act)).join('<br>')}</p></div>`;
   $('#app').onclick=null;bindFiles();
   $('#bk').onclick=()=>hcList(v.form);
-  $('#hpr').onclick=()=>{$('#print').innerHTML=hcBody(v,data,'logos/sraco.jpg','logos/jazan-health-cluster.jpg');setTimeout(()=>window.print(),120)};
+  $('#hpr').onclick=()=>{$('#print').innerHTML=hcBody(v,data,'logos/sraco.jpg','logos/jazan-health-cluster.jpg');showPV()};
   if($('#hed'))$('#hed').onclick=()=>hcForm(v);
   if($('#hne'))$('#hne').onclick=()=>hcNotes(v,data);
   if($('#arb'))$('#arb').onclick=async()=>{const r=await api({action:'hc_archive',no,html:await hcArchiveHTML(v,data)});if(!r.ok)return alertMsg(r.error);delete HCD[no];viewCheck(no)};
   if($('#mkwo'))$('#mkwo').onclick=async()=>{const b=$('#mkwo');b.disabled=true;
     const r=await api({action:'ck_wo',ref:v.no+' '+(daily?'Daily HVAC '+v.period+' '+v.shift:'Monthly split '+v.period),items:iss.map(x=>Object.assign({trade:'HVAC',priority:'Medium'},x))});
     if(!r.ok){b.disabled=false;return $('#wom').innerHTML=`<div class="err">${esc(r.error)}</div>`}
-    const m=r.res.made||[],k=r.res.skip||[];b.remove();$('#wom').innerHTML=`<div class="ok">${m.length?'انعملت '+m.length+' أوامر عمل: <span dir="ltr">'+esc(m.join(', '))+'</span>':''}${k.length?'<br>موجودة من قبل: <span dir="ltr">'+esc(k.join(', '))+'</span>':''}</div>`};
+    const m=r.res.made||[],k=r.res.skip||[];b.remove();const ar=LANG==='ar';$('#wom').innerHTML=`<div class="ok">${m.length?(ar?'انعملت '+m.length+' أوامر عمل: ':'Work orders created ('+m.length+'): ')+'<span dir="ltr">'+esc(m.join(', '))+'</span>':''}${k.length?'<br>'+(ar?'موجودة من قبل: ':'Already open: ')+'<span dir="ltr">'+esc(k.join(', '))+'</span>':''}</div>`};
   if(step){bindPad('hcd');const go=async x=>{const q=Object.assign({action:'hc_decide',no},x);if(sendLater(q,no,v.form))return;const r=await api(q);if(!r.ok)return alertMsg(r.error);delete HCD[no];afterCheck(no)};
     $('#hap').onclick=async()=>{const s=padData('hcd');if(!s)return alertMsg('وقّع أولاً.');const sig=Object.assign({name:ME.name},s);let html='';
       if(v.status==='moh_review'){const f=Object.assign({},v,{status:'approved',sigs:Object.assign({},S,{moh:Object.assign({note:$('#qn').value.trim()},sig)})});html=await hcArchiveHTML(f,data)}go({sig,note:$('#qn').value.trim(),html})};
@@ -1900,7 +2106,7 @@ function hcNotes(v,data){const daily=v.form==='daily',N=JSON.parse(JSON.stringif
     else for(const c in N.units){const a=N.units[c],b=data.units[c];if(a.rm!==b.rm||a.t.some((x,j)=>x.d!==b.t[j].d||x.r!==b.t[j].r))notes[c]={rm:a.rm,t:a.t.map(x=>({d:x.d,r:x.r}))}}
     if(!Object.keys(notes).length)return alertMsg('ما فيه تعديل.');
     const r=await api({action:'hc_notes',no:v.no,notes});if(!r.ok)return alertMsg(r.error);delete HCD[v.no];await viewCheck(v.no);
-    $('#app').insertAdjacentHTML('afterbegin','<div class="ok" style="margin-top:10px" dir="rtl">تم حفظ التعديلات. راجعها ثم اعتمد.</div>')}}
+    $('#app').insertAdjacentHTML('afterbegin','<div class="ok" style="margin-top:10px">تم حفظ التعديلات. راجعها ثم اعتمد.</div>')}}
 
 /* units with issues, in the words used for work orders (same as the old page) */
 function hcIssues(v,data){if(v.form==='daily')return HC_ASSETS.filter(a=>hcRowFlag(data.rows[a.c])).map(a=>{const r=data.rows[a.c];
@@ -1913,7 +2119,7 @@ function afterCheck(no){nav();const v=D.checks.find(x=>x.no===no);if(!v)return v
   const to=r==='engineer'?engsFor({trade:'HVAC'})[0]:r?person(r):D.staff.find(s=>s.name===v.tech);
   const what=(HC_F[v.form]?HC_F[v.form].ar+' ':'')+hcPeriod(v)+' ('+v.no+')';const link=location.href.split('?')[0].split('#')[0];
   const msg=r?`السلام عليكم، ${what} بانتظار اعتمادك في نظام الإيواء. `:v.status==='returned'?`${what} رجع لك للتعديل في نظام الإيواء. `:`${what} اعتُمد نهائياً. `;
-  $('#app').innerHTML=`<div dir="rtl" style="text-align:right"><h1 style="margin-top:20px">✓ تم</h1><div class="ok"><span dir="ltr">${esc(no)}</span> · ${esc(HC_ST[v.status]||v.status)}</div>
+  $('#app').innerHTML=`<div style="text-align:start"><h1 style="margin-top:20px">✓ تم</h1><div class="ok"><span dir="ltr">${esc(no)}</span> · ${esc(HC_ST[v.status]||v.status)}</div>
   <p class="sub">وصله تنبيه في تطبيق ntfy. لو تبغى تبلّغه بالواتساب كمان:</p>
   ${to&&to.phone&&to.id!==ME.id?`<div class="card"><b style="font-size:18px;color:var(--navy)">${esc(to.name)}</b>
   <a class="btn grn" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${esc(String(to.phone).replace(/\D/g,''))}?text=${encodeURIComponent(msg+link)}">إرسال واتساب</a></div>`:''}
@@ -1984,12 +2190,12 @@ async function fxForm(old,form){const F=FX[form],lk='om_hc_'+(old?old.no:'new_'+
   const item=(u,i)=>`<details class="u ${fxFlag(u)?'flag':fxDone(u)?'done':''}" id="x_${i}" ${S.open===i?'open':''}><summary><div class="uh"><span>${i+1}. ${esc(u.loc||F.one+' جديدة')}${u.id?' · <span dir="ltr">'+esc(u.id)+'</span>':''}</span><small>${u.t.filter(x=>x.s).length}/${u.t.length}${fxFlag(u)?' · <span class="bad">⚠</span>':''}</small></div></summary>
     <div class="g">${F.fields.map(([k,l,o])=>`<div><span class="k">${l}</span>${o?`<select data-xf="${i}.${k}"><option value=""></option>${o.map(x=>`<option ${u[k]===x?'selected':''}>${x}</option>`).join('')}</select>`:`<input data-xf="${i}.${k}" value="${esc(u[k])}" ${k==='pr'||k==='size'?'inputmode="decimal" dir="ltr"':''}>`}</div>`).join('')}</div>
     <button type="button" class="btn sec sm" data-xok="${i}" style="margin-top:8px">✓ كل البنود OK</button>
-    ${F.tasks.map((tk,j)=>`<div class="tk"><b>${j+1}. ${esc(tk[1])}</b><small dir="ltr" style="display:block;color:var(--mut);font-size:11px;text-align:right">${esc(tk[0])}</small><div style="margin:6px 0">${seg(i,j,u.t[j].s)}</div>${u.t[j].s==='NO'?`<input data-xf="${i}.t.${j}.d" placeholder="وش المشكلة؟ · Finding" value="${esc(u.t[j].d)}">`:''}</div>`).join('')}
+    ${F.tasks.map((tk,j)=>`<div class="tk"><b>${j+1}. ${esc(tk[1])}</b><small dir="ltr" style="display:block;color:var(--mut);font-size:11px;text-align:start">${esc(tk[0])}</small><div style="margin:6px 0">${seg(i,j,u.t[j].s)}</div>${u.t[j].s==='NO'?`<input data-xf="${i}.t.${j}.d" placeholder="وش المشكلة؟ · Finding" value="${esc(u.t[j].d)}">`:''}</div>`).join('')}
     <input data-xf="${i}.rm" placeholder="ملاحظات · Remarks" value="${esc(u.rm)}" style="margin-top:6px">
     <button type="button" class="btn red sm" data-xdel="${i}" style="margin-top:8px">حذف هذا البند</button></details>`;
   const ret=old&&old.status==='returned'?(old.history||[]).slice().reverse().find(h=>/^Returned/.test(h.act)):null;
   $('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
-  <h1>${HC_F[form].ar}${old?' · <span dir="ltr">'+esc(old.no)+'</span>':''}</h1><p class="sub" dir="ltr" style="text-align:right">${HC_F[form].no} · ${esc(HC_F[form].t)}</p>
+  <h1>${HC_F[form].ar}${old?' · <span dir="ltr">'+esc(old.no)+'</span>':''}</h1><p class="sub" dir="ltr" style="text-align:start">${HC_F[form].no} · ${esc(HC_F[form].t)}</p>
   ${ret?`<div class="err">رجّعه ${esc(ret.by)}: ${esc(ret.act.replace(/^Returned:\s*/,''))}</div>`:''}
   <div class="card"><label class="f">Month · الشهر</label><input type="month" id="hd" value="${esc(S.period)}">
    <p class="sub" style="margin:8px 0 0;font-size:12px">الفني: ${esc(ME.name)} · المهندس: ${esc((engsFor({trade:'HVAC'})[0]||{}).name||'')}</p></div>
@@ -2028,7 +2234,7 @@ async function fxForm(old,form){const F=FX[form],lk='om_hc_'+(old?old.no:'new_'+
     if(submit)return afterCheck(r.res.no);
     const s=D.checks.find(x=>x.no===r.res.no);
     fxForm(Object.assign({},s,{data:{items:L},history:old?old.history:[]}),form);
-    $('#app').insertAdjacentHTML('afterbegin','<div class="ok" style="margin-top:10px" dir="rtl">تم حفظ المسودة. تقدر تكمّلها من أي جوال بنفس الحساب.</div>')};
+    $('#app').insertAdjacentHTML('afterbegin','<div class="ok" style="margin-top:10px">تم حفظ المسودة. تقدر تكمّلها من أي جوال بنفس الحساب.</div>')};
   $('#hsv').onclick=()=>send(false);$('#hsb').onclick=()=>send(true);
   if($('#hdel'))$('#hdel').onclick=async()=>{if(!confirm('حذف هذي المسودة؟'))return;const r=await api({action:'hc_cancel',no:old.no});if(!r.ok)return alertMsg(r.error);store.del(lk);hcList(form)}}
 
@@ -2060,7 +2266,7 @@ function npForm(old){const lk='om_hc_'+(old?old.no:'new_np');let loc=null;try{lo
   const ret=old&&old.status==='returned'?(old.history||[]).slice().reverse().find(h=>/^Returned/.test(h.act)):null;
   const D2=S.data;
   $('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
-  <h1>سجل الضغط السالب الأسبوعي${old?' · <span dir="ltr">'+esc(old.no)+'</span>':''}</h1><p class="sub" dir="ltr" style="text-align:right">${HC_F.np.no} · NEGATIVE PRESSURE ISOLATION ROOMS WEEKLY MONITORING LOG</p>
+  <h1>سجل الضغط السالب الأسبوعي${old?' · <span dir="ltr">'+esc(old.no)+'</span>':''}</h1><p class="sub" dir="ltr" style="text-align:start">${HC_F.np.no} · NEGATIVE PRESSURE ISOLATION ROOMS WEEKLY MONITORING LOG</p>
   ${ret?`<div class="err">رجّعه ${esc(ret.by)}: ${esc(ret.act.replace(/^Returned:\s*/,''))}</div>`:''}
   <div class="card"><div class="row"><div><label class="f">Date · التاريخ</label><input type="date" id="hd" value="${esc(S.period)}"></div><div><label class="f">Week No.</label><b id="wk" dir="ltr" style="font-size:20px;color:var(--navy)">${npWeek(S.period)}</b></div></div>
    <details style="margin-top:8px"><summary class="sub" style="font-size:12px">بيانات المركز · Hospital Bed Capacity ${esc(D2.info.beds)} · CBHAI AIIR standard ${esc(D2.info.std)}</summary>
@@ -2102,7 +2308,7 @@ function npForm(old){const lk='om_hc_'+(old?old.no:'new_np');let loc=null;try{lo
     if(submit)return afterCheck(r.res.no);
     const s=D.checks.find(x=>x.no===r.res.no);
     npForm(Object.assign({},s,{data:S.data,history:old?old.history:[]}));
-    $('#app').insertAdjacentHTML('afterbegin','<div class="ok" style="margin-top:10px" dir="rtl">تم حفظ المسودة. تقدر تكمّلها من أي جوال بنفس الحساب.</div>')};
+    $('#app').insertAdjacentHTML('afterbegin','<div class="ok" style="margin-top:10px">تم حفظ المسودة. تقدر تكمّلها من أي جوال بنفس الحساب.</div>')};
   $('#hsv').onclick=()=>send(false);$('#hsb').onclick=()=>send(true);
   if($('#hdel'))$('#hdel').onclick=async()=>{if(!confirm('حذف هذي المسودة؟'))return;const r=await api({action:'hc_cancel',no:old.no});if(!r.ok)return alertMsg(r.error);store.del(lk);hcList('np')}}
 
@@ -2114,10 +2320,10 @@ function fxView(v){const np=v.form==='np',S=v.sigs||{},no=v.no;
   const sigs=np?[['tech','الفني'],['eng','المهندس · Check by Engineer']].filter(([k])=>k==='eng'||S[k]):HC_SIG.map(([k,,ar])=>[k,ar]);
   const issTxt=np?iss.map(r=>`<b dir="ltr">${esc(r.g)} Room ${esc(r.no)}</b> · ${r.f==='N'?'لا تعمل: '+esc(r.prob)+(r.wo?' · 🔧 <span dir="ltr">'+esc(r.wo)+'</span>':''):['t','h','ach','pa'].filter(k=>npBad[k](npNum(r[k]))).map(k=>({t:'Temp ',h:'Humidity ',ach:'ACH ',pa:'Pressure '}[k])+esc(r[k])).join(' · ')}`)
     :iss.map(u=>`<b>${esc(u.loc)}</b> <small dir="ltr">${esc(u.id)}</small><br>${u.t.map((x,j)=>x.s==='NO'?esc(F.tasks[j][1])+(x.d?' ('+esc(x.d)+')':''):'').filter(Boolean).join(' · ')}`);
-  const tbl=np?`<div class="scroll" style="background:#fff;border-radius:12px;padding:8px;direction:ltr;text-align:left">${npBody(v,data,'logos/jazan-health-cluster.jpg')}</div>`
+  const tbl=np?`<div class="scroll" data-keep style="background:#fff;border-radius:12px;padding:8px;direction:ltr;text-align:left">${npBody(v,data,'logos/jazan-health-cluster.jpg')}</div>`
     :data.items.map((u,i)=>`<details class="card" style="padding:8px" ${fxFlag(u)?'open':''}><summary><b style="color:var(--navy)">${i+1}. ${esc(u.loc)}</b> <small dir="ltr">${esc([u.id,u.type,u.size&&u.size+' kg',u.pr&&u.pr+' bar'].filter(Boolean).join(' · '))}${fxFlag(u)?' · <span class="bad">⚠</span>':''}</small></summary>
      <div class="scroll"><table class="rv" style="margin-top:6px"><tr><th>Check</th><th>State</th><th>Finding</th></tr>${u.t.map((x,j)=>`<tr style="${x.s==='NO'?'background:#fdecea':''}"><td class="l">${esc(F.tasks[j][0])}</td><td class="${x.s==='NO'?'bad':''}">${esc(x.s)}</td><td class="l">${esc(x.d)}</td></tr>`).join('')}</table></div>${u.rm?`<p class="sub" style="margin:6px 0 0">Remarks: ${esc(u.rm)}</p>`:''}</details>`).join('');
-  const canPrint=!np||v.status==='approved';
+  const canPrint=true; /* preview and print before any signature too (owner, 19 Dec 2026) */
   $('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
   <div class="hero"><b>${HC_F[v.form].ar} · <span dir="ltr">${esc(hcPeriod(v))}</span></b><span dir="ltr">${esc(no)} · ${HC_F[v.form].no}</span><br><span class="badge" style="margin-top:6px">${esc(HC_ST[v.status]||v.status)}</span></div>
   <div class="card"><div class="row"><div><b style="font-size:22px;color:var(--navy)">${v.done}/${v.total}</b><br><span class="sub">${np?'غرفة مكتملة':'بند مكتمل'}</span></div><div><b style="font-size:22px;color:${iss.length?'var(--red)':'#1E7D3A'}">${iss.length}</b><br><span class="sub">${np?'غرف خارج الحدود أو لا تعمل':'بنود فيها ملاحظات'}</span></div></div>
@@ -2130,12 +2336,12 @@ function fxView(v){const np=v.form==='np',S=v.sigs||{},no=v.no;
   ${step?`<div class="card"><b>اعتمادك · ${{engineer:'المهندس الميكانيكي',site_manager:'مدير الموقع',moh:'مهندس الوزارة'}[ME.role]}</b><label class="f">ملاحظة (إلزامية عند الإعادة)</label><textarea id="qn"></textarea><div dir="ltr">${padHTML('hcd')}</div><div id="msg"></div>
    <button class="btn grn" id="hap" style="margin-top:10px">✓ اعتماد وتوقيع</button><button class="btn red" id="hrj" style="margin-top:8px">↩ إعادة للفني للتعديل</button></div>`:''}
   ${edit?'<div id="msg"></div><button class="btn" id="hed">✎ متابعة التعبئة</button>':''}
-  ${canPrint?`<button class="btn ${np?'':'sec'}" id="hpr" style="margin-top:8px">🖨 ${np?'طباعة للتوقيع والاعتماد':'طباعة / PDF'}</button>`:'<p class="sub" style="font-size:12px;margin-top:8px">زر الطباعة يطلع بعد توقيع المهندس.</p>'}
+  ${canPrint?`<button class="btn ${np&&v.status==='approved'?'':'sec'}" id="hpr" style="margin-top:8px">🖨 ${np&&v.status==='approved'?'طباعة للتوقيع والاعتماد':'طباعة / PDF'}</button>`:''}
   <p class="sub" style="font-size:12px;margin-top:10px">${(v.history||[]).map(h=>esc(h.at+' · '+h.by+': '+h.act)).join('<br>')}</p></div>`;
   $('#app').onclick=null;bindFiles();
   $('#bk').onclick=()=>hcList(v.form);
   const body=(la,lb)=>np?npBody(v,data,la):fxBody(v,data,la,lb);
-  if($('#hpr'))$('#hpr').onclick=()=>{$('#print').innerHTML=np?body('logos/jazan-health-cluster.jpg'):body('logos/sraco.jpg','logos/jazan-health-cluster.jpg');setTimeout(()=>window.print(),120)};
+  if($('#hpr'))$('#hpr').onclick=()=>{$('#print').innerHTML=np?body('logos/jazan-health-cluster.jpg'):body('logos/sraco.jpg','logos/jazan-health-cluster.jpg');showPV()};
   if($('#hed'))$('#hed').onclick=()=>hcForm(v);
   const arch=f=>np?npArchiveHTML(f,data):fxArchiveHTML(f,data);
   if($('#arb'))$('#arb').onclick=async()=>{const r=await api({action:'hc_archive',no,html:await arch(v)});if(!r.ok)return alertMsg(r.error);delete HCD[no];viewCheck(no)};
@@ -2144,6 +2350,9 @@ function fxView(v){const np=v.form==='np',S=v.sigs||{},no=v.no;
       if(hcFinal(v))html=await arch(Object.assign({},v,{status:'approved',sigs:Object.assign({},S,{[k]:Object.assign({note:$('#qn').value.trim()},sig)})}));go({sig,note:$('#qn').value.trim(),html})};
     $('#hrj').onclick=()=>{if(!$('#qn').value.trim())return alertMsg('اكتب سبب الإعادة.');go({decision:'return',note:$('#qn').value.trim()})}}}
 
+/* an engineer's name never goes in a TECHNICIAN field of the print: it stays blank (owner, 19 Dec 2026) */
+const hcTechName=(v,n)=>D.staff.some(s=>s.name===n&&s.role==='engineer')||((v.sigs||{}).eng||{}).name===n?'':n;
+
 /* print / archive of a fire system check: the tasks as numbered columns, a legend under the table */
 function fxBody(v,data,la,lb){const S=v.sigs||{},F=FX[v.form],H=HC_F[v.form],N='#1b3a5c',bd='border:1px solid #8d99a6;padding:3px 4px;font-size:8pt;text-align:center',k=bd+';background:#e9eef3;font-weight:bold;color:'+N,L=bd+';text-align:left';
   const per=new Date(+String(v.period).slice(0,4),+String(v.period).slice(5,7)-1,15).toLocaleString('en-US',{month:'long',year:'numeric'});
@@ -2151,7 +2360,7 @@ function fxBody(v,data,la,lb){const S=v.sigs||{},F=FX[v.form],H=HC_F[v.form],N='
    <table width="100%" style="border-collapse:collapse;margin:6px 0"><tr><td style="font-size:12pt;color:${N}"><b>${esc(H.t.toUpperCase())}</b></td><td style="font-size:8.5pt;text-align:right">Form No: <b>${H.no}</b> · Rev: 00 · Period: <b>${esc(per)}</b> · Ref: ${esc(v.no)}</td></tr></table>`;
   const cols=F.fields.map(([f,l])=>l.split(' · ')[1]);
   const rows=data.items.map((u,i)=>`<tr><td style="${bd}">${i+1}</td>${F.fields.map(([f])=>`<td style="${f==='loc'?L:bd}">${esc(u[f])}</td>`).join('')}${u.t.map(x=>`<td style="${bd}${x.s==='NO'?';color:#b42318;font-weight:bold':''}">${esc(x.s)}</td>`).join('')}<td style="${L}">${esc([u.t.map((x,j)=>x.s==='NO'&&x.d?(j+1)+': '+x.d:'').filter(Boolean).join('; '),u.rm].filter(Boolean).join(' · '))}</td></tr>`).join('');
-  const sg=`<table width="100%" style="border-collapse:collapse;margin-top:8px"><tr>${HC_SIG.map(([x,t])=>{const s=S[x];return `<td style="${bd};width:25%;text-align:left;font-size:8.5pt"><b>${t}</b><br>Name: ${esc(s?s.name:x==='tech'?v.tech:hcDefName(x))}<br>Signature: ${s&&s.b?`<img src="${sigURL(s)}" style="height:34px;vertical-align:middle">`:''}<br>Date: ${esc(s?s.at:'')}</td>`}).join('')}</tr></table>`;
+  const sg=`<table width="100%" style="border-collapse:collapse;margin-top:8px"><tr>${HC_SIG.map(([x,t])=>{const s=S[x];return `<td style="${bd};width:25%;text-align:left;font-size:8.5pt"><b>${t}</b><br>Name: ${esc(s?s.name:x==='tech'?hcTechName(v,v.tech):hcDefName(x))}<br>Signature: ${s&&s.b?`<img src="${sigURL(s)}" style="height:34px;vertical-align:middle">`:''}<br>Date: ${esc(s?s.at:'')}</td>`}).join('')}</tr></table>`;
   return `<div style="font-family:Arial,sans-serif;color:#111">${head}<table width="100%" style="border-collapse:collapse"><tr><td style="${k}" bgcolor="#e9eef3">No.</td>${cols.map(c=>`<td style="${k}" bgcolor="#e9eef3">${esc(c)}</td>`).join('')}${F.tasks.map((_,j)=>`<td style="${k}" bgcolor="#e9eef3">${j+1}</td>`).join('')}<td style="${k}" bgcolor="#e9eef3">Findings / Remarks</td></tr>${rows}</table>
    <table width="100%" style="border-collapse:collapse;margin-top:6px"><tr><td style="${L};font-size:7.5pt">${F.tasks.map((t,j)=>`<b>${j+1}</b> ${esc(t[0])}`).join(' &nbsp;·&nbsp; ')}</td></tr></table>${sg}
    <p style="font-size:7pt;color:#666;margin-top:6px">${(v.history||[]).map(h=>esc(h.at+' '+h.by+': '+h.act)).join(' · ')}</p></div>`}
@@ -2222,7 +2431,7 @@ function viewUpBox(box,sysk){const B=UP_B[box],L=upsOf(box),can=upCan(box),t=new
   if($('#ups'))$('#ups').onclick=async()=>{const p=$('#upp').value.trim();if(!p)return alertMsg('اختر '+(B.per==='year'?'السنة':B.per==='month'?'الشهر':'التاريخ')+'.');
     let files;try{files=await readFiles('upf',15,5)}catch(e){return alertMsg(e.message)}if(!files.length)return alertMsg('اختر الملف (PDF أو صورة).');
     const r=await api({action:'up_add',box,period:p,note:$('#upn').value.trim(),files});if(!r.ok)return alertMsg(r.error);
-    viewUpBox(box,sysk);$('#app').insertAdjacentHTML('afterbegin','<div class="ok" style="margin-top:10px" dir="rtl">تم الرفع ✓ · '+esc(r.res.no)+'</div>')};
+    viewUpBox(box,sysk);$('#app').insertAdjacentHTML('afterbegin','<div class="ok" style="margin-top:10px">تم الرفع ✓ · '+esc(r.res.no)+'</div>')};
   document.querySelectorAll('[data-upd]').forEach(b=>b.onclick=async()=>{if(!confirm('حذف هذا الملف؟'))return;const r=await api({action:'up_del',no:b.dataset.upd});if(!r.ok)return alertMsg(r.error);viewUpBox(box,sysk)})}
 
 /* print / archive: same layout as the paper forms, plain tables with bgcolor (Google's PDF converter ignores div backgrounds) */
@@ -2231,21 +2440,142 @@ function hcBody(v,data,la,lb){const S=v.sigs||{},F=HC_F[v.form],N='#1b3a5c',bd='
   const head=`<table width="100%" style="border-bottom:3px solid ${N};border-collapse:collapse"><tr><td style="width:20%">${la?`<img src="${la}" style="height:44px">`:''}</td><td style="text-align:center;font-size:9pt"><b style="color:${N};font-size:12pt">SRACO Company</b><br>AL-Iwaa Project · Mechanical Department · HVAC Section</td><td style="width:20%;text-align:right">${lb?`<img src="${lb}" style="height:44px">`:''}</td></tr></table>
    <table width="100%" style="border-collapse:collapse;margin:6px 0"><tr><td style="font-size:12pt;color:${N}"><b>${esc(F.t.toUpperCase())}</b></td><td style="font-size:8.5pt;text-align:right">Form No: <b>${F.no}</b> · Rev: 00 · Period: <b>${esc(per)}</b> · Effective Date: Dec 2026 · Ref: ${esc(v.no)}</td></tr></table>`;
   const sg=`<table width="100%" style="border-collapse:collapse;margin-top:8px"><tr>${HC_SIG.slice(1).map(([x,t])=>{const s=S[x];return `<td style="${bd};width:33%;text-align:left;font-size:8.5pt"><b>${t}</b><br>Name: ${esc(s?s.name:hcDefName(x))}<br>Signature: ${s&&s.b?`<img src="${sigURL(s)}" style="height:34px;vertical-align:middle">`:''}<br>Date: ${esc(s?s.at:'')}</td>`}).join('')}</tr></table>`;
-  const tsig=S.tech?`${esc(S.tech.name)}${S.tech.b?` <img src="${sigURL(S.tech)}" style="height:26px;vertical-align:middle">`:''} <span style="font-size:7pt">${esc(S.tech.at||'')}</span>`:esc(v.tech);
+  const tsig=S.tech?`${esc(S.tech.name)}${S.tech.b?` <img src="${sigURL(S.tech)}" style="height:26px;vertical-align:middle">`:''} <span style="font-size:7pt">${esc(S.tech.at||'')}</span>`:esc(hcTechName(v,v.tech));
   let body='';
   if(v.form==='daily'){const d=new Date(String(v.period)+'T12:00');
     body=`<table width="100%" style="border-collapse:collapse"><tr><td style="${k}" bgcolor="#e9eef3">Date</td><td style="${bd}">${esc(v.period)}</td><td style="${k}" bgcolor="#e9eef3">Day</td><td style="${bd}">${HC_WD[d.getDay()]||''}</td><td style="${k}" bgcolor="#e9eef3">Shift</td><td style="${bd}">${esc(v.shift)}</td><td style="${k}" bgcolor="#e9eef3">Technician</td><td style="${bd}">${tsig}</td><td style="${k}" bgcolor="#e9eef3">Engineer</td><td style="${bd}">${esc(S.eng?S.eng.name:hcDefName('eng'))}</td></tr></table>
     <table width="100%" style="border-collapse:collapse;margin-top:6px"><tr>${['Asset Code','Location / Department','System Type','Unit Power','Room Temp °C','Set Temp °C','Abnormal Noise / Vibration','Water Leakage','Status','Remarks'].map(h=>`<td style="${k}" bgcolor="#e9eef3">${h}</td>`).join('')}</tr>
     ${HC_GROUPS.map(g=>{const A=hcGrp(g);return `<tr><td colspan="10" style="${bd};text-align:left;color:#fff;font-weight:bold" bgcolor="${N}">${esc(g[2].toUpperCase())} · ${A.length} UNITS</td></tr>`+A.map(a=>{const r=data.rows[a.c],bad=x=>x?';color:#b42318;font-weight:bold':'';return `<tr><td style="${bd}">${esc(a.c)}</td><td style="${L}">${esc(a.l)}</td><td style="${bd}">${esc(a.t)}</td><td style="${bd}">${esc(r.p)}</td><td style="${bd}">${r.p==='ON'?esc(r.rt):'—'}</td><td style="${bd}">${r.p==='ON'?esc(r.st):'—'}</td><td style="${bd}${bad(r.nz==='Yes')}">${esc(r.nz)}</td><td style="${bd}${bad(r.lk==='Yes')}">${esc(r.lk)}</td><td style="${bd}${bad(r.s==='NO')}">${esc(r.s)}</td><td style="${L}">${esc(r.rm)}</td></tr>`}).join('')}).join('')}</table>${sg}`}
   else body=HC_SPLIT.map((a,i)=>{const u=data.units[a.c];return `<div style="page-break-inside:avoid;margin-bottom:8px${i%3===2&&i<HC_SPLIT.length-1?';page-break-after:always':''}"><table width="100%" style="border-collapse:collapse"><tr><td style="${k}" bgcolor="#e9eef3">Unit ${i+1} / ${HC_SPLIT.length}</td><td style="${bd}"><b>${esc(a.c)}</b></td><td style="${k}" bgcolor="#e9eef3">Building</td><td style="${bd}">${esc(a.b)}</td><td style="${k}" bgcolor="#e9eef3">Department</td><td style="${bd}"><b>${esc(a.l)}</b></td></tr>
-    <tr><td style="${k}" bgcolor="#e9eef3">Date</td><td style="${bd}">${esc(u.date)}</td><td style="${k}" bgcolor="#e9eef3">Tech Name</td><td style="${bd}" colspan="3">${esc(u.by||v.tech)}</td></tr></table>
+    <tr><td style="${k}" bgcolor="#e9eef3">Date</td><td style="${bd}">${esc(u.date)}</td><td style="${k}" bgcolor="#e9eef3">Tech Name</td><td style="${bd}" colspan="3">${esc(hcTechName(v,u.by||v.tech))}</td></tr></table>
     <table width="100%" style="border-collapse:collapse"><tr><td style="${k};width:6%" bgcolor="#e9eef3">No.</td><td style="${k};width:34%" bgcolor="#e9eef3">Maintenance Task</td><td style="${k}" bgcolor="#e9eef3">Description / Finding</td><td style="${k};width:9%" bgcolor="#e9eef3">State</td><td style="${k}" bgcolor="#e9eef3">Recommendations</td></tr>
     ${u.t.map((x,j)=>`<tr><td style="${bd}">${j+1}</td><td style="${L}">${esc(HC_TASKS[j])}</td><td style="${L}">${esc(x.d)}</td><td style="${bd}${x.s==='NO'?';color:#b42318;font-weight:bold':''}">${esc(x.s)}</td><td style="${L}">${esc(x.r)}</td></tr>`).join('')}<tr><td colspan="5" style="${L}"><b>Remarks:</b> ${esc(u.rm)}</td></tr></table></div>`}).join('')+`<table width="100%" style="border-collapse:collapse"><tr><td style="${k}" bgcolor="#e9eef3">Submitted by technician</td><td style="${bd}">${tsig}</td></tr></table>${sg}`;
   return `<div style="font-family:Arial,sans-serif;color:#111">${head}${body}<p style="font-size:7pt;color:#666;margin-top:6px">${(v.history||[]).map(h=>esc(h.at+' '+h.by+': '+h.act)).join(' · ')}</p></div>`}
 async function hcArchiveHTML(v,data){const a=await logoData('sraco.jpg'),b=await logoData('jazan-health-cluster.jpg');
   return `<html><head><meta charset="utf-8"></head><body style="margin:14px">${hcBody(v,data,a,b)}<p style="font-size:7pt;color:#666">Archived ${nowTxt()} from the AL-Iwaa O&amp;M system.</p></body></html>`}
 
+/* checklist papers in Arabic (19 Dec 2026) */
+Object.assign(AR,{'AL-Iwaa Project · Mechanical Department · HVAC Section':'مشروع الإيواء · القسم الميكانيكي · قسم التكييف','AL-Iwaa Project · Mechanical Department · Fire Fighting System':'مشروع الإيواء · القسم الميكانيكي · نظام مكافحة الحريق','AL-Iwaa Project · Operation & Maintenance':'مشروع الإيواء · التشغيل والصيانة',
+ 'Form No:':'رقم النموذج:','Date':'التاريخ','Department':'القسم','Description / Finding':'الوصف / الملاحظة','Engineer':'المهندس','Maintenance Task':'بند الصيانة','No.':'م','Recommendations':'التوصيات','Remarks:':'ملاحظات:','State':'الحالة','Submitted by technician':'أرسله الفني','Tech Name':'اسم الفني','Technician':'الفني','Findings / Remarks':'الملاحظات',
+ 'Asset Code':'رمز الأصل','Location / Department':'الموقع / القسم','System Type':'نوع النظام','Abnormal Noise / Vibration':'ضجيج / اهتزاز غير طبيعي','Cabinet No.':'رقم الصندوق','Ext. No.':'رقم الطفاية','Size kg':'الحجم كجم','Area / Zone':'المنطقة','Valve / Riser No.':'رقم المحبس','Pressure':'الضغط','Location':'الموقع','Type':'النوع',
+ 'Visual Inspection for all components':'فحص بصري لكل المكونات','Filter Inspection (clean / replace)':'فحص الفلتر (تنظيف / تغيير)','Decorative Cover Cleaning Check':'تنظيف الغطاء الأمامي','Fan Motor Inspection':'فحص موتور المروحة','Blower Inspection':'فحص البلاور','Drain Line Inspection':'فحص خط التصريف','Compressor Operation Check':'فحص تشغيل الكمبروسر','Outdoor Unit Checking':'فحص الوحدة الخارجية',
+ 'Kingdom of Saudi Arabia':'المملكة العربية السعودية','Jazan Health Cluster':'تجمع جازان الصحي','Al-Ewaa Center':'مركز الإيواء','AL-EWAA Center':'مركز الإيواء','Hospital Name':'اسم المستشفى','NEGATIVE PRESSURE ISOLATION ROOMS WEEKLY MONITORING LOG':'سجل المراقبة الأسبوعي لغرف العزل ذات الضغط السالب',
+ 'Total AIIR In Hospital':'إجمالي غرف العزل في المستشفى','Total AIIR are functional':'غرف العزل اللي تعمل','Total AIIR Non functional':'غرف العزل اللي لا تعمل','☑ Rooms are functional':'☑ الغرف اللي تعمل','☒ Rooms Non-functional':'☒ الغرف اللي لا تعمل','Air Changes/h ACH':'تغيير الهواء / ساعة ACH','Pressure Reading':'قراءة الضغط',
+ 'Maintenance (PPM) and of HEPA filter Last Replacement':'الصيانة الوقائية وآخر تغيير لفلتر HEPA','Air conditioning/AC:':'التكييف:','Working ☐   /   Not Working ☐':'يعمل ☐   /   لا يعمل ☐','Room Numb':'رقم الغرفة','Describe Problem':'وصف المشكلة','Infection Control Comments':'ملاحظات مكافحة العدوى','Director of AL-EWAA Center':'مدير مركز الإيواء',
+ '☑ Negative pressure range should be between -2.5 to -16 Pa (Pascal)':'☑ مدى الضغط السالب لازم يكون بين -2.5 و -16 باسكال','☑ Air Exchange Rate per hour will not be less than 12 times/hrs':'☑ معدل تغيير الهواء ما يقل عن 12 مرة في الساعة','☑ Systems must be checked by engineering services':'☑ الأنظمة لازم تفحصها الخدمات الهندسية','☑ Open job order with Utilities and Maintenance (U & M) if their problem':'☑ يُفتح أمر عمل للمرافق والصيانة إذا فيه مشكلة','☑ Notify Infection Prevention & Control Department (IPC)':'☑ إبلاغ قسم الوقاية ومكافحة العدوى (IPC)','☑ Isolation Room is Maintaining Negative Pressure weekly and if their patient the Room daily Checked':'☑ غرفة العزل تحافظ على الضغط السالب أسبوعياً، وإذا فيها مريض تُفحص يومياً',
+ 'Hospital Bed Capacity':'سعة الأسرّة','Floor':'الدور','Ward':'القسم','Temperature':'الحرارة','Humidity':'الرطوبة','Room No.':'رقم الغرفة','DATE':'التاريخ','WEEK NO.':'رقم الأسبوع','Remark':'ملاحظة','Action Taken':'الإجراء المتخذ','Infection Control Staff':'موظف مكافحة العدوى','Utility and Maintenance Staff':'موظف المرافق والصيانة'});
+for(const k in FX)FX[k].tasks.forEach(([e,a])=>{if(AR[e]==null)AR[e]=a});
+for(const k in HC_F){const f=HC_F[k];if(f.t&&f.ar){AR[f.t]=AR[f.t]||f.ar;AR[f.t.toUpperCase()]=AR[f.t.toUpperCase()]||f.ar}}
+Object.assign(AR,{'MONTHLY FIRE HOSE CABINET INSPECTION':AR['MONTHLY FIRE HOSE CABINET INSPECTION']||'تشييك صناديق الحريق الشهري','MONTHLY SPRINKLER SYSTEM INSPECTION':AR['MONTHLY SPRINKLER SYSTEM INSPECTION']||'تشييك المرشات الشهري','MONTHLY FIRE EXTINGUISHER INSPECTION':AR['MONTHLY FIRE EXTINGUISHER INSPECTION']||'تشييك الطفايات الشهري'});
+AR_RX.push([/^(Name|Date|Signature|Rev|Period|Ref): ?(.*)$/,m=>({Name:'الاسم',Date:'التاريخ',Signature:'التوقيع',Rev:'الإصدار',Period:'الفترة',Ref:'المرجع'})[m[1]]+': '+m[2]],
+ [/^(\d+) unit\(s\) with issues$/,m=>m[1]+' وحدات فيها ملاحظات'],[/^Unit (\d+) \/ (\d+)$/,m=>'الوحدة '+m[1]+' / '+m[2]],[/^(.+) — (.+) · (\d+) UNITS$/,m=>arCI(m[1])+' — '+arCI(m[2])+' · '+m[3]+' وحدة'],[/^(.+) · (\d+) UNITS$/,m=>(arCI(m[1]))+' · '+m[2]+' وحدة'],[/^(\d+): (.+)$/,m=>AR[m[2]]!=null?m[1]+': '+AR[m[2]]:null],
+ [/^Approved$/,()=>'اعتمد'],[/^(\d+) UNITS$/,m=>m[1]+' وحدة'],[/^([A-Z][A-Z \/&.-]+) — ([A-Z][A-Z \/&.-]+)$/,m=>arCI(m[1])+' — '+arCI(m[2])],[/^([A-Z][A-Z \/&.-]{3,})$/,m=>{const x=arCI(m[1]);return x!==m[1]?x:null}],[/^Working ☐\s+\/\s+Not Working ☐$/,()=>'يعمل ☐   /   لا يعمل ☐'],[/^PASCAL \(PA\) (.+)$/,m=>'باسكال (Pa) '+m[1]],[/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)$/,m=>({Monday:'الإثنين',Tuesday:'الثلاثاء',Wednesday:'الأربعاء',Thursday:'الخميس',Friday:'الجمعة',Saturday:'السبت',Sunday:'الأحد'})[m[1]]]);
 /* ---------- print ---------- */
+/* Print preview (owner, 19 Dec 2026): every Print button first shows the paper on screen, signed or not, so files can be
+   checked for mistakes before managers sign. Some in-app browsers ignore window.print(); the preview still shows the paper.
+   The preview is an iframe with the same HTML and the same paper styles as the real print. */
+const PV_CSS=`html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0;background:#5E6B69;font:10pt Arial,sans-serif;color:#111;-webkit-text-size-adjust:100%;text-size-adjust:100%}.pg{background:#fff;width:730px;margin:10px auto;padding:22px;box-shadow:0 2px 12px rgba(0,0,0,.3);box-sizing:border-box}
+.ph{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1b3a5c;padding-bottom:6px}.ph img{height:46px}
+.pt{background:#1b3a5c;color:#fff;font-weight:700;font-size:13pt;padding:6px 10px;margin:8px 0}
+table.pk{width:100%;border-collapse:collapse;margin:6px 0}table.pk td,table.pk th{border:1px solid #8d99a6;padding:5px 7px;font-size:9.5pt;text-align:left;vertical-align:top}table.pk th,.k{background:#e9eef3;color:#1b3a5c;font-weight:700}
+.psg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.psg>div{border:1px solid #8d99a6;font-size:8.5pt;min-height:90px}.psg .tt{background:#1b3a5c;color:#fff;text-align:center;font-weight:700;padding:3px}.psg img{max-height:40px;max-width:120px;display:block;margin:4px}.psg p{margin:3px 6px}
+[style*="page-break-after"]{border-bottom:2px dashed #999;margin-bottom:16px;padding-bottom:16px}
+body.cap{background:#fff}body.cap .pg{margin:0;box-shadow:none}body.cap [style*="page-break-after"]{border-bottom:0;margin-bottom:8px;padding-bottom:0}`;
+/* Print in the chosen language (owner, 19 Dec 2026: English prints English, Arabic prints Arabic). The paper builders
+   stay as they are; before the preview and the print, the paper's words go through the same translation as the screens
+   (EN for Arabic words in English, AR for English words in Arabic) and its direction follows the language. Names, numbers,
+   codes and typed text are left as they are. The archive PDFs made on the server are not touched. */
+function langPaper(root){const en=LANG==='en';
+  const swap=el=>{const st=el.getAttribute('style')||'';if(/text-align:\s*(left|right)/.test(st))el.setAttribute('style',st.replace(/text-align:\s*(left|right)/g,(m,a)=>'text-align:'+(a==='left'?'right':'left')))};
+  if(en){root.querySelectorAll('[dir=rtl],[style*="direction:rtl"]').forEach(x=>{if(x.closest('[data-pl]'))return;x.setAttribute('dir','ltr');x.setAttribute('style',(x.getAttribute('style')||'').replace(/direction:\s*rtl/g,'direction:ltr'));x.dataset.pl='1';[x,...x.querySelectorAll('*')].forEach(y=>{if(y.getAttribute('dir')!=='ltr'||y===x)swap(y)})})}
+  else if(!root.firstElementChild||root.firstElementChild.getAttribute('dir')!=='rtl'||root.children.length>1){
+    if(!root.querySelector(':scope>[data-pl]')){const w=document.createElement('div');w.setAttribute('dir','rtl');w.dataset.pl='1';w.style.direction='rtl';while(root.firstChild)w.appendChild(root.firstChild);root.appendChild(w);
+      w.querySelectorAll('*').forEach(y=>{if(y.getAttribute('dir')!=='ltr'&&!y.closest('[dir=ltr]'))swap(y)})}}
+  const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const L=[];for(let n=tw.nextNode();n;n=tw.nextNode())if(!/^(STYLE|SCRIPT)$/.test(n.parentNode.nodeName))L.push(n);
+  L.forEach(n=>{let v=trText(n.nodeValue);if(en)v=v.replace(/\s+←\s+/g,'  →  ');if(v!==n.nodeValue)n.nodeValue=v})}
+/* Print preview with a real PDF (owner, 19 Dec 2026: "the print button doesn't really print"). Phones opened from the
+   home screen, the Claude app and other in-app browsers ignore window.print, so Print now makes an A4 PDF of the
+   paper in the phone (html2canvas + jsPDF from cdnjs, loaded on first use) and offers Share / Print (the phone's own
+   share sheet, which has Print), Open PDF and Save, with the browser's own print kept as the last choice.
+   Pages break where the paper asks (page-break-after) and otherwise under a table row, never through one. */
+const PV_LIB={h:'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',p:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'},PV_JS={};
+function loadJS(u,have){if(have())return Promise.resolve();return PV_JS[u]||(PV_JS[u]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.async=true;
+  const t=setTimeout(()=>{delete PV_JS[u];no(new Error('timeout'))},25000);s.onload=()=>{clearTimeout(t);have()?ok():(delete PV_JS[u],no(new Error('lib')))};s.onerror=()=>{clearTimeout(t);delete PV_JS[u];s.remove();no(new Error('load'))};document.head.appendChild(s)}))}
+function pvName(){const t=$('#print').textContent,m=t.match(/\b(?:WO|HC|EV|QT|Q|RS|NP|FX)-[\w-]*\d{3,}\b/)||t.match(/\b[A-Z]{1,5}-\d{4}-\d{2,5}\b/);return 'AL-Iwaa '+(m?m[0]:new Date().toISOString().slice(0,10))+'.pdf'}
+/* where each A4 page ends, in paper pixels: at the paper's own page breaks, else under the last row that fits */
+function pvBreaks(H,P,forced,safe){const pages=[];let y=0;
+  while(y<H-2){const lim=y+P,fb=forced.filter(b=>b>y+30&&b<=lim);let end;
+    if(fb.length)end=Math.min(...fb);else if(H<=lim)end=H;else{const c=safe.filter(b=>b>y+P*.35&&b<=lim);end=c.length?c[c.length-1]+1:lim}
+    pages.push([y,Math.min(end,H)]);y=end}
+  return pages.length?pages:[[0,Math.max(1,H)]]}
+async function pvPDF(f,name){
+  await Promise.all([loadJS(PV_LIB.h,()=>typeof window.html2canvas==='function'),loadJS(PV_LIB.p,()=>!!(window.jspdf&&window.jspdf.jsPDF))]);
+  const ready=()=>f.contentDocument&&f.contentDocument.querySelector('.pg');
+  for(let i=0;i<30&&!ready();i++)await new Promise(r=>setTimeout(r,100));
+  if(!ready()){const d=f.contentDocument;d.open();d.write(f.srcdoc||f.getAttribute('srcdoc')||'');d.close()}
+  const d=f.contentDocument,fw=f.contentWindow,g=d.querySelector('.pg');if(!g)throw new Error('no paper');
+  const z=g.style.zoom;g.style.zoom='1';d.body.classList.add('cap');const sy=fw.scrollY;fw.scrollTo(0,0);
+  try{const R=g.getBoundingClientRect(),W=Math.round(R.width),H=Math.ceil(g.scrollHeight||R.height),top=R.top;
+    const pos=e=>e.getBoundingClientRect().bottom-top;
+    const forced=[...g.querySelectorAll('[style*="page-break-after"]')].map(pos);
+    const safe=[...g.querySelectorAll('tr,table,p,.pt,.ph,.psg,.pg>div>*,.pg>div>div>*')].map(pos).sort((a,b)=>a-b);
+    const PW=595.28,PH=841.89,M=16,k=(PW-2*M)/W,pages=pvBreaks(H,(PH-2*M)/k,forced,safe);
+    const doc=new window.jspdf.jsPDF({unit:'pt',format:'a4',compress:true});const imgs=[];
+    for(let i=0;i<pages.length;i++){const[a,b]=pages[i],sc=2;
+      const cv=await window.html2canvas(g,{scale:sc,backgroundColor:'#ffffff',useCORS:true,logging:false,windowWidth:Math.max(W+40,fw.innerWidth),x:0,y:a,width:W,height:Math.max(1,Math.ceil(b-a)),scrollX:0,scrollY:0});
+      const u=cv.toDataURL('image/jpeg',.93);imgs.push(u);if(i)doc.addPage();doc.addImage(u,'JPEG',M,M,PW-2*M,(b-a)*k)}
+    const blob=doc.output('blob');return{file:typeof File==='function'?new File([blob],name,{type:'application/pdf'}):blob,imgs}}
+  finally{g.style.zoom=z;d.body.classList.remove('cap');fw.scrollTo(0,sy)}}
+function showPV(){langPaper($('#print'));const h=$('#print').innerHTML,ar=LANG==='ar',T=(e,a)=>ar?a:e;let o=$('#pv');
+  if(!o){o=document.createElement('div');o.id='pv';o.dataset.raw='1';o.setAttribute('role','dialog');document.body.appendChild(o)}
+  o.innerHTML=`<div class="pvb"><button type="button" class="btn sec" id="pvx">${T('✕ Close','✕ إغلاق')}</button><b>${T('Preview','معاينة الملف')}</b><button type="button" class="btn" id="pvp">${T('🖨 Print / PDF','🖨 طباعة / PDF')}</button></div>
+  <div id="pvr" class="pvr" hidden></div>
+  <p class="pvn">${T('This is the paper as it is now. Empty boxes are signatures not done yet. Print / PDF makes an A4 PDF you can print, share or save.','هذا شكل الورقة الآن. الخانات الفاضية تواقيع ما انعملت للحين. زر طباعة / PDF يجهّز ملف PDF مقاس A4 تطبعه أو ترسله أو تحفظه.')}</p><iframe id="pvf" title="${T('Preview','معاينة')}"></iframe>`;
+  /* the paper is shown smaller to fit the phone; its thin lines are made thicker by the same amount so table borders stay visible */
+  const f=$('#pvf'),fit=()=>{try{const d=f.contentDocument,g=d&&d.querySelector('.pg');if(!g)return;const z=Math.min(1,(f.clientWidth-12)/730);g.style.zoom=z;
+    let s=d.getElementById('pvz');if(!s){s=d.createElement('style');s.id='pvz';d.head.appendChild(s)}
+    const bw=z<1?(Math.ceil(100/z)/100)+'px':'1px';s.textContent=`body:not(.cap) .pg td,body:not(.cap) .pg th,body:not(.cap) .pg .psg>div{border-width:${bw}!important}`}catch(e){}};
+  f.onload=fit;f.srcdoc=`<!DOCTYPE html><html><head><meta charset="utf-8"><base href="${esc(location.href.split('#')[0])}"><meta name="viewport" content="width=device-width"><style>${PV_CSS}</style></head><body><div class="pg">${h}</div></body></html>`;
+  o.classList.add('show');document.body.classList.add('pvopen');
+  const close=()=>{o.classList.remove('show');document.body.classList.remove('pvopen');removeEventListener('keydown',key);if(url)URL.revokeObjectURL(url)},key=e=>{if(e.key==='Escape')close()};
+  addEventListener('keydown',key);addEventListener('resize',fit,{once:true});
+  /* where the page runs decides how Open, Save and Print work (owner, 19 Dec 2026: all three kept, each must really work):
+     - a normal browser tab: Open shows the PDF in a new tab, Print uses the browser's print
+     - a phone (home-screen app or browser): Print hands the PDF to the phone's share menu, which has Print; nothing is saved unless you pick Save there
+     - inside the Claude app (the try-out): tabs and print are blocked there, so Open shows the PDF pages here on the page and
+       Print goes through the Claude app's own file menu, which also has Print */
+  const inClaude=!!(window.claude&&typeof window.claude.use==='function'),solo=!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
+  const phone=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  let url='',dl=null;if(inClaude)window.claude.use('downloads').then(x=>{dl=x}).catch(()=>{});
+  const r=$('#pvr'),nm=pvName(),bpr=()=>{try{window.print()}catch(e){}};
+  const viewer=imgs=>{let v=$('#pvi');if(!v){v=document.createElement('div');v.id='pvi';o.appendChild(v)}
+    v.innerHTML=`<div class="pvb"><button type="button" class="btn sec" id="pvix">${T('← Back','→ رجوع')}</button><b dir="ltr">${esc(nm)}</b><span style="width:60px"></span></div><div class="pvis">${imgs.map((u,i)=>`<img src="${u}" alt="${T('Page','صفحة')} ${i+1}">`).join('')}</div>`;
+    v.classList.add('show');$('#pvix').onclick=()=>v.classList.remove('show')};
+  $('#pvx').onclick=close;
+  $('#pvp').onclick=async()=>{const b=$('#pvp');b.disabled=true;b.textContent=T('⏳ Making PDF…','⏳ يجهّز PDF…');r.hidden=false;r.innerHTML=`<span>${T('Making the PDF…','يجهّز ملف PDF…')}</span>`;
+    let out=null;try{out=await pvPDF(f,nm)}catch(e){console.warn('pdf',e)}
+    b.disabled=false;b.textContent=T('🖨 Print / PDF','🖨 طباعة / PDF');
+    if(!out){r.innerHTML=`<span>${T('Couldn\'t make the PDF here (check the internet).','ما قدرت أجهّز ملف PDF هنا (تأكد من الإنترنت).')}</span><button type="button" class="btn sm" id="pvq">${T('🖨 Print','🖨 طباعة')}</button>`;$('#pvq').onclick=bpr;return}
+    const{file,imgs}=out;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(file);
+    const canShare=()=>{try{return !!(navigator.canShare&&typeof File==='function'&&navigator.canShare({files:[file]}))}catch(e){return false}};
+    r.innerHTML=`<span>✓ ${T('PDF ready','ملف PDF جاهز')} · <span dir="ltr">${esc(nm)}</span> · ${imgs.length} ${T(imgs.length>1?'pages':'page',imgs.length>1?'صفحات':'صفحة')}</span>
+      <button type="button" class="btn sm sec" id="pvo">${T('📄 Open PDF','📄 افتح PDF')}</button><button type="button" class="btn sm sec" id="pvd">${T('⬇ Save PDF','⬇ حفظ PDF')}</button><button type="button" class="btn sm" id="pvq">${T('🖨 Print','🖨 طباعة')}</button><span id="pvh" hidden></span>`;
+    const hint=t=>{const h=$('#pvh');h.hidden=false;h.textContent=t};
+    $('#pvo').onclick=()=>{if(inClaude||solo)return viewer(imgs);let w=null;try{w=window.open(url,'_blank')}catch(e){}if(!w)viewer(imgs)};
+    /* Save (owner, 19 Dec 2026: keep all three, each must work): Claude app -> its own file menu (Save to Files);
+       phone -> the phone menu with the file (Save to Files); computer -> a normal download */
+    $('#pvd').onclick=async()=>{
+      if(inClaude){if(!dl)return hint(T('Saving is blocked inside the Claude app. Open the site in Safari to save.','الحفظ ممنوع داخل تطبيق Claude. افتح الموقع في Safari واحفظ منه.'));
+        hint(T('Claude asks to confirm the file, then choose Save to Files.','Claude يطلب تأكيد الملف، بعدها اختر Save to Files (حفظ في الملفات).'));
+        try{await dl.save({filename:nm,data:file})}catch(e){if(e&&e.code&&e.code!=='declined')hint(T('Saving is blocked inside the Claude app. Open the site in Safari to save.','الحفظ ممنوع داخل تطبيق Claude. افتح الموقع في Safari واحفظ منه.'))}return}
+      if((phone||solo)&&canShare()){hint(T('In the menu that opens, choose Save to Files.','في القائمة اللي تنفتح اختر Save to Files (حفظ في الملفات).'));try{await navigator.share({files:[file],title:nm})}catch(e){}return}
+      const a=document.createElement('a');a.href=url;a.download=nm;a.rel='noopener';document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),1000);hint(T('Saved to your downloads.','انحفظ في التنزيلات.'))};
+    $('#pvq').onclick=async()=>{
+      if(inClaude){if(!dl)return hint(T('Printing is blocked inside the Claude app. Open the site in Safari to print.','الطباعة ممنوعة داخل تطبيق Claude. افتح الموقع في Safari واطبع منه.'));
+        hint(T('Claude asks to confirm the file, then its menu opens: choose Print. Nothing stays on the phone unless you pick Save to Files.','Claude يطلب تأكيد الملف، بعدها تنفتح القائمة: اختر Print (طباعة). ما ينحفظ شي في الجوال إلا لو اخترت Save to Files.'));
+        try{await dl.save({filename:nm,data:file})}catch(e){if(e&&e.code&&e.code!=='declined')hint(T('Printing is blocked inside the Claude app. Open the site in Safari to print.','الطباعة ممنوعة داخل تطبيق Claude. افتح الموقع في Safari واطبع منه.'))}return}
+      if((phone||solo)&&canShare()){hint(T('In the menu that opens, choose Print.','في القائمة اللي تنفتح اختر Print (طباعة).'));try{await navigator.share({files:[file],title:nm})}catch(e){}return}
+      bpr()}}}
 function printWO(w){const S=w.sigs||{};const L=[['tech','TECHNICIAN'],['eng','ENGINEER'],['sm','SITE MANAGER'],['moh','ENGINEERING AFFAIRS MANAGER']];
   $('#print').innerHTML=`<div class="ph"><img src="logos/sraco.jpg"><div style="text-align:center"><b style="color:#1b3a5c;font-size:13pt">SRACO Company</b><br>AL-Iwaa Project · Operation & Maintenance</div><img src="logos/jazan-health-cluster.jpg"></div>
   <div class="pt">WORK ORDER ${esc(w.no)} — ${esc(ST[w.status]).toUpperCase()}</div>
@@ -2255,7 +2585,7 @@ function printWO(w){const S=w.sigs||{};const L=[['tech','TECHNICIAN'],['eng','EN
   <table class="pk"><tr><td class="k" style="width:22%">Problem</td><td>${esc(w.desc)}</td></tr><tr><td class="k">Work performed</td><td>${esc(w.work_done)}</td></tr><tr><td class="k">Root cause</td><td>${esc(w.root_cause)}</td></tr></table>
   <table class="pk"><tr><th>Code</th><th>Item / material</th><th>Qty</th></tr>${(w.parts||[]).map(p=>`<tr><td>${esc(p.code)}</td><td>${esc(p.name)}</td><td>${esc(p.qty)} ${esc(p.unit)}</td></tr>`).join('')||'<tr><td colspan="3">No parts used</td></tr>'}</table>
   <div class="psg">${L.map(([k,t])=>`<div><div class="tt">${t}</div><p>${S[k]?esc(S[k].name):''}</p>${S[k]?`<img src="${sigURL(S[k])}">`:''}<p>${S[k]?esc(S[k].at||''):''}</p></div>`).join('')}</div>`;
-  setTimeout(()=>window.print(),80)}
+  showPV()}
 
 /* ---------- signature pad (compact bitmap) ---------- */
 const b64u=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
