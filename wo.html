@@ -628,9 +628,9 @@ function render(){nav();closeMenu();window.scrollTo(0,0);document.body.classList
 /* ---------- login ---------- */
 async function viewLogin(){
   const app=$('#app');app.innerHTML=SPIN;
-  const j=await api({action:'staff'},true);
-  if(!j.ok){app.innerHTML=`<div class="err" style="margin-top:20px">${esc(j.error)}</div><button class="btn" id="rt">Try again</button>`;$('#rt').onclick=viewLogin;return}
-  D.staff=j.staff;D.cfg=j.cfg;
+  /* the form needs no data from the server (22 Dec 2026: waiting for the team list made the sign-in screen take 3 to 4 s on a phone).
+     The team list comes with the sign-in answer; this quiet call only wakes the server so the sign-in itself is quicker. */
+  api({action:'staff'},true).then(j=>{if(j&&j.ok&&!ME){D.staff=j.staff;D.cfg=j.cfg}});
   /* one way in for everyone (owner, 12 Dec 2026): mobile number + PIN. Technicians and craftsmen have a 4-6 digit PIN,
      engineers and managers a 6-30 character password, typed in the same box. */
   store.del('om_lm');
