@@ -171,7 +171,7 @@ const AR={
 'Location':'الموقع','Asset':'المعدة','Started':'بدأ','Completed':'اكتمل','Problem':'المشكلة','Work performed':'العمل المنفّذ','Root cause':'السبب الجذري',
 'Work performed *':'العمل المنفّذ *','Write the work performed.':'اكتب العمل المنفّذ.','Parts / materials used from warehouse':'القطع والمواد المصروفة من المستودع','Choose item…':'اختر صنف…','Qty':'الكمية',
 'No parts added.':'ما أضفت قطع.','No parts used':'بدون قطع','No parts used.':'بدون قطع.','Add':'إضافة','Add visit report':'إضافة تقرير زيارة','Add quotation from subcontractor':'إضافة عرض سعر من المقاول','Created':'الإنشاء','Assign':'إسناد','Assign technician':'إسناد فني','Assign craftsman':'إسناد حرفي','Tell him it is fixed':'بلّغه إن المشكلة انحلت','Choose a technician from the team':'اختر فنياً من الفريق','Choose a craftsman from the team':'اختر حرفياً من الفريق','Civil work goes to a craftsman':'الأعمال المدنية تُسند لحرفي','This work goes to a technician':'هذا العمل يُسند لفني','— Choose craftsman —':'— اختر الحرفي —','Choose a craftsman.':'اختر الحرفي.','does not work in':'ما يشتغل في','▶ Start work':'▶ بدء العمل',
-'✓ Complete & send to engineer':'✓ إنهاء وإرسال للمهندس','Complete the work':'إنهاء العمل','Technician signature':'توقيع الفني','Engineer signature':'توقيع المهندس',
+'✓ Complete & send to engineer':'✓ إنهاء وإرسال للمهندس','Complete the work':'إنهاء العمل','Technician signature':'توقيع الفني','Requester signature':'توقيع صاحب الطلب','Requester':'صاحب الطلب','Floor':'الدور','✍ Requester signs that it is done (optional)':'✍ توقيع صاحب الطلب بانتهاء العمل (اختياري)','Write the name of the requester who signed.':'اكتب اسم صاحب الطلب اللي وقّع.','Engineer signature':'توقيع المهندس',
 'Approve':'اعتماد','Reject':'رفض','Reason':'السبب','Write the reason for rejection.':'اكتب سبب الرفض.','Cancel order':'إلغاء الأمر','Cancel work order':'إلغاء أمر العمل',
 'Write the reason for cancelling.':'اكتب سبب الإلغاء.','Any parts used go back to the warehouse.':'أي قطع مصروفة ترجع للمستودع.','Keep it':'تراجع','e.g. created by mistake':'مثال: أُنشئ بالخطأ',
 'History':'السجل','Signatures':'التواقيع','Attachments':'المرفقات','Requested by':'مقدّم البلاغ','📞 Call':'📞 اتصال','Message him on WhatsApp':'راسله واتساب',
@@ -233,8 +233,8 @@ const AR={
 'Technicians\' needs':'احتياجات الفنيين','Tool':'عدة','Safety gear (PPE)':'معدات السلامة (PPE)','Uniform':'زي العمل','Ordered':'انطلب','Delivered':'تم التسليم','What technicians ask for themselves: tools, safety gear, uniform. Not for a work order.':'اللي يطلبه الفنيين لأنفسهم: عدة، معدات سلامة، زي عمل. مو لأمر عمل.','My requests':'طلباتي','Tools, safety gear and uniform for yourself. For a part a work order needs, use “Request a part” on the work order.':'عدة ومعدات سلامة وزي عمل لك أنت. القطعة اللي يحتاجها أمر عمل اطلبها من «اطلب قطعة» داخل أمر العمل.','You have not asked for anything yet.':'ما طلبت شي للحين.','What do you need?':'إيش تحتاج؟','Item *':'الصنف *','e.g. Digital clamp meter, safety shoes size 43':'مثلاً: أفوميتر كلامب، جزمة سلامة مقاس 43','Qty *':'الكمية *','pcs, pair, set':'حبة، زوج، طقم','Why (optional)':'السبب (اختياري)','e.g. the old one broke':'مثلاً: القديمة خربت','Send request':'أرسل الطلب','Write what you need.':'اكتب إيش تحتاج.','Write the quantity.':'اكتب الكمية.','Sent. The engineer is told.':'انرسل، ووصل إشعار للمهندس.','✓ Approve':'✓ موافقة','Oracle request no. (optional)':'رقم طلب Oracle (اختياري)','Save: ordered':'حفظ: انطلب','✓ Delivered to the technician':'✓ تم التسليم للفني','＋ New request':'＋ طلب جديد','Choose what you need':'اختر إيش تحتاج','Write what you need':'اكتب إيش تحتاج','Requested':'انطلب'
 };
 const MON_EN=['January','February','March','April','May','June','July','August','September','October','November','December'],MON_AR2=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-const AR_RX=[[/^(\d+) days$/,m=>m[1]+' يوم'],[/^(\d+) people$/,m=>m[1]+' أشخاص'],[/^Edit schedule (.+)$/,m=>'تعديل الجدول '+m[1]],[/^✎ Edit( \/ submit| and resubmit)?$/,m=>'✎ تعديل'+(m[1]?' وإرسال':'')],[/^There is already a (.+) schedule for (.+) \((.+)\)$/,m=>'فيه جدول '+(AR[m[1]]||m[1])+' لشهر '+m[2]+' ('+m[3]+')'],[/^Days of (.+) are not complete$/,m=>'أيام '+m[1]+' غير مكتملة'],[/^(\d+) of (\d+) days so far$/,m=>m[1]+' من '+m[2]+' يوم حتى الآن'],[/^(\d+) fully approved( ·)?$/,m=>m[1]+' معتمد نهائياً'+(m[2]||'')],[/^(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})$/,m=>MON_AR2[MON_EN.indexOf(m[1])]+' '+m[2]],
- [/^(.+) \((\d+)\)$/,m=>(AR[m[1]]||m[1])+' ('+m[2]+')'],[/^(\d+)\. (.+)$/,m=>m[1]+'. '+(AR[m[2]]||m[2])],[/^(.+) Engineer$/,m=>'مهندس '+m[1].split(' / ').map(x=>AR[x]||x).join(' / ')],
+const AR_RX=[[/^(· )?Signed by the requester (.+)$/,m=>(m[1]||'')+'وقّع صاحب الطلب '+m[2]],[/^(\d+) days$/,m=>m[1]+' يوم'],[/^(\d+) people$/,m=>m[1]+' أشخاص'],[/^Edit schedule (.+)$/,m=>'تعديل الجدول '+m[1]],[/^✎ Edit( \/ submit| and resubmit)?$/,m=>'✎ تعديل'+(m[1]?' وإرسال':'')],[/^There is already a (.+) schedule for (.+) \((.+)\)$/,m=>'فيه جدول '+(AR[m[1]]||m[1])+' لشهر '+m[2]+' ('+m[3]+')'],[/^Days of (.+) are not complete$/,m=>'أيام '+m[1]+' غير مكتملة'],[/^(\d+) of (\d+) days so far$/,m=>m[1]+' من '+m[2]+' يوم حتى الآن'],[/^(\d+) fully approved( ·)?$/,m=>m[1]+' معتمد نهائياً'+(m[2]||'')],[/^(January|February|March|April|May|June|July|August|September|October|November|December) (\d{4})$/,m=>MON_AR2[MON_EN.indexOf(m[1])]+' '+m[2]],
+ [/^(.+) \((\d+)\)$/,m=>(AR[m[1]]||m[1])+' ('+m[2]+')'],[/^(\d+)\. (.+)$/,m=>m[1]+'. '+(AR[m[2]]||m[2])],[/^Approve as (.+) Engineer$/,m=>'اعتماد بصفة مهندس '+m[1].split(' / ').map(x=>AR[x]||x).join(' / ')],[/^(.+) Engineer$/,m=>'مهندس '+m[1].split(' / ').map(x=>AR[x]||x).join(' / ')],
  [/^Cancel (.+)\?$/,m=>'إلغاء '+m[1]+'؟'],[/^(\d+) day\(s\) missing$/,m=>'ناقص '+m[1]+' يوم'],[/^(\d+) of (\d+) days so far · (\d+) fully approved ·$/,m=>m[1]+' من '+m[2]+' يوم حتى الآن · '+m[3]+' معتمد نهائياً ·'],[/^Waiting for (.+)$/,m=>'بانتظار '+(AR[m[1]]||m[1])],[/^Not enough stock for (.+)$/,m=>'المخزون ما يكفي: '+m[1]],[/^(.+) already has an evaluation for this week \((.+)\)$/,m=>m[1]+' عنده تقييم لهذا الأسبوع ('+m[2]+')'],
  [/^Approve as (.+)$/,m=>'اعتماد بصفة '+(AR[m[1]]||m[1])],[/^(\d+) days? so far ·?$/,m=>m[1]+' يوم حتى الآن ·'],[/^Wrong answer \((.+)\)$/,m=>'جواب غلط ('+m[1]+')'],[/^This mobile number is already on (.+)$/,m=>'هذا الرقم مسجل باسم '+m[1]],
  [/^(.+) \(stock (.+)\)$/,m=>(AR[m[1]]||m[1])+' (المخزون '+m[2]+')'],[/^(.+) \(min (\d+)\)$/,m=>m[1]+' (الحد الأدنى '+m[2]+')'],[/^Only (.+) in stock\. Use “Request a part” above\.$/,m=>'المتوفر '+m[1]+' فقط. استخدم «اطلب قطعة» فوق.'],
@@ -708,11 +708,11 @@ function viewWO(no){
   $('#app').innerHTML=`<p style="margin:12px 0 0"><button class="btn sec sm" id="bk">← Back</button></p>
   <h1>${esc(w.no)} <span class="badge b-${esc(w.status)}">${esc(ST[w.status])}</span></h1>
   <div class="card"><div style="font-size:17px;margin-bottom:8px">${esc(w.desc)}</div><div class="kv">
-  <b>Building</b><span>${esc(w.building)}</span><b>Location</b><span>${esc(w.location)||'—'}</span><b>Asset</b><span>${esc(w.asset)||'—'}</span>
+  <b>Building</b><span>${esc(w.building)}</span><b>Location</b><span>${esc(w.location)||'—'}</span>${w.floor!==''&&w.floor!=null?`<b>Floor</b><span>${esc(w.floor)}</span>`:''}${w.dept?`<b>Department</b><span>${esc(w.dept)}</span>`:''}<b>Asset</b><span>${esc(w.asset)||'—'}</span>
   <b>Trade</b><span>${esc(w.trade)}</span><b>Type</b><span>${esc(w.type)}</span><b>Priority</b><span>${esc(w.priority)}</span>
   <b>Technician</b><span>${esc(w.tech)||'—'}</span><b>Created</b><span>${esc(w.created)} · ${esc(w.by)}</span>
   ${w.started?`<b>Started</b><span>${esc(w.started)}</span>`:''}${w.completed?`<b>Completed</b><span>${esc(w.completed)}</span>`:''}</div>${filesHTML(w.files)}</div>
-  ${w.req_name||w.req_phone?`<div class="card"><b>📱 Requested by</b><p style="margin:4px 0">${esc(w.req_name)}${w.req_phone?` · <span dir="ltr">${esc(w.req_phone)}</span>`:''}</p>${ME.role==='engineer'&&w.req_phone&&w.req_name!==ME.name?`<div class="row" style="margin-top:6px"><a class="btn sec sm" href="tel:${esc(w.req_phone)}">📞 Call</a><a class="btn grn sm" target="_blank" rel="noopener" href="https://wa.me/966${esc(String(w.req_phone).slice(1))}?text=${encodeURIComponent(reqMsg(w))}">${w.status==='closed'?'✓ Tell him it is fixed':'WhatsApp'}</a></div>`:''}</div>`:''}
+  ${w.req_name||w.req_phone?`<div class="card"><b>📱 Requested by</b><p style="margin:4px 0">${esc(w.req_name)}${w.req_phone?` · <span dir="ltr">${esc(phone05(w.req_phone)||w.req_phone)}</span>`:''}</p>${ME.role==='engineer'&&w.req_phone&&w.req_name!==ME.name?`<div class="row" style="margin-top:6px"><a class="btn sec sm" href="tel:${esc(phone05(w.req_phone)||w.req_phone)}">📞 Call</a><a class="btn grn sm" target="_blank" rel="noopener" href="https://wa.me/966${esc((phone05(w.req_phone)||String(w.req_phone)).slice(1))}?text=${encodeURIComponent(reqMsg(w))}">${w.status==='closed'?'✓ Tell him it is fixed':'WhatsApp'}</a></div>`:''}</div>`:''}
   ${w.pdf?`<div class="card"><b>🗄 Archive</b>${filesHTML([{id:w.pdf,name:w.no+' archive PDF'}])}</div>`:w.status==='closed'&&['engineer','moh'].includes(ME.role)?`<button class="btn sec sm" id="arb" style="margin:6px 0">🗄 Make archive PDF</button>`:''}
   ${w.work_done?`<div class="card"><b>Work performed</b><p style="margin:4px 0">${esc(w.work_done)}</p>${w.root_cause?`<b>Root cause</b><p style="margin:4px 0">${esc(w.root_cause)}</p>`:''}
   ${(w.parts||[]).length?`<table class="t"><tr><th>Code</th><th>Item</th><th>Qty</th></tr>${w.parts.map(p=>`<tr><td>${esc(p.code)}</td><td>${esc(p.name)}</td><td>${esc(p.qty)} ${esc(p.unit)}</td></tr>`).join('')}</table>`:'<p class="sub">No parts used.</p>'}</div>`:''}
@@ -726,7 +726,7 @@ function viewWO(no){
   if($('#asb'))$('#asb').onclick=()=>{if(!$('#as').value)return $('#msg2').innerHTML=`<div class="err">${CIVIL_WO(w)?'Choose a craftsman.':'Choose a technician.'}</div>`;go({action:'wo_assign',tech:$('#as').value},'tech')};
   if($('#stb'))$('#stb').onclick=()=>go({action:'wo_start'});
   if($('#cnb')){$('#cnb').onclick=()=>{$('#cnb').style.display='none';$('#cnf').style.display='block';$('#cnr').focus()};$('#cnx').onclick=()=>{$('#cnf').style.display='none';$('#cnb').style.display=''};$('#cny').onclick=()=>{const n=$('#cnr').value.trim();if(!n)return $('#msg2').innerHTML='<div class="err">Write the reason for cancelling.</div>';$('#cny').disabled=true;go({action:'wo_cancel',note:n})}}
-  if($('#apb')){bindPad('ap');$('#apb').onclick=async()=>{const s=padData('ap');if(!s)return $('#msg').innerHTML='<div class="err">Please sign first.</div>';const sig=Object.assign({name:ME.name,at:nowTxt()},s);let html='';if(w.status==='moh_review'){try{html=await archiveHTML(Object.assign({},w,{status:'closed',sigs:Object.assign({},w.sigs,{moh:sig})}))}catch(e){}}
+  if($('#apb')){bindPad('ap');$('#apb').onclick=async()=>{const s=padData('ap');if(!s)return $('#msg').innerHTML='<div class="err">Please sign first.</div>';const sig=Object.assign({name:ME.name,at:nowTxt()},s);let html='';if(w.status==='moh_review'){try{html=await archiveHTML(Object.assign({},w,{status:'closed',sigs:Object.assign({},w.sigs,{moh:sig}),history:(w.history||[]).concat({at:sig.at,by:ME.name,act:'Approved'+($('#apn').value.trim()?': '+$('#apn').value.trim():'')})}))}catch(e){}}
     go({action:'wo_approve',sig,note:$('#apn').value,html},'approve')};
     $('#rtb').onclick=()=>go({action:'wo_return',note:$('#apn').value},'return')}
   bindHold(w,go);
@@ -745,7 +745,7 @@ const CIVIL_T=['Civil','Plumbing','Carpentry','Painting'],CIVIL_WO=w=>CIVIL_T.in
 const OWN_TRADE=(s,w)=>String(s.trade||'').split(',').map(x=>x.trim()).includes(w&&w.trade);
 function techOpts(cur,w){if(typeof w==='string')w={trade:w};const role=CIVIL_WO(w)?'craftsman':'technician',all=D.staff.filter(s=>s.role===role&&String(s.active).toUpperCase()!=='FALSE'),mine=all.filter(s=>OWN_TRADE(s,w)),L=mine.length?mine:all;
   const t=L.concat(cur&&!L.some(s=>s.name===cur)?D.staff.filter(s=>s.name===cur):[]);return t.map(s=>`<option ${s.name===cur?'selected':''}>${esc(s.name)}</option>`).join('')}
-function sigsHTML(w){const S=w.sigs||{};const L=[['tech','Technician'],['eng','Engineer'],['sm','Site Manager'],['moh','MOH Engineer']];
+function sigsHTML(w){const S=w.sigs||{};const L=[['tech','Technician'],...(S.req?[['req','Requester']]:[]),['eng','Engineer'],['sm','Site Manager'],['moh','MOH Engineer']];
   if(!Object.keys(S).length)return '';return `<div class="card"><b style="color:var(--navy)">Signatures</b>${L.map(([k,t])=>`<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--soft);padding:6px 0"><span><b style="font-size:14px">${t}</b><br><small>${S[k]?esc(S[k].name)+' · '+esc(S[k].at||''):'Pending'}</small></span>${S[k]?`<img class="sigimg" src="${sigURL(S[k])}">`:''}</div>`).join('')}</div>`}
 function completeForm(w){return `<div class="card"><b style="color:var(--navy)">Complete the work</b>
   <label class="f">Work performed *</label><textarea id="wd">${esc(w.work_done||'')}</textarea>
@@ -753,7 +753,9 @@ function completeForm(w){return `<div class="card"><b style="color:var(--navy)">
   <label class="f">Materials used *</label>
   <div class="chips" id="mat">${[['None','None'],['Consumable','Consumables'],['Spare Part','Spare parts']].map(([k,l])=>`<button type="button" class="chip" data-mat="${k}">${l}</button>`).join('')}</div>
   <div id="pw" style="display:none"><div class="row"><select id="pi" style="flex:3"></select><input id="pq" type="number" inputmode="decimal" min="0" step="any" placeholder="Qty" style="flex:1"><button class="btn sm" id="pa" style="flex:0 0 auto">Add</button></div>
-  <div id="pst"></div></div><div id="pl"></div></div>${sigBlock('tech','Technician signature')}<div id="msg"></div><button class="btn" id="cpb">✓ Complete & send to engineer</button>`}
+  <div id="pst"></div></div><div id="pl"></div></div>${sigBlock('tech','Technician signature')}
+  <button type="button" class="btn sec" id="rsgo" style="margin-bottom:10px">✍ Requester signs that it is done (optional)</button>
+  <div class="card" id="rsgb" style="display:none"><b style="color:var(--navy)">Requester signature</b><label class="f">Name</label><input id="rsgn" maxlength="60" value="${esc(w.req_name||'')}">${padHTML('req',true)}</div><div id="msg"></div><button class="btn" id="cpb">✓ Complete & send to engineer</button>`}
 function partOpts(trade,kinds){const its=D.items.filter(i=>!kinds||kinds.includes(i.category==='Consumable'?'Consumable':'Spare Part')).sort((a,b)=>(a.trade===trade?0:1)-(b.trade===trade?0:1)||String(a.name).localeCompare(b.name));
   return '<option value="">Choose item…</option>'+its.map(i=>`<option value="${esc(i.code)}">${esc(i.name)} · ${esc(i.code)} (stock ${esc(i.qty)} ${esc(i.unit)})</option>`).join('')}
 /* materials on completion (owner, 13 Dec 2026): None, Consumables, Spare parts (both can be ticked); the list shows only
@@ -770,11 +772,14 @@ function bindComplete(w,go){let parts=(w.parts||[]).map(p=>({code:p.code,qty:p.q
     if(tot>+it.qty)return $('#pst').innerHTML=`<div class="err">Only ${esc(it.qty)} ${esc(it.unit)} in stock. Use “Request a part” above.</div>`;
     ex?ex.qty+=q:parts.push({code:c,qty:q});$('#pq').value='';draw()};
   $('#pl').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){parts.splice(+b.dataset.rm,1);draw()}};
-  bindPad('tech');$('#cpb').onclick=()=>{const s=padData('tech'),k=[...mats];if(!$('#wd').value.trim())return $('#msg').innerHTML='<div class="err">Write the work performed.</div>';
+  /* the requester's pad opens on demand; it has no "remember" box, so his signature is never kept on the technician's phone */
+  delete PADS.req;$('#rsgo').onclick=()=>{$('#rsgo').style.display='none';$('#rsgb').style.display='';bindPad('req')};
+  bindPad('tech');$('#cpb').onclick=()=>{const s=padData('tech'),rs=padData('req'),rn=$('#rsgn').value.trim(),k=[...mats];if(!$('#wd').value.trim())return $('#msg').innerHTML='<div class="err">Write the work performed.</div>';
     if(!k.length)return $('#msg').innerHTML='<div class="err">Choose the materials used: none, consumables or spare parts.</div>';
     for(const m of k)if(m!=='None'&&!parts.some(p=>kindOf(p.code)===m))return $('#msg').innerHTML=`<div class="err">${m==='Consumable'?'Add the consumables used.':'Add the spare parts used.'}</div>`;
     if(!s)return $('#msg').innerHTML='<div class="err">Please sign first.</div>';
-    go({action:'wo_complete',work_done:$('#wd').value.trim(),root_cause:$('#rc').value.trim(),parts,mat:k,sig:Object.assign({name:ME.name,at:new Date().toISOString().slice(0,16).replace('T',' ')},s)},'complete')}}
+    if(rs&&!rn)return $('#msg').innerHTML='<div class="err">Write the name of the requester who signed.</div>';
+    go({action:'wo_complete',...(rs?{rsig:Object.assign({},rs,{name:rn})}:{}),work_done:$('#wd').value.trim(),root_cause:$('#rc').value.trim(),parts,mat:k,sig:Object.assign({name:ME.name,at:new Date().toISOString().slice(0,16).replace('T',' ')},s)},'complete')}}
 function afterAct(no,kind){const w=D.wos.find(x=>x.no===no);let to=null,msg='';
   if(kind==='tech'){to=D.staff.find(s=>s.name===w.tech);msg=`New work order ${no} assigned to you: ${w.desc}. Open: `}
   else if(kind==='complete'||kind==='approve'){const r=NEXT[w.status];to=r==='engineer'?engsFor(w)[0]:r?person(r):engsFor(w)[0];msg=w.status==='closed'?`Work order ${no} is approved and closed. `:`Work order ${no} is waiting for your approval. Open: `}
@@ -810,7 +815,8 @@ function viewNew(){const ar=LANG==='ar',NF=[],c=D.cfg,W=WORKER(ME);let TRD='';
   <div class="row"><div><label class="f" style="margin-top:0">${L('Name','الاسم')}</label><input id="rqnm" value="${esc(ME.name)}"${W?' disabled':''}></div>
   <div><label class="f" style="margin-top:0">${L('Mobile','الجوال')}</label><input id="rqph" dir="ltr" inputmode="tel" value="${esc(phone05(ME.phone))}" placeholder="05xxxxxxxx"${W?' disabled':''}></div></div>
   <label class="f">${L('Building','المبنى')}</label><select id="bd"><option value="">${L('Choose the building','اختر المبنى')}</option>${(c.buildings||[]).map(x=>`<option value="${esc(x)}">${esc(ar&&NW_BAR[x]?NW_BAR[x]+' · '+x:x)}</option>`).join('')}</select>
-  <label class="f">${L('Room or place','الغرفة أو المكان')} <small>${L('(e.g. First floor - room 12)','(مثال: الدور الأول - غرفة 12)')}</small></label><input id="lc">
+  <div class="row"><div><label class="f">${L('Floor','الدور')} <small>${L('(optional)','(اختياري)')}</small></label><input id="fl" maxlength="40"></div><div><label class="f">${L('Department','القسم')} <small>${L('(optional)','(اختياري)')}</small></label><input id="dp" maxlength="80"></div></div>
+  <label class="f">${L('Room or place','الغرفة أو المكان')} <small>${L('(e.g. room 12)','(مثال: غرفة 12)')}</small></label><input id="lc">
   <label class="f">${L('Type of fault','نوع العطل')}</label><div class="trb" id="trb">${(c.trades||[]).map(x=>{const t=NW_TR[x]||['🔧',x,'',TAR[x]||x,''];return `<button type="button" data-t="${esc(x)}"><b>${t[0]}</b>${esc(ar?t[3]:t[1])}<small>${esc(ar?t[4]:t[2])}</small></button>`}).join('')}</div>
   <label class="f">${L('Problem description','وصف المشكلة')}</label><div id="dqw"></div><textarea id="ds" placeholder="${L('Write exactly what the problem is','اكتب وش المشكلة بالضبط')}"></textarea>
   <label class="f">${L('Photo or video','صورة أو فيديو')} <small>${L('(optional, up to 3, short video up to 30 seconds)','(اختياري، حتى 3، الفيديو قصير حتى 30 ثانية)')}</small></label>
@@ -833,7 +839,7 @@ function viewNew(){const ar=LANG==='ar',NF=[],c=D.cfg,W=WORKER(ME);let TRD='';
   $('#trb').onclick=e=>{const x=e.target.closest('[data-t]');if(!x)return;TRD=x.dataset.t;document.querySelectorAll('#trb button').forEach(b=>b.classList.toggle('on',b===x));faults()};
   let was='';$('#ur').onchange=e=>{if(e.target.checked){was=$('#pr').value;if(was!=='Emergency')$('#pr').value='High'}else $('#pr').value=was||'Medium'};
   $('#sv').onclick=async()=>{$('#msg').innerHTML='';
-    const q={action:'wo_create',desc:$('#ds').value.trim(),building:$('#bd').value,location:$('#lc').value.trim(),trade:TRD,asset:$('#ac').value.trim(),type:$('#ty').value,priority:$('#pr').value};
+    const q={action:'wo_create',desc:$('#ds').value.trim(),building:$('#bd').value,location:$('#lc').value.trim(),floor:$('#fl').value.trim(),dept:$('#dp').value.trim(),trade:TRD,asset:$('#ac').value.trim(),type:$('#ty').value,priority:$('#pr').value};
     if(!W){q.req_name=$('#rqnm').value.trim();q.req_phone=$('#rqph').value.trim();
       if(q.req_name.length<2)return err(L('Write the name','اكتب الاسم'));
       if(q.req_phone&&!/^(\+?966|0)?5\d{8}$/.test(q.req_phone.replace(/[\s-]/g,'')))return err(L('Write a correct mobile number starting with 05','اكتب رقم جوال صحيح يبدأ بـ 05'))}
@@ -1406,19 +1412,10 @@ function reqMsg(w){const d=String(w.desc).slice(0,60),bn=BAR[w.building]||w.buil
     :`السلام عليكم ${w.req_name}، بخصوص بلاغك رقم ${w.no} (${d}) في ${bn} - ${w.location}: `}
 const LOGO={};async function logoData(f){if(LOGO[f])return LOGO[f];try{const b=await (await fetch('logos/'+f)).blob();LOGO[f]=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)})}catch(e){LOGO[f]=''}return LOGO[f]}
 /* plain tables and inline styles only: the server turns this HTML into the archive PDF */
-async function archiveHTML(w){const S=w.sigs||{},a=await logoData('sraco.jpg'),b=await logoData('jazan-health-cluster.jpg');
-  const td='border:1px solid #9aa5b1;padding:5px 7px;font-size:10pt;vertical-align:top',k=td+';background:#eef2f6;font-weight:bold;width:18%';
-  const kv=(L)=>`<table style="width:100%;border-collapse:collapse;margin-top:8px">${L.map(r=>`<tr>${r.map((c,i)=>`<td style="${i%2?td:k}"${i%2?'':' bgcolor="#eef2f6"'}>${i%2?esc(c):c}</td>`).join('')}</tr>`).join('')}</table>`;
-  const sig=(x,t)=>`<td style="${td};text-align:center;width:33%"><b style="font-size:9pt">${t}</b><br>${S[x]?esc(S[x].name)+'<br>'+(S[x].b?`<img src="${sigURL(S[x])}" style="height:45px">`:'')+'<br><span style="font-size:8pt">'+esc(S[x].at||'')+'</span>':'—'}</td>`;
-  return `<html><head><meta charset="utf-8"></head><body style="font-family:Arial,sans-serif;color:#111;margin:20px">
-  <table style="width:100%;border-bottom:3px solid #1b3a5c"><tr><td style="width:33%">${a?`<img src="${a}" style="height:50px">`:''}</td><td style="text-align:center"><b style="color:#1b3a5c;font-size:14pt">SRACO Company</b><br><span style="font-size:10pt">AL-Iwaa Project · Operation &amp; Maintenance</span></td><td style="width:33%;text-align:right">${b?`<img src="${b}" style="height:50px">`:''}</td></tr></table>
-  <table style="width:100%;border-collapse:collapse;margin-top:10px"><tr><td bgcolor="#1b3a5c" style="background:#1b3a5c;padding:6px 10px"><font color="#ffffff"><b style="color:#ffffff;font-size:12pt">WORK ORDER ${esc(w.no)} — CLOSED</b></font></td></tr></table>
-  ${kv([['Building',w.building,'Location',w.location||'—'],['Trade',w.trade,'Asset',w.asset||'—'],['Type',w.type,'Priority',w.priority],['Created',w.created+' · '+w.by,'Technician',w.tech||'—'],['Started',w.started||'—','Completed',w.completed||'—']])}
-  ${w.req_phone?kv([['Requested by',w.req_name+' · '+w.req_phone,'Source','Maintenance request link']]):''}
-  ${kv([['Problem',w.desc],['Work performed',w.work_done||'—'],['Root cause',w.root_cause||'—']])}
-  <table style="width:100%;border-collapse:collapse;margin-top:8px"><tr><td style="${k};width:20%" bgcolor="#eef2f6">Code</td><td style="${k};width:60%" bgcolor="#eef2f6">Item / material</td><td style="${k};width:20%" bgcolor="#eef2f6">Qty</td></tr>${(w.parts||[]).map(p=>`<tr><td style="${td}">${esc(p.code)}</td><td style="${td}">${esc(p.name)}</td><td style="${td}">${esc(p.qty)} ${esc(p.unit)}</td></tr>`).join('')||`<tr><td style="${td}" colspan="3">No parts used</td></tr>`}</table>
-  <table style="width:100%;border-collapse:collapse;margin-top:12px"><tr>${sig('tech','TECHNICIAN')}${sig('eng','ENGINEER')}${sig('sm','SITE MANAGER')}${sig('moh','MOH ENGINEER')}</tr></table>
-  <p style="font-size:8pt;color:#555;margin-top:10px">History: ${(w.history||[]).map(h=>esc(h.at+' '+h.by+': '+h.act)).join(' · ')}</p>
+/* the archive PDF (Drive, at the final approval) is the same Job Order Form as the printout, plus the history */
+async function archiveHTML(w){const a=await logoData('sraco.jpg'),b=await logoData('jazan-health-cluster.jpg');
+  return `<html><head><meta charset="utf-8"></head><body style="font-family:Arial,sans-serif;color:#111;margin:14px">${joBody(w,a,b,true)}
+  <p style="font-size:8pt;color:#555;margin-top:10px">History:<br>${(w.history||[]).map(h=>esc(h.at+' '+h.by+': '+h.act)).join('<br>')}</p>
   <p style="font-size:8pt;color:#555">Archived ${nowTxt()} from the AL-Iwaa O&amp;M system.</p></body></html>`}
 
 /* ---------- monthly duty schedule (one per department and month) ---------- */
@@ -2492,11 +2489,11 @@ body.cap{background:#fff}body.cap .pg{margin:0;box-shadow:none}body.cap [style*=
    codes and typed text are left as they are. The archive PDFs made on the server are not touched. */
 function langPaper(root){const en=LANG==='en';
   const swap=el=>{const st=el.getAttribute('style')||'';if(/text-align:\s*(left|right)/.test(st))el.setAttribute('style',st.replace(/text-align:\s*(left|right)/g,(m,a)=>'text-align:'+(a==='left'?'right':'left')))};
-  if(en){root.querySelectorAll('[dir=rtl],[style*="direction:rtl"]').forEach(x=>{if(x.closest('[data-pl]'))return;x.setAttribute('dir','ltr');x.setAttribute('style',(x.getAttribute('style')||'').replace(/direction:\s*rtl/g,'direction:ltr'));x.dataset.pl='1';[x,...x.querySelectorAll('*')].forEach(y=>{if(y.getAttribute('dir')!=='ltr'||y===x)swap(y)})})}
+  if(en){root.querySelectorAll('[dir=rtl],[style*="direction:rtl"]').forEach(x=>{if(x.closest('[data-pl]')||x.closest('[data-keep]'))return;x.setAttribute('dir','ltr');x.setAttribute('style',(x.getAttribute('style')||'').replace(/direction:\s*rtl/g,'direction:ltr'));x.dataset.pl='1';[x,...x.querySelectorAll('*')].forEach(y=>{if(y.getAttribute('dir')!=='ltr'||y===x)swap(y)})})}
   else if(!root.firstElementChild||root.firstElementChild.getAttribute('dir')!=='rtl'||root.children.length>1){
     if(!root.querySelector(':scope>[data-pl]')){const w=document.createElement('div');w.setAttribute('dir','rtl');w.dataset.pl='1';w.style.direction='rtl';while(root.firstChild)w.appendChild(root.firstChild);root.appendChild(w);
       w.querySelectorAll('*').forEach(y=>{if(y.getAttribute('dir')!=='ltr'&&!y.closest('[dir=ltr]'))swap(y)})}}
-  const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const L=[];for(let n=tw.nextNode();n;n=tw.nextNode())if(!/^(STYLE|SCRIPT)$/.test(n.parentNode.nodeName))L.push(n);
+  const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const L=[];for(let n=tw.nextNode();n;n=tw.nextNode())if(!/^(STYLE|SCRIPT)$/.test(n.parentNode.nodeName)&&!n.parentNode.closest('[data-keep]'))L.push(n);
   L.forEach(n=>{let v=trText(n.nodeValue);if(en)v=v.replace(/\s+←\s+/g,'  →  ');if(v!==n.nodeValue)n.nodeValue=v})}
 /* Print preview with a real PDF (owner, 19 Dec 2026: "the print button doesn't really print"). Phones opened from the
    home screen, the Claude app and other in-app browsers ignore window.print, so Print now makes an A4 PDF of the
@@ -2507,7 +2504,7 @@ const PV_LIB={h:'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2c
 const PV_SRI={'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js':'sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js':'sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk'};
 function loadJS(u,have){if(have())return Promise.resolve();return PV_JS[u]||(PV_JS[u]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.async=true;if(PV_SRI[u]){s.integrity=PV_SRI[u];s.crossOrigin='anonymous'}
   const t=setTimeout(()=>{delete PV_JS[u];no(new Error('timeout'))},25000);s.onload=()=>{clearTimeout(t);have()?ok():(delete PV_JS[u],no(new Error('lib')))};s.onerror=()=>{clearTimeout(t);delete PV_JS[u];s.remove();no(new Error('load'))};document.head.appendChild(s)}))}
-function pvName(){const t=$('#print').textContent,m=t.match(/\b(?:WO|HC|EV|QT|Q|RS|NP|FX)-[\w-]*\d{3,}\b/)||t.match(/\b[A-Z]{1,5}-\d{4}-\d{2,5}\b/);return 'AL-Iwaa '+(m?m[0]:new Date().toISOString().slice(0,10))+'.pdf'}
+function pvName(){const t=$('#print').textContent,m=t.match(/\b(?:WO|HC|EV|QT|Q|RS|NP|FX)-[\w-]*\d{3,}(?!\d)/)||t.match(/\b[A-Z]{1,5}-\d{4}-\d{2,5}\b/);return 'AL-Iwaa '+(m?m[0]:new Date().toISOString().slice(0,10))+'.pdf'}
 /* where each A4 page ends, in paper pixels: at the paper's own page breaks, else under the last row that fits */
 function pvBreaks(H,P,forced,safe){const pages=[];let y=0;
   while(y<H-2){const lim=y+P,fb=forced.filter(b=>b>y+30&&b<=lim);let end;
@@ -2582,16 +2579,46 @@ function showPV(){langPaper($('#print'));const h=$('#print').innerHTML,ar=LANG==
         try{await dl.save({filename:nm,data:file})}catch(e){if(e&&e.code&&e.code!=='declined')hint(T('Printing is blocked inside the Claude app. Open the site in Safari to print.','الطباعة ممنوعة داخل تطبيق Claude. افتح الموقع في Safari واطبع منه.'))}return}
       if((phone||solo)&&canShare()){hint(T('In the menu that opens, choose Print.','في القائمة اللي تنفتح اختر Print (طباعة).'));try{await navigator.share({files:[file],title:nm})}catch(e){}return}
       bpr()}}}
-function printWO(w){const S=w.sigs||{};const L=[['tech','TECHNICIAN'],['eng','ENGINEER'],['sm','SITE MANAGER'],['moh','ENGINEERING AFFAIRS MANAGER']];
-  $('#print').innerHTML=`<div class="ph"><img src="logos/sraco.jpg"><div style="text-align:center"><b style="color:#1b3a5c;font-size:13pt">SRACO Company</b><br>AL-Iwaa Project · Operation & Maintenance</div><img src="logos/jazan-health-cluster.jpg"></div>
-  <div class="pt">WORK ORDER ${esc(w.no)} — ${esc(ST[w.status]).toUpperCase()}</div>
-  <table class="pk"><tr><td class="k">Building</td><td>${esc(w.building)}</td><td class="k">Location</td><td>${esc(w.location)}</td></tr><tr><td class="k">Trade</td><td>${esc(w.trade)}</td><td class="k">Asset</td><td>${esc(w.asset)}</td></tr>
-  <tr><td class="k">Type</td><td>${esc(w.type)}</td><td class="k">Priority</td><td>${esc(w.priority)}</td></tr><tr><td class="k">Created</td><td>${esc(w.created)} · ${esc(w.by)}</td><td class="k">Technician</td><td>${esc(w.tech)}</td></tr>
-  <tr><td class="k">Started</td><td>${esc(w.started)}</td><td class="k">Completed</td><td>${esc(w.completed)}</td></tr></table>
-  <table class="pk"><tr><td class="k" style="width:22%">Problem</td><td>${esc(w.desc)}</td></tr><tr><td class="k">Work performed</td><td>${esc(w.work_done)}</td></tr><tr><td class="k">Root cause</td><td>${esc(w.root_cause)}</td></tr></table>
-  <table class="pk"><tr><th>Code</th><th>Item / material</th><th>Qty</th></tr>${(w.parts||[]).map(p=>`<tr><td>${esc(p.code)}</td><td>${esc(p.name)}</td><td>${esc(p.qty)} ${esc(p.unit)}</td></tr>`).join('')||'<tr><td colspan="3">No parts used</td></tr>'}</table>
-  <div class="psg">${L.map(([k,t])=>`<div><div class="tt">${t}</div><p>${S[k]?esc(S[k].name):''}</p>${S[k]?`<img src="${sigURL(S[k])}">`:''}<p>${S[k]?esc(S[k].at||''):''}</p></div>`).join('')}</div>`;
-  showPV()}
+/* Work order paper = SRACO "Job Order Form / نموذج أمر عمل" (owner, 20 Dec 2026: "make the work order like this paper",
+   printout only, the screens stay as they are). Same boxes as the paper form, Arabic and English labels side by side as on
+   the paper, so it is the same in both languages (data-keep: not translated, direction not flipped). Floor, department and
+   the requester's sign-off are optional in the system (22 Dec 2026): empty boxes are written by hand. joBody is also the
+   archive PDF, so it uses only plain tables, inline styles and bgcolor (Google's converter ignores the rest). */
+const JO_TR=[['HVAC','AC','تكييف'],['Electrical','Electrical','كهرباء'],['Carpentry','Carpenter','نجارة'],['Plumbing','Plumber','سباكة'],['','Telephone','هاتف'],['Mechanical','Mechanic','ميكانيكا'],['','Ink','احبار'],['Low Current','Electronic','الكترونيات'],['Civil','Mason','بناء'],['Painting','Painter','دهان'],['','M. Gas','غازات طبية']];
+function joBody(w,la,lb2,arch){const S=w.sigs||{},bx=on=>arch?(on?'[X]':'[&nbsp;&nbsp;]'):(on?'☑':'☐'),c=String(w.created||'').split(' '),tk=D.staff.find(s=>s.name===w.tech)||{};
+  const B='border:1px solid #333;padding:4px 5px;vertical-align:top;font-size:9pt;word-wrap:break-word',G='#d9d9d9',N='border:0;padding:0;font-size:8.5pt;font-weight:bold;vertical-align:top';
+  const T=(rows,st)=>`<table width="100%" style="width:100%;border-collapse:collapse;table-layout:fixed;${st||''}">${rows}</table>`;
+  /* one cell: h = html, wd = width %, o = {g: grey, c: centred, x: more style, a: more attributes} */
+  const C=(h,wd,o)=>{o=o||{};return `<td${wd?` width="${wd}%"`:''}${o.g?` bgcolor="${o.g===1?G:o.g}"`:''}${o.a?' '+o.a:''} style="${B}${wd?`;width:${wd}%`:''}${o.g?`;background:${o.g===1?G:o.g}`:''}${o.c?';text-align:center':''}${o.x?';'+o.x:''}">${h}</td>`};
+  const lb=(en,ar)=>`<table width="100%" style="width:100%;border-collapse:collapse"><tr><td style="${N};text-align:left">${en}</td><td dir="rtl" style="${N};text-align:right">${ar}</td></tr></table>`;
+  const im=s=>s&&s.b?`<img src="${sigURL(s)}" style="height:36px;max-width:150px">`:'';
+  const sg=k=>S[k]?`${esc(S[k].name)}<br>${im(S[k])}<br><span style="font-size:7.5pt;color:#444">${esc(S[k].at||'')}</span>`:'&nbsp;';
+  const off=w.status==='cancelled',done=['eng_review','sm_review','moh_review','closed'].includes(w.status),hold=!off&&!done&&!!onHold(w),wait=!done&&!hold&&['new','assigned'].includes(w.status);
+  const oh=off?(w.history||[]).filter(h=>/^Cancelled/.test(h.act)).pop():null,why=oh?String(oh.act).replace(/^Cancelled:?\s*/,''):'';
+  const parts=(w.parts||[]).map(p=>`<tr>${C(esc(p.name)+(p.code?` <span style="color:#555;font-size:8pt">(${esc(p.code)})</span>`:''),78)}${C(`${esc(p.qty)} ${esc(p.unit||'')}`,22,{c:1})}</tr>`);
+  while(parts.length<(arch?3:6))parts.push(`<tr>${C('&nbsp;',78)}${C('&nbsp;',22)}</tr>`);
+  const bld=D.cfg&&D.cfg.buildings&&D.cfg.buildings.length?D.cfg.buildings:Object.keys(BAR),tw=Math.floor(100/JO_TR.length);
+  const ln=(v,t)=>`<tr>${C(v||'&nbsp;',56,{x:'height:24px'})}${C(t,44,{a:'dir="rtl"',x:'text-align:right;font-weight:bold'})}</tr>`;
+  return `<table width="100%" class="hd" style="width:100%;border-collapse:collapse;margin-bottom:6px"><tr><td style="border:0;padding:0;text-align:left">${la?`<img src="${la}" alt="SRACO" style="height:50px">`:''}</td><td style="border:0;padding:0;text-align:right" align="right">${lb2?`<img src="${lb2}" alt="Jazan Health Cluster" style="height:50px">`:''}</td></tr></table>
+${off?T(`<tr>${C(`<font color="#b3261e"><b style="font-size:15pt">CANCELLED · ملغي</b></font>${oh?`<br>${esc(oh.at)} · ${esc(oh.by)}${why?' · '+esc(why):''}`:''}`,100,{c:1,g:'#fde7e5',x:'border:2px solid #b3261e'})}</tr>`,'margin-bottom:6px'):''}
+${T(`<tr>${C(lb('Site','الموقع'),36,{g:1})}${C('نموذج أمر عمل<br>Job Order Form',28,{g:'#bfbfbf',c:1,a:'rowspan="2"',x:'font-size:13pt;font-weight:bold'})}${C(lb('Contractor','المقاول'),36,{g:1})}</tr>
+<tr>${C(`مستشفى الإيواء - ${esc(BAR[w.building]||'')}<br>${esc(w.building)}`,36,{c:1})}${C('شركة سراكو · SRACO Company',36,{c:1})}</tr>`)}
+${T(`<tr>${C(`${lb('JOB Order No.','رقم أمر العمل')}<div style="text-align:center"><b>${esc(w.no)}</b></div>`,36)}${C(`${lb('DATE','التاريخ')}<div style="text-align:center">${esc(c[0]||'')}</div>`,16)}${C(`${lb('TIME','الوقت')}<div style="text-align:center">${esc(c[1]||'')}</div>`,14)}${C(`${lb('Type / Priority','النوع / الأولوية')}<div style="text-align:center">${esc(w.type||'')} · ${esc(w.priority||'')}</div>`,34)}</tr>`)}
+${T(`<tr>${bld.map(b=>C(`<b>${bx(b===w.building)} ${esc(String(b).toUpperCase())}</b> ${esc(BAR[b]||'')}`,Math.floor(100/bld.length),{c:1})).join('')}</tr>`)}
+${T(`<tr>${[['Building','مبنى'],['Floor','الدور'],['Department','القسم'],['Room no.','رقم الغرفة'],['Supervisor','المشرف']].map(x=>C(lb(...x),20)).join('')}</tr>
+<tr>${[esc(w.building),esc(w.floor),esc(w.dept),esc(w.location||'')+(w.asset?`<br><span style="color:#555;font-size:8pt">${esc(w.asset)}</span>`:''),S.eng?esc(S.eng.name):''].map(x=>C(x||'&nbsp;',20)).join('')}</tr>`)}
+${T(`<tr>${C(lb('Name','اسم طالب الصيانة'),24)}${C(esc(w.req_name||String(w.by||'').replace(/^Request: /,'')),36)}${C(lb('Ext.','رقم التحويلة'),18)}${C(esc(w.req_phone?phone05(w.req_phone)||w.req_phone:'')||'&nbsp;',22)}</tr>`)}
+${T(`<tr>${JO_TR.map(t=>C(`<b>${t[2]}</b><br><span style="font-size:7.5pt">${t[1]}</span>`,tw,{c:1,x:'padding:3px 1px;font-size:8pt'})).join('')}</tr>
+<tr>${JO_TR.map(t=>C(bx(!!t[0]&&t[0]===w.trade),tw,{c:1,x:arch?'':'font-size:12pt'})).join('')}</tr>`)}
+${T(`<tr>${C(lb('job description','وصف العمل'),20)}${C(`${esc(w.desc||'')}${w.work_done?`<br><b>Work performed · العمل المنفذ:</b> ${esc(w.work_done)}`:''}${w.root_cause?`<br><b>Root cause · السبب:</b> ${esc(w.root_cause)}`:''}`,80,{x:'height:44px'})}</tr>`)}
+${T(`<tr>${C(lb('Material Used','وصف المواد المستخدمة'),0,{g:1,a:'colspan="2"'})}</tr><tr>${C(lb('Description','المواد'),78,{g:1})}${C(lb('QTY','الكمية'),22,{g:1})}</tr>${parts.join('')}`)}
+${T(`<tr>${C(lb('JOB ORDER STATUS','حالة أمر العمل'),0,{g:1,a:'colspan="3"'})}</tr>
+<tr>${C(`<b>COMPLETED ${bx(done)}</b> تم الإصلاح`,34,{c:1})}${C(`<b>PENDING ${bx(hold)}</b> معلق`,33,{c:1})}${C(`<b>WAITING ${bx(wait)}</b> في الانتظار`,33,{c:1})}</tr>`)}
+${T(`<tr>${C(lb('Contractor Engineer','مهندس المقاول')+sg('eng'),34,{a:'rowspan="3"'})}${C('<b>Technician name</b>',14)}${C(esc(w.tech||'')||'&nbsp;',20)}${C(lb('Project Manager','مدير المشروع')+sg('sm'),32,{a:'rowspan="3"'})}</tr>
+<tr>${C('<b>Tech. ID</b>',14)}${C(esc(tk.emp_no||'')||'&nbsp;',20)}</tr>
+<tr>${C('<b>Sign</b>',14)}${C(S.tech?`${im(S.tech)}<br><span style="font-size:7.5pt;color:#444">${esc(S.tech.at||'')}</span>`:'&nbsp;',20)}</tr>`)}
+${T(ln(esc(w.completed||''),'تاريخ نهاية أمر العمل · Job order end date')+ln(sg('req'),'توقيع صاحب الطلب بانتهاء العمل · Requester sign-off')+ln(sg('moh'),'اعتماد مشرف الصيانة من قبل الوزارة · MOH approval')+ln(esc(w.started||''),'تاريخ تنفيذ العمل · Work date'))}`}
+function printWO(w){$('#print').innerHTML=`<div class="jo" dir="ltr" data-keep style="font:9pt Arial,sans-serif;color:#111">${joBody(w,'logos/sraco.jpg','logos/jazan-health-cluster.jpg')}</div>`;showPV()}
 
 /* ---------- signature pad (compact bitmap) ---------- */
 const b64u=u8=>{let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
@@ -2599,9 +2626,9 @@ const ub64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';c
 let SIGC={};function sigURL(s){if(!s||!s.b)return '';if(SIGC[s.b])return SIGC[s.b];if(Object.keys(SIGC).length>80)SIGC={};const c=document.createElement('canvas');c.width=s.w;c.height=s.h;const x=c.getContext('2d');const im=x.createImageData(s.w,s.h);const bits=ub64(s.b);
   for(let i=0;i<s.w*s.h;i++)if(bits[i>>3]&(128>>(i&7))){im.data[i*4]=20;im.data[i*4+1]=40;im.data[i*4+2]=135;im.data[i*4+3]=255}x.putImageData(im,0,0);return SIGC[s.b]=c.toDataURL('image/png')}
 const PADS={};
-function padHTML(k){const saved=store.get('om_sig_'+(ME&&ME.id));return `<canvas class="pad" id="pad_${k}"></canvas><div class="row" style="margin-top:6px"><button type="button" class="btn sec sm" data-clear="${k}">Clear</button>
+function padHTML(k,guest){const saved=guest?'':store.get('om_sig_'+(ME&&ME.id));return `<canvas class="pad" id="pad_${k}"></canvas><div class="row" style="margin-top:6px"><button type="button" class="btn sec sm" data-clear="${k}">Clear</button>
   <label class="btn sec sm">Load image<input type="file" accept="image/*" data-load="${k}" hidden></label>${saved?`<button type="button" class="btn sec sm" data-saved="${k}">Use my saved</button>`:''}</div>
-  <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:6px"><input type="checkbox" id="keep_${k}" ${saved?'checked':''} style="width:auto"> Remember my signature on this phone</label>`}
+  ${guest?'':`<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-top:6px"><input type="checkbox" id="keep_${k}" ${saved?'checked':''} style="width:auto"> Remember my signature on this phone</label>`}`}
 function bindPad(k){const c=$('#pad_'+k);const r=c.getBoundingClientRect();
   /* a pad inside a hidden box (or while the phone turns) measures 0 wide: use the box's width and a default height so the canvas never ends up empty */
   const PW=r.width||(c.parentNode&&c.parentNode.clientWidth)||300,PH=r.height||150;c.width=PW*2;c.height=PH*2;const x=c.getContext('2d');x.lineWidth=5;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#14286f';

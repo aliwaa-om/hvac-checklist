@@ -96,7 +96,8 @@ function viewForm(){const b=P.get('b');FILES=[];TRADE='';
   <div class="row"><div><label class="f">الاسم</label><input id="nm" autocomplete="name" value="${esc(store.get('rq_name')||'')}"></div>
   <div><label class="f">الجوال</label><input id="ph" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" value="${esc(store.get('rq_phone')||'')}"></div></div>
   <label class="f">المبنى</label><select id="bd"><option value="">اختر المبنى</option>${CFG.buildings.map(x=>`<option value="${esc(x)}" ${x===b?'selected':''}>${esc(BAR[x]?BAR[x]+' · '+x:x)}</option>`).join('')}</select>
-  <label class="f">الغرفة أو المكان <small>(مثال: الدور الأول - غرفة 12)</small></label><input id="lc">
+  <div class="row"><div><label class="f">الدور <small>(اختياري)</small></label><input id="fl" maxlength="40"></div><div><label class="f">القسم <small>(اختياري)</small></label><input id="dp" maxlength="80"></div></div>
+  <label class="f">الغرفة أو المكان <small>(مثال: غرفة 12)</small></label><input id="lc">
   <label class="f">نوع العطل</label><div class="tr" id="tr">${CFG.trades.map(t=>{const x=TR[t]||['🔧',t,''];return `<button type="button" data-t="${esc(t)}"><b>${x[0]}</b>${esc(x[1])}<small>${esc(x[2])}</small></button>`}).join('')}</div>
   <label class="f">وصف المشكلة</label><textarea id="ds" placeholder="اكتب وش المشكلة بالضبط"></textarea>
   <label class="f">صورة أو فيديو <small>(اختياري، حتى 3، الفيديو قصير حتى 30 ثانية)</small></label>
@@ -122,7 +123,7 @@ function shrink(f){return new Promise(ok=>{const im=new Image();im.onload=()=>{c
 const b64=blob=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(blob)});
 
 async function send(){$('#msg').innerHTML='';
-  const q={action:'req_add',name:$('#nm').value.trim(),phone:$('#ph').value.trim(),building:$('#bd').value,location:$('#lc').value.trim(),trade:TRADE,desc:$('#ds').value.trim(),urgent:$('#ur').checked,web:$('#web').value};
+  const q={action:'req_add',name:$('#nm').value.trim(),phone:$('#ph').value.trim(),building:$('#bd').value,location:$('#lc').value.trim(),floor:$('#fl').value.trim(),dept:$('#dp').value.trim(),trade:TRADE,desc:$('#ds').value.trim(),urgent:$('#ur').checked,web:$('#web').value};
   if(q.name.length<2)return err('اكتب اسمك');
   if(!/^(\+?966|0)?5\d{8}$/.test(q.phone.replace(/[\s-]/g,'')))return err('اكتب رقم جوال صحيح يبدأ بـ 05');
   if(!q.building)return err('اختر المبنى');if(!q.location)return err('اكتب الغرفة أو المكان');
