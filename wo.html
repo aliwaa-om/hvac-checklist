@@ -500,7 +500,7 @@ async function post(q){const t0=performance.now();const r=await fetch(API,{metho
 /* a background refresh: only the thin moving bar at the top, the screen stays usable */
 async function quietLoad(){const b=$('#pbar');quietLoad.n=(quietLoad.n||0)+1;if(b)b.classList.add('on');
   try{return await api({action:'load'},true)}finally{if(!--quietLoad.n&&!busy.n&&b)b.classList.remove('on')}}
-const READ_ACT={load:1,hc_get:1,file_get:1,report:1,analytics:1,moves:1,hc_legacy:1};
+const READ_ACT={wo_get:1,load:1,hc_get:1,file_get:1,report:1,analytics:1,moves:1,hc_legacy:1};
 function busy(on,read){const l=$('#load'),b=$('#pbar');busy.n=Math.max(0,(busy.n||0)+(on?1:-1));
   if(!busy.n){clearTimeout(busy.t);l.style.display='none';l.classList.remove('soft');if(b&&!quietLoad.n)b.classList.remove('on');return}
   if(!on)return;if(b)b.classList.add('on');if(l.style.display!=='flex'){l.classList.add('soft');l.style.display='flex';clearTimeout(busy.t);busy.t=setTimeout(()=>l.classList.remove('soft'),read?800:300)}}
@@ -693,7 +693,9 @@ function viewOrders(){
 const person=role=>D.staff.find(s=>s.role===role);
 function sigBlock(k,t){return `<div class="card" id="signbox"><b style="color:var(--navy)">${t}</b>${padHTML(k)}</div>`}
 function viewWO(no){
-  const w=D.wos.find(x=>x.no===no);if(!w)return viewOrders();markSeen([no]);bell();
+  const w=D.wos.find(x=>x.no===no);if(!w)return viewOrders();
+  /* a closed or cancelled order comes in the list without its signatures (23 Dec 2026): fetch it whole once, then show it */
+  if(w.sigs_off){$('#app').onclick=null;$('#app').innerHTML=SPIN;api({action:'wo_get',no}).then(r=>{if(r.ok&&r.res&&r.res.wo){const i=D.wos.findIndex(x=>x.no===no);if(i>=0)D.wos[i]=r.res.wo;viewWO(no)}else{$('#app').innerHTML=`<div class="err">${esc(r.error||NET_ERR)}</div><button class="btn sec" id="bk2" style="margin-top:8px">Back</button>`;$('#bk2').onclick=()=>TAB==='mw'?viewMyWOs():viewOrders()}});return}markSeen([no]);bell();
   const isTech=w.tech===ME.name,isEng=ME.role==='engineer';
   let act='';
   if(isEng&&['new','assigned','in_progress'].includes(w.status))act+=`<div class="card"><b>${CIVIL_WO(w)?'Assign craftsman':'Assign technician'}</b><div class="row" style="margin-top:6px"><select id="as">${w.tech?'':`<option value="">${CIVIL_WO(w)?'— Choose craftsman —':'— Choose technician —'}</option>`}${techOpts(w.tech,w)}</select><button class="btn sm" id="asb">Assign</button></div></div>`;
@@ -2472,6 +2474,9 @@ Object.assign(AR,{'AL-Iwaa Project · Mechanical Department · HVAC Section':'م
 for(const k in FX)FX[k].tasks.forEach(([e,a])=>{if(AR[e]==null)AR[e]=a});
 for(const k in HC_F){const f=HC_F[k];if(f.t&&f.ar){AR[f.t]=AR[f.t]||f.ar;AR[f.t.toUpperCase()]=AR[f.t.toUpperCase()]||f.ar}}
 Object.assign(AR,{'MONTHLY FIRE HOSE CABINET INSPECTION':AR['MONTHLY FIRE HOSE CABINET INSPECTION']||'تشييك صناديق الحريق الشهري','MONTHLY SPRINKLER SYSTEM INSPECTION':AR['MONTHLY SPRINKLER SYSTEM INSPECTION']||'تشييك المرشات الشهري','MONTHLY FIRE EXTINGUISHER INSPECTION':AR['MONTHLY FIRE EXTINGUISHER INSPECTION']||'تشييك الطفايات الشهري'});
+/* full test pass in Arabic (23 Dec 2026): words still left in English on the checklist and warehouse screens */
+Object.assign(AR,{'Stock count (adjust)':AR['Stock count (adjust)']||'جرد (تعديل الكمية)','Not Working':AR['Not Working']||'لا يعمل','Working':AR['Working']||'يعمل','closed':AR['closed']||'مغلق','Pressure Pa':AR['Pressure Pa']||'الضغط Pa'});
+AR_RX.push([/^(\d+) (units|split units|rooms)$/,m=>m[1]+' '+({units:'وحدة','split units':'وحدة سبليت',rooms:'غرف'})[m[2]]],[/^(today|this month) (\d+)$/,m=>(m[1]==='today'?'اليوم ':'هذا الشهر ')+m[2]],[/^total (\d+)$/,m=>'الإجمالي '+m[1]]);
 AR_RX.push([/^(Name|Date|Signature|Rev|Period|Ref): ?(.*)$/,m=>({Name:'الاسم',Date:'التاريخ',Signature:'التوقيع',Rev:'الإصدار',Period:'الفترة',Ref:'المرجع'})[m[1]]+': '+m[2]],
  [/^(\d+) unit\(s\) with issues$/,m=>m[1]+' وحدات فيها ملاحظات'],[/^Unit (\d+) \/ (\d+)$/,m=>'الوحدة '+m[1]+' / '+m[2]],[/^(.+) — (.+) · (\d+) UNITS$/,m=>arCI(m[1])+' — '+arCI(m[2])+' · '+m[3]+' وحدة'],[/^(.+) · (\d+) UNITS$/,m=>(arCI(m[1]))+' · '+m[2]+' وحدة'],[/^(\d+): (.+)$/,m=>AR[m[2]]!=null?m[1]+': '+AR[m[2]]:null],
  [/^Approved$/,()=>'اعتمد'],[/^(\d+) UNITS$/,m=>m[1]+' وحدة'],[/^([A-Z][A-Z \/&.-]+) — ([A-Z][A-Z \/&.-]+)$/,m=>arCI(m[1])+' — '+arCI(m[2])],[/^([A-Z][A-Z \/&.-]{3,})$/,m=>{const x=arCI(m[1]);return x!==m[1]?x:null}],[/^Working ☐\s+\/\s+Not Working ☐$/,()=>'يعمل ☐   /   لا يعمل ☐'],[/^PASCAL \(PA\) (.+)$/,m=>'باسكال (Pa) '+m[1]],[/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)$/,m=>({Monday:'الإثنين',Tuesday:'الثلاثاء',Wednesday:'الأربعاء',Thursday:'الخميس',Friday:'الجمعة',Saturday:'السبت',Sunday:'الأحد'})[m[1]]]);
