@@ -129,6 +129,7 @@ body{background:#fff}.psg{display:grid;grid-template-columns:repeat(4,1fr);gap:8
 </head>
 <body>
 <header class="top"><div class="bar"><button class="hb off" id="mb" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span class="mid"><b>Operation & Maintenance</b>AL-Iwaa Project & Annexes</span><button class="hb off" id="bl" type="button" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button></div><div id="bp" class="bp"></div><div id="tst" class="tst"></div></header>
+<button type="button" id="exal" data-raw style="display:none"></button>
 <main class="wrap" id="app"><div class="spinbox"><i class="spin"></i></div></main>
 <nav class="nav" id="nav" style="display:none"></nav>
 <div class="menu" id="menu"><div class="sh"></div><aside class="pn" id="mp"></aside></div>
@@ -358,6 +359,8 @@ const EN_RX=[
  [/^بيانات المركز · (.+)$/,m=>'Center details · '+m[1]],[/^ليلي \((Night)\)$/,()=>'Night'],[/^نهاري \((Day)\)$/,()=>'Day'],
  [/^(يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر) (\d{4})$/,m=>MON_EN[['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'].indexOf(m[1])]+' '+m[2]],
  [/^⏳ جاري الإرسال \((\d+)\)$/,m=>'⏳ Sending ('+m[1]+')'],[/^⚠ ما انرسل بعد \((\d+)\)$/,m=>'⚠ Not sent yet ('+m[1]+')'],
+ [/^التشييك اليومي: (\d+) من 10$/,m=>'Daily checks: '+m[1]+' of 10'],
+ [/^🔴 تشييك الطفايات متأخر (\d+) يوم عمل من يوم موعده: هذا البند ما يزيد عن (\d+)\.$/,m=>'🔴 The extinguisher check was late '+m[1]+' working day(s) since its due day: this item can not be more than '+m[2]+'.'],
  [/^(.+) (\d+)$/,m=>{if(!hasAr(m[1]))return null;const x=enText(m[1],1);return hasAr(x)?null:x+' '+m[2]}]
 ];
 /* evaluation paper and craftsman form (19 Dec 2026) */
@@ -464,20 +467,20 @@ const NEXT={eng_review:'engineer',sm_review:'site_manager',moh_review:'moh'};
 /* ?go=new opens the new work order form once after sign in (link in the management summary PDF) */
 let GO=new URLSearchParams(location.search).get('go')==='new'?'new':'';
 const goTab=()=>{const t=GO||'orders';GO='';try{const u=new URL(location.href);if(u.searchParams.has('go')){u.searchParams.delete('go');history.replaceState(null,'',u.toString())}}catch(e){}return t};
-let D={staff:[],cfg:{},items:[],wos:[],visits:[],quotes:[],evals:[],rosters:[],checks:[],sreqs:[],needs:[],ups:[]},ME=null,AUTH=null,TAB=GO||'orders',FIL='mine',WTAB={cat:'Consumable',store:'All',q:'',view:'stock',rf:'needed'};
+let D={staff:[],cfg:{},items:[],wos:[],visits:[],quotes:[],evals:[],rosters:[],checks:[],sreqs:[],needs:[],ups:[],exts:[]},ME=null,AUTH=null,TAB=GO||'orders',FIL='mine',WTAB={cat:'Consumable',store:'All',q:'',view:'stock',rf:'needed'};
 
 /* Speed (11 Dec 2026): after the first full load the page sends 'since' (the server's last sync mark) and gets back only
    the rows that changed, plus the ids of each list ('keys') to keep the order and drop removed rows. If a kept id is
    missing from our copy, it asks for everything once. An older backend ignores 'since' and sends everything, which also works.
    Once an hour it asks for everything anyway, so changes typed straight into the Google Sheet also reach the phones.
    With "Keep me signed in", the data is kept on the phone (om_cache) so the app opens at once and refreshes quietly. */
-const LISTS={items:'code',wos:'no',visits:'no',quotes:'no',evals:'no',rosters:'no',checks:'no',sreqs:'no',needs:'no',ups:'no'};
+const LISTS={items:'code',wos:'no',visits:'no',quotes:'no',evals:'no',rosters:'no',checks:'no',sreqs:'no',needs:'no',ups:'no',exts:'id'};
 const NET_ERR='Connection problem. Check internet and try again.';
 function mergeData(j){
   if(!j.delta){for(const L in LISTS)D[L]=j[L]||[];D.full=Date.now()}
   else{const nx={},sm=j.same||[];for(const L in LISTS){if(sm.includes(L)&&D[L]){nx[L]=D[L];continue}const k=LISTS[L],m=new Map((D[L]||[]).map(x=>[String(x[k]),x]));(j[L]||[]).forEach(x=>m.set(String(x[k]),x));
     const ks=(j.keys||{})[L]||[];if(ks.some(id=>!m.has(id)))return false;nx[L]=ks.map(id=>m.get(id))}Object.assign(D,nx)}
-  D.staff=j.staff;D.cfg=j.cfg;ME=j.me;D.ts=j.ts||null;D.vers=j.vers||null;saveCache();return true}
+  D.staff=j.staff;D.cfg=j.cfg;if(ME&&j.me&&ME.id===j.me.id&&ME.evs&&!j.me.evs)j.me.evs=ME.evs;ME=j.me;D.ts=j.ts||null;D.vers=j.vers||null;saveCache();return true}
 /* The phone keeps at most about 5 MB per site. Work orders carry signatures, so months of them could pass that: the copy is held
    to about 3 MB by keeping only the newest rows of the long lists (the server sends newest first). A trimmed copy forgets its sync
    marks, so the first refresh after opening is a full one and nothing old is missing for good. */
@@ -500,7 +503,7 @@ async function post(q){const t0=performance.now();const r=await fetch(API,{metho
 /* a background refresh: only the thin moving bar at the top, the screen stays usable */
 async function quietLoad(){const b=$('#pbar');quietLoad.n=(quietLoad.n||0)+1;if(b)b.classList.add('on');
   try{return await api({action:'load'},true)}finally{if(!--quietLoad.n&&!busy.n&&b)b.classList.remove('on')}}
-const READ_ACT={wo_get:1,load:1,hc_get:1,file_get:1,report:1,analytics:1,moves:1,hc_legacy:1};
+const READ_ACT={wo_get:1,load:1,hc_get:1,file_get:1,report:1,analytics:1,moves:1,hc_legacy:1,ext_photo:1,ev_auto:1};
 function busy(on,read){const l=$('#load'),b=$('#pbar');busy.n=Math.max(0,(busy.n||0)+(on?1:-1));
   if(!busy.n){clearTimeout(busy.t);l.style.display='none';l.classList.remove('soft');if(b&&!quietLoad.n)b.classList.remove('on');return}
   if(!on)return;if(b)b.classList.add('on');if(l.style.display!=='flex'){l.classList.add('soft');l.style.display='flex';clearTimeout(busy.t);busy.t=setTimeout(()=>l.classList.remove('soft'),read?800:300)}}
@@ -568,13 +571,15 @@ function nav(){const n=$('#nav'),mb=$('#mb');n.style.display=ME?'flex':'none';mb
 const seenKey=()=>'om_seen_'+(ME&&ME.id);
 function seen(){try{return JSON.parse(store.get(seenKey())||'[]')}catch(e){return[]}}
 function markSeen(nos){const s=new Set(seen());nos.forEach(n=>s.add(n));store.set(seenKey(),JSON.stringify([...s].slice(-300)))}
-function bell(){const b=$('#bl');if(!b)return;b.classList.toggle('off',!ME);if(!ME){$('#bp').classList.remove('open');$('#tst').classList.remove('show');b.innerHTML=b.innerHTML.replace(/<i class="cnt">.*?<\/i>/,'');return}
-  const L=D.wos.filter(mineNeeds),S=new Set(seen()),nw=L.filter(w=>!S.has(w.no)),C=hcBell(),n=L.length+srNeeds().length+C.length;
+function bell(){exBar();const b=$('#bl');if(!b)return;b.classList.toggle('off',!ME);if(!ME){$('#bp').classList.remove('open');$('#tst').classList.remove('show');b.innerHTML=b.innerHTML.replace(/<i class="cnt">.*?<\/i>/,'');return}
+  const L=D.wos.filter(mineNeeds),S=new Set(seen()),nw=L.filter(w=>!S.has(w.no)),C=hcBell(),n=L.length+srNeeds().length+C.length+exAlerts().length+evNew().length;
   b.innerHTML=b.innerHTML.replace(/<i class="cnt">.*?<\/i>/,'')+(n?`<i class="cnt">${n}</i>`:'');
   const t=$('#tst');if(nw.length&&!bell.shown.has(nw[0].no)){nw.forEach(w=>bell.shown.add(w.no));const w=nw[0];
     t.innerHTML=`🔔 <b>New work order for you</b><br><span data-raw>${esc(w.no)} · ${esc(String(w.desc).slice(0,70))}</span>${nw.length>1?` <b>(+${nw.length-1})</b>`:''}`;
     t.classList.add('show');clearTimeout(bell.t);bell.t=setTimeout(()=>t.classList.remove('show'),8000);
     t.onclick=()=>{t.classList.remove('show');markSeen([w.no]);closeMenu();$('#bp').classList.remove('open');viewWO(w.no);bell()};return}
+  const ne=evNew().filter(v=>!bell.shown.has(evKey(v)));if(ne.length){ne.forEach(v=>bell.shown.add(evKey(v)));t.innerHTML=`<span data-raw>${evLine(ne[0])}</span>`;
+    t.classList.add('show');clearTimeout(bell.t);bell.t=setTimeout(()=>t.classList.remove('show'),8000);t.onclick=e=>{e.stopPropagation();t.classList.remove('show');if(!$('#bp').classList.contains('open'))bellPanel()};return}
   /* a checklist sent to this person for approval (or returned to the technician): a one-time alert too */
   const nc=C.filter(v=>!S.has(hcKey(v))&&!bell.shown.has(hcKey(v)));
   if(nc.length){nc.forEach(v=>bell.shown.add(hcKey(v)));const v=nc[0];
@@ -584,10 +589,14 @@ function bell(){const b=$('#bl');if(!b)return;b.classList.toggle('off',!ME);if(!
 bell.shown=new Set();
 const hcBell=()=>ME&&D.checks?(D.checks||[]).filter(v=>hcMine(v)||(v.status==='returned'&&hcCan(ME))):[];
 const hcKey=v=>'hc:'+v.no+':'+v.status;
+/* the technician's own weekly result, once it is approved (owner, 23 Dec 2026): in the bell, not the form itself */
+const evKey=v=>'ev:'+v.no,evMine=()=>ME&&ME.evs||[],evNew=()=>{const S=new Set(seen());return evMine().filter(v=>!S.has(evKey(v)))};
+const evLine=v=>{const g=v.grade==='Needs Improvement'?evGrade(0):evGrade(+v.total);return LANG==='ar'?`⭐ تقييمك ${evPeriod(v)}: <b>${esc(v.total)} من 100</b> · ${g[0]}`:`⭐ Your evaluation, ${esc(v.month)} week ${esc(v.week)}: <b>${esc(v.total)}/100</b> · ${g[1]}`};
 function bellPanel(){const p=$('#bp');if(p.classList.contains('open'))return p.classList.remove('open');const L=D.wos.filter(mineNeeds),S=new Set(seen());
-  const R=srNeeds(),C=hcBell();
-  p.innerHTML=(C.length?`<div class="bh">Checklists waiting for you</div>`+C.map(v=>`<button class="bi${S.has(hcKey(v))?'':' nw'}" data-bc="${esc(v.no)}"><b data-raw>${esc(v.no)}</b> · <span class="badge b-${v.status==='returned'?'hold':'sm_review'}" data-raw>${esc(HC_ST[v.status]||v.status)}</span><small data-raw>${esc(HC_F[v.form]?HC_F[v.form].ar:v.form)} · ${esc(hcPeriod(v))}${v.by?' · '+esc(v.by):''}</small></button>`).join(''):'')+(R.length?`<div class="bh">Parts not ordered yet</div>`+R.map(x=>`<button class="bi nw" data-bs="${esc(x.no)}"><b data-raw>${esc(x.no)}</b> · <span class="badge b-hold">${esc(SRST.needed)}</span><small data-raw>${esc(srLine(x).slice(0,80))}${x.wo?' · '+esc(x.wo):''}</small></button>`).join(''):'')+`<div class="bh">Work orders for you</div>`+(L.map(w=>`<button class="bi${S.has(w.no)?'':' nw'}" data-bn="${esc(w.no)}"><b data-raw>${esc(w.no)}</b> · <span class="badge b-${esc(w.status)}">${esc(ST[w.status]||w.status)}</span>${S.has(w.no)?'':' <b style="color:#B26A00">new</b>'}<small data-raw>${esc(String(w.desc).slice(0,80))} · ${esc(w.building)}</small></button>`).join('')||'<div class="be">Nothing new for you.</div>');
-  p.classList.add('open');$('#tst').classList.remove('show');markSeen(L.map(w=>w.no).concat(C.map(hcKey)));
+  const R=srNeeds(),C=hcBell(),X=exAlerts();
+  p.innerHTML=(evMine().length?`<div class="bh" data-raw>${LANG==='ar'?'تقييمي الأسبوعي':'My weekly evaluation'}</div>`+evMine().map(v=>`<div class="bi${evNew().includes(v)?' nw':''}" data-be="${esc(v.no)}" data-raw>${evLine(v)}</div>`).join(''):'')+(X.length?`<div class="bh" data-raw>طفايات الحريق · Fire extinguishers</div>`+X.map(x=>`<button class="bi nw" data-bx="${x.k}" data-raw>${x.k==='left'?'📋':'⚠'} <b>${x.n}</b> ${x.t}</button>`).join(''):'')+(C.length?`<div class="bh">Checklists waiting for you</div>`+C.map(v=>`<button class="bi${S.has(hcKey(v))?'':' nw'}" data-bc="${esc(v.no)}"><b data-raw>${esc(v.no)}</b> · <span class="badge b-${v.status==='returned'?'hold':'sm_review'}" data-raw>${esc(HC_ST[v.status]||v.status)}</span><small data-raw>${esc(HC_F[v.form]?HC_F[v.form].ar:v.form)} · ${esc(hcPeriod(v))}${v.by?' · '+esc(v.by):''}</small></button>`).join(''):'')+(R.length?`<div class="bh">Parts not ordered yet</div>`+R.map(x=>`<button class="bi nw" data-bs="${esc(x.no)}"><b data-raw>${esc(x.no)}</b> · <span class="badge b-hold">${esc(SRST.needed)}</span><small data-raw>${esc(srLine(x).slice(0,80))}${x.wo?' · '+esc(x.wo):''}</small></button>`).join(''):'')+`<div class="bh">Work orders for you</div>`+(L.map(w=>`<button class="bi${S.has(w.no)?'':' nw'}" data-bn="${esc(w.no)}"><b data-raw>${esc(w.no)}</b> · <span class="badge b-${esc(w.status)}">${esc(ST[w.status]||w.status)}</span>${S.has(w.no)?'':' <b style="color:#B26A00">new</b>'}<small data-raw>${esc(String(w.desc).slice(0,80))} · ${esc(w.building)}</small></button>`).join('')||'<div class="be">Nothing new for you.</div>');
+  p.classList.add('open');$('#tst').classList.remove('show');markSeen(L.map(w=>w.no).concat(C.map(hcKey),evMine().map(evKey)));bell();
+  p.querySelectorAll('[data-bx]').forEach(x=>x.onclick=()=>{p.classList.remove('open');closeMenu();TAB='hchvac';nav();viewExts(x.dataset.bx)});
   p.querySelectorAll('[data-bc]').forEach(x=>x.onclick=()=>{p.classList.remove('open');closeMenu();viewCheck(x.dataset.bc);bell()});
   p.querySelectorAll('[data-bn]').forEach(x=>x.onclick=()=>{p.classList.remove('open');closeMenu();viewWO(x.dataset.bn);bell()});
   p.querySelectorAll('[data-bs]').forEach(x=>x.onclick=()=>{p.classList.remove('open');closeMenu();TAB='wh';nav();viewSR(x.dataset.bs)})}
@@ -1665,7 +1674,15 @@ function evForm(old){const techs=D.staff.filter(WORKER);const t=new Date();const
   <div class="bar"><div><b id="tot">0</b><span style="color:var(--mut)"> / 100</span></div><span class="pill" id="gr">—</span></div>
   <button class="btn" id="esv" style="margin-top:10px">إرسال لمدير الموقع للاعتماد</button></div>`;
   bindPad('ev');$('#bk').onclick=()=>old?viewEval(old.no):viewEvals();
-  const setWeek=()=>{const w=evWeek($('#em').value||mo,S.wk);if(w){$('#ef').value=w[0];$('#eto').value=w[1]}};
+  const setWeek=()=>{const w=evWeek($('#em').value||mo,S.wk);if(w){$('#ef').value=w[0];$('#eto').value=w[1]}exLt()};
+  /* a late extinguisher check in this week holds item 2 (periodic checks) to half its points; the server checks it too */
+  /* the daily checks' points for the week are put in item 2 by themselves (the sooner sent, the more); the engineer can change them */
+  let XL=0,XM=10,xq=0,XA=null;
+  const exLt=async()=>{const me=++xq,tech=$('#et').value;XL=0;XM=10;let DY=null;if(tech&&F==='tech'){const r=await api({action:'ev_auto',tech,from:$('#ef').value,to:$('#eto').value},true);if(me!==xq||!$('#crits'))return;if(r.ok){XL=r.res.days;XM=r.res.max;DY=r.res.daily}}
+    const dl=$('#evdy');if(dl)dl.remove();const set=DY&&DY.score!=null?DY.score:null;
+    if(!old&&(S.sc[1]==null||S.sc[1]===XA)&&F==='tech')S.sc[1]=XA=set==null?null:XL?Math.min(set,XM):set;
+    if(set!=null&&$('#cr1'))$('#cr1').insertAdjacentHTML('beforeend',`<details id="evdy" open style="margin-top:8px;font-size:13px"><summary><b>التشييك اليومي: ${set} من 10</b></summary>${DY.days.map(x=>`<div style="display:flex;justify-content:space-between;border-top:1px solid var(--soft);padding:4px 0"><span dir="ltr">${esc(x.day)} · ${esc(x.sys)}</span><span class="${x.pts<8?'bad':''}" dir="ltr">${x.at==='missing'?'✗':esc(x.at.slice(0,10)===x.day?x.at.slice(11,16):x.at.slice(5,16))} · ${x.pts}</span></div>`).join('')}</details>`);
+    const el=$('#exlt');if(el)el.remove();if(XL&&$('#cr1')){$('#cr1').insertAdjacentHTML('beforeend',`<div class="err" id="exlt" style="margin-top:8px">🔴 تشييك الطفايات متأخر ${XL} يوم عمل من يوم موعده: هذا البند ما يزيد عن ${XM}.</div>`);if(!$('#cnt1').value)$('#cnt1').value='تأخر تشييك الطفايات '+XL+' يوم'}if($('#cn0'))draw()};
   if(old){$('#ef').value=old.from||'';$('#eto').value=old.to||''}else setWeek();
   const build=()=>{const craft=F==='craft';
     $('#crits').innerHTML=`<h2>بنود التقييم${craft?' · نموذج الحرفي':''}</h2><p class="sub">${craft?'نموذج الحرفي AIW-OM-F04: السلامة 40 من 100. "ضعيف" في أي بند سلامة يخلي التقدير "يحتاج تحسين" وتصير خطة التحسين إجبارية.':'اختر المستوى والدرجة تنحسب تلقائياً، وتقدر تعدّلها يدوياً.'}</p>
@@ -1675,11 +1692,12 @@ function evForm(old){const techs=D.staff.filter(WORKER);const t=new Date();const
     document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c;S.sc[i]=Math.round(C[i][3]*EV_LV[+b.dataset.l][1]);draw()});
     C.forEach((c,i)=>{$('#cs'+i).oninput=()=>{const x=$('#cs'+i).value;S.sc[i]=x===''?null:Math.max(0,Math.min(c[3],Math.round(+x)));draw()};$('#cs'+i).onblur=draw})};
   $('#et').onchange=()=>{const s=D.staff.find(x=>x.name===$('#et').value);if(s){$('#ee').value=s.emp_no||'';$('#ej').value=s.title||'';if(tradesOf(s)[0])$('#es').value=tradesOf(s)[0];
-    const nf=evFormOf(s);if(nf!==F){S.nt=C.map((c,i)=>$('#cnt'+i)?$('#cnt'+i).value:'');F=nf;C=evCrit(F);S.sc=C.map(()=>null);S.nt=C.map(()=>'');build();draw()}}};
+    const nf=evFormOf(s);if(nf!==F){S.nt=C.map((c,i)=>$('#cnt'+i)?$('#cnt'+i).value:'');F=nf;C=evCrit(F);S.sc=C.map(()=>null);S.nt=C.map(()=>'');build();draw()}}exLt()};$('#ef').onchange=$('#eto').onchange=exLt;
   build();
   if(!old)$('#et').onchange();else{const s=D.staff.find(x=>x.name===old.tech);if(s&&evFormOf(s)!==F)$('#et').onchange()}
+  if(old)exLt();
   $('#em').onchange=setWeek;document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{S.wk=+b.dataset.w;document.querySelectorAll('[data-w]').forEach(x=>x.classList.toggle('on',x===b));setWeek()});
-  function draw(){let t=0,all=true;C.forEach((c,i)=>{const v=S.sc[i];if(v==null)all=false;else t+=v;$('#cn'+i).textContent=(v==null?'—':v)+' / '+c[3];$('#cr'+i).classList.toggle('done',v!=null);
+  function draw(){if(XL&&F==='tech'&&S.sc[1]>XM)S.sc[1]=XM;let t=0,all=true;C.forEach((c,i)=>{const v=S.sc[i];if(v==null)all=false;else t+=v;$('#cn'+i).textContent=(v==null?'—':v)+' / '+c[3];$('#cr'+i).classList.toggle('done',v!=null);
      const lv=v==null?-1:evLevel(v,c[3]);document.querySelectorAll(`[data-c="${i}"]`).forEach(b=>b.classList.toggle('on',+b.dataset.l===lv));if(document.activeElement!==$('#cs'+i))$('#cs'+i).value=v==null?'':v});
     const weak=evWeak(F,S.sc),g=weak?evGrade(0):evGrade(t);$('#tot').textContent=t;$('#gr').textContent=all?g[0]+(weak?' · سلامة':''):'ناقص '+S.sc.filter(x=>x==null).length+' بند';$('#gr').style.background=all?g[2]:'#8a96a3';
     $('#e3l').textContent=weak?'خطة التحسين (إجبارية لضعف في السلامة) / توصيات المهندس':'خطة الأسبوع القادم / توصيات المهندس'}
@@ -1957,6 +1975,7 @@ function viewChecks(f,fm,sk){if(!fm&&!sk)return hcTop();const [hd,hs]=hcSysOf(fm
   $('#app').innerHTML=hcCSS+(fm?`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ ${hs.ar}</button></p>
   <div class="hero"><b>${HC_F[fm].ar}</b><span dir="ltr">${HC_F[fm].no} · ${HC_F[fm].t}</span></div>
   ${can?`<button class="btn" data-new="${fm}" style="margin-top:10px">＋ ${fm==='np'?'سجل ضغط سالب جديد':'تشييك '+HC_F[fm].k+' جديد'}</button>`:'<p class="sub" style="font-size:12px">التعبئة لفنيي ومهندسي التكييف والميكانيكا فقط.</p>'}
+  ${fm==='ext'?exCard():''}
   <div class="chips" style="margin-top:12px"><button class="chip ${f==='wait'?'on':''}" data-f="wait">بانتظاري (${W.length})</button><button class="chip ${f==='all'?'on':''}" data-f="all">الكل (${L.length})</button></div>
   ${show.map(hcCard).join('')||`<p class="sub" style="margin-top:14px">${f==='wait'?'ما فيه شي بانتظارك هنا.':'ما فيه شي هنا للحين.'}</p>`}
   ${old}</div>`:`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ ${hd.ar}</button></p>
@@ -1970,6 +1989,7 @@ function viewChecks(f,fm,sk){if(!fm&&!sk)return hcTop();const [hd,hs]=hcSysOf(fm
   $('#app').onclick=null;$('#bk').onclick=fm?()=>hcList('',hs.k):()=>{TAB='hc'+hd.k;nav();viewHcDept(hd.k)};
   document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>viewChecks(b.dataset.f,fm));
   document.querySelectorAll('[data-hc]').forEach(b=>b.onclick=()=>viewCheck(b.dataset.hc));
+  document.querySelectorAll('[data-exl]').forEach(b=>b.onclick=()=>viewExts(b.dataset.exl,b.dataset.exz));
   document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>hcList(b.dataset.open));
   document.querySelectorAll('[data-wbox]').forEach(b=>b.onclick=()=>viewHcWos(b.dataset.wbox));
   document.querySelectorAll('[data-upb]').forEach(b=>b.onclick=()=>viewUpBox(b.dataset.upb,hs.k));
@@ -2141,7 +2161,7 @@ function afterCheck(no){nav();const v=D.checks.find(x=>x.no===no);if(!v)return v
    It ends with the HVAC engineer's signature; then it shows and prints in the paper's layout, for Infection Control and
    the Director to sign on paper. The server keeps the same item counts (FX_TASKS in Code.gs). */
 const FX={
-  ext:{unit:'items',one:'طفاية',add:'＋ طفاية',fields:[['loc','الموقع · Location'],['id','رقم الطفاية · Ext. No.'],['type','النوع · Type',['DCP','CO2','Foam','Water','Wet Chemical']],['size','الحجم (كجم) · Size kg']],tasks:[
+  ext:{unit:'items',one:'طفاية',add:'＋ طفاية',photo:1,fields:[['zone','الزون · Zone'],['loc','الموقع · Location'],['id','رقم الطفاية · Ext. No.'],['type','النوع · Type',['DCP','CO2','Foam','Water','Wet Chemical']],['size','الحجم (كجم) · Size kg'],['from','صالحة من · Valid from','date'],['to','صالحة إلى · Valid to','date']],tasks:[
     ['Accessible, visible and sign in place','في مكانها وظاهرة والوصول لها سهل واللوحة موجودة'],
     ['Pressure gauge in the green zone (CO2: weight checked)','مؤشر الضغط في الأخضر (CO2: الوزن مضبوط)'],
     ['Safety pin and tamper seal intact','مسمار الأمان والختم سليم'],
@@ -2164,9 +2184,9 @@ const FX={
     ['Coupling and gasket OK','الوصلة والجلدة سليمة'],
     ['Extinguisher in the cabinet OK (if any)','الطفاية اللي داخل الصندوق سليمة (إن وجدت)'],
     ['Clean, no rust, nothing stored inside','نظيف وبدون صدأ ومافيه أغراض']]}};
-const fxEmpty=form=>({loc:'',id:'',type:'',size:'',pr:'',t:FX[form].tasks.map(()=>({s:'',d:''})),rm:''});
-const fxItem=(form,u)=>{const e=fxEmpty(form);u=u||{};return Object.assign(e,{loc:u.loc||'',id:u.id||'',type:u.type||'',size:u.size||'',pr:u.pr||'',rm:u.rm||'',t:e.t.map((x,i)=>Object.assign(x,(u.t||[])[i]||{}))})};
-const fxDone=u=>!!(u&&u.loc&&u.t.every(x=>x.s));
+const fxEmpty=form=>({zone:'',from:'',to:'',ph:'',loc:'',id:'',type:'',size:'',pr:'',t:FX[form].tasks.map(()=>({s:'',d:''})),rm:''});
+const fxItem=(form,u)=>{const e=fxEmpty(form);u=u||{};return Object.assign(e,{zone:u.zone||'',from:u.from||'',to:u.to||'',ph:u.ph||'',loc:u.loc||'',id:u.id||'',type:u.type||'',size:u.size||'',pr:u.pr||'',rm:u.rm||'',t:e.t.map((x,i)=>Object.assign(x,(u.t||[])[i]||{}))})};
+const fxDone=(u,f)=>!!(u&&u.loc&&u.t.every(x=>x.s)&&(!f||!FX[f].photo||u.ph));
 const fxFlag=u=>!!u&&u.t.some(x=>x.s==='NO');
 /* negative pressure: the rooms on the paper form, and the limits printed at its foot */
 const NP_ROOMS=[['TB','1'],['TB','2'],['TB','3'],['MDR','1'],['MDR','2']];
@@ -2182,24 +2202,145 @@ function npWeek(d){const t=new Date(String(d)+'T12:00');if(isNaN(t))return '';co
 const hcFinal=v=>v.form==='np'?v.status==='eng_review':v.status==='moh_review';
 const hcMonthNow=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')};
 
+/* ---------- the list of fire extinguishers (owner, 23 Dec 2026) ----------
+   D.exts = every extinguisher with its zone and validity dates; 'last' = the last month it was checked in (the server
+   sets it when the checklist is saved). From it: how many there are, how many are checked this month and how many are
+   left in each zone, and the alerts in the bell (expired, one month left, and from day 20 the ones not checked). */
+const EX_DAYS=30;
+const exKey=x=>String(x||'').toUpperCase().replace(/\s+/g,'');
+const exAll=()=>D.exts||[];
+const exCmp=(a,b)=>String(a||'').localeCompare(String(b||''),undefined,{numeric:true});
+const exSort=(a,b)=>(!a.zone-!b.zone)||exCmp(a.zone,b.zone)||exCmp(a.id,b.id);
+const exLeft=to=>to?Math.round((new Date(to+'T12:00')-new Date(today()+'T12:00'))/864e5):null;
+const exOver=x=>{const n=exLeft(x.to);return n!==null&&n<0},exSoon=x=>{const n=exLeft(x.to);return n!==null&&n>=0&&n<=EX_DAYS};
+/* the check of a month may be done on the last day of the month before when day 1 is a Friday (everybody) or his day off; Code.gs exEarly_ */
+const exNext=()=>{const t=new Date(),n=new Date(t.getFullYear(),t.getMonth()+1,1);return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')};
+const exEarlyOk=per=>{if(!ME)return false;const p=new Date(+per.slice(0,4),+per.slice(5,7)-1,1);p.setDate(0);const L=p.getFullYear()+'-'+String(p.getMonth()+1).padStart(2,'0')+'-'+String(p.getDate()).padStart(2,'0');
+  return today()===L&&(new Date(per+'-01T12:00:00Z').getUTCDay()===5||exOff(ME.name,per+'-01'))};
+const exEarlyDone=()=>{const A=exAll();return A.length>0&&A.every(x=>x.early===exStart())};
+const exChecked=x=>String(x.last||'')>=hcMonthNow()||x.early===hcMonthNow();
+const exTag=to=>{const n=exLeft(to);return n===null||n>EX_DAYS?'':`<b class="bad" style="font-size:12px">${n<0?'⚠ منتهية · Expired':`⚠ باقي ${n} يوم · ${n} days left`}</b>`};
+const exEd=()=>!!ME&&ME.role==='engineer'&&hcCan(ME);
+function exAlerts(){if(!ME||!hcCan(ME))return[];const A=exAll(),o=A.filter(exOver).length,s=A.filter(exSoon).length,l=A.filter(x=>!exChecked(x)).length,R=[];
+  if(o&&exEd())R.push({k:'over',n:o,t:'طفاية منتهية الصلاحية · expired'});
+  if(s&&exEd())R.push({k:'soon',n:s,t:'طفاية باقي عليها شهر أو أقل · expire within a month'});
+  if(l&&(exState().late||hcMonthNow()<exStart()&&new Date().getDate()>=20&&!exEarlyDone()))R.push({k:'left',n:l,t:'طفاية ما تشيكت هذا الشهر · not checked this month'});return R}
+/* the check is due on day 1 of each month, from the month in Settings ext_start; days off and leave on the duty schedule (O)
+   do not count: the due day moves to the first day on duty. A technician is measured by his own days, the engineer sees the
+   team's. late = past the due day, not sent and on duty today; due = the due day is today. Same rules in Code.gs (exDue_). */
+const exStart=()=>{const x=String((D.cfg.ext_start||[])[0]||'').slice(0,7);return /^\d{4}-\d{2}$/.test(x)?x:'2027-01'};
+/* the technician's own days come from the server (it uses draft schedules too, the page only gets approved ones): same answer as the engineer's page and the evaluation */
+const exOff=(name,day)=>{if(ME&&name===ME.name&&ME.days&&ME.days[day.slice(0,7)]!=null)return String(ME.days[day.slice(0,7)]).charAt(+day.slice(8,10)-1).toUpperCase()==='O';
+  const r=(D.rosters||[]).filter(x=>x.dept==='Mechanical'&&String(x.month).slice(0,7)===day.slice(0,7)&&x.status!=='cancelled').sort((a,b)=>(b.status==='approved')-(a.status==='approved')||String(b.updated).localeCompare(String(a.updated)))[0];
+  const p=((r&&r.rows)||[]).find(x=>String(x.name||'').trim().toLowerCase()===String(name).trim().toLowerCase());
+  if(!p){const w=new Date(day+'T12:00:00Z').getUTCDay();return w===5||w===6}/* no schedule for him this month: Friday and Saturday off, like the server */
+  return String(p.days||'').charAt(+day.slice(8,10)-1).toUpperCase()==='O'};
+function exState(){const no={late:false,due:false};if(!ME||!hcCan(ME)||!exAll().length)return no;const m=hcMonthNow(),t=today();if(m<exStart())return no;
+  if((D.checks||[]).some(v=>v.form==='ext'&&v.period===m&&v.status!=='draft'&&v.status!=='cancelled'))return no;
+  const N=WORKER(ME)?[ME.name]:D.staff.filter(s=>WORKER(s)&&hcCan(s)).map(s=>s.name),off=d=>N.length>0&&N.every(n=>exOff(n,d));let due='';
+  for(let d=1;d<=31&&!due;d++){const x=m+'-'+String(d).padStart(2,'0');if(x>t)break;if(!off(x))due=x}
+  return !due||off(t)?no:{late:t>due,due:t===due}}
+/* red bar on every page while the check is late, amber on the due day itself */
+function exBar(){const b=$('#exal');if(!b)return;const s=exState(),n=exAll().filter(x=>!exChecked(x)).length,on=s.late||s.due,ar=LANG==='ar',h=!on?'':(s.late?(ar?'🔴 تشييك الطفايات متأخر!':'🔴 The extinguisher check is late!'):(ar?'🟠 اليوم موعد تشييك الطفايات':'🟠 The extinguisher check is due today'))+(ar?` باقي ${n}`:` ${n} left`);
+  b.style.cssText=on?`display:block;width:100%;border:0;padding:11px 14px;font:700 15px inherit;font-family:inherit;color:#fff;cursor:pointer;text-align:center;background:${s.late?'#C62828':'#B7600A'}`:'display:none';
+  if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}b.onclick=()=>{closeMenu();$('#bp').classList.remove('open');hcList('ext')}}
+const exZones=()=>{const m=new Map();exAll().slice().sort(exSort).forEach(x=>{const z=x.zone||'';if(!m.has(z))m.set(z,[]);m.get(z).push(x)});return[...m]};
+const exZn=z=>z?esc(z):'بدون زون · No zone';
+/* on the extinguisher page: the counts, a line for each zone, and what is about to expire */
+function exCard(){const A=exAll(),ok=A.filter(exChecked).length,o=A.filter(exOver).length,s=A.filter(exSoon).length,nd=A.filter(x=>!x.to).length;
+  const box=(n,t,k,c)=>`<button type="button" data-exl="${k}" style="flex:1;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 4px;font:inherit;cursor:pointer"><b style="font-size:24px;display:block;color:${c}">${n}</b><small>${t}</small></button>`;
+  return `<div class="card" id="exc"><b>🧯 حصر الطفايات · Extinguishers</b>
+  ${A.length?`<div style="display:flex;gap:6px;margin-top:8px">${box(A.length,'الكل · Total','all','var(--navy)')}${box(ok,'تشيكت هذا الشهر · Checked','done','#1E7D3A')}${box(A.length-ok,'باقي · Left','left',A.length-ok?'var(--red)':'#1E7D3A')}</div>
+  <table class="rv" style="margin-top:8px;width:100%"><tr><th>الزون · Zone</th><th>الكل · Total</th><th>تشيكت · Checked</th><th>باقي · Left</th></tr>${exZones().map(([z,L])=>{const d=L.filter(exChecked).length;return `<tr data-exl="left" data-exz="${esc(z)}" style="cursor:pointer"><td>${exZn(z)}</td><td>${L.length}</td><td>${d}</td><td class="${L.length-d?'bad':''}">${L.length-d}</td></tr>`}).join('')}</table>
+  ${o?`<button type="button" class="btn red sm" data-exl="over" style="margin-top:8px">⚠ منتهية الصلاحية (${o}) · Expired</button>`:''}
+  ${s?`<button type="button" class="btn sm" data-exl="soon" style="margin-top:8px;background:#B7791F">⏳ باقي شهر أو أقل (${s}) · Expire soon</button>`:''}
+  ${nd?`<p class="sub" style="font-size:12px;margin:8px 0 0">بدون تاريخ انتهاء · No expiry date: ${nd}</p>`:''}`
+  :'<p class="sub" style="margin:6px 0 0">القائمة فاضية للحين · The list is empty.</p>'}
+  <p class="sub" style="font-size:12px;margin:8px 0 0">الموعد: يوم 1 من كل شهر · Due on day 1 of every month</p>
+  <button type="button" class="btn sec sm" data-exl="all" style="margin-top:8px">${exEd()?'القائمة والإضافة · List and add':'القائمة · List'}</button></div>`}
+function viewExts(f,z){f=f||'all';const A=exAll(),sets={all:A,left:A.filter(x=>!exChecked(x)),done:A.filter(exChecked),over:A.filter(exOver),soon:A.filter(exSoon)};
+  const nm={all:'الكل · All',left:'باقي · Left',done:'تشيكت · Checked',over:'منتهية · Expired',soon:'باقي شهر · Soon'},L=(sets[f]||A).filter(x=>z===undefined||(x.zone||'')===z).sort(exSort),G=new Map();
+  L.forEach(x=>{const k=x.zone||'';if(!G.has(k))G.set(k,[]);G.get(k).push(x)});
+  $('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
+  <div class="hero"><b>🧯 قائمة الطفايات · Extinguisher list</b><span>${A.length} · ${hcMonthNow()}</span></div>
+  ${exEd()?`<div class="row" style="margin-top:10px"><button class="btn" id="exn">＋ طفاية · Add</button><button class="btn sec" id="exb">📋 لصق قائمة · Paste a list</button></div>`:''}
+  <div class="chips" style="margin-top:12px">${Object.keys(nm).map(k=>`<button class="chip ${k===f?'on':''}" data-ef="${k}">${nm[k]} (${sets[k].length})</button>`).join('')}</div>
+  ${z!==undefined?`<p class="sub" style="font-size:13px">الزون · Zone: <b>${exZn(z)}</b> <button class="btn sec sm" id="exza">كل الزونات · All zones</button></p>`:''}
+  ${[...G].map(([k,X])=>`<div class="sec">${exZn(k)} (${X.length})</div>`+X.map(x=>`<div class="it" ${exEd()?`data-ex="${esc(x.id)}"`:''}><div><b><span dir="ltr">${esc(x.id)}</span> · ${esc(x.loc)}</b><div class="sub" style="margin:0;font-size:12px"><span dir="ltr">${esc([x.type,x.size&&x.size+' kg'].filter(Boolean).join(' · '))}</span> ${x.to?`<span dir="ltr">${esc(x.from||'?')} → ${esc(x.to)}</span>`:'بدون تاريخ انتهاء · No expiry date'} ${exTag(x.to)}</div></div><span class="badge ${exChecked(x)?'b-closed':'b-new'}">${exChecked(x)?'✓ تشيكت · Checked':'ما تشيكت · Not checked'}</span></div>`).join('')).join('')||'<p class="sub" style="margin-top:14px">ما فيه شي هنا · Nothing here.</p>'}</div>`;
+  $('#app').onclick=null;$('#bk').onclick=()=>hcList('ext');
+  document.querySelectorAll('[data-ef]').forEach(b=>b.onclick=()=>viewExts(b.dataset.ef,z));
+  if($('#exza'))$('#exza').onclick=()=>viewExts(f);
+  document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>exForm(A.find(x=>x.id===b.dataset.ex),()=>viewExts(f,z)));
+  if($('#exn'))$('#exn').onclick=()=>exForm(null,()=>viewExts(f,z));if($('#exb'))$('#exb').onclick=exPaste}
+function exForm(x,back){const o=x||{},F=FX.ext.fields;
+  $('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p><h1>${x?'تعديل الطفاية · Edit extinguisher':'طفاية جديدة · New extinguisher'}</h1><div class="card">
+  ${F.map(([k,l,t])=>`<label class="f">${l}</label>${t==='date'?`<input type="date" id="ex_${k}" value="${esc(o[k]||'')}">`:t?`<select id="ex_${k}"><option value=""></option>${t.map(v=>`<option ${o[k]===v?'selected':''}>${v}</option>`).join('')}</select>`:`<input id="ex_${k}" value="${esc(o[k]||'')}" ${k==='zone'?'list="exzl"':''}>`}`).join('')}
+  <datalist id="exzl">${exZones().map(([z])=>`<option value="${esc(z)}">`).join('')}</datalist>
+  ${x?'':'<p class="sub" style="font-size:12px">لو ما عليها رقم اتركه فاضي والنظام يعطيها رقم · Leave the number empty to get one.</p>'}</div><div id="msg"></div>
+  <button class="btn" id="exs">💾 حفظ · Save</button>${x?'<button class="btn red sm" id="exd" style="margin-top:12px">إخراجها من الخدمة · Take out of service</button>':''}</div>`;
+  $('#app').onclick=null;$('#bk').onclick=back;
+  $('#exs').onclick=async()=>{const it={};F.forEach(([k])=>it[k]=$('#ex_'+k).value.trim());const r=await api({action:'ext_save',items:[it],old:x?x.id:''});if(!r.ok)return alertMsg(r.error);back()};
+  if($('#exd'))$('#exd').onclick=async()=>{if(!confirm(LANG==='ar'?'تطلع هذي الطفاية من القائمة؟':'Take this extinguisher off the list?'))return;const r=await api({action:'ext_off',id:x.id});if(!r.ok)return alertMsg(r.error);back()}}
+/* a pasted list: one extinguisher a line, the fields split by | or by tabs (copied from Excel) */
+function exParse(t){const day=v=>{v=String(v||'').trim().replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632);let m=v.match(/^(\d{4})[-\/.](\d{1,2})(?:[-\/.](\d{1,2}))?$/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+(m[3]||'1').padStart(2,'0');m=v.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):v};
+  return String(t).split(/\r?\n/).filter(l=>l.trim()).map(l=>{const c=l.split(/\t|\|/).map(x=>x.trim());return{zone:c[0]||'',loc:c[1]||'',id:c[2]||'',type:c[3]||'',size:c[4]||'',from:day(c[5]),to:day(c[6])}})}
+function exPaste(){$('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p><h1>لصق قائمة الطفايات · Paste a list</h1>
+  <div class="card"><p class="sub" style="margin:0 0 6px">كل طفاية في سطر · One extinguisher a line:</p><p class="sub" style="margin:0 0 8px;font-size:12px"><b>الزون | الموقع | الرقم | النوع | الحجم | صالحة من | صالحة إلى · Zone | Location | No. | Type | Size | From | To</b></p>
+  <textarea id="exp" rows="10" dir="auto" placeholder="Zone 1 | Corridor | FE-001 | DCP | 6 | 2026-01-15 | 2027-01-15"></textarea><div id="expv"></div></div><div id="msg"></div><button class="btn" id="exs">💾 حفظ القائمة · Save the list</button></div>`;
+  $('#app').onclick=null;$('#bk').onclick=()=>viewExts();
+  $('#exp').oninput=()=>{const L=exParse($('#exp').value);$('#expv').innerHTML=L.length?`<p class="sub"><b>${L.length}</b> طفاية · extinguishers</p><div class="scroll"><table class="rv"><tr><th>Zone</th><th>Location</th><th>No.</th><th>Type</th><th>Size</th><th>From</th><th>To</th></tr>${L.map(x=>`<tr>${['zone','loc','id','type','size','from','to'].map(k=>`<td>${esc(x[k])}</td>`).join('')}</tr>`).join('')}</table></div>`:''};
+  $('#exs').onclick=async()=>{const items=exParse($('#exp').value);if(!items.length)return alertMsg('القائمة فاضية · The list is empty');const r=await api({action:'ext_save',items,many:true});if(!r.ok)return alertMsg(r.error);viewExts()}}
+/* the page's own camera (owner, 23 Dec 2026: no choosing from the gallery): live picture, a shot, then use it or take it again.
+   The number, the time and the name are written on the picture. There is no file picker here on purpose. Gives a JPEG or null. */
+async function exCam(label){const box=document.createElement('div');box.id='cam';box.dataset.raw='1';box.style.cssText='position:fixed;inset:0;z-index:40;background:#000;color:#fff;display:flex;flex-direction:column';
+  box.innerHTML=`<div style="padding:10px 14px;font-size:14px;background:#0B5E5A">📷 ${esc(label)}</div><div id="camb" style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center"></div><div id="camf" style="display:flex;gap:10px;padding:12px 14px calc(14px + env(safe-area-inset-bottom))"></div>`;
+  document.body.appendChild(box);let st=null,url='';const btn=(id,t,c)=>`<button type="button" class="btn ${c||''}" id="${id}" style="flex:1">${t}</button>`;
+  const stop=()=>{if(st)st.getTracks().forEach(t=>t.stop());st=null};
+  return new Promise(done=>{const end=b=>{stop();if(url)URL.revokeObjectURL(url);box.remove();done(b)};
+    const fail=t=>{stop();$('#camb').innerHTML=`<p style="padding:20px;text-align:center;font-size:16px">${t}</p>`;$('#camf').innerHTML=btn('camx','إغلاق · Close','sec');$('#camx').onclick=()=>end(null)};
+    const live=async()=>{$('#camb').innerHTML=SPIN;$('#camf').innerHTML=btn('camx','إلغاء · Cancel','sec');$('#camx').onclick=()=>end(null);
+      if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return fail('الكاميرا ما تشتغل في هذا المتصفح. افتح الموقع من Chrome أو Safari. · The camera does not work in this browser. Open the site in Chrome or Safari.');
+      let s;try{s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960}}})}catch(e){if(box.isConnected)fail('اسمح للموقع باستخدام الكاميرا ثم حاول مرة ثانية. · Allow the site to use the camera, then try again.');return}
+      if(!box.isConnected){s.getTracks().forEach(t=>t.stop());return}
+      st=s;const v=document.createElement('video');v.setAttribute('playsinline','');v.muted=true;v.autoplay=true;v.style.cssText='max-width:100%;max-height:100%';v.srcObject=s;$('#camb').innerHTML='';$('#camb').appendChild(v);try{await v.play()}catch(e){}
+      $('#camf').innerHTML=btn('camx','إلغاء · Cancel','sec')+btn('camt','📷 التقط · Shoot','grn');$('#camx').onclick=()=>end(null);$('#camt').onclick=()=>{if(v.videoWidth)shot(v)}};
+    const shot=v=>{const k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);const g=c.getContext('2d');g.drawImage(v,0,0,c.width,c.height);
+      const h=Math.max(18,Math.round(c.width/36));g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,c.height-h*3.2,c.width,h*3.2);g.fillStyle='#fff';g.font=`bold ${h}px sans-serif`;g.textAlign='center';g.fillText(label,c.width/2,c.height-h*1.9,c.width-20);g.fillText(nowTxt()+' · '+ME.name,c.width/2,c.height-h*.6,c.width-20);
+      c.toBlob(b=>{stop();if(!b)return fail('ما انحفظت الصورة، حاول مرة ثانية. · The photo was not taken. Try again.');if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);
+        $('#camb').innerHTML=`<img src="${url}" style="max-width:100%;max-height:100%">`;$('#camf').innerHTML=btn('camr','↻ أعد التصوير · Retake','sec')+btn('camu','✓ استخدمها · Use','grn');$('#camr').onclick=live;$('#camu').onclick=()=>end(b)},'image/jpeg',.72)};
+    live()})}
+
 /* fill a fire system check (new, draft or returned) */
 async function fxForm(old,form){const F=FX[form],lk='om_hc_'+(old?old.no:'new_'+form);let loc=null;try{loc=JSON.parse(store.get(lk)||'null')}catch(e){}
   const S={no:old?old.no:'',period:old?old.period:hcMonthNow(),items:null,open:-1};
+  /* on the early day the coming month is offered first, so a December check is not started by mistake */
+  if(!old&&form==='ext'&&!(loc&&loc.period)&&exEarlyOk(exNext())){const n=exNext();S.period=await new Promise(ok=>{$('#app').innerHTML=`<div class="card" id="xpk"><h3>تشييك الطفايات · Extinguisher check</h3><p class="sub">اليوم آخر يوم في الشهر، وتقدر تسوي تشييك الشهر الجاي من الحين. · Today is the last day of the month: you can do next month's check now.</p>
+      <button class="btn" id="xpn">تشييك الشهر الجاي · Next month's check <span dir="ltr">(${n})</span></button><button class="btn sec" id="xpc" style="margin-top:8px">تشييك هذا الشهر · This month's check <span dir="ltr">(${hcMonthNow()})</span></button></div>`;$('#xpn').onclick=()=>ok(n);$('#xpc').onclick=()=>ok(hcMonthNow())})}
   if(old)S.items=((old.data&&old.data.items)||[]).map(u=>fxItem(form,u));
   else{/* a new month starts with last month's items (place, number, type), the checks empty */
     const prev=(D.checks||[]).filter(x=>x.form===form&&x.status!=='cancelled').sort((a,b)=>String(b.period).localeCompare(String(a.period)))[0];
     let p=null;if(prev){$('#app').innerHTML=SPIN;p=await hcGet(prev.no)}
-    S.items=p&&p.data&&(p.data.items||[]).length?p.data.items.map(u=>fxItem(form,{loc:u.loc,id:u.id,type:u.type,size:u.size})):[fxEmpty(form)]}
+    S.items=p&&p.data&&(p.data.items||[]).length?p.data.items.map(u=>fxItem(form,{loc:u.loc,id:u.id,type:u.type,size:u.size})):[fxEmpty(form)];
+    if(form==='ext'&&exAll().length)S.items=[]}
   if(loc&&loc.form===form&&(!old||loc.base===old.updated)){S.items=(loc.items||[]).map(u=>fxItem(form,u));if(!old)S.period=loc.period||S.period}
+  /* every extinguisher of the list is in the check, with the list's own place and dates; one that is missing is added */
+  if(form==='ext'){const mineL=!!(loc&&loc.form===form&&(!old||loc.base===old.updated)),M=new Map(S.items.filter(u=>u.id).map(u=>[exKey(u.id),u]));
+    exAll().forEach(x=>{const u=M.get(exKey(x.id));if(u){u.reg=1;['zone','loc','type','size','from','to'].forEach(k=>{if(x[k]&&!(mineL&&u[k]&&k!=='zone'&&k!=='loc'))u[k]=x[k]})}else S.items.push(Object.assign(fxItem(form,x),{reg:1}))});
+    S.items.sort((a,b)=>exSort(a,b))}
   if(!S.items.length)S.items=[fxEmpty(form)];
-  const keep=()=>store.set(lk,JSON.stringify({form,base:old?old.updated:'',period:S.period,items:S.items}));
+  const up=new Map();/* photos on their way: item -> {st:'up'|'bad', blob} */
+  const pho=(u,i)=>{if(!F.photo)return'';const p=up.get(u);return `<div class="xph" style="margin-top:8px;padding:8px;border-radius:10px;background:${u.ph?'#E8F5EC':'#FFF6E0'}">${p&&p.st==='up'?'<i class="spin" style="width:18px;height:18px;display:inline-block;vertical-align:middle"></i> الصورة تنرفع · Uploading'
+    :p&&p.st==='bad'?`<span class="bad">الصورة ما انرفعت · Not uploaded</span> <button type="button" class="btn sm" data-xre="${i}">↻ أعد الرفع · Send again</button>`
+    :u.ph?`<b style="color:#1E7D3A">✓ الصورة مرفوعة · Photo saved</b> <span><button type="button" class="btn sec sm" data-fid="${esc(u.ph)}">عرض · View</button></span> <button type="button" class="btn sec sm" data-xcam="${i}">📷 صورة ثانية · Retake</button>`
+    :`<button type="button" class="btn sm" data-xcam="${i}">📷 صوّر الطفاية · Take photo</button> <small style="color:var(--mut)">لازم صورة لكل طفاية · Required</small>`}</div>`};
+  const keep=()=>store.set(lk,JSON.stringify({form,base:old?old.updated:'',period:S.period,items:S.items.map(({reg,...u})=>u)}));
   const seg=(i,j,v)=>`<span class="sg2">${['OK','NO','N/A'].map(o=>`<button type="button" data-xi="${i}" data-xt="${j}" data-v="${o}" class="${v===o?'on':''}${v===o&&o==='NO'?' bad':''}">${o}</button>`).join('')}</span>`;
-  const item=(u,i)=>`<details class="u ${fxFlag(u)?'flag':fxDone(u)?'done':''}" id="x_${i}" ${S.open===i?'open':''}><summary><div class="uh"><span>${i+1}. ${esc(u.loc||F.one+' جديدة')}${u.id?' · <span dir="ltr">'+esc(u.id)+'</span>':''}</span><small>${u.t.filter(x=>x.s).length}/${u.t.length}${fxFlag(u)?' · <span class="bad">⚠</span>':''}</small></div></summary>
-    <div class="g">${F.fields.map(([k,l,o])=>`<div><span class="k">${l}</span>${o?`<select data-xf="${i}.${k}"><option value=""></option>${o.map(x=>`<option ${u[k]===x?'selected':''}>${x}</option>`).join('')}</select>`:`<input data-xf="${i}.${k}" value="${esc(u[k])}" ${k==='pr'||k==='size'?'inputmode="decimal" dir="ltr"':''}>`}</div>`).join('')}</div>
+  const item=(u,i)=>`<details class="u ${fxFlag(u)?'flag':fxDone(u,form)?'done':''}" id="x_${i}" ${S.open===i?'open':''}><summary><div class="uh"><span>${i+1}. ${esc(u.loc||F.one+' جديدة')}${u.id?' · <span dir="ltr">'+esc(u.id)+'</span>':''}</span><small>${F.photo?(u.ph?'📷 ':'')+(u.zone?esc(u.zone)+' · ':''):''}${u.t.filter(x=>x.s).length}/${u.t.length}${fxFlag(u)?' · <span class="bad">⚠</span>':''}</small></div></summary>
+    <div class="g">${F.fields.map(([k,l,o])=>`<div><span class="k">${l}</span>${o==='date'?`<input type="date" data-xf="${i}.${k}" value="${esc(u[k])}">${k==='to'?exTag(u.to):''}`:o?`<select data-xf="${i}.${k}"><option value=""></option>${o.map(x=>`<option ${u[k]===x?'selected':''}>${x}</option>`).join('')}</select>`:`<input data-xf="${i}.${k}" value="${esc(u[k])}" ${k==='pr'||k==='size'?'inputmode="decimal" dir="ltr"':''}${u.reg&&(k==='id'||k==='loc'||k==='zone')?' readonly style="background:#F1F4F3"':''}>`}</div>`).join('')}</div>${pho(u,i)}
     <button type="button" class="btn sec sm" data-xok="${i}" style="margin-top:8px">✓ كل البنود OK</button>
     ${F.tasks.map((tk,j)=>`<div class="tk"><b>${j+1}. ${esc(tk[1])}</b><small dir="ltr" style="display:block;color:var(--mut);font-size:11px;text-align:start">${esc(tk[0])}</small><div style="margin:6px 0">${seg(i,j,u.t[j].s)}</div>${u.t[j].s==='NO'?`<input data-xf="${i}.t.${j}.d" placeholder="وش المشكلة؟ · Finding" value="${esc(u.t[j].d)}">`:''}</div>`).join('')}
     <input data-xf="${i}.rm" placeholder="ملاحظات · Remarks" value="${esc(u.rm)}" style="margin-top:6px">
-    <button type="button" class="btn red sm" data-xdel="${i}" style="margin-top:8px">حذف هذا البند</button></details>`;
+    ${u.reg?'':`<button type="button" class="btn red sm" data-xdel="${i}" style="margin-top:8px">حذف هذا البند</button>`}</details>`;
   const ret=old&&old.status==='returned'?(old.history||[]).slice().reverse().find(h=>/^Returned/.test(h.act)):null;
   $('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
   <h1>${HC_F[form].ar}${old?' · <span dir="ltr">'+esc(old.no)+'</span>':''}</h1><p class="sub" dir="ltr" style="text-align:start">${HC_F[form].no} · ${esc(HC_F[form].t)}</p>
@@ -2213,28 +2354,37 @@ async function fxForm(old,form){const F=FX[form],lk='om_hc_'+(old?old.no:'new_'+
   <div class="row" style="margin-top:10px"><button class="btn sec" id="hsv">💾 حفظ مسودة</button><button class="btn" id="hsb">${hcEngMe()?'✓ توقيع وإرسال لمدير الموقع':'إرسال للمهندس ✓'}</button></div>
   ${old&&['draft','returned'].includes(old.status)&&(old.by===ME.name||ME.role==='engineer')?'<button class="btn red sm" id="hdel" style="margin-top:12px">حذف المسودة</button>':''}</div>`;
   bindPad('hc');
-  const upd=()=>{const L=S.items,d=L.filter(fxDone).length,fl=L.filter(fxFlag).length;$('#pgi').style.width=(L.length?d/L.length*100:0)+'%';$('#pgt').innerHTML=`${d}/${L.length}${fl?` · <span class="bad">${fl} ⚠</span>`:''}`};
+  const upd=()=>{const L=S.items,d=L.filter(u=>fxDone(u,form)).length,fl=L.filter(fxFlag).length;$('#pgi').style.width=(L.length?d/L.length*100:0)+'%';$('#pgt').innerHTML=`${d}/${L.length}${fl?` · <span class="bad">${fl} ⚠</span>`:''}`};
   const redraw=i=>{const el=$('#x_'+i);if(!el)return;S.open=i;const tmp=document.createElement('div');tmp.innerHTML=item(S.items[i],i);el.replaceWith(tmp.firstChild);upd()};
   const all=()=>{$('#xb').innerHTML=S.items.map(item).join('');upd()};
   upd();
   $('#bk').onclick=()=>old?viewCheck(old.no):hcList(form);
   $('#hd').onchange=e=>{S.period=e.target.value;keep()};
   $('#xadd').onclick=()=>{S.items.push(fxEmpty(form));S.open=S.items.length-1;keep();all();const el=$('#x_'+S.open);if(el)el.scrollIntoView({block:'center'})};
-  const xb=$('#xb');
+  const xb=$('#xb');bindFiles();
+  const redrawU=u=>{const i=S.items.indexOf(u);if(i>=0&&document.contains(xb)){const o=S.open,el=$('#x_'+i),was=el&&el.open;redraw(i);S.open=o;const n=$('#x_'+i);if(n)n.open=!!was}};
+  const sendPh=async(u,blob)=>{up.set(u,{st:'up',blob});redrawU(u);let r;
+    try{const data=await new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.onerror=ko;f.readAsDataURL(blob)});r=await api({action:'ext_photo',ext:u.id||u.loc,data},true)}catch(e){r={ok:false}}
+    if(r.ok){u.ph=r.res.ph;up.delete(u);if(document.contains(xb))keep()}else up.set(u,{st:'bad',blob});redrawU(u)};
   xb.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.xcam!=null){const u=S.items[+b.dataset.xcam];exCam([u.id,u.zone,u.loc].filter(Boolean).join(' · ')).then(bl=>{if(bl)sendPh(u,bl)});return}
+    if(b.dataset.xre!=null){const u=S.items[+b.dataset.xre],p=up.get(u);if(p)sendPh(u,p.blob);return}
     if(b.dataset.xi!=null){const u=S.items[+b.dataset.xi],x=u.t[+b.dataset.xt];x.s=x.s===b.dataset.v?'':b.dataset.v;keep();redraw(+b.dataset.xi);return}
     if(b.dataset.xok!=null){const u=S.items[+b.dataset.xok];u.t.forEach(x=>{if(!x.s)x.s='OK'});keep();redraw(+b.dataset.xok);return}
     if(b.dataset.xdel!=null){if(!confirm('حذف هذا البند؟'))return;S.items.splice(+b.dataset.xdel,1);if(!S.items.length)S.items.push(fxEmpty(form));S.open=-1;keep();all()}};
   const inp=e=>{const i=e.target;if(!i.dataset.xf)return;const p=i.dataset.xf.split('.'),u=S.items[+p[0]];if(p[1]==='t')u.t[+p[2]].d=i.value.trim();else u[p[1]]=i.value.trim();keep();
-    const el=$('#x_'+p[0]);el.classList.toggle('done',fxDone(u)&&!fxFlag(u));el.classList.toggle('flag',fxFlag(u));upd()};
+    const el=$('#x_'+p[0]);el.classList.toggle('done',fxDone(u,form)&&!fxFlag(u));el.classList.toggle('flag',fxFlag(u));upd()};
   xb.oninput=inp;xb.onchange=inp;
   xb.addEventListener('toggle',e=>{if(e.target.open)S.open=+e.target.id.slice(2)},true);
   const send=async submit=>{if(!S.period)return alertMsg('اختر الشهر.');let sig=null;
+    if(up.size)return alertMsg([...up.values()].some(p=>p.st==='bad')?'فيه صورة ما انرفعت. اضغط «أعد الرفع» عندها أول. · A photo was not uploaded. Send it again first.':'فيه صورة تنرفع الحين، انتظر ثواني. · A photo is still uploading.');
     const L=S.items.filter(u=>u.loc||u.id||u.t.some(x=>x.s));
     if(submit){if(!L.length)return alertMsg('أضف بند واحد على الأقل.');const i=S.items.findIndex(u=>(u.loc||u.id||u.t.some(x=>x.s))&&!fxDone(u));
+      const np=F.photo?S.items.filter(u=>(u.loc||u.id||u.t.some(x=>x.s))&&!u.ph):[];
+      if(i<0&&np.length){const el=$('#x_'+S.items.indexOf(np[0]));if(el){el.open=true;el.scrollIntoView({block:'center'})}return alertMsg(`ما ينرسل بدون صور: باقي ${np.length} طفاية بدون صورة. · ${np.length} without a photo.`)}
       if(i>=0){const el=$('#x_'+i);if(el){el.open=true;el.scrollIntoView({block:'center'})}return alertMsg(`باقي ${S.items.filter(u=>(u.loc||u.id||u.t.some(x=>x.s))&&!fxDone(u)).length} بند ما اكتمل (اكتب الموقع واختر كل البنود).`)}
       sig=padData('hc');if(!sig){$('#sgc').scrollIntoView({block:'center'});return alertMsg('وقّع أولاً.')}}
-    const q={action:'hc_save',no:S.no,form,period:S.period,shift:'',data:{items:L},submit:!!submit,sig};
+    const q={action:'hc_save',no:S.no,form,period:S.period,shift:'',data:{items:L.map(({reg,...u})=>u)},submit:!!submit,sig};
     if(submit&&sendLater(q,S.no,form,lk))return;
     const r=await api(q);
     if(!r.ok)return alertMsg(r.error);store.del(lk);delete HCD[r.res.no];
@@ -2328,7 +2478,8 @@ function fxView(v){const np=v.form==='np',S=v.sigs||{},no=v.no;
   const issTxt=np?iss.map(r=>`<b dir="ltr">${esc(r.g)} Room ${esc(r.no)}</b> · ${r.f==='N'?'لا تعمل: '+esc(r.prob)+(r.wo?' · 🔧 <span dir="ltr">'+esc(r.wo)+'</span>':''):['t','h','ach','pa'].filter(k=>npBad[k](npNum(r[k]))).map(k=>({t:'Temp ',h:'Humidity ',ach:'ACH ',pa:'Pressure '}[k])+esc(r[k])).join(' · ')}`)
     :iss.map(u=>`<b>${esc(u.loc)}</b> <small dir="ltr">${esc(u.id)}</small><br>${u.t.map((x,j)=>x.s==='NO'?esc(F.tasks[j][1])+(x.d?' ('+esc(x.d)+')':''):'').filter(Boolean).join(' · ')}`);
   const tbl=np?`<div class="scroll" data-keep style="background:#fff;border-radius:12px;padding:8px;direction:ltr;text-align:left">${npBody(v,data,'logos/jazan-health-cluster.jpg')}</div>`
-    :data.items.map((u,i)=>`<details class="card" style="padding:8px" ${fxFlag(u)?'open':''}><summary><b style="color:var(--navy)">${i+1}. ${esc(u.loc)}</b> <small dir="ltr">${esc([u.id,u.type,u.size&&u.size+' kg',u.pr&&u.pr+' bar'].filter(Boolean).join(' · '))}${fxFlag(u)?' · <span class="bad">⚠</span>':''}</small></summary>
+    :data.items.map((u,i)=>`<details class="card" style="padding:8px" ${fxFlag(u)?'open':''}><summary><b style="color:var(--navy)">${i+1}. ${esc(u.loc)}</b> <small dir="ltr">${esc([u.zone,u.id,u.type,u.size&&u.size+' kg',u.pr&&u.pr+' bar'].filter(Boolean).join(' · '))}${fxFlag(u)?' · <span class="bad">⚠</span>':''}</small></summary>
+     ${F.photo?`<div style="font-size:13px;margin-top:6px"><span dir="ltr">${esc(u.from||'?')} → ${esc(u.to||'?')}</span> ${exTag(u.to)} ${u.ph?`<span><button class="btn sec sm" data-fid="${esc(u.ph)}">📷 عرض الصورة · Photo</button></span>`:'<small class="bad">بدون صورة · No photo</small>'}</div>`:''}
      <div class="scroll"><table class="rv" style="margin-top:6px"><tr><th>Check</th><th>State</th><th>Finding</th></tr>${u.t.map((x,j)=>`<tr style="${x.s==='NO'?'background:#fdecea':''}"><td class="l">${esc(F.tasks[j][0])}</td><td class="${x.s==='NO'?'bad':''}">${esc(x.s)}</td><td class="l">${esc(x.d)}</td></tr>`).join('')}</table></div>${u.rm?`<p class="sub" style="margin:6px 0 0">Remarks: ${esc(u.rm)}</p>`:''}</details>`).join('');
   const canPrint=true; /* preview and print before any signature too (owner, 19 Dec 2026) */
   $('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
@@ -2366,9 +2517,9 @@ function fxBody(v,data,la,lb){const S=v.sigs||{},F=FX[v.form],H=HC_F[v.form],N='
   const head=`<table width="100%" style="border-bottom:3px solid ${N};border-collapse:collapse"><tr><td style="width:20%">${la?`<img src="${la}" style="height:44px">`:''}</td><td style="text-align:center;font-size:9pt"><b style="color:${N};font-size:12pt">SRACO Company</b><br>AL-Iwaa Project · Mechanical Department · Fire Fighting System</td><td style="width:20%;text-align:right">${lb?`<img src="${lb}" style="height:44px">`:''}</td></tr></table>
    <table width="100%" style="border-collapse:collapse;margin:6px 0"><tr><td style="font-size:12pt;color:${N}"><b>${esc(H.t.toUpperCase())}</b></td><td style="font-size:8.5pt;text-align:right">Form No: <b>${H.no}</b> · Rev: 00 · Period: <b>${esc(per)}</b> · Ref: ${esc(v.no)}</td></tr></table>`;
   const cols=F.fields.map(([f,l])=>l.split(' · ')[1]);
-  const rows=data.items.map((u,i)=>`<tr><td style="${bd}">${i+1}</td>${F.fields.map(([f])=>`<td style="${f==='loc'?L:bd}">${esc(u[f])}</td>`).join('')}${u.t.map(x=>`<td style="${bd}${x.s==='NO'?';color:#b42318;font-weight:bold':''}">${esc(x.s)}</td>`).join('')}<td style="${L}">${esc([u.t.map((x,j)=>x.s==='NO'&&x.d?(j+1)+': '+x.d:'').filter(Boolean).join('; '),u.rm].filter(Boolean).join(' · '))}</td></tr>`).join('');
+  const rows=data.items.map((u,i)=>`<tr><td style="${bd}">${i+1}</td>${F.fields.map(([f])=>`<td style="${f==='loc'?L:bd}">${esc(u[f])}</td>`).join('')}${F.photo?`<td style="${bd}">${u.ph?'Yes':''}</td>`:''}${u.t.map(x=>`<td style="${bd}${x.s==='NO'?';color:#b42318;font-weight:bold':''}">${esc(x.s)}</td>`).join('')}<td style="${L}">${esc([u.t.map((x,j)=>x.s==='NO'&&x.d?(j+1)+': '+x.d:'').filter(Boolean).join('; '),u.rm].filter(Boolean).join(' · '))}</td></tr>`).join('');
   const sg=`<table width="100%" style="border-collapse:collapse;margin-top:8px"><tr>${HC_SIG.map(([x,t])=>{const s=S[x];return `<td style="${bd};width:25%;text-align:left;font-size:8.5pt"><b>${t}</b><br>Name: ${esc(s?s.name:x==='tech'?hcTechName(v,v.tech):hcDefName(x))}<br>Signature: ${s&&s.b?`<img src="${sigURL(s)}" style="height:34px;vertical-align:middle">`:''}<br>Date: ${esc(s?s.at:'')}</td>`}).join('')}</tr></table>`;
-  return `<div style="font-family:Arial,sans-serif;color:#111">${head}<table width="100%" style="border-collapse:collapse"><tr><td style="${k}" bgcolor="#e9eef3">No.</td>${cols.map(c=>`<td style="${k}" bgcolor="#e9eef3">${esc(c)}</td>`).join('')}${F.tasks.map((_,j)=>`<td style="${k}" bgcolor="#e9eef3">${j+1}</td>`).join('')}<td style="${k}" bgcolor="#e9eef3">Findings / Remarks</td></tr>${rows}</table>
+  return `<div style="font-family:Arial,sans-serif;color:#111">${head}<table width="100%" style="border-collapse:collapse"><tr><td style="${k}" bgcolor="#e9eef3">No.</td>${cols.map(c=>`<td style="${k}" bgcolor="#e9eef3">${esc(c)}</td>`).join('')}${F.photo?`<td style="${k}" bgcolor="#e9eef3">Photo</td>`:''}${F.tasks.map((_,j)=>`<td style="${k}" bgcolor="#e9eef3">${j+1}</td>`).join('')}<td style="${k}" bgcolor="#e9eef3">Findings / Remarks</td></tr>${rows}</table>
    <table width="100%" style="border-collapse:collapse;margin-top:6px"><tr><td style="${L};font-size:7.5pt">${F.tasks.map((t,j)=>`<b>${j+1}</b> ${esc(t[0])}`).join(' &nbsp;·&nbsp; ')}</td></tr></table>${sg}
    <p style="font-size:7pt;color:#666;margin-top:6px">${(v.history||[]).map(h=>esc(h.at+' '+h.by+': '+h.act)).join(' · ')}</p></div>`}
 async function fxArchiveHTML(v,data){const a=await logoData('sraco.jpg'),b=await logoData('jazan-health-cluster.jpg');
@@ -2473,6 +2624,7 @@ Object.assign(AR,{'AL-Iwaa Project · Mechanical Department · HVAC Section':'م
  'Hospital Bed Capacity':'سعة الأسرّة','Floor':'الدور','Ward':'القسم','Temperature':'الحرارة','Humidity':'الرطوبة','Room No.':'رقم الغرفة','DATE':'التاريخ','WEEK NO.':'رقم الأسبوع','Remark':'ملاحظة','Action Taken':'الإجراء المتخذ','Infection Control Staff':'موظف مكافحة العدوى','Utility and Maintenance Staff':'موظف المرافق والصيانة'});
 for(const k in FX)FX[k].tasks.forEach(([e,a])=>{if(AR[e]==null)AR[e]=a});
 for(const k in HC_F){const f=HC_F[k];if(f.t&&f.ar){AR[f.t]=AR[f.t]||f.ar;AR[f.t.toUpperCase()]=AR[f.t.toUpperCase()]||f.ar}}
+Object.assign(AR,{'Zone':'الزون','Valid from':'صالحة من','Valid to':'صالحة إلى','Photo':'صورة'});
 Object.assign(AR,{'MONTHLY FIRE HOSE CABINET INSPECTION':AR['MONTHLY FIRE HOSE CABINET INSPECTION']||'تشييك صناديق الحريق الشهري','MONTHLY SPRINKLER SYSTEM INSPECTION':AR['MONTHLY SPRINKLER SYSTEM INSPECTION']||'تشييك المرشات الشهري','MONTHLY FIRE EXTINGUISHER INSPECTION':AR['MONTHLY FIRE EXTINGUISHER INSPECTION']||'تشييك الطفايات الشهري'});
 /* full test pass in Arabic (23 Dec 2026): words still left in English on the checklist and warehouse screens */
 Object.assign(AR,{'Stock count (adjust)':AR['Stock count (adjust)']||'جرد (تعديل الكمية)','Not Working':AR['Not Working']||'لا يعمل','Working':AR['Working']||'يعمل','closed':AR['closed']||'مغلق','Pressure Pa':AR['Pressure Pa']||'الضغط Pa'});
