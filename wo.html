@@ -722,8 +722,10 @@ function viewWO(no){
   $('#app').onclick=null;
   $('#bk').onclick=()=>TAB==='mw'?viewMyWOs():viewOrders();$('#pdf').onclick=()=>printWO(w);
   const go=async(q,next)=>{const r=await api(Object.assign({no:w.no},q));if(!r.ok){($('#msg')||$('#msg2')).innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
+    /* lite answer (23 Dec 2026): the server sends back only this order; the page puts it in its own copy */
+    if(r.lite&&r.res&&r.res.wo){const i=D.wos.findIndex(x=>x.no===w.no);if(i>=0)D.wos[i]=r.res.wo;else D.wos.unshift(r.res.wo);saveCache()}
     if(next)return afterAct(w.no,next);viewWO(w.no)};
-  if($('#asb'))$('#asb').onclick=()=>{if(!$('#as').value)return $('#msg2').innerHTML=`<div class="err">${CIVIL_WO(w)?'Choose a craftsman.':'Choose a technician.'}</div>`;go({action:'wo_assign',tech:$('#as').value},'tech')};
+  if($('#asb'))$('#asb').onclick=()=>{if(!$('#as').value)return $('#msg2').innerHTML=`<div class="err">${CIVIL_WO(w)?'Choose a craftsman.':'Choose a technician.'}</div>`;go({action:'wo_assign',tech:$('#as').value,lite:true},'tech')};
   if($('#stb'))$('#stb').onclick=()=>go({action:'wo_start'});
   if($('#cnb')){$('#cnb').onclick=()=>{$('#cnb').style.display='none';$('#cnf').style.display='block';$('#cnr').focus()};$('#cnx').onclick=()=>{$('#cnf').style.display='none';$('#cnb').style.display=''};$('#cny').onclick=()=>{const n=$('#cnr').value.trim();if(!n)return $('#msg2').innerHTML='<div class="err">Write the reason for cancelling.</div>';$('#cny').disabled=true;go({action:'wo_cancel',note:n})}}
   if($('#apb')){bindPad('ap');$('#apb').onclick=async()=>{const s=padData('ap');if(!s)return $('#msg').innerHTML='<div class="err">Please sign first.</div>';const sig=Object.assign({name:ME.name,at:nowTxt()},s);let html='';if(w.status==='moh_review'){try{html=await archiveHTML(Object.assign({},w,{status:'closed',sigs:Object.assign({},w.sigs,{moh:sig}),history:(w.history||[]).concat({at:sig.at,by:ME.name,act:'Approved'+($('#apn').value.trim()?': '+$('#apn').value.trim():'')})}))}catch(e){}}
