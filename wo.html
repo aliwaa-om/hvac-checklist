@@ -246,7 +246,7 @@ const AR={
 'Needs my action':'تحتاج إجرائي','All open':'كل المفتوحة','All':'الكل','Refresh':'تحديث','Nothing here.':'لا يوجد شيء هنا.',
 'Set your security question':'ضع سؤال الأمان','so you can reset your PIN yourself if you forget it.':'عشان تقدر تغيّر رقمك بنفسك لو نسيته.',
 'New':'جديد','Assigned':'مُسند','In progress':'قيد التنفيذ','Engineer review':'مراجعة المهندس','Site Manager review':'مراجعة مدير الموقع','MOH review':'مراجعة مدير الشؤون الهندسية','Cancelled':'ملغي',
-'Technician':'فني','Craftsman':'حرفي','Engineer':'مهندس','Infection Control':'مكافحة العدوى','Take the photo before washing first':'صوّر «قبل الغسيل» أولاً','This unit is already washed and waiting for the engineer':'هذي الوحدة مغسولة وتنتظر المهندس','This unit is already approved for this round':'هذي الوحدة معتمدة لهالدورة','Nothing waiting for approval':'ما فيه شي ينتظر الاعتماد','The photo did not come through. Take it again.':'الصورة ما وصلت، صوّر مرة ثانية.','Take a photo of the unit first':'صوّر الوحدة أولاً','This washing round is not open':'دورة الغسيل هذي غير مفتوحة','Center Director':'مدير المركز','Site Manager':'مدير الموقع','MOH Engineer':'مدير الشؤون الهندسية','Not assigned':'غير مُسند',
+'Technician':'فني','Craftsman':'حرفي','Engineer':'مهندس','Infection Control':'مكافحة العدوى','Health Security':'الأمن الصحي','Take the photo before washing first':'صوّر «قبل الغسيل» أولاً','This unit is already washed and waiting for the engineer':'هذي الوحدة مغسولة وتنتظر المهندس','This unit is already approved for this round':'هذي الوحدة معتمدة لهالدورة','Nothing waiting for approval':'ما فيه شي ينتظر الاعتماد','The photo did not come through. Take it again.':'الصورة ما وصلت، صوّر مرة ثانية.','Take a photo of the unit first':'صوّر الوحدة أولاً','This washing round is not open':'دورة الغسيل هذي غير مفتوحة','Center Director':'مدير المركز','Site Manager':'مدير الموقع','MOH Engineer':'مدير الشؤون الهندسية','Not assigned':'غير مُسند',
 'HVAC':'تكييف','Mechanical':'ميكانيكا','Plumbing':'سباكة','Electrical':'كهرباء','Low Current':'تيار خفيف','Civil':'مدني','Carpentry':'نجارة','Painting':'دهان',
 'Shelter Center':'مركز الإيواء','Services Building':'مبنى الخدمات','Shariyan':'الشريان','Hospitality Building':'مبنى الضيافة',
 'Emergency':'طارئ','High':'عالي','Medium':'متوسط','Low':'منخفض','Corrective':'تصحيحي','Preventive':'وقائي','Inspection':'فحص','PPM':'صيانة وقائية PPM','Testing & Commissioning':'اختبار وتشغيل',
@@ -536,7 +536,9 @@ function setupLang(){document.documentElement.lang=LANG;document.documentElement
   const roots=[$('header.top'),$('#app'),$('#nav'),$('#menu'),$('#load'),$('#upd')];roots.forEach(r=>r&&trNode(r));
   new MutationObserver(L=>{for(const m of L){m.addedNodes.forEach(n=>{if(n.nodeType===3&&n.parentNode&&n.parentNode.closest&&n.parentNode.closest('#print,#pv,[data-keep]'))return;trNode(n)})}})
    .observe(document.body,{childList:true,subtree:true})}
-const ROLE={technician:'Technician',craftsman:'Craftsman',engineer:'Engineer',site_manager:'Site Manager',moh:'MOH Engineer',ipc:'Infection Control',director:'Center Director'};
+const ROLE={technician:'Technician',craftsman:'Craftsman',engineer:'Engineer',site_manager:'Site Manager',moh:'MOH Engineer',ipc:'Infection Control',director:'Center Director',security:'Health Security'};
+/* Health Security only looks (owner, 24 Dec 2026); the server refuses every write */
+const VIEWER=s=>!!s&&s.role==='security';
 /* approvers of the weekly negative pressure report only (owner, 24 Dec 2026): the server gives them nothing else */
 const APPR=s=>!!s&&(s.role==='ipc'||s.role==='director');
 const tradesOf=s=>String(s&&s.trade||'').split(/[|,]/).map(x=>x.trim()).filter(Boolean);
@@ -644,6 +646,9 @@ function menuHTML(){const W=WORKER(ME),isEng=ME.role==='engineer',qn=W?0:qWaitin
   const head=`<div class="brand" data-raw><b>${LANG==='ar'?'التشغيل والصيانة':'Operation &amp; Maintenance'}</b><small>${LANG==='ar'?'مشروع الإيواء وملحقاته':'AL-Iwaa Project &amp; Annexes'}</small></div><div class="mh"><div><b>${esc(ME.name)}</b><small>${esc(RN(ME))}</small></div><button class="x" id="mx" type="button" aria-label="Close">✕</button></div>`;
   const out=`<button class="mi lo" id="lo">${SVG(ICO.lo)}<span>Sign out · تسجيل الخروج</span></button>`;
   if(APPR(ME))return head+it('appr','hc','Weekly report · التقرير الأسبوعي',hc)+it('sq','','Security question · سؤال الأمان')+it('lang','','Language · اللغة')+out;
+  if(VIEWER(ME))return head+it('orders','orders','Work orders · أوامر العمل')+it('ro','ro','Technicians schedule · جدول الفنيين')
+    +grp('hc','Checklists · التشييكات',0,HC_DEPTS.map(d=>it('hc'+d.k,'',d.en+' · '+d.ar)).join('')+it('wash','','Washing (service) · الغسيل (السيرفس)'))
+    +it('rep','rep','Monthly report · التقرير الشهري')+it('an','an','Analytics · تحليل')+it('sq','','Security question · سؤال الأمان')+it('lang','','Language · اللغة')+out;
   return `${head}
   ${it('ro','ro','Technicians schedule · جدول الفنيين',ro)}
   ${it('orders','orders','Work orders · أوامر العمل',mine)}
@@ -828,6 +833,7 @@ function viewLang(first){
 function render(){nav();closeMenu();window.scrollTo(0,0);document.body.classList.toggle('langscr',needLang());if(needLang())return viewLang(true);if(!ME)return viewLogin();
   const W=WORKER(ME);if(W&&!['orders','new','mn','ro','mw','hc','hcmech','hcelec','hccivil','hchvac','hcd','hcm','sq','wash'].includes(TAB)||(TAB==='team'||TAB==='voids')&&!ME.admin||TAB==='qr'&&ME.role!=='engineer'||TAB==='pin'&&!ME.admin||TAB==='notif'&&W||TAB==='more')TAB='orders';
   if(APPR(ME)&&!['appr','hchvac','hcd','sq','lang'].includes(TAB))TAB='appr';
+  if(VIEWER(ME)&&!['orders','ro','hc','hcmech','hcelec','hccivil','hchvac','hcd','hcm','wash','rep','an','sq','lang'].includes(TAB))TAB='orders';
   if(ME.must_change)TAB='pin';
   setTimeout(()=>{outBar();flush();prefetch()},400);
   ({orders:viewOrders,vis:viewVisits,wh:viewWH,mn:viewMyNeeds,new:viewNew,ro:viewRosters,mw:viewMyWOs,ev:()=>viewEvals(),hc:()=>viewChecks(),hcmech:()=>viewHcDept('mech'),hcelec:()=>viewHcDept('elec'),hccivil:()=>viewHcDept('civil'),hchvac:()=>viewHcSys('hvac'),hcd:()=>viewChecks(null,'daily'),hcm:()=>viewChecks(null,'monthly'),
@@ -888,8 +894,8 @@ function viewOrders(){
   const cnt=k=>sets[k].length;const list=deskFilter(sets[FIL]);
   const open=sets.open.length,rev=W.filter(w=>/review/.test(w.status)).length,low=D.items.filter(i=>+i.qty<=+i.min).length;
   $('#app').innerHTML=`<h1>Work orders</h1><p class="sub">Signed in as <b>${esc(ME.name)}</b> · ${esc(RN(ME))}</p>${ME.has_sq?'':`<div class="card" id="sqb" style="border-color:#e0a800;background:#fff8e1;cursor:pointer;padding:10px 12px;font-size:14px">🔐 <b>Set your security question</b> <span>so you can reset your PIN yourself if you forget it.</span> ←</div>`}
-  <button class="btn" data-tab="new" id="nwo" style="margin:10px 0 4px">＋ <span>New work order</span></button>
-  <div class="stat"><div><b>${open}</b><span>Open</span></div><div><b>${rev}</b><span>In approval</span></div><div><b>${cnt('closed')}</b><span>Closed</span></div><div><b style="color:${low?'var(--red)':''}">${low}</b><span>Low stock</span></div></div>
+  ${VIEWER(ME)?'':`<button class="btn" data-tab="new" id="nwo" style="margin:10px 0 4px">＋ <span>New work order</span></button>`}
+  <div class="stat"><div><b>${open}</b><span>Open</span></div><div><b>${rev}</b><span>In approval</span></div><div><b>${cnt('closed')}</b><span>Closed</span></div>${VIEWER(ME)?'':`<div><b style="color:${low?'var(--red)':''}">${low}</b><span>Low stock</span></div>`}</div>
   <div class="chips" style="margin-top:8px">${[['mine','Needs my action'],['open','All open'],['closed','Closed'],['all','All']].map(c=>`<button class="chip ${FIL===c[0]?'on':''}" data-f="${c[0]}">${c[1]} (${cnt(c[0])})</button>`).join('')}</div>
   <button class="btn sec sm" id="rf" style="margin:4px 0">↻ Refresh</button>${deskBar(sets[FIL])}
   ${list.length?list.map(woCard).join(''):'<div class="card sub">Nothing here.</div>'}`;
@@ -1529,7 +1535,7 @@ function repHTML(m,pr){const R=repData(m),C=repCk(m,REP.x),P=repParts(REP.x),T=p
   ${H('4. Overdue work orders (all months)')}<p class="sub" style="margin:2px 0 4px;font-size:12px">Not done within: Emergency 1 day · High 3 · Medium 7 · Low 14.</p>${tbl(['No.','Problem','Building','Priority','Days open','Technician'],R.over.map(w=>`<tr><td>${esc(w.no)}</td><td>${esc(String(w.desc).slice(0,70))}</td><td>${esc(w.building)}</td><td>${esc(w.priority)}</td><td>${Math.floor(dd(pd(w.created),new Date()))}</td><td>${esc(w.tech||'Not assigned')}</td></tr>`))}
   ${H('5. Repeated faults (same unit or location, 2+ orders this month)')}${tbl(['Building | unit / location','Orders'],R.repeat.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.length}: ${v.map(esc).join(', ')}</td></tr>`))}
   ${H('6. HVAC checklists')}${REP.x?tbl(['Checklist','Result'],[`<tr><td>Daily checklists</td><td>${days.size} of ${lastDay} days so far · ${full} fully approved${days.size<lastDay?` · <b style="color:var(--red)">${lastDay-days.size} day(s) missing</b>`:''}</td></tr>`,`<tr><td>Monthly Split A/C</td><td>${C.mon?esc(CKST[Math.min(C.mon.stage,4)])+' · '+esc(C.mon.tech):'<b style="color:var(--red)">Not started</b>'}</td></tr>`]):SPIN}
-  ${H('7. Subcontractor visits and quotations')}${kv([['Subcontractor visits',R.V.length],['Visits that found issues',R.vIss],['Quotations submitted',R.Q.length],['Quotations approved',R.qApp.length+(R.qApp.length?' · '+R.qApp.reduce((t,q)=>t+(+q.amount||0),0).toLocaleString('en')+' SAR':'')],['Waiting for approval',R.qPend.length],['Rejected',R.qRej.length]])}
+  ${VIEWER(ME)?'':`${H('7. Subcontractor visits and quotations')}${kv([['Subcontractor visits',R.V.length],['Visits that found issues',R.vIss],['Quotations submitted',R.Q.length],['Quotations approved',R.qApp.length+(R.qApp.length?' · '+R.qApp.reduce((t,q)=>t+(+q.amount||0),0).toLocaleString('en')+' SAR':'')],['Waiting for approval',R.qPend.length],['Rejected',R.qRej.length]])}`}
   ${H('8. Spare parts used (top 10)')}${REP.x?tbl(['Code','Item','Qty used'],P.map(([c,v])=>`<tr><td>${esc(c)}</td><td>${esc(v.name)}</td><td>${v.q}</td></tr>`)):SPIN}`}
 const monthName=m=>{const [y,mo]=m.split('-');return new Date(+y,+mo-1,1).toLocaleString('en',{month:'long',year:'numeric'})};
 async function viewReport(){if(!REP.month){const t=new Date();REP.month=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')}
@@ -2191,10 +2197,10 @@ function viewChecks(f,fm,sk){if(APPR(ME)){fm='np';sk=undefined}if(!fm&&!sk)retur
   const cur=(form,per)=>(D.checks||[]).filter(v=>v.form===form&&String(v.period).startsWith(per));
   const mine=form=>hcWaiting().filter(v=>v.form===form).length,all=form=>(D.checks||[]).filter(v=>v.form===form).length;
   const card=(form,kind,units,per,perTxt)=>`<div class="fc" data-open="${form}" style="cursor:pointer"><div><b>${HC_F[form].ar} · ${kind}</b><small>${HC_F[form].no} · ${units} · ${perTxt} ${cur(form,per).length} · total ${all(form)}</small>${mine(form)?`<span class="badge b-sm_review" style="margin-top:4px;display:inline-block">بانتظارك ${mine(form)}</span>`:''}</div><div style="display:flex;gap:6px;align-items:center">${can?`<button type="button" class="btn sm" data-new="${form}">＋ جديد</button>`:''}<span style="color:var(--mut);font-size:20px">‹</span></div></div>`;
-  const old=ME.role!=='technician'&&ME.role!=='craftsman'&&hs.k==='hvac'&&(!fm||!HC_F[fm].fx&&fm!=='np')?'<details style="margin-top:16px"><summary class="btn sec sm" style="display:inline-block">🗂 تشييكات الصفحة القديمة (روابط الواتساب)</summary><div id="hl"><p class="sub">جاري التحميل…</p></div></details>':'';
+  const old=ME.role!=='technician'&&ME.role!=='craftsman'&&!VIEWER(ME)&&hs.k==='hvac'&&(!fm||!HC_F[fm].fx&&fm!=='np')?'<details style="margin-top:16px"><summary class="btn sec sm" style="display:inline-block">🗂 تشييكات الصفحة القديمة (روابط الواتساب)</summary><div id="hl"><p class="sub">جاري التحميل…</p></div></details>':'';
   $('#app').innerHTML=hcCSS+(fm?`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk" ${APPR(ME)?'style="display:none"':''}>→ ${hs.ar}</button></p>
   <div class="hero"><b>${HC_F[fm].ar}</b><span dir="ltr">${HC_F[fm].no} · ${HC_F[fm].t}</span></div>
-  ${can?`<button class="btn" data-new="${fm}" style="margin-top:10px">＋ ${fm==='np'?'سجل ضغط سالب جديد':'تشييك '+HC_F[fm].k+' جديد'}</button>`:APPR(ME)?'':'<p class="sub" style="font-size:12px">التعبئة لفنيي ومهندسي التكييف والميكانيكا فقط.</p>'}
+  ${can?`<button class="btn" data-new="${fm}" style="margin-top:10px">＋ ${fm==='np'?'سجل ضغط سالب جديد':'تشييك '+HC_F[fm].k+' جديد'}</button>`:APPR(ME)||VIEWER(ME)?'':'<p class="sub" style="font-size:12px">التعبئة لفنيي ومهندسي التكييف والميكانيكا فقط.</p>'}
   ${fm==='ext'?exCard():''}
   <div class="chips" style="margin-top:12px"><button class="chip ${f==='wait'?'on':''}" data-f="wait">بانتظاري (${W.length})</button><button class="chip ${f==='all'?'on':''}" data-f="all">الكل (${L.length})</button></div>
   ${show.map(hcCard).join('')||`<p class="sub" style="margin-top:14px">${f==='wait'?'ما فيه شي بانتظارك هنا.':'ما فيه شي هنا للحين.'}</p>`}
