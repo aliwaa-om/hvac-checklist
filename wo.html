@@ -246,7 +246,7 @@ const AR={
 'Needs my action':'تحتاج إجرائي','All open':'كل المفتوحة','All':'الكل','Refresh':'تحديث','Nothing here.':'لا يوجد شيء هنا.',
 'Set your security question':'ضع سؤال الأمان','so you can reset your PIN yourself if you forget it.':'عشان تقدر تغيّر رقمك بنفسك لو نسيته.',
 'New':'جديد','Assigned':'مُسند','In progress':'قيد التنفيذ','Engineer review':'مراجعة المهندس','Site Manager review':'مراجعة مدير الموقع','MOH review':'مراجعة مدير الشؤون الهندسية','Cancelled':'ملغي',
-'Technician':'فني','Craftsman':'حرفي','Engineer':'مهندس','Site Manager':'مدير الموقع','MOH Engineer':'مدير الشؤون الهندسية','Not assigned':'غير مُسند',
+'Technician':'فني','Craftsman':'حرفي','Engineer':'مهندس','Infection Control':'مكافحة العدوى','Take the photo before washing first':'صوّر «قبل الغسيل» أولاً','This unit is already washed and waiting for the engineer':'هذي الوحدة مغسولة وتنتظر المهندس','This unit is already approved for this round':'هذي الوحدة معتمدة لهالدورة','Nothing waiting for approval':'ما فيه شي ينتظر الاعتماد','The photo did not come through. Take it again.':'الصورة ما وصلت، صوّر مرة ثانية.','Take a photo of the unit first':'صوّر الوحدة أولاً','This washing round is not open':'دورة الغسيل هذي غير مفتوحة','Center Director':'مدير المركز','Site Manager':'مدير الموقع','MOH Engineer':'مدير الشؤون الهندسية','Not assigned':'غير مُسند',
 'HVAC':'تكييف','Mechanical':'ميكانيكا','Plumbing':'سباكة','Electrical':'كهرباء','Low Current':'تيار خفيف','Civil':'مدني','Carpentry':'نجارة','Painting':'دهان',
 'Shelter Center':'مركز الإيواء','Services Building':'مبنى الخدمات','Shariyan':'الشريان','Hospitality Building':'مبنى الضيافة',
 'Emergency':'طارئ','High':'عالي','Medium':'متوسط','Low':'منخفض','Corrective':'تصحيحي','Preventive':'وقائي','Inspection':'فحص','PPM':'صيانة وقائية PPM','Testing & Commissioning':'اختبار وتشغيل',
@@ -492,7 +492,7 @@ function trText(t,raw){const m=t.match(/^(\s*)([\s\S]*?)(\s*)$/);let core=m[2];i
   if(bi.length>1&&AR[core]==null){const parts=bi.map(x=>trText(x));return m[1]+parts.join(' · ')+m[3]}
   const lead=core.match(/^([·\-–—:]\s+)(.+)$/);if(lead&&AR[core]==null)return m[1]+lead[1]+trText(lead[2])+m[3];
   let x=AR[core];if(x==null){const pre=core.match(/^([^\sA-Za-z0-9]{1,3}\s)(.+)$/);if(pre&&AR[pre[2]]!=null)x=pre[1]+AR[pre[2]]}
-  if(x==null){const st=core.match(/^(.+?)\s*([:.*·]?)$/);if(st[2]&&AR[st[1]]!=null)x=AR[st[1]]+(st[2]==='·'?'  ·':st[2])}
+  if(x==null){const st=core.match(/^([\s\S]+?)\s*([:.*·]?)$/);if(st[2]&&AR[st[1]]!=null)x=AR[st[1]]+(st[2]==='·'?'  ·':st[2])}
   if(x==null)for(const[r,f]of AR_RX){const g=core.match(r);if(g){x=f(g);if(x!=null)break}}
   if(x==null){miss(core);return m[1]+core+m[3]}
   return m[1]+x+m[3]}
@@ -535,7 +535,9 @@ function setupLang(){document.documentElement.lang=LANG;document.documentElement
   const roots=[$('header.top'),$('#app'),$('#nav'),$('#menu'),$('#load'),$('#upd')];roots.forEach(r=>r&&trNode(r));
   new MutationObserver(L=>{for(const m of L){m.addedNodes.forEach(n=>{if(n.nodeType===3&&n.parentNode&&n.parentNode.closest&&n.parentNode.closest('#print,#pv,[data-keep]'))return;trNode(n)})}})
    .observe(document.body,{childList:true,subtree:true})}
-const ROLE={technician:'Technician',craftsman:'Craftsman',engineer:'Engineer',site_manager:'Site Manager',moh:'MOH Engineer'};
+const ROLE={technician:'Technician',craftsman:'Craftsman',engineer:'Engineer',site_manager:'Site Manager',moh:'MOH Engineer',ipc:'Infection Control',director:'Center Director'};
+/* approvers of the weekly negative pressure report only (owner, 24 Dec 2026): the server gives them nothing else */
+const APPR=s=>!!s&&(s.role==='ipc'||s.role==='director');
 const tradesOf=s=>String(s&&s.trade||'').split(/[|,]/).map(x=>x.trim()).filter(Boolean);
 /* engineer title by department: HVAC/Mechanical/Plumbing/Civil/Carpentry = Mechanical, Electrical/Low Current = Electrical */
 /* technicians and craftsmen (حرفي) do the work orders and have the same rights */
@@ -558,7 +560,7 @@ let D={staff:[],cfg:{},items:[],wos:[],visits:[],quotes:[],evals:[],rosters:[],c
    missing from our copy, it asks for everything once. An older backend ignores 'since' and sends everything, which also works.
    Once an hour it asks for everything anyway, so changes typed straight into the Google Sheet also reach the phones.
    With "Keep me signed in", the data is kept on the phone (om_cache) so the app opens at once and refreshes quietly. */
-const LISTS={items:'code',wos:'no',visits:'no',quotes:'no',evals:'no',rosters:'no',checks:'no',sreqs:'no',needs:'no',ups:'no',exts:'id'};
+const LISTS={items:'code',wos:'no',visits:'no',quotes:'no',evals:'no',rosters:'no',checks:'no',sreqs:'no',needs:'no',ups:'no',exts:'id',washes:'id'};
 const NET_ERR='Connection problem. Check internet and try again.';
 function mergeData(j){
   if(!j.delta){for(const L in LISTS)D[L]=j[L]||[];D.full=Date.now()}
@@ -592,7 +594,7 @@ async function post(q){const t0=performance.now();const r=await fetch(API,{metho
 /* a background refresh: only the thin moving bar at the top, the screen stays usable */
 async function quietLoad(){const b=$('#pbar');quietLoad.n=(quietLoad.n||0)+1;if(b)b.classList.add('on');
   try{return await api({action:'load'},true)}finally{if(!--quietLoad.n&&!busy.n&&b)b.classList.remove('on')}}
-const READ_ACT={wo_get:1,load:1,hc_get:1,file_get:1,report:1,analytics:1,moves:1,hc_legacy:1,ext_photo:1,ev_auto:1};
+const READ_ACT={wo_get:1,load:1,hc_get:1,file_get:1,report:1,analytics:1,moves:1,hc_legacy:1,ext_photo:1,wash_photo:1,ev_auto:1};
 function busy(on,read){const l=$('#load'),b=$('#pbar');busy.n=Math.max(0,(busy.n||0)+(on?1:-1));
   if(!busy.n){clearTimeout(busy.t);l.style.display='none';l.classList.remove('soft');if(b&&!quietLoad.n)b.classList.remove('on');return}
   if(!on)return;if(b)b.classList.add('on');if(l.style.display!=='flex'){l.classList.add('soft');l.style.display='flex';clearTimeout(busy.t);busy.t=setTimeout(()=>l.classList.remove('soft'),read?800:300)}}
@@ -638,12 +640,15 @@ function menuHTML(){const W=WORKER(ME),isEng=ME.role==='engineer',qn=W?0:qWaitin
   const it=(t,ic,l,c)=>`<button class="mi${on(t)}" data-tab="${t}">${ic?SVG(ICO[ic]):''}<span>${l}</span>${cnt(c)}</button>`;
   const soon=l=>`<div class="mi dis"><span>${l}</span><small>Soon · قريباً</small></div>`;
   const grp=(k,l,c,items)=>`<div class="grp${GRP[k]?' open':''}"><button class="mi" data-g="${k}">${SVG(ICO[k])}<span>${l}</span>${cnt(c)}<span class="ar">▾</span></button><div class="sub2">${items}</div></div>`;
-  return `<div class="brand" data-raw><b>${LANG==='ar'?'التشغيل والصيانة':'Operation &amp; Maintenance'}</b><small>${LANG==='ar'?'مشروع الإيواء وملحقاته':'AL-Iwaa Project &amp; Annexes'}</small></div><div class="mh"><div><b>${esc(ME.name)}</b><small>${esc(RN(ME))}</small></div><button class="x" id="mx" type="button" aria-label="Close">✕</button></div>
+  const head=`<div class="brand" data-raw><b>${LANG==='ar'?'التشغيل والصيانة':'Operation &amp; Maintenance'}</b><small>${LANG==='ar'?'مشروع الإيواء وملحقاته':'AL-Iwaa Project &amp; Annexes'}</small></div><div class="mh"><div><b>${esc(ME.name)}</b><small>${esc(RN(ME))}</small></div><button class="x" id="mx" type="button" aria-label="Close">✕</button></div>`;
+  const out=`<button class="mi lo" id="lo">${SVG(ICO.lo)}<span>Sign out · تسجيل الخروج</span></button>`;
+  if(APPR(ME))return head+it('appr','hc','Weekly report · التقرير الأسبوعي',hc)+it('sq','','Security question · سؤال الأمان')+it('lang','','Language · اللغة')+out;
+  return `${head}
   ${it('ro','ro','Technicians schedule · جدول الفنيين',ro)}
   ${it('orders','orders','Work orders · أوامر العمل',mine)}
   ${W?it('mw','an','My work orders · أوامر عملي'):''}
   ${W?it('mn','wh','My requests · طلباتي'):''}
-  ${grp('hc','Checklists · التشييكات',hc,HC_DEPTS.map(d=>it('hc'+d.k,'',d.en+' · '+d.ar,d.k==='mech'?hc:0)).join(''))}
+  ${grp('hc','Checklists · التشييكات',hc,HC_DEPTS.map(d=>it('hc'+d.k,'',d.en+' · '+d.ar,d.k==='mech'?hc:0)).join('')+(washSee()?it('wash','','Washing (service) · الغسيل (السيرفس)'):''))}
   ${W?'':grp('vis','Subcontractor visits · زيارة مقاولي الباطن',qn,it('vis','','Visit reports · تقارير الزيارات')+it('qt','','Quotations · عروض الأسعار',qn))}
   ${W?'':it('ev','ev','Technician evaluations · تقييمات الفنيين',ev)}
   ${W?'':it('wh','wh','Warehouse · المستودع',srNeeds().length+ndNeeds().length)}
@@ -652,7 +657,7 @@ function menuHTML(){const W=WORKER(ME),isEng=ME.role==='engineer',qn=W?0:qWaitin
   ${W?'':grp('set','Settings · الإعدادات',0,(ME.admin?it('team','','Team · الفريق'):'')+(ME.admin?it('pin','',WORKER(ME)?'My PIN · رقمي السري':'My password · كلمة السر'):'')+it('sq','','Security question · سؤال الأمان')
     +(ME.topic&&!W?it('notif','','My notifications · إشعاراتي'):'')+(isEng?it('qr','','Request link & QR · رابط البلاغات'):'')+it('lang','','Language · اللغة')
     +(isEng?'<a class="mi" href="import.html">Old checklists · إدخال التشيكات القديمة</a>':''))}
-  <button class="mi lo" id="lo">${SVG(ICO.lo)}<span>Sign out · تسجيل الخروج</span></button>`}
+  ${out}`}
 function nav(){const n=$('#nav'),mb=$('#mb');n.style.display=ME?'flex':'none';mb.classList.toggle('off',!ME);bell();
   if(!ME){closeMenu();n.innerHTML='';mb.innerHTML=mb.innerHTML.replace(/<i class="cnt">.*?<\/i>/,'');return}
   /* no floating "New work order" button over every page (owner, 15 Dec 2026: it caused taps by mistake); it sits in the Work orders page only */
@@ -820,11 +825,12 @@ function viewLang(first){
   $('#app').onclick=null;if($('#bk'))$('#bk').onclick=openMenu;
   document.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{LANG_OK=true;setLang(b.dataset.lg);if(!first)TAB='orders';render()})}
 function render(){nav();closeMenu();window.scrollTo(0,0);document.body.classList.toggle('langscr',needLang());if(needLang())return viewLang(true);if(!ME)return viewLogin();
-  const W=WORKER(ME);if(W&&!['orders','new','mn','ro','mw','hc','hcmech','hcelec','hccivil','hchvac','hcd','hcm','sq'].includes(TAB)||TAB==='team'&&!ME.admin||TAB==='qr'&&ME.role!=='engineer'||TAB==='pin'&&!ME.admin||TAB==='notif'&&W||TAB==='more')TAB='orders';
+  const W=WORKER(ME);if(W&&!['orders','new','mn','ro','mw','hc','hcmech','hcelec','hccivil','hchvac','hcd','hcm','sq','wash'].includes(TAB)||TAB==='team'&&!ME.admin||TAB==='qr'&&ME.role!=='engineer'||TAB==='pin'&&!ME.admin||TAB==='notif'&&W||TAB==='more')TAB='orders';
+  if(APPR(ME)&&!['appr','hchvac','hcd','sq','lang'].includes(TAB))TAB='appr';
   if(ME.must_change)TAB='pin';
   setTimeout(()=>{outBar();flush();prefetch()},400);
   ({orders:viewOrders,vis:viewVisits,wh:viewWH,mn:viewMyNeeds,new:viewNew,ro:viewRosters,mw:viewMyWOs,ev:()=>viewEvals(),hc:()=>viewChecks(),hcmech:()=>viewHcDept('mech'),hcelec:()=>viewHcDept('elec'),hccivil:()=>viewHcDept('civil'),hchvac:()=>viewHcSys('hvac'),hcd:()=>viewChecks(null,'daily'),hcm:()=>viewChecks(null,'monthly'),
-    qt:viewQuotes,rep:viewReport,an:viewAnalytics,team:viewTeam,pin:viewPin,sq:viewSQ,notif:viewNotif,qr:viewQR,lang:()=>viewLang(false)}[TAB]||viewOrders)()}
+    qt:viewQuotes,wash:viewWash,appr:()=>viewChecks(null,'np'),rep:viewReport,an:viewAnalytics,team:viewTeam,pin:viewPin,sq:viewSQ,notif:viewNotif,qr:viewQR,lang:()=>viewLang(false)}[TAB]||viewOrders)()}
 
 /* ---------- login ---------- */
 async function viewLogin(){
@@ -2029,8 +2035,8 @@ const HC_F={daily:{no:'AIW-HVAC-F01',t:'Daily HVAC Operational Checklist & Log S
   spr:{no:'AIW-FIRE-F02',t:'Monthly Sprinkler System Inspection',ar:'تشييك المرشات الشهري',k:'شهري',m:1,fx:1},
   fhc:{no:'AIW-FIRE-F03',t:'Monthly Fire Hose Cabinet Inspection',ar:'تشييك صناديق الحريق الشهري',k:'شهري',m:1,fx:1},
   np:{no:'AIW-HVAC-F03',t:'Negative Pressure Isolation Rooms Weekly Monitoring Log',ar:'الضغط السالب لغرف العزل · أسبوعي',k:'أسبوعي'}};
-const HC_ST={draft:'مسودة',returned:'مُعاد للفني',eng_review:'بانتظار المهندس',sm_review:'بانتظار مدير الموقع',moh_review:'بانتظار مهندس الوزارة',approved:'معتمد نهائياً'};
-const HC_NEXT={eng_review:'engineer',sm_review:'site_manager',moh_review:'moh'};
+const HC_ST={draft:'مسودة',returned:'مُعاد للفني',eng_review:'بانتظار المهندس',sm_review:'بانتظار مدير الموقع',moh_review:'بانتظار مهندس الوزارة',ipc_review:'بانتظار مكافحة العدوى',dir_review:'بانتظار مدير المركز',approved:'معتمد نهائياً'};
+const HC_NEXT={eng_review:'engineer',sm_review:'site_manager',moh_review:'moh',ipc_review:'ipc',dir_review:'director'};
 const HC_SIG=[['tech','TECHNICIAN','الفني'],['eng','MECHANICAL ENGINEER','المهندس الميكانيكي'],['sm','SITE MANAGER','مدير الموقع'],['moh','MOH ENGINEER','مهندس الوزارة']];
 const HC_WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const hcRowDone=r=>!!(r&&r.p&&r.nz&&r.lk&&r.s&&(r.p==='OFF'||(r.rt!==''&&r.st!=='')));
@@ -2167,15 +2173,15 @@ function viewHcWos(k){const [d,x]=hcSysOf(k),L=hcWos(x);
 function viewHcSys(k){viewChecks(null,'',k)}
 function hcList(form,sk){TAB=form==='daily'?'hcd':form==='monthly'?'hcm':'hchvac';nav();viewChecks(null,form,sk)}
 const hcSysFull=x=>(x.forms||[]).length||(x.ups||[]).length;
-function viewChecks(f,fm,sk){if(!fm&&!sk)return hcTop();const [hd,hs]=hcSysOf(fm?hcFormSys(fm):sk);const L=(D.checks||[]).filter(v=>!fm||v.form===fm),W=hcWaiting().filter(v=>!fm||v.form===fm);f=f||(W.length?'wait':'all');const show=f==='wait'?W:L;const can=hcCan(ME);if(fm)DLIST=()=>viewChecks(f,fm,sk);
+function viewChecks(f,fm,sk){if(APPR(ME)){fm='np';sk=undefined}if(!fm&&!sk)return hcTop();const [hd,hs]=hcSysOf(fm?hcFormSys(fm):sk);const L=(D.checks||[]).filter(v=>!fm||v.form===fm),W=hcWaiting().filter(v=>!fm||v.form===fm);f=f||(W.length?'wait':'all');const show=f==='wait'?W:L;const can=hcCan(ME);if(fm)DLIST=()=>viewChecks(f,fm,sk);
   const t=new Date(),ym=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0'),td=today();
   const cur=(form,per)=>(D.checks||[]).filter(v=>v.form===form&&String(v.period).startsWith(per));
   const mine=form=>hcWaiting().filter(v=>v.form===form).length,all=form=>(D.checks||[]).filter(v=>v.form===form).length;
   const card=(form,kind,units,per,perTxt)=>`<div class="fc" data-open="${form}" style="cursor:pointer"><div><b>${HC_F[form].ar} · ${kind}</b><small>${HC_F[form].no} · ${units} · ${perTxt} ${cur(form,per).length} · total ${all(form)}</small>${mine(form)?`<span class="badge b-sm_review" style="margin-top:4px;display:inline-block">بانتظارك ${mine(form)}</span>`:''}</div><div style="display:flex;gap:6px;align-items:center">${can?`<button type="button" class="btn sm" data-new="${form}">＋ جديد</button>`:''}<span style="color:var(--mut);font-size:20px">‹</span></div></div>`;
   const old=ME.role!=='technician'&&ME.role!=='craftsman'&&hs.k==='hvac'&&(!fm||!HC_F[fm].fx&&fm!=='np')?'<details style="margin-top:16px"><summary class="btn sec sm" style="display:inline-block">🗂 تشييكات الصفحة القديمة (روابط الواتساب)</summary><div id="hl"><p class="sub">جاري التحميل…</p></div></details>':'';
-  $('#app').innerHTML=hcCSS+(fm?`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ ${hs.ar}</button></p>
+  $('#app').innerHTML=hcCSS+(fm?`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk" ${APPR(ME)?'style="display:none"':''}>→ ${hs.ar}</button></p>
   <div class="hero"><b>${HC_F[fm].ar}</b><span dir="ltr">${HC_F[fm].no} · ${HC_F[fm].t}</span></div>
-  ${can?`<button class="btn" data-new="${fm}" style="margin-top:10px">＋ ${fm==='np'?'سجل ضغط سالب جديد':'تشييك '+HC_F[fm].k+' جديد'}</button>`:'<p class="sub" style="font-size:12px">التعبئة لفنيي ومهندسي التكييف والميكانيكا فقط.</p>'}
+  ${can?`<button class="btn" data-new="${fm}" style="margin-top:10px">＋ ${fm==='np'?'سجل ضغط سالب جديد':'تشييك '+HC_F[fm].k+' جديد'}</button>`:APPR(ME)?'':'<p class="sub" style="font-size:12px">التعبئة لفنيي ومهندسي التكييف والميكانيكا فقط.</p>'}
   ${fm==='ext'?exCard():''}
   <div class="chips" style="margin-top:12px"><button class="chip ${f==='wait'?'on':''}" data-f="wait">بانتظاري (${W.length})</button><button class="chip ${f==='all'?'on':''}" data-f="all">الكل (${L.length})</button></div>
   ${show.map(hcCard).join('')||`<p class="sub" style="margin-top:14px">${f==='wait'?'ما فيه شي بانتظارك هنا.':'ما فيه شي هنا للحين.'}</p>`}
@@ -2350,7 +2356,7 @@ function afterCheck(no){nav();const v=D.checks.find(x=>x.no===no);if(!v)return v
   const msg=r?bi(`السلام عليكم، ${what} بانتظار اعتمادك في نظام الإيواء`,`Hello, ${whatEn} is waiting for your approval in the AL-Iwaa system`)
     :v.status==='returned'?bi(`${what} رجع لك للتعديل في نظام الإيواء`,`${whatEn} was returned to you for changes`):bi(`${what} اعتُمد نهائياً`,`${whatEn} has its final approval`);
   $('#app').innerHTML=`<div style="text-align:start"><h1 style="margin-top:20px">✓ تم</h1><div class="ok"><span dir="ltr">${esc(no)}</span> · ${esc(HC_ST[v.status]||v.status)}</div>
-  <p class="sub">وصله تنبيه في تطبيق ntfy. لو تبغى تبلّغه بالواتساب كمان:</p>
+  <p class="sub">${APPR({role:r})?(to&&to.phone?'بلّغه بالواتساب:':''):'وصله تنبيه في تطبيق ntfy. لو تبغى تبلّغه بالواتساب كمان:'}</p>
   ${to&&to.phone&&to.id!==ME.id?`<div class="card"><b style="font-size:18px;color:var(--navy)">${esc(to.name)}</b>
   <a class="btn grn" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${esc(String(to.phone).replace(/\D/g,''))}?text=${encodeURIComponent(msg+link)}">إرسال واتساب</a></div>`:''}
   <button class="btn sec" id="vw">عرض التشييك</button><button class="btn sec" id="ls" style="margin-top:8px">كل التشييكات</button></div>`;
@@ -2402,7 +2408,7 @@ const npBad={t:x=>x!==null&&(x<21||x>24),h:x=>x!==null&&(x<20||x>60),ach:x=>x!==
 const npOut=r=>['t','h','ach','pa'].some(k=>npBad[k](npNum(r[k])));
 const npDone=r=>r.f==='N'?!!r.prob:['t','h','ach','pa'].every(k=>r[k]!==''&&r[k]!=null);
 function npWeek(d){const t=new Date(String(d)+'T12:00');if(isNaN(t))return '';const x=new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()));const day=x.getUTCDay()||7;x.setUTCDate(x.getUTCDate()+4-day);const y0=new Date(Date.UTC(x.getUTCFullYear(),0,1));return Math.ceil(((x-y0)/864e5+1)/7)}
-const hcFinal=v=>v.form==='np'?v.status==='eng_review':v.status==='moh_review';
+const hcFinal=v=>v.form==='np'?true:v.status==='moh_review'; /* np: the server keeps the printout only when this was the last signature */
 const hcMonthNow=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')};
 
 /* ---------- the list of fire extinguishers (owner, 23 Dec 2026) ----------
@@ -2496,7 +2502,7 @@ function exPaste(){$('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style=
 /* the page's own camera (owner, 23 Dec 2026: no choosing from the gallery): live picture, a shot, then use it or take it again.
    The number, the time and the name are written on the picture. There is no file picker here on purpose. Gives a JPEG or null. */
 async function exCam(label){const box=document.createElement('div');box.id='cam';box.dataset.raw='1';box.style.cssText='position:fixed;inset:0;z-index:40;background:#000;color:#fff;display:flex;flex-direction:column';
-  box.innerHTML=`<div style="padding:10px 14px;font-size:14px;background:#0B5E5A">📷 ${esc(label)}</div><div id="camb" style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center"></div><div id="camf" style="display:flex;gap:10px;padding:12px 14px calc(14px + env(safe-area-inset-bottom))"></div>`;
+  box.innerHTML=`<div style="padding:10px 14px;font-size:14px;background:#0B5E5A">📷 ${esc(label.replace(/\n/g,' · '))}</div><div id="camb" style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center"></div><div id="camf" style="display:flex;gap:10px;padding:12px 14px calc(14px + env(safe-area-inset-bottom))"></div>`;
   document.body.appendChild(box);let st=null,url='';const btn=(id,t,c)=>`<button type="button" class="btn ${c||''}" id="${id}" style="flex:1">${t}</button>`;
   const stop=()=>{if(st)st.getTracks().forEach(t=>t.stop());st=null};
   return new Promise(done=>{const end=b=>{stop();if(url)URL.revokeObjectURL(url);box.remove();done(b)};
@@ -2508,7 +2514,7 @@ async function exCam(label){const box=document.createElement('div');box.id='cam'
       st=s;const v=document.createElement('video');v.setAttribute('playsinline','');v.muted=true;v.autoplay=true;v.style.cssText='max-width:100%;max-height:100%';v.srcObject=s;$('#camb').innerHTML='';$('#camb').appendChild(v);try{await v.play()}catch(e){}
       $('#camf').innerHTML=btn('camx','إلغاء · Cancel','sec')+btn('camt','📷 التقط · Shoot','grn');$('#camx').onclick=()=>end(null);$('#camt').onclick=()=>{if(v.videoWidth)shot(v)}};
     const shot=v=>{const k=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight)),c=document.createElement('canvas');c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);const g=c.getContext('2d');g.drawImage(v,0,0,c.width,c.height);
-      const h=Math.max(18,Math.round(c.width/36));g.fillStyle='rgba(0,0,0,.6)';g.fillRect(0,c.height-h*3.2,c.width,h*3.2);g.fillStyle='#fff';g.font=`bold ${h}px sans-serif`;g.textAlign='center';g.fillText(label,c.width/2,c.height-h*1.9,c.width-20);g.fillText(nowTxt()+' · '+ME.name,c.width/2,c.height-h*.6,c.width-20);
+      const h=Math.max(18,Math.round(c.width/36));g.fillStyle='rgba(0,0,0,.6)';const ln=String(label).split('\n'),top=c.height-h*(1.4*ln.length+1.8);g.fillRect(0,top,c.width,c.height-top);g.fillStyle='#fff';g.font=`bold ${h}px sans-serif`;g.textAlign='center';ln.forEach((t,i)=>g.fillText(t,c.width/2,c.height-h*(1.9+1.4*(ln.length-1-i)),c.width-20));g.fillText(nowTxt()+' · '+ME.name,c.width/2,c.height-h*.6,c.width-20);
       c.toBlob(b=>{stop();if(!b)return fail('ما انحفظت الصورة، حاول مرة ثانية. · The photo was not taken. Try again.');if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);
         $('#camb').innerHTML=`<img src="${url}" style="max-width:100%;max-height:100%">`;$('#camf').innerHTML=btn('camr','↻ أعد التصوير · Retake','sec')+btn('camu','✓ استخدمها · Use','grn');$('#camr').onclick=live;$('#camu').onclick=()=>end(b)},'image/jpeg',.72)};
     live()})}
@@ -2635,7 +2641,7 @@ function npForm(old){const lk='om_hc_'+(old?old.no:'new_np');let loc=null;try{lo
   <div class="card" id="nfc" style="border-inline-start:5px solid var(--red)">${nfSec()}</div>
   <div class="card"><div class="row"><div><label class="f">HEPA filter last replacement · آخر تغيير فلتر HEPA</label><input type="date" id="hepa" value="${esc(D2.hepa)}"></div>
    <div><label class="f">Air conditioning · التكييف</label><div><span class="sg2"><button type="button" data-ac="Working" class="${D2.ac==='Working'?'on':''}">Working</button><button type="button" data-ac="Not Working" class="${D2.ac==='Not Working'?'on bad':''}">Not Working</button></span></div></div></div></div>
-  <div class="card" id="sgc"><b>${eng?'توقيعك · Check by Engineer':'توقيع الفني · Technician signature'}</b>${eng?'<p class="sub" style="font-size:12px;margin:4px 0">بتوقيعك يعتمد السجل ويطلع زر الطباعة.</p>':''}<div dir="ltr">${padHTML('hc')}</div></div><div id="msg"></div>
+  <div class="card" id="sgc"><b>${eng?'توقيعك · Check by Engineer':'توقيع الفني · Technician signature'}</b>${eng?`<p class="sub" style="font-size:12px;margin:4px 0">${person('ipc')||person('director')?'بتوقيعك يروح السجل لمكافحة العدوى ثم مدير المركز.':'بتوقيعك يعتمد السجل ويطلع زر الطباعة.'}</p>`:''}<div dir="ltr">${padHTML('hc')}</div></div><div id="msg"></div>
   <div class="bar"><div class="pg"><i id="pgi"></i></div><b id="pgt" dir="ltr" style="font-size:14px"></b></div>
   <div class="row" style="margin-top:10px"><button class="btn sec" id="hsv">💾 حفظ مسودة</button><button class="btn" id="hsb">${eng?'✓ توقيع واعتماد':'إرسال للمهندس ✓'}</button></div>
   ${old&&['draft','returned'].includes(old.status)&&(old.by===ME.name||ME.role==='engineer')?'<button class="btn red sm" id="hdel" style="margin-top:12px">حذف المسودة</button>':''}</div>`;
@@ -2677,7 +2683,7 @@ function fxView(v){const np=v.form==='np',S=v.sigs||{},no=v.no;
   const data=np?npData(v.data):{items:((v.data&&v.data.items)||[]).map(u=>fxItem(v.form,u))};
   const step=hcMine(v),edit=['draft','returned'].includes(v.status)&&hcCan(ME),F=np?null:FX[v.form];
   const iss=np?data.rooms.filter(r=>r.f==='N'||npOut(r)):data.items.filter(fxFlag);
-  const sigs=np?[['tech','الفني'],['eng','المهندس · Check by Engineer']].filter(([k])=>k==='eng'||S[k]):HC_SIG.map(([k,,ar])=>[k,ar]);
+  const sigs=np?[['tech','الفني'],['eng','المهندس · Check by Engineer'],['ipc','مكافحة العدوى · Infection Control'],['dir','مدير المركز · Center Director']].filter(([k])=>k==='eng'||S[k]||k==='ipc'&&(v.status==='ipc_review'||person('ipc'))||k==='dir'&&(v.status==='dir_review'||person('director'))):HC_SIG.map(([k,,ar])=>[k,ar]);
   const issTxt=np?iss.map(r=>`<b dir="ltr">${esc(r.g)} Room ${esc(r.no)}</b> · ${r.f==='N'?'لا تعمل: '+esc(r.prob)+(r.wo?' · 🔧 <span dir="ltr">'+esc(r.wo)+'</span>':''):['t','h','ach','pa'].filter(k=>npBad[k](npNum(r[k]))).map(k=>({t:'Temp ',h:'Humidity ',ach:'ACH ',pa:'Pressure '}[k])+esc(r[k])).join(' · ')}`)
     :iss.map(u=>`<b>${esc(u.loc)}</b> <small dir="ltr">${esc(u.id)}</small><br>${u.t.map((x,j)=>x.s==='NO'?esc(F.tasks[j][1])+(x.d?' ('+esc(x.d)+')':''):'').filter(Boolean).join(' · ')}`);
   const tbl=np?`<div class="scroll" data-keep style="background:#fff;border-radius:12px;padding:8px;direction:ltr;text-align:left">${npBody(v,data,'logos/jazan-health-cluster.jpg')}</div>`
@@ -2692,10 +2698,10 @@ function fxView(v){const np=v.form==='np',S=v.sigs||{},no=v.no;
   ${iss.length?`<div class="card" style="border-inline-start:5px solid var(--red)"><b style="color:var(--red)">⚠ ${np?'غرف تحتاج متابعة':'بنود فيها ملاحظات'} (${iss.length})</b>${issTxt.map(x=>`<div style="border-top:1px solid var(--soft);padding:6px 0;font-size:13px">${x}</div>`).join('')}</div>`:''}
   <h2>${np?'السجل · بنفس شكل الورقة':'القراءات'}</h2>${tbl}
   <div class="card"><b style="color:var(--navy)">التواقيع</b>${sigs.map(([k,ar])=>`<div class="sgl"><span><b style="font-size:14px">${ar}</b><br><small>${S[k]?esc(S[k].name)+' · '+esc(S[k].at||''):'لم يوقّع بعد'}</small>${S[k]&&S[k].note?`<br><small>${esc(S[k].note)}</small>`:''}</span>${S[k]&&S[k].b?`<img class="sigimg" src="${sigURL(S[k])}">`:''}</div>`).join('')}
-   ${np?`<p class="sub" style="font-size:12px;margin:6px 0 0">مكافحة العدوى (${esc(NP_NAMES.ipc)}) ومدير المركز (${esc(NP_NAMES.dir)}) يوقّعون على الورقة بعد الطباعة.</p>`:''}</div>
-  ${v.pdf?`<div class="card"><b>🗄 الأرشيف</b>${filesHTML([{id:v.pdf,name:no+'.pdf'}])}</div>`:v.status==='approved'&&['engineer','moh'].includes(ME.role)?'<button class="btn sec sm" id="arb" style="margin:6px 0">🗄 إنشاء PDF في الأرشيف</button>':''}
-  ${step?`<div class="card"><b>اعتمادك · ${{engineer:'المهندس الميكانيكي',site_manager:'مدير الموقع',moh:'مهندس الوزارة'}[ME.role]}</b><label class="f">ملاحظة (إلزامية عند الإعادة)</label><textarea id="qn"></textarea><div dir="ltr">${padHTML('hcd')}</div><div id="msg"></div>
-   <button class="btn grn" id="hap" style="margin-top:10px">✓ اعتماد وتوقيع</button><button class="btn red" id="hrj" style="margin-top:8px">↩ إعادة للفني للتعديل</button></div>`:''}
+   ${np&&!sigs.some(([k])=>k==='ipc'||k==='dir')?`<p class="sub" style="font-size:12px;margin:6px 0 0">مكافحة العدوى (${esc(NP_NAMES.ipc)}) ومدير المركز (${esc(NP_NAMES.dir)}) يوقّعون على الورقة بعد الطباعة.</p>`:''}</div>
+  ${v.pdf&&!APPR(ME)?`<div class="card"><b>🗄 الأرشيف</b>${filesHTML([{id:v.pdf,name:no+'.pdf'}])}</div>`:v.status==='approved'&&['engineer','moh'].includes(ME.role)?'<button class="btn sec sm" id="arb" style="margin:6px 0">🗄 إنشاء PDF في الأرشيف</button>':''}
+  ${step?`<div class="card"><b>اعتمادك · ${{engineer:'المهندس الميكانيكي',site_manager:'مدير الموقع',moh:'مهندس الوزارة',ipc:'مكافحة العدوى',director:'مدير المركز'}[ME.role]}</b><label class="f">ملاحظة (إلزامية عند الإعادة)</label><textarea id="qn"></textarea><div dir="ltr">${padHTML('hcd')}</div><div id="msg"></div>
+   <button class="btn grn" id="hap" style="margin-top:10px">✓ اعتماد وتوقيع</button><button class="btn red" id="hrj" style="margin-top:8px">${np?'↩ إعادة للتعديل':'↩ إعادة للفني للتعديل'}</button></div>`:''}
   ${edit?'<div id="msg"></div><button class="btn" id="hed">✎ متابعة التعبئة</button>':''}
   ${canPrint?`<button class="btn ${np&&v.status==='approved'?'':'sec'}" id="hpr" style="margin-top:8px">🖨 ${np&&v.status==='approved'?'طباعة للتوقيع والاعتماد':'طباعة / PDF'}</button>`:''}
   <p class="sub" style="font-size:12px;margin-top:10px">${(v.history||[]).map(h=>esc(h.at+' · '+h.by+': '+h.act)).join('<br>')}</p></div>`;
@@ -2707,7 +2713,7 @@ function fxView(v){const np=v.form==='np',S=v.sigs||{},no=v.no;
   const arch=f=>np?npArchiveHTML(f,data):fxArchiveHTML(f,data);
   if($('#arb'))$('#arb').onclick=async()=>{const r=await api({action:'hc_archive',no,html:await arch(v)});if(!r.ok)return alertMsg(r.error);delete HCD[no];viewCheck(no)};
   if(step){bindPad('hcd');const go=async x=>{const q=Object.assign({action:'hc_decide',no},x);if(sendLater(q,no,v.form))return;const r=await api(q);if(!r.ok)return alertMsg(r.error);delete HCD[no];afterCheck(no)};
-    $('#hap').onclick=async()=>{const s=padData('hcd');if(!s)return alertMsg('وقّع أولاً.');const sig=Object.assign({name:ME.name},s),k=np?'eng':{engineer:'eng',site_manager:'sm',moh:'moh'}[ME.role];let html='';
+    $('#hap').onclick=async()=>{const s=padData('hcd');if(!s)return alertMsg('وقّع أولاً.');const sig=Object.assign({name:ME.name},s),k={engineer:'eng',site_manager:'sm',moh:'moh',ipc:'ipc',director:'dir'}[ME.role];let html='';
       if(hcFinal(v))html=await arch(Object.assign({},v,{status:'approved',sigs:Object.assign({},S,{[k]:Object.assign({note:$('#qn').value.trim()},sig)})}));go({sig,note:$('#qn').value.trim(),html})};
     $('#hrj').onclick=()=>{if(!$('#qn').value.trim())return alertMsg('اكتب سبب الإعادة.');go({decision:'return',note:$('#qn').value.trim()})}}}
 
@@ -2752,12 +2758,89 @@ function npBody(v,data,logo){const S=v.sigs||{},bd='border:1px solid #333;paddin
   <p style="margin:6px 0 4px;font-weight:bold;font-size:10pt">☒ Rooms Non-functional</p>
   <table width="100%" style="border-collapse:collapse"><tr><td style="${th}" bgcolor="#d9e2f3" rowspan="2">Room Numb</td><td style="${th}" bgcolor="#d9e2f3" rowspan="2">Ward</td><td style="${th}" bgcolor="#d9e2f3" rowspan="2">Floor</td><td style="${th}" bgcolor="#d9e2f3" rowspan="2">Describe Problem<br>وصف مشكلة الاعطال</td><td style="${th}" bgcolor="#d9e2f3" colspan="2">Action Taken</td></tr>
    <tr><td style="${th}" bgcolor="#d9e2f3">Utility and Maintenance Staff</td><td style="${th}" bgcolor="#d9e2f3">Infection Control Staff</td></tr>
-   ${bad.length?bad.map(r=>`<tr><td style="${bd}">${esc(r.g==='MDR'?'MDR '+r.no:r.no)}</td><td style="${bd}">${esc(r.ward)}</td><td style="${bd}">${esc(r.floor)}</td><td style="${L}">${esc(r.prob)}</td><td style="${L}">${esc(r.um)}${r.wo?`<br><b>${esc(r.wo)}</b>`:''}</td><td style="${L}">${esc(r.ipc)}</td></tr>`).join(''):`<tr>${'<td style="'+bd+'">&nbsp;</td>'.repeat(6)}</tr>`}</table>
-  <table width="100%" style="border-collapse:collapse;margin-top:8px">${sl('Check by Engineer:',S.eng?S.eng.name:NP_NAMES.eng,S.eng)}${sl('Infection Control Comments',NP_NAMES.ipc,null)}${sl('Director of AL-EWAA Center',NP_NAMES.dir,null)}</table>
+   ${bad.length?bad.map(r=>`<tr><td style="${bd}">${esc(r.g==='MDR'?'MDR '+r.no:r.no)}</td><td style="${bd}">${esc(r.ward)}</td><td style="${bd}">${esc(r.floor)}</td><td style="${L}">${esc(r.prob)}</td><td style="${L}">${esc(r.um)}${r.wo?`<br><b>${esc(r.wo)}</b>`:''}</td><td style="${L}">${esc(r.ipc)}</td></tr>`).join(''):`<tr>${`<td style="${bd}">&nbsp;</td>`.repeat(6)}</tr>`}</table>
+  <table width="100%" style="border-collapse:collapse;margin-top:8px">${sl('Check by Engineer:',S.eng?S.eng.name:NP_NAMES.eng,S.eng)}${sl('Infection Control Comments',S.ipc?S.ipc.name+(S.ipc.note?' · '+S.ipc.note:''):NP_NAMES.ipc,S.ipc)}${sl('Director of AL-EWAA Center',S.dir?S.dir.name:NP_NAMES.dir,S.dir)}</table>
   <div style="margin-top:10px;font-size:9pt;line-height:1.6">${NP_NOTES.map(n=>`☑ ${esc(n)}`).join('<br>')}</div>
   <p style="font-size:7pt;color:#888;margin-top:6px">${esc(v.no||'')} · ${HC_F.np.no}</p></div>`}
 async function npArchiveHTML(v,data){const a=await logoData('jazan-health-cluster.jpg');
   return `<html><head><meta charset="utf-8"></head><body style="margin:14px">${npBody(v,data,a)}<p style="font-size:7pt;color:#666">Archived ${nowTxt()} from the AL-Iwaa O&amp;M system.</p></body></html>`}
+
+/* ---------- washing (service) of the A/C units (owner, 24 Dec 2026) ----------
+   One round every calendar quarter, the first from Sunday 3 January 2027. Sunday to Thursday. First every outdoor unit, 4-5 a
+   day, then every indoor unit: split 3 a day, concealed 1 a day (package units have no indoor side). A building is finished
+   before the next one starts, in the owner's order. The page works the timetable out; the server keeps what was washed. */
+const WASH_FIRST='2027-Q1',WASH_START='2027-01-03',WASH_BLD=['Shelter Center','Services Building','Shariyan','Hospitality Building'];
+const WASH_BAR={'Shelter Center':'مركز الإيواء','Services Building':'مبنى الخدمات','Shariyan':'شريان','Hospitality Building':'مبنى الضيافة'};
+/* official holidays in the first year (the two Eids are the expected dates, they follow the moon) */
+const WASH_OFF=['2027-02-22','2027-03-09','2027-03-10','2027-03-11','2027-05-16','2027-05-17','2027-05-18','2027-05-19','2027-09-23'];
+const washSee=()=>!!ME&&!APPR(ME)&&(hcCan(ME)||!WORKER(ME));
+const washOk=x=>!!x&&(x.status==='done'||x.status==='approved'); /* washed only with both photos */
+const washQ=d=>d.slice(0,4)+'-Q'+(Math.floor((+d.slice(5,7)-1)/3)+1);
+const washPrevOf=c=>{let y=+c.slice(0,4),q=+c.slice(6)-1;if(!q){y--;q=4}return y+'-Q'+q};
+function washDays(cycle){const y=+cycle.slice(0,4),q=+cycle.slice(6);let t=cycle===WASH_FIRST?Date.parse(WASH_START+'T12:00:00Z'):Date.UTC(y,(q-1)*3,1,12);
+  return ()=>{for(;;){const d=new Date(t),k=d.toISOString().slice(0,10);t+=86400000;if(d.getUTCDay()<=4&&!WASH_OFF.includes(k))return k}}}
+function washPlan(cycle){const next=washDays(cycle),P=[];const add=(side,b,units,per)=>{const k=Math.ceil(units.length/per);for(let i=0;i<k;i++){
+    const u=side==='out'?units.slice(Math.round(i*units.length/k),Math.round((i+1)*units.length/k)):units.slice(i*per,(i+1)*per);P.push({day:next(),side,b,units:u})}};
+  WASH_BLD.forEach(b=>add('out',b,HC_ASSETS.filter(a=>a.b===b),5));
+  WASH_BLD.forEach(b=>{const L=HC_ASSETS.filter(a=>a.b===b);add('in',b,L.filter(a=>a.t==='Split A/C'),3);add('in',b,L.filter(a=>a.t==='Concealed A/C'),1)});
+  return P}
+const washT=(ar,en)=>LANG==='ar'?ar:en,washSide=s=>s==='out'?washT('الخارجية','Outdoor'):washT('الداخلية','Indoor'),washBn=b=>washT(WASH_BAR[b]||b,b);
+const washDay=d=>new Date(d+'T12:00:00').toLocaleDateString(LANG==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{weekday:'long',day:'numeric',month:'long'});
+let WASHC='';
+function viewWash(){if(!washSee())return viewOrders();TAB='wash';nav();const td=today(),cur=washQ(td)<WASH_FIRST?WASH_FIRST:washQ(td),prev=washPrevOf(cur);
+  if(!WASHC||(WASHC!==cur&&WASHC!==prev))WASHC=cur;const cyc=WASHC,T=washT,eng=hcEngMe(),can=hcCan(ME)&&washQ(td)>=WASH_FIRST;
+  const M=new Map((D.washes||[]).filter(x=>x.cycle===cyc).map(x=>[x.unit+'|'+x.side,x])),P=washPlan(cyc);
+  const rec=(u,side)=>M.get(u.c+'|'+side),ok=washOk;
+  let total=0,done=0,due=0,late=0;P.forEach(g=>g.units.forEach(u=>{total++;const d=ok(rec(u,g.side));if(d)done++;if(g.day<=td)due++;if(!d&&g.day<td)late++}));
+  const wait=[...M.values()].filter(x=>x.status==='done');
+  const unit=(u,g)=>{const x=rec(u,g.side),isLate=!ok(x)&&g.day<td;
+    const st=x&&x.status==='approved'?`<span class="badge b-closed">✓ ${T('معتمد','Approved')}</span>`:x&&x.status==='done'?`<span class="badge b-sm_review">${T('ينتظر المهندس','Waiting for the engineer')}</span>`:x&&x.status==='redo'?`<span class="badge b-cancelled">${T('يعاد غسلها','Wash again')}</span>`:x&&x.status==='started'?`<span class="badge b-new">${T('باقي صورة بعد','After photo missing')}</span>`:isLate?`<span class="badge b-cancelled">${T('متأخر','Late')}</span>`:'';
+    return `<div style="border-top:1px solid var(--soft);padding:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><div><b dir="ltr">${esc(u.l)}</b><br><small dir="ltr">${esc(u.c.replace('ASSET-',''))} · ${esc(u.t)}</small></div><div>${st}</div></div>
+     ${x?`<div class="sub" style="margin:4px 0 0;font-size:12px">${esc(x.by)} · <span dir="ltr">${esc(x.date)}</span>${x.status==='redo'&&x.note?' · '+esc(x.note):''}</div>`:''}
+     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${can&&!ok(x)?(x&&x.status==='started'?`<button type="button" class="btn grn sm" data-wd="${esc(u.c)}" data-side="${g.side}" data-st="after">📷 ${T('صورة بعد الغسيل','Photo after washing')}</button>`:'')+`<button type="button" class="btn ${x&&x.status==='started'?'sec ':''}sm" data-wd="${esc(u.c)}" data-side="${g.side}" data-st="before">📷 ${x&&x.status==='started'?T('أعد صورة قبل','Retake before'):T('صورة قبل الغسيل','Photo before washing')}</button>`:''}${x&&x.before?`<span><button type="button" class="btn sec sm" data-fid="${esc(x.before)}">${T('عرض قبل','View before')}</button></span>`:''}${x&&x.photo?`<span><button type="button" class="btn sec sm" data-fid="${esc(x.photo)}">${T('عرض بعد','View after')}</button></span>`:''}${eng&&ok(x)?`<button type="button" class="btn sec sm" data-wr="${esc(x.id)}">↩ ${T('أعد الغسيل','Send back')}</button>`:''}</div></div>`};
+  const gHead=g=>`${washBn(g.b)} · ${T('الوحدات','Units')}: ${washSide(g.side)}`;
+  /* what is on today, after what is late */
+  const nowG=P.filter(g=>g.day<=td&&g.units.some(u=>!ok(rec(u,g.side)))),todayG=P.filter(g=>g.day===td),nxt=P.find(g=>g.day>td);
+  const todo=nowG.concat(todayG.filter(g=>!nowG.includes(g)));
+  const block=g=>`<div style="margin-top:10px"><b style="color:var(--navy)">${washDay(g.day)}${g.day===td?' · '+T('اليوم','Today'):''}</b><div class="sub" style="margin:0;font-size:12px">${gHead(g)}</div>${g.units.map(u=>unit(u,g)).join('')}</div>`;
+  const parts=[];P.forEach(g=>{const k=g.side+'|'+g.b;let q=parts.find(x=>x.k===k);if(!q)parts.push(q={k,side:g.side,b:g.b,days:[]});q.days.push(g)});
+  const [y,q]=cyc.split('-Q');
+  /* after a photo the page is drawn again: the parts the person opened and the place on the screen stay */
+  const opened=[...document.querySelectorAll('[data-wp][open]')].map(x=>x.dataset.wp),keepY=document.querySelector('[data-wp]')?window.scrollY:0;
+  $('#app').onclick=null;$('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ ${T('رجوع','Back')}</button></p>
+   <div class="hero"><b>💧 ${T('الغسيل (السيرفس)','Washing (service)')}</b><span>${T('الربع','Quarter')} ${q} · ${y} · ${washDay(P[0].day)} ← ${washDay(P[P.length-1].day)}</span></div>
+   ${prev>=WASH_FIRST?`<div class="chips" style="margin-top:10px"><button class="chip ${cyc===cur?'on':''}" data-wc="${cur}">${T('الدورة الحالية','This round')}</button><button class="chip ${cyc===prev?'on':''}" data-wc="${prev}">${T('الدورة السابقة','Previous round')}</button></div>`:''}
+   <div class="card"><div class="row"><div><b style="font-size:22px;color:var(--navy)" dir="ltr">${done}/${total}</b><br><span class="sub">${T('تم غسلها','Washed')} (${Math.round(done/total*100)}%)</span></div><div><b style="font-size:22px;color:var(--navy)">${due}</b><br><span class="sub">${T('المطلوب لين اليوم','Due by today')}</span></div><div><b style="font-size:22px;color:${late?'var(--red)':'#1E7D3A'}">${late}</b><br><span class="sub">${T('متأخرة','Late')}</span></div></div></div>
+   ${eng&&wait.length?`<button type="button" class="btn grn" id="wok">✓ ${T('اعتماد كل المغسول','Approve all washed')} (${wait.length})</button>`:''}
+   <div id="msg"></div>
+   ${td<P[0].day?`<p class="sub">${T('تبدأ الدورة','The round starts')} ${washDay(P[0].day)}.</p>`:''}
+   ${todo.length?`<div class="card"><b>${T('المطلوب الحين','To do now')}</b>${todo.map(block).join('')}</div>`:nxt&&td>=P[0].day?`<p class="sub">${T('الجاي','Next')}: ${washDay(nxt.day)} · ${gHead(nxt)} (${nxt.units.length})</p>`:''}
+   <h2>${T('الجدول كامل','Full timetable')}</h2>
+   ${parts.map(p=>{const n=p.days.reduce((a,g)=>a+g.units.length,0),d=p.days.reduce((a,g)=>a+g.units.filter(u=>ok(rec(u,g.side))).length,0);
+     return `<details class="card" style="padding:8px" data-wp="${p.side} ${esc(p.b)}"><summary><b style="color:var(--navy)">${washBn(p.b)} · ${washSide(p.side)}</b> <small>${washDay(p.days[0].day)} ← ${washDay(p.days[p.days.length-1].day)} · <span dir="ltr">${d}/${n}</span></small></summary>${p.days.map(block).join('')}</details>`}).join('')}
+   <button type="button" class="btn sec" id="wpr" style="margin-top:8px">🖨 ${T('طباعة الجدول','Print the timetable')}</button></div>`;
+  bindFiles();
+  opened.forEach(k=>{const el=[...document.querySelectorAll('[data-wp]')].find(x=>x.dataset.wp===k);if(el)el.open=true});window.scrollTo(0,keepY);
+  $('#bk').onclick=openMenu;
+  document.querySelectorAll('[data-wc]').forEach(b=>b.onclick=()=>{WASHC=b.dataset.wc;viewWash()});
+  const after=r=>{if(!r.ok){viewWash();return alertMsg(r.error)}viewWash()};
+  if($('#wok'))$('#wok').onclick=async()=>after(await api({action:'wash_ok',ids:wait.map(x=>x.id)}));
+  document.querySelectorAll('[data-wr]').forEach(b=>b.onclick=async()=>{const note=prompt(T('ليش يعاد غسلها؟','Why must it be washed again?'));if(!note||!note.trim())return;after(await api({action:'wash_redo',id:b.dataset.wr,note:note.trim()}))});
+  document.querySelectorAll('[data-wd]').forEach(b=>b.onclick=async()=>{const u=HC_ASSETS.find(a=>a.c===b.dataset.wd),side=b.dataset.side,stage=b.dataset.st;
+    const blob=await exCam(u.b+' · '+u.l+'\n'+u.c.replace('ASSET-','')+' · '+washSide(side)+' · '+(stage==='before'?T('قبل الغسيل','Before washing'):T('بعد الغسيل','After washing')));if(!blob)return;b.disabled=true;b.innerHTML='<i class="spin s"></i>';
+    let r,ph='',data='';try{data=await new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.onerror=ko;f.readAsDataURL(blob)})}catch(e){}
+    /* lost connection: the same photo is kept and sent again, so the 'before' picture is not lost after the washing has started */
+    for(;;){if(!ph){r=await api({action:'wash_photo',unit:u.c,data},true);if(r.ok)ph=r.res.ph}
+      if(ph)r=await api({action:'wash_done',cycle:cyc,unit:u.c,side,stage,ph});
+      if(r.ok||r.error!==NET_ERR||!confirm(T('الصورة ما انرسلت (الاتصال ضعيف). نعيد إرسال نفس الصورة؟','The photo was not sent (weak connection). Send the same photo again?')))break}
+    /* the message at the top of a long page is not seen, and our list may be old: say it on the screen and read again */
+    if(!r.ok){alert(LANG==='ar'?trText(r.error):r.error);await quietLoad()}viewWash()});
+  $('#wpr').onclick=()=>{$('#print').innerHTML=washPaper(cyc,P,M);showPV()}}
+/* the timetable on paper: one line per working day, a box for each unit */
+function washPaper(cyc,P,M){const bd='border:1px solid #333;padding:3px 5px;font-size:8.5pt;vertical-align:top;text-align:left',th=bd+';background:#d9e2f3;font-weight:bold';const [y,q]=cyc.split('-Q');
+  return `<div data-keep style="font-family:Arial,sans-serif;color:#111;direction:ltr;text-align:left"><p style="text-align:center;font-size:12.5pt;font-weight:bold;margin:0 0 4px">AL-Iwaa Project · A/C Units Washing Schedule · جدول غسيل وحدات التكييف</p>
+  <p style="text-align:center;font-size:10pt;margin:0 0 8px">Quarter ${q} / ${y}</p><table width="100%" style="border-collapse:collapse"><tr><td style="${th}">Date</td><td style="${th}">Building · المبنى</td><td style="${th}">Side</td><td style="${th}">Units (☑ = washed)</td></tr>
+  ${P.map(g=>`<tr><td style="${bd};white-space:nowrap">${g.day.split('-').reverse().join('/')}</td><td style="${bd}">${esc(g.b)}<br>${esc(WASH_BAR[g.b]||'')}</td><td style="${bd}">${g.side==='out'?'Outdoor · خارجية':'Indoor · داخلية'}</td><td style="${bd}">${g.units.map(u=>{const x=M.get(u.c+'|'+g.side);return (washOk(x)?'☑ ':'☐ ')+esc(u.c.replace('ASSET-',''))+' '+esc(u.l)}).join('<br>')}</td></tr>`).join('')}</table></div>`}
 
 /* ---------- uploaded checks and schedules (owner, 15 Dec 2026): Electrical daily / weekly / monthly / annual checks and
    the Electrical duty schedule stay on paper; each one done is uploaded as a PDF or photo to its box (Code.gs UP_BOX). ---------- */
