@@ -156,6 +156,38 @@ body.desk .dtb input{flex:1;min-width:180px}
 body.desk .dtb .btn{min-height:40px;margin:0}
 body.desk .dtb .chip.late{color:var(--red)}body.desk .dtb .chip.late.on{background:var(--red);border-color:var(--red);color:#fff}
 body.desk .late-b{color:var(--red);font-weight:800}
+/* second pass (owner, 24 Dec 2026): compact top on the orders page, small buttons, wider pages in two columns */
+body.desk #ws.split #tbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+body.desk #tbar h1{width:100%;margin:4px 0 0;min-height:44px}
+body.desk #tbar>p.sub{display:none}
+body.desk #tbar>.card{width:100%;max-width:none;margin:0;padding:8px 12px}
+body.desk #tbar .stat{display:flex;gap:6px;margin:0;margin-inline-end:8px}
+body.desk #tbar .stat div{display:flex;align-items:baseline;gap:6px;padding:8px 12px;border-radius:10px}
+body.desk #tbar .stat b{display:inline;font-size:17px}
+body.desk #tbar .chips{margin:0!important;padding:0}
+body.desk #tbar #rf{margin:0!important}
+body.desk #tbar .dtb{width:100%;margin:0}
+body.desk .wrap{max-width:1180px}
+body.desk #ws.split #app{max-width:none}
+body.desk #ws:not(.split) #app .btn:not(.sm){width:auto;min-width:240px;display:inline-flex;justify-content:center;align-items:center}
+body.desk #ws:not(.split) #app .nwf .btn{width:100%}
+body.desk #ws:not(.split) #app:has(.nwf),body.desk #ws:not(.split) #app:has(>#pn1){max-width:760px}
+body.desk #ws:not(.split) #app:not(:has(.nwf)),body.desk #ws:not(.split) #app>.ev,body.desk #ws:not(.split) #app>.hc,body.desk #ws:not(.split) #app>.ro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;align-content:start}
+body.desk #ws:not(.split) #app>*,body.desk #ws:not(.split) #app>.ev>*,body.desk #ws:not(.split) #app>.hc>*,body.desk #ws:not(.split) #app>.ro>*{grid-column:1/-1;min-width:0}
+body.desk #ws:not(.split) #app>.it,body.desk #ws:not(.split) #app>.wo,body.desk #ws:not(.split) #app>.ev>.ec,body.desk #ws:not(.split) #app>.hc>.it,body.desk #ws:not(.split) #app>.hc>.fc,body.desk #ws:not(.split) #app>.ro>.it{grid-column:auto}
+body.desk #ws:not(.split) #app>.btn,body.desk #ws:not(.split) #app>.ev>.btn,body.desk #ws:not(.split) #app>.hc>.btn{justify-self:start}
+body.desk #ws:not(.split) #app>#nv,body.desk #ws:not(.split) #app>#ad,body.desk #ws:not(.split) #app>#adm{position:absolute;top:6px;inset-inline-end:76px;margin:0!important;min-width:0}
+/* the title is as tall as the button beside it, so the button does not sit on the card under it */
+body.desk #ws:not(.split) #app>h1:has(~#nv,~#ad,~#adm){display:flex;align-items:center;min-height:56px}
+body.desk #lst .chips{flex-wrap:wrap}
+body.desk #app .dcols{columns:2;column-gap:20px}
+body.desk #app .dsec{break-inside:avoid}
+body.desk #app .dsec>h2{margin-top:6px}
+body.desk #ws:not(.split) #app>[id^=ed_]:empty{display:none}
+body.desk #ws:not(.split) #app .row>select{max-width:320px}
+/* a narrower list leaves the 31 days of the duty schedule more room (the table still scrolls sideways when it must) */
+body.desk #ws.split:has(#eub){grid-template-columns:260px minmax(0,1fr)}
+body.desk #app .ro .tbl table{font-size:10px}body.desk #app .ro .tbl td,body.desk #app .ro .tbl th{padding:3px 2px}
 }
 @media screen and (min-width:1280px){body.desk #app .kv{grid-template-columns:auto 1fr auto 1fr}
 }
@@ -669,7 +701,7 @@ const DESK_MQ=window.matchMedia?window.matchMedia('(min-width:1024px)'):null;
 const isDesk=()=>!!(DESK_MQ&&DESK_MQ.matches);
 const DF={q:'',trade:'',pr:'',tech:'',late:false};
 /* list pages that sit beside the opened item: how to tell the list page, and its items */
-const SPLIT={orders:{list:'#nwo',item:'.wo[data-no]'},vis:{list:'[data-vf]',item:'[data-v]'},qt:{list:'[data-q]',item:'[data-q]',noBack:true},
+const SPLIT={orders:{list:'#nwo',item:'.wo[data-no]'},ro:{list:'#eub',item:'[data-ro]'},vis:{list:'[data-vf]',item:'[data-v]'},qt:{list:'[data-q]',item:'[data-q]',noBack:true},
   ev:{list:'[data-ev],.ev [data-f]',item:'[data-ev]'},wh:{list:'[data-wv]',item:'[data-code],[data-sr],[data-nd]'},
   hcd:{list:'[data-f="wait"]',item:'[data-hc]'},hcm:{list:'[data-f="wait"]',item:'[data-hc]'},hchvac:{list:'[data-f="wait"]',item:'[data-hc]'}};
 let LPTAB='',SEL='';
@@ -682,7 +714,7 @@ function deskClear(){LPTAB='';const w=$('#ws');w.classList.remove('split');$('#l
 let DLIST=null,DAUTO=false,DTOP=false,TOPSIG=null,DGEN=0;
 /* move a list page that was just drawn in src into the side column */
 function deskMove(src){const lp=$('#lst'),tb=$('#tbar'),h=src.onclick;
-  const box=src.querySelector(':scope>.ev,:scope>.hc')||src;
+  const box=src.querySelector(':scope>.ev,:scope>.hc,:scope>.ro')||src;
   if(TAB==='orders')for(const x of [...box.children])if(!x.matches('.wo,.card.sub'))tb.appendChild(x);
   if(box!==src){const shell=box.cloneNode(false);for(const x of [...src.children])if(x!==box)lp.appendChild(x);while(box.firstChild)shell.appendChild(box.firstChild);lp.appendChild(shell);box.remove()}
   else while(src.firstChild)lp.appendChild(src.firstChild);
@@ -714,14 +746,28 @@ function deskSync(){
       const back=deskKeep(),y=lp.scrollTop;
       lp.innerHTML='';$('#tbar').innerHTML='';ws.classList.add('split');ws.classList.toggle('ord',TAB==='orders');LPTAB=TAB;DGEN++;deskMove(app);lp.scrollTop=y;back();
       const items=[...lp.querySelectorAll(c.item)],it=items.find(x=>selKey(x)===SEL)||items[0];
-      if(it){SEL=selKey(it);DAUTO=true;try{it.click()}finally{DAUTO=false}}}
+      if(it){SEL=selKey(it);DAUTO=true;try{it.click()}finally{DAUTO=false}
+        /* the page that was just drawn gets another pass of its own, after the Arabic translation: its title, which decides
+           the Back button, is still English now */
+        if(app.firstElementChild)return deskMark()}}
     deskMark()}
   if(on){for(const b of app.querySelectorAll('#bk')){let hide=b.onclick===openMenu;
       if(!hide&&ws.classList.contains('split')){const h=app.querySelector('h1'),t=h?h.firstChild:app.querySelector('.hero b'),sig=t?t.textContent.trim():'';
         if(sig){if(DTOP){TOPSIG=sig;DTOP=false}hide=sig===TOPSIG}}
-      b.style.display=hide?'none':''}}}
+      b.style.display=hide?'none':''}
+    if(TAB==='rep'||TAB==='an')deskColumns()}}
+/* report and analytics on a laptop: each section (from its h2) is kept together in one of two columns */
+function deskColumns(){const app=$('#app');if(app.querySelector('.dcols'))return;const h=app.querySelector('h2');if(!h)return;
+  const host=h.parentNode,cols=document.createElement('div');cols.className='dcols';host.insertBefore(cols,h);let sec=null;
+  for(let n=cols.nextSibling,next;n;n=next){next=n.nextSibling;if(n.nodeName==='H2'){sec=document.createElement('div');sec.className='dsec';cols.appendChild(sec)}sec.appendChild(n)}}
+/* a schedule being written or edited beside its list: ask before another item in that list replaces it */
+let RODIRTY=false;
 function setupDesk(){new MutationObserver(deskSync).observe($('#app'),{childList:true});
-  $('#lst').addEventListener('click',e=>{if(e.target.closest('#bk'))return deskClear();const c=SPLIT[LPTAB];if(!c)return;const it=e.target.closest(c.item);
+  for(const t of ['input','change','click'])$('#app').addEventListener(t,e=>{if($('#rsub')&&(t!=='click'||e.target.closest('button:not(#bk),canvas')))RODIRTY=true},true);
+  $('#lst').addEventListener('click',e=>{if(RODIRTY&&$('#rsub')&&e.target.closest('[data-ro],#nw,#eub')){
+      if(!confirm(LANG==='ar'?'اللي كتبته في الجدول ما انحفظ. تتركه؟':'Your changes to the schedule are not saved. Leave them?')){e.stopPropagation();e.preventDefault();return}
+      RODIRTY=false}
+    if(e.target.closest('#bk'))return deskClear();const c=SPLIT[LPTAB];if(!c)return;const it=e.target.closest(c.item);
     if(it){SEL=selKey(it);DTOP=true;$('#lst').querySelectorAll(c.item).forEach(x=>x.classList.toggle('sel',x===it));window.scrollTo(0,0)}},true);
   /* crossing 1024 px (window resized, zoom, tablet turned): only the looks change, nothing is drawn again, so typed text stays */
   if(DESK_MQ&&DESK_MQ.addEventListener)DESK_MQ.addEventListener('change',()=>{const app=$('#app');
@@ -1418,7 +1464,8 @@ async function viewQR(){const L=[{n:'',u:reqBase()}];
   <p class="sub">Anyone in the hospital can report a problem from this link without signing in, and picks the building in the form. Print the QR poster and put copies where staff can see them.</p>
   <div id="ql"><p class="sub">Making QR codes…</p></div><button class="btn" id="qp" style="margin-top:8px">🖨 Print poster</button>`;
   $('#app').onclick=null;$('#bk').onclick=openMenu;
-  let q;try{q=await qrLib()}catch(e){return $('#ql').innerHTML=`<div class="err">${esc(e.message)}</div>`}
+  let q;try{q=await qrLib()}catch(e){const el=$('#ql');if(el)el.innerHTML=`<div class="err">${esc(e.message)}</div>`;return}
+  if(!$('#ql'))return; /* the person went to another page before the QR was ready */
   $('#ql').innerHTML=L.map(x=>`<div class="card" style="display:flex;gap:10px;align-items:center"><div style="width:96px;flex:0 0 96px">${qrSVG(q,x.u,3)}</div><div style="min-width:0"><b>${esc(x.n||'Request link · رابط البلاغات')}</b><p class="sub" style="margin:4px 0;font-size:12px;word-break:break-all" dir="ltr">${esc(x.u)}</p><button class="btn sec sm" data-cp="${esc(x.u)}">Copy link</button></div></div>`).join('');
   $('#ql').onclick=async e=>{const b=e.target.closest('[data-cp]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent='Copied'}catch(x){b.textContent='Press and hold the link to copy'}};
   $('#qp').onclick=async()=>{const a=await logoData('sraco.jpg'),c=await logoData('jazan-health-cluster.jpg');
@@ -1533,7 +1580,7 @@ function anHTML(pr){const A=anData(),T=pr?'pk':'t',H=t=>pr?`<div class="pt" styl
   return `${H('Work orders')}
   <div class="stat"><div><b>${A.n}</b><span>Created</span></div><div><b style="color:var(--green)">${A.closed}</b><span>Closed</span></div><div><b>${A.open+A.appr}</b><span>Not closed</span></div><div><b style="color:${A.late?'var(--red)':''}">${A.late}</b><span>Late</span></div></div>
   <p class="sub">Average days to finish: <b>${A.avg==null?'—':A.avg.toFixed(1)}</b> · Cancelled: ${A.canc}</p>
-  ${anDonut([['Closed',A.closed,AC.g],['Waiting for approval',A.appr,AC.b],['Open',A.open,AC.a]],'Created')}
+  ${anDonut([['Closed',A.closed,AC.g],['Waiting for approval',A.appr,AC.b],['Open',A.open,AC.a],['Cancelled',A.canc,AC.m]],'Created')}
   <h3>Month by month</h3><div class="anmt">${tbl(['Month','Created','Closed','Waiting for approval','Open','Late'],A.byM.map(x=>`<tr><td>${anMon(x.m,pr)}</td><td>${x.n}</td><td>${x.closed}</td><td>${x.appr}</td><td>${x.open}</td><td>${x.late?`<b style="color:var(--red)">${x.late}</b>`:0}</td></tr>`))}</div>
   ${H('Why work orders waited')}
   ${whyR.length?anDonut(whyR.map(([k,v])=>[HOLD_TXT[k],v,WHY_C[k]]),'Times'):'<p class="sub">No work order waited.</p>'}
@@ -1604,11 +1651,11 @@ const roCSS=`<style>.ro .cal{display:grid;grid-template-columns:repeat(7,1fr);ga
 /* two boxes (owner, 15 Dec 2026): Mechanical stays electronic (any number of technicians and craftsmen); Electrical is a
    PDF or photo uploaded each month. Electronic Electrical schedules made before stay listed under its box. */
 const roMechDepts=()=>roDepts(ME).filter(d=>d!=='Electrical');
-function viewRosters(){const L=(D.rosters||[]).filter(v=>v.status!=='cancelled'),W=roWaiting(),M=L.filter(v=>v.dept!=='Electrical'),E=L.filter(v=>v.dept==='Electrical'),eu=upsOf('roster_elec');
+function viewRosters(){DLIST=viewRosters;const L=(D.rosters||[]).filter(v=>v.status!=='cancelled'),W=roWaiting(),M=L.filter(v=>v.dept!=='Electrical'),E=L.filter(v=>v.dept==='Electrical'),eu=upsOf('roster_elec');
   $('#app').innerHTML=roCSS+`<div class="ro"><p style="margin:30px 0 0"><button class="btn sec sm" id="bk">← Back</button></p><h1>Monthly duty schedule</h1>
   ${W.length?`<h2>Needs my action</h2>`+W.map(roCard).join(''):''}
   <div class="card" data-raw style="border-inline-start:6px solid var(--navy)"><b style="font-size:17px;color:var(--navy)">⚙️ ميكانيكا · Mechanical</b>
-   <p class="sub" style="margin:4px 0 0">جدول إلكتروني: المهندس ← مدير الموقع ← الوزارة · Engineer → Site Manager → MOH</p>
+   <p class="sub" style="margin:4px 0 0">${LANG==='ar'?'جدول إلكتروني: المهندس ← مدير الموقع ← الوزارة':'Electronic schedule: Engineer → Site Manager → MOH'}</p>
    ${ME.role==='engineer'&&roMechDepts().length?`<button class="btn" id="nw" style="margin-top:8px">＋ جدول جديد · New schedule</button>`:''}</div>
   ${M.map(roCard).join('')||`<p class="sub" data-raw>ما فيه جداول ميكانيكا للحين · No schedules yet.${WORKER(ME)?'<br>يظهر لك الجدول بعد ما يعتمد · You see a schedule once it is approved.':''}</p>`}
   <div class="card" data-raw style="border-inline-start:6px solid #E0B400;margin-top:18px;cursor:pointer" id="eub"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b style="font-size:17px;color:var(--navy)">⚡ كهرباء · Electrical</b>
@@ -1618,7 +1665,7 @@ function viewRosters(){const L=(D.rosters||[]).filter(v=>v.status!=='cancelled')
 const roCard=v=>`<div class="it" data-ro="${esc(v.no)}"><div><b>${esc(v.dept)}</b> · <span>${esc(roMonthName(v.month))}</span><div style="font-size:12px;color:var(--mut)">${esc(v.no)} · ${v.rows.length} people · ${esc(v.by)}</div></div>
   <span class="badge ${v.status==='approved'?'b-closed':v.status==='returned'?'b-cancelled':v.status==='draft'?'b-new':'b-sm_review'}">${esc(RO_ST[v.status]||v.status)}</span></div>`;
 
-function roForm(old){const deps=old?[old.dept]:roMechDepts();const t=new Date(),nx=new Date(t.getFullYear(),t.getMonth()+1,1);
+function roForm(old){RODIRTY=false;const deps=old?[old.dept]:roMechDepts();const t=new Date(),nx=new Date(t.getFullYear(),t.getMonth()+1,1);
   const S={dept:old?old.dept:deps[0],month:old?old.month:nx.getFullYear()+'-'+String(nx.getMonth()+1).padStart(2,'0'),rows:old?JSON.parse(JSON.stringify(old.rows)):null};
   const prevOf=()=>{const[y,m]=S.month.split('-').map(Number),p=new Date(y,m-2,1),pm=p.getFullYear()+'-'+String(p.getMonth()+1).padStart(2,'0');return (D.rosters||[]).find(x=>x.dept===S.dept&&x.month===pm&&x.status!=='cancelled')};
   const fresh=()=>{const prev=prevOf();const staff=D.staff.filter(s=>WORKER(s)&&tradesOf(s).some(x=>RO_DEPTS[S.dept].includes(x)));
