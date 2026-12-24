@@ -1604,8 +1604,8 @@ function anData(){const X=ANL.x,dep=ANL.dept,inD=t=>dep==='All'||anStore(t)===de
   const ck=(dep==='All'||dep==='Mechanical')?X.months.map(m=>{const[y,mo]=m.split('-').map(Number),dim=new Date(y,mo,0).getDate(),last=X.today.slice(0,7)===m?+X.today.slice(8,10):dim;
     const D2=X.checks.filter(c=>c[0]==='daily'&&c[1].slice(0,7)===m&&+c[1].slice(8,10)<=last),same=D2.filter(c=>c[2]<=c[1]).length,mon=X.checks.find(c=>c[0]==='monthly'&&c[1]===m);
     /* a day with no daily checklist counts as missing, unless the duty schedule has the HVAC technician off that day */
-    const offD=hvacOff(m),have=new Set(D2.map(c=>+c[1].slice(8,10)));let off=0,miss=0;for(let d=1;d<=last;d++){if(have.has(d))continue;if(offD&&offD.has(d))off++;else miss++}
-    return{m,days:last-off,same,late:D2.length-same,miss,off,ros:!!offD,full:D2.filter(c=>c[3]>=4).length,mon:mon?(mon[2].slice(0,7)<=m?'On time':'Late'):(X.today.slice(0,7)===m?'Not yet':'Missing')}}):null;
+    const offD=hvacOff(m),have=new Set(D2.map(c=>+c[1].slice(8,10)));const s0=(X.more&&X.more.start)||'',d0=m<s0.slice(0,7)?last+1:m===s0.slice(0,7)?+s0.slice(8,10):1;let off=0,miss=0;for(let d=d0;d<=last;d++){if(have.has(d))continue;if(offD&&offD.has(d))off++;else miss++}
+    return{m,days:D2.length+miss,same,late:D2.length-same,miss,off,ros:!!offD,full:D2.filter(c=>c[3]>=4).length,mon:mon?(mon[2].slice(0,7)<=m?'On time':'Late'):(m<s0.slice(0,7)?'-':X.today.slice(0,7)===m?'Not yet':'Missing')}}):null;
   return{W,n:W.length,closed:live.filter(w=>w.b==='closed').length,appr:live.filter(w=>w.b==='appr').length,open:live.filter(w=>w.b==='open').length,canc:W.length-live.length,
     late:live.filter(w=>w.late).length,avg:done.length?done.reduce((t,w)=>t+w.days,0)/done.length:null,byM,why,hold,byS,its,used,low,sr,ck}}
 const HOLD_TXT={parts:'Waiting for parts',subcontractor:'Waiting for subcontractor',approval:'Waiting for approval',other:'Other',none:'Late, no reason given'};
@@ -1618,11 +1618,74 @@ function anDonut(parts,mid){const L=parts.filter(p=>p[1]>0),tot=L.reduce((t,p)=>
   <div class="dk">${parts.map(([l,v,c])=>`<span><i style="background:${c}"></i><em style="font-style:normal">${l}</em><b>${v}</b>${tot?`<small dir="ltr">${Math.round(v/tot*100)}%</small>`:''}</span>`).join('')}</div></div>`}
 const AC={g:'#1E7D3A',b:'#2F6FB0',a:'#E0A800',r:'#B42318',n:'#0B5E5A',m:'#8A9592'};
 const WHY_C={parts:'#0B5E5A',subcontractor:'#2F6FB0',approval:'#E0A800',other:'#8A9592',none:'#B42318'};
+/* the whole site in Analytics (owner, 24 Dec 2026). The labels are written in both languages here; paper is English. */
+const AN_CK=[['daily','HVAC daily','التكييف اليومي','Mechanical','day'],['np','Negative pressure rooms (weekly)','غرف الضغط السالب (أسبوعي)','Mechanical','week'],['monthly','Split A/C monthly','السبليت الشهري','Mechanical','month'],
+  ['ext','Fire extinguishers','طفايات الحريق','Mechanical','month'],['spr','Sprinklers','الرشاشات','Mechanical','month'],['fhc','Hose cabinets','كبائن خراطيم الحريق','Mechanical','month'],['mech_annual','Mechanical annual','الميكانيكا السنوي','Mechanical','year'],
+  ['elec_daily','Electrical daily','الكهرباء اليومي','Electrical','day'],['elec_weekly','Electrical weekly','الكهرباء الأسبوعي','Electrical','week'],['elec_monthly','Electrical monthly','الكهرباء الشهري','Electrical','month'],['elec_annual','Electrical annual','الكهرباء السنوي','Electrical','year'],
+  ['lc_daily','Low Current daily','التيار الخفيف اليومي','Electrical','day'],['lc_weekly','Low Current weekly','التيار الخفيف الأسبوعي','Electrical','week'],['lc_monthly','Low Current monthly','التيار الخفيف الشهري','Electrical','month'],
+  ['civil_notes','Civil other notes','ملاحظات المدني','Civil','note']];
+const AN_CIVIL=['Civil','Carpentry','Painting','Plumbing'];
+const AN_DEP={Mechanical:'ميكانيكا',Electrical:'كهرباء',Civil:'مدني'};
+/* the period a date belongs to: the day, the Sunday of its week, the month, the year */
+const anKey=(d,per)=>{if(per==='day')return d;if(per==='month')return d.slice(0,7);if(per==='year')return d.slice(0,4);const t=new Date(d+'T12:00:00Z');t.setUTCDate(t.getUTCDate()-t.getUTCDay());return t.toISOString().slice(0,10)};
+/* done, ended periods with nothing (missed), and whether the running period is done; counted from the system's first day */
+function anCk(f){const X=ANL.x,M=X.more,[k,,,,per]=f,R=M.ck.filter(c=>c[0]===k),have=new Set(R.map(c=>per==='year'?String(c[1]).slice(0,4):per==='month'?c[1].slice(0,7):anKey(c[1],per)));
+  const last=R.map(c=>c[1]).sort().pop()||'',appr=R.filter(c=>/review$/.test(c[2])).length;if(per==='note')return{done:R.length,miss:null,cur:null,appr,last};
+  const cur=anKey(X.today,per);if(per==='year')return{done:have.size,miss:null,cur:have.has(cur),appr,last};
+  const from=M.start>X.months[0]+'-01'?M.start:X.months[0]+'-01',want=new Set(),off={};
+  for(let t=new Date(from+'T12:00:00Z');;t.setUTCDate(t.getUTCDate()+1)){const d=t.toISOString().slice(0,10);if(d>X.today)break;
+    if(k==='daily'){const m=d.slice(0,7);if(!(m in off))off[m]=hvacOff(m);if(off[m]&&off[m].has(+d.slice(8,10))&&!have.has(d))continue}
+    if(k!=='daily'&&per==='day'&&!have.has(d)&&[5,6].includes(new Date(d+'T12:00:00Z').getUTCDay()))continue;
+    want.add(anKey(d,per))}
+  let miss=0;want.forEach(p=>{if(p!==cur&&!have.has(p))miss++});return{done:have.size,miss,cur:have.has(cur),appr,last}}
+function anAll(pr,part){const X=ANL.x,M=X.more;if(!M)return'';const ar=LANG==='ar'&&!pr,L=(e,a)=>ar?a:e,dep=ANL.dept,inD=t=>dep==='All'||anStore(t)===dep,dn=d=>L(d,AN_DEP[d]||d);
+  const T=pr?'pk':'t',H=t=>pr?`<div class="pt" style="font-size:11pt;padding:4px 8px">${t}</div>`:`<h2>${t}</h2>`;
+  const tbl=(h,rows)=>`<table class="${T}"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.length?rows.join(''):`<tr><td colspan="${h.length}">${L('None','لا يوجد')}</td></tr>`}</table>`;
+  const tr=(...c)=>`<tr>${c.map(x=>`<td>${x}</td>`).join('')}</tr>`,raw=s=>`<span data-raw>${esc(s)}</span>`,red=n=>n?`<b style="color:var(--red)">${n}</b>`:'0';
+  const tag=(kind,t)=>kind==='check'?(AN_CK.find(f=>f[0]===t)||[])[3]:kind==='roster'?t:anStore(t);
+  const scroll=h=>`<div style="overflow-x:auto">${h}</div>`;
+  if(part==='pend'){const P=M.pend.filter(p=>dep==='All'||p[0]==='eval'||tag(p[0],p[2])===dep),roles=[['eng','Engineer','المهندس'],['sm','Site manager','مدير الموقع'],['moh','MOH','وزارة الصحة'],['ipc','Infection control','مكافحة العدوى'],['dir','Center director','مدير المركز']];
+    const kinds=[['wo','Work orders','أوامر العمل'],['check','Checklists','التشييكات'],['eval','Evaluations','التقييمات'],['roster','Schedules','الجداول'],['quote','Quotations','عروض الأسعار']].filter(k=>k[0]!=='eval'&&k[0]!=='quote'||M.ev);
+    return H(L('Waiting for approval (now)','ينتظر الاعتماد (الحين)'))+scroll(tbl([L('With','عند'),...kinds.map(k=>L(k[1],k[2])),L('Total','المجموع')],roles.filter(r=>P.some(p=>p[1]===r[0])).map(r=>{const n=kinds.map(k=>P.filter(p=>p[1]===r[0]&&p[0]===k[0]).length);return tr(L(r[1],r[2]),...n,`<b>${n.reduce((a,b)=>a+b,0)}</b>`)})))}
+  let h='';
+  const C=AN_CK.filter(f=>dep==='All'||f[3]===dep);
+  h+=H(L('All checklists','كل التشييكات'))+scroll(tbl([L('Checklist','التشييك'),L('Done','انعمل'),L('Missed','فات بدون تشييك'),L('This period','الفترة الحالية'),L('Waiting approval','ينتظر اعتماد'),L('Last','آخر مرة')],
+    C.map(f=>{const c=anCk(f);return tr(`<small>${dn(f[3])}</small><br>${L(f[1],f[2])}`,c.done,c.miss==null?'-':red(c.miss),c.cur==null?'-':c.cur?'✓':L('Not yet','لسه'),c.appr||0,c.last?`<span dir="ltr">${esc(c.last)}</span>`:'-')})));
+  h+=`<p class="sub" style="font-size:12px">${L('Counted from the first day of the system','العد من أول يوم في النظام')} <span dir="ltr">${esc(M.start)}</span></p>`;
+  if(dep==='All'||dep==='Civil'){const W=X.wos.filter(w=>AN_CIVIL.includes(w[1])&&w[2]!=='cancelled'),names={Civil:['Building','البناء'],Carpentry:['Carpentry','النجارة'],Painting:['Painting','الدهان'],Plumbing:['Plumbing','السباكة']};
+    const open=D.wos.filter(w=>AN_CIVIL.includes(w.trade)&&w.status!=='closed'&&w.status!=='cancelled');
+    h+=H(L('Civil work orders follow-up','متابعة أوامر العمل المدنية'))+tbl([L('Trade','التخصص'),L('Created','انفتح'),L('Closed','انقفل'),L('Not closed','ما انقفل'),L('Late','متأخر')],
+      AN_CIVIL.map(t=>{const x=W.filter(w=>w[1]===t);return tr(L(...names[t]),x.length,x.filter(w=>w[2]==='closed').length,x.filter(w=>w[2]!=='closed').length,red(x.filter(w=>w[4]).length))}))
+      +`<h3>${L('Open now','المفتوح الحين')}</h3>`+scroll(tbl([L('No.','الرقم'),L('Trade','التخصص'),L('Building','المبنى'),L('Days open','أيام مفتوح'),L('Technician','الفني'),L('Stage','المرحلة')],
+      open.map(w=>tr(raw(w.no),L(...(names[w.trade]||[w.trade,w.trade])),raw(ar?BAR[w.building]||w.building:w.building),Math.max(0,Math.floor((Date.now()-new Date(String(w.created).replace(' ','T')))/864e5)),w.tech?raw(w.tech):L('Not assigned','بدون فني'),
+        /review$/.test(w.status)?L('Done, waiting approval','خلص وينتظر اعتماد'):w.tech?L('With the technician','عند الفني'):L('New','جديد')))))}
+  if(M.ev){const who=D.staff.filter(s=>(s.role==='technician'||s.role==='craftsman')&&(dep==='All'||tradesOf(s).some(t=>anStore(t)===dep)));
+    const st={sm_review:['Site manager','عند مدير الموقع'],moh_review:['MOH','عند وزارة الصحة'],approved:['Approved','معتمد'],returned:['Returned','راجع للمهندس']};
+    h+=H(L('Weekly evaluations','التقييمات الأسبوعية'))+scroll(tbl([L('Name','الاسم'),L('Evaluations','عدد التقييمات'),L('Approved','المعتمد'),L('Last week','آخر أسبوع'),L('Score','الدرجة'),L('Where','وين وصل')],
+      who.map(s=>{const E=M.ev.filter(e=>e[0]===s.name).sort((a,b)=>(a[1]+a[2]).localeCompare(b[1]+b[2])),e=E[E.length-1];
+        return tr(raw(s.name),E.length||`<b style="color:var(--red)">${L('None','ما له تقييم')}</b>`,E.filter(x=>x[3]==='approved').length,e?`<span dir="ltr">${esc(e[1])} · W${e[2]}</span>`:'-',e?e[4]:'-',e?L(...(st[e[3]]||[e[3],e[3]])):'-')})))}
+  {const ms=[...new Set([...X.months.filter(m=>m>=M.start.slice(0,7)),X.today.slice(0,7),anNext(X.today.slice(0,7))])];
+    const rs={draft:['Draft','مسودة'],sm_review:['Site manager','عند مدير الموقع'],moh_review:['MOH','عند وزارة الصحة'],approved:['Approved','معتمد'],returned:['Returned','راجع للمهندس'],uploaded:['Uploaded','مرفوع']};
+    const cell=(d,m)=>{const R=M.ros.filter(r=>r[0]===d&&r[1]===m),r=R.find(x=>x[2]==='approved')||R[0];return r?L(...(rs[r[2]]||[r[2],r[2]])):`<b style="color:var(--red)">${L('Not sent','ما انرفع')}</b>`};
+    const ds=['Mechanical','Electrical'].filter(d=>dep==='All'||d===dep);
+    if(ds.length)h+=H(L('Duty schedules','جداول المناوبة'))+tbl([L('Month','الشهر'),...ds.map(dn)],ms.map(m=>tr(anMon(m,pr),...ds.map(d=>cell(d,m)))))}
+  if(dep==='All'||dep==='Mechanical'){const w=M.wash,e=M.ext;
+    h+=H(L('Washing and extinguishers','الغسيل والطفايات'))+tbl([L('Item','البند'),L('Now','الحين')],[
+      tr(`${L('Washing approved, round','غسيل معتمد، دورة')} <span dir="ltr">${esc(w.cycle)}</span>`,w.approved),tr(L('Washed, waiting approval','مغسول وينتظر اعتماد'),w.done),tr(L('Started or to redo','بدأ أو يبي إعادة'),w.started+w.redo),
+      tr(L('Extinguishers in the list','طفايات في القائمة'),e.n||red(0)),tr(L('Checked this month','انفحصت هذا الشهر'),e.checked),tr(L('Expired','منتهية'),red(e.expired)),tr(L('Expiring within a month','تنتهي خلال شهر'),e.soon)])}
+  if(M.ev){const V=M.visits.filter(v=>inD(v[0])),Q=M.quotes.filter(q=>inD(q[0])),S=M.sreqs.filter(r=>dep==='All'||r[0]===dep),N=M.needs.filter(n=>inD(n[0]));
+    h+=H(L('Subcontractors and requests','المقاولين والطلبات'))+tbl([L('Item','البند'),L('Count','العدد')],[
+      tr(L('Subcontractor visits','زيارات المقاولين'),V.length),tr(L('Visits with issues','زيارات فيها مشاكل'),V.filter(v=>v[2]==='Issues').length),
+      tr(L('Quotations','عروض الأسعار'),Q.length),tr(L('Quotations approved (SAR)','قيمة العروض المعتمدة (ريال)'),Q.filter(q=>q[1]==='approved').reduce((t,q)=>t+q[2],0).toLocaleString('en')),
+      tr(L('Warehouse requests not ordered yet','طلبات مستودع ما انطلبت'),red(S.filter(r=>r[1]==='needed').length)),tr(L('Warehouse requests on the way','طلبات مستودع في الطريق'),S.filter(r=>['sent','quoted','approved'].includes(r[1])).length),
+      tr(L('Technician requests waiting','طلبات الفنيين بانتظارك'),red(N.filter(n=>n[1]==='new').length)),tr(L('Technician requests rejected','طلبات الفنيين المرفوضة'),N.filter(n=>n[1]==='rejected').length)])}
+  return h}
+const anNext=m=>{let[y,mo]=m.split('-').map(Number);mo++;if(mo>12){mo=1;y++}return y+'-'+String(mo).padStart(2,'0')};
 function anHTML(pr){const A=anData(),T=pr?'pk':'t',H=t=>pr?`<div class="pt" style="font-size:11pt;padding:4px 8px">${t}</div>`:`<h2>${t}</h2>`,mx=Math.max(...A.byM.map(x=>x.n));
   const key=L=>`<div class="ank">${L.map(([t,c])=>`<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>`;
   const tbl=(h,rows)=>`<table class="${T}"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.length?rows.join(''):`<tr><td colspan="${h.length}">None</td></tr>`}</table>`;
   const whyR=Object.entries(A.why).filter(e=>e[1]),wm=Math.max(0,...whyR.map(e=>e[1]));
-  return `${H('Work orders')}
+  return anAll(pr,'pend')+`${H('Work orders')}
   <div class="stat"><div><b>${A.n}</b><span>Created</span></div><div><b style="color:var(--green)">${A.closed}</b><span>Closed</span></div><div><b>${A.open+A.appr}</b><span>Not closed</span></div><div><b style="color:${A.late?'var(--red)':''}">${A.late}</b><span>Late</span></div></div>
   <p class="sub">Average days to finish: <b>${A.avg==null?'—':A.avg.toFixed(1)}</b> · Cancelled: ${A.canc}</p>
   ${anDonut([['Closed',A.closed,AC.g],['Waiting for approval',A.appr,AC.b],['Open',A.open,AC.a],['Cancelled',A.canc,AC.m]],'Created')}
@@ -1636,7 +1699,7 @@ function anHTML(pr){const A=anData(),T=pr?'pk':'t',H=t=>pr?`<div class="pt" styl
   ${A.low.length?`<h3>Reorder now (at or below the minimum)</h3>`+tbl(['Item','Left','Min'],A.low.slice(0,15).map(i=>`<tr><td data-raw>${esc(i.name)} <small>${esc(i.code)}</small></td><td><b style="color:var(--red)">${esc(i.qty)}</b> <span data-raw>${esc(i.unit)}</span></td><td>${esc(i.min)}</td></tr>`)):''}
   <h3>Used and received in these months</h3>${tbl(['Item','Used','Received','Left'],A.used.slice(0,12).map(x=>`<tr><td data-raw>${esc(x.i.name)}</td><td>${+x.used.toFixed(2)}</td><td>${+x.got.toFixed(2)}</td><td>${esc(x.i.qty)} <span data-raw>${esc(x.i.unit)}</span></td></tr>`))}
   <p class="sub">Requests received in these months: <b>${A.sr.got}</b></p>
-  ${A.ck?H('HVAC checklists')+anDonut([['Same day',A.ck.reduce((t,c)=>t+c.same,0),AC.g],['Late',A.ck.reduce((t,c)=>t+c.late,0),AC.a],['Missing',A.ck.reduce((t,c)=>t+c.miss,0),AC.r]],'Days')+tbl(['Month','Daily: same day','Daily: late','Daily: missing','Daily: technician off','Monthly split A/C'],A.ck.map(c=>`<tr><td>${anMon(c.m,pr)}</td><td>${c.same}</td><td>${c.late}</td><td>${c.miss}</td><td>${c.ros?c.off:'-'}</td><td>${c.mon}</td></tr>`))+`<p class="sub" style="font-size:12px">Days off of the HVAC technician in the Mechanical duty schedule are not counted as missing.</p>`:''}`}
+  ${A.ck?H('HVAC checklists')+anDonut([['Same day',A.ck.reduce((t,c)=>t+c.same,0),AC.g],['Late',A.ck.reduce((t,c)=>t+c.late,0),AC.a],['Missing',A.ck.reduce((t,c)=>t+c.miss,0),AC.r]],'Days')+tbl(['Month','Daily: same day','Daily: late','Daily: missing','Daily: technician off','Monthly split A/C'],A.ck.map(c=>`<tr><td>${anMon(c.m,pr)}</td><td>${c.same}</td><td>${c.late}</td><td>${c.miss}</td><td>${c.ros?c.off:'-'}</td><td>${c.mon}</td></tr>`))+`<p class="sub" style="font-size:12px">Days off of the HVAC technician in the Mechanical duty schedule are not counted as missing.</p>`:''}`+anAll(pr)}
 async function viewAnalytics(){
   const draw=()=>{$('#app').innerHTML=`<button class="btn sec sm" id="bk" style="margin-top:12px">← Back</button><h1>Analytics · تحليل</h1>
     <div class="row"><select id="anm">${[3,6,12].map(n=>`<option value="${n}" ${n===ANL.months?'selected':''}>Last ${n} months</option>`).join('')}</select><button class="btn sm" id="anp" style="flex:0 0 auto">PDF</button></div>
@@ -2924,7 +2987,7 @@ const UP_B={elec_daily:{ar:'التشييك اليومي',en:'Daily check',per:'d
 const elecMe=()=>tradesOf(ME).some(t=>ELEC_T.includes(t)),upTr=l=>!!l&&tradesOf(ME).some(t=>l.includes(t));
 const upCan=box=>{const B=UP_B[box];return !!ME&&!!B&&(ME.admin||(box==='roster_elec'?ME.role==='engineer'&&elecMe():(WORKER(ME)||ME.role==='engineer')&&upTr(B.tr)||ME.role==='engineer'&&upTr(B.eng)))};
 const upsOf=box=>(D.ups||[]).filter(x=>x.box===box&&x.status!=='cancelled').sort((a,b)=>String(b.period).localeCompare(String(a.period))||String(b.no).localeCompare(String(a.no)));
-const upPer=(box,p)=>UP_B[box].per==='month'?`${MON_AR[+String(p).slice(5,7)-1]||''} ${String(p).slice(0,4)}`:String(p);
+const upPer=(box,p)=>UP_B[box].per==='month'?`${MON_AR[+String(p).slice(5,7)-1]||''} ${String(p).slice(0,4)}`:String(p).slice(0,10);
 const upCard=box=>{const L=upsOf(box);return `<div class="fc" data-upb="${box}" style="cursor:pointer"><div><b>📎 ${UP_B[box].ar} · ${UP_B[box].en}</b><small>PDF / صورة · ${L.length} ملف${L[0]?' · آخر واحد '+esc(upPer(box,L[0].period)):''}</small></div><span>←</span></div>`};
 function viewUpBox(box,sysk){const B=UP_B[box],L=upsOf(box),can=upCan(box),t=new Date();
   const def=B.per==='date'?today():B.per==='month'?hcMonthNow():String(t.getFullYear());
