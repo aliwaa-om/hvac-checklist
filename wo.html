@@ -594,7 +594,7 @@ async function post(q){const t0=performance.now();const r=await fetch(API,{metho
 /* a background refresh: only the thin moving bar at the top, the screen stays usable */
 async function quietLoad(){const b=$('#pbar');quietLoad.n=(quietLoad.n||0)+1;if(b)b.classList.add('on');
   try{return await api({action:'load'},true)}finally{if(!--quietLoad.n&&!busy.n&&b)b.classList.remove('on')}}
-const READ_ACT={wo_get:1,load:1,hc_get:1,file_get:1,report:1,analytics:1,moves:1,hc_legacy:1,ext_photo:1,wash_photo:1,ev_auto:1};
+const READ_ACT={wo_get:1,load:1,hc_get:1,file_get:1,report:1,analytics:1,moves:1,hc_legacy:1,ext_photo:1,wash_photo:1,ev_auto:1,voids:1};
 function busy(on,read){const l=$('#load'),b=$('#pbar');busy.n=Math.max(0,(busy.n||0)+(on?1:-1));
   if(!busy.n){clearTimeout(busy.t);l.style.display='none';l.classList.remove('soft');if(b&&!quietLoad.n)b.classList.remove('on');return}
   if(!on)return;if(b)b.classList.add('on');if(l.style.display!=='flex'){l.classList.add('soft');l.style.display='flex';clearTimeout(busy.t);busy.t=setTimeout(()=>l.classList.remove('soft'),read?800:300)}}
@@ -654,7 +654,7 @@ function menuHTML(){const W=WORKER(ME),isEng=ME.role==='engineer',qn=W?0:qWaitin
   ${W?'':it('wh','wh','Warehouse · المستودع',srNeeds().length+ndNeeds().length)}
   ${W?'':it('rep','rep','Monthly report · التقرير الشهري')}
   ${W?'':it('an','an','Analytics · تحليل')}
-  ${W?'':grp('set','Settings · الإعدادات',0,(ME.admin?it('team','','Team · الفريق'):'')+(ME.admin?it('pin','',WORKER(ME)?'My PIN · رقمي السري':'My password · كلمة السر'):'')+it('sq','','Security question · سؤال الأمان')
+  ${W?'':grp('set','Settings · الإعدادات',0,(ME.admin?it('team','','Team · الفريق')+it('voids','','Cancelled records · سجل الإلغاء'):'')+(ME.admin?it('pin','',WORKER(ME)?'My PIN · رقمي السري':'My password · كلمة السر'):'')+it('sq','','Security question · سؤال الأمان')
     +(ME.topic&&!W?it('notif','','My notifications · إشعاراتي'):'')+(isEng?it('qr','','Request link & QR · رابط البلاغات'):'')+it('lang','','Language · اللغة')
     +(isEng?'<a class="mi" href="import.html">Old checklists · إدخال التشيكات القديمة</a>':''))}
   ${out}`}
@@ -825,12 +825,12 @@ function viewLang(first){
   $('#app').onclick=null;if($('#bk'))$('#bk').onclick=openMenu;
   document.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{LANG_OK=true;setLang(b.dataset.lg);if(!first)TAB='orders';render()})}
 function render(){nav();closeMenu();window.scrollTo(0,0);document.body.classList.toggle('langscr',needLang());if(needLang())return viewLang(true);if(!ME)return viewLogin();
-  const W=WORKER(ME);if(W&&!['orders','new','mn','ro','mw','hc','hcmech','hcelec','hccivil','hchvac','hcd','hcm','sq','wash'].includes(TAB)||TAB==='team'&&!ME.admin||TAB==='qr'&&ME.role!=='engineer'||TAB==='pin'&&!ME.admin||TAB==='notif'&&W||TAB==='more')TAB='orders';
+  const W=WORKER(ME);if(W&&!['orders','new','mn','ro','mw','hc','hcmech','hcelec','hccivil','hchvac','hcd','hcm','sq','wash'].includes(TAB)||(TAB==='team'||TAB==='voids')&&!ME.admin||TAB==='qr'&&ME.role!=='engineer'||TAB==='pin'&&!ME.admin||TAB==='notif'&&W||TAB==='more')TAB='orders';
   if(APPR(ME)&&!['appr','hchvac','hcd','sq','lang'].includes(TAB))TAB='appr';
   if(ME.must_change)TAB='pin';
   setTimeout(()=>{outBar();flush();prefetch()},400);
   ({orders:viewOrders,vis:viewVisits,wh:viewWH,mn:viewMyNeeds,new:viewNew,ro:viewRosters,mw:viewMyWOs,ev:()=>viewEvals(),hc:()=>viewChecks(),hcmech:()=>viewHcDept('mech'),hcelec:()=>viewHcDept('elec'),hccivil:()=>viewHcDept('civil'),hchvac:()=>viewHcSys('hvac'),hcd:()=>viewChecks(null,'daily'),hcm:()=>viewChecks(null,'monthly'),
-    qt:viewQuotes,wash:viewWash,appr:()=>viewChecks(null,'np'),rep:viewReport,an:viewAnalytics,team:viewTeam,pin:viewPin,sq:viewSQ,notif:viewNotif,qr:viewQR,lang:()=>viewLang(false)}[TAB]||viewOrders)()}
+    qt:viewQuotes,wash:viewWash,voids:viewVoids,appr:()=>viewChecks(null,'np'),rep:viewReport,an:viewAnalytics,team:viewTeam,pin:viewPin,sq:viewSQ,notif:viewNotif,qr:viewQR,lang:()=>viewLang(false)}[TAB]||viewOrders)()}
 
 /* ---------- login ---------- */
 async function viewLogin(){
@@ -930,6 +930,7 @@ function viewWO(no){
   ${sameRoom(w)}<details class="card"${isDesk()?' open':''}><summary><b>History</b></summary>${(w.history||[]).map(h=>`<p class="sub" style="margin:4px 0">${esc(h.at)} · <b>${esc(h.by)}</b> · ${esc(h.act)}</p>`).join('')}</details>
   <button class="btn sec" id="pdf" style="margin-top:8px">🖨 Print / PDF</button>`;
   $('#app').onclick=null;
+  voidBtn('wo',w.no,w.status);
   $('#bk').onclick=()=>TAB==='mw'?viewMyWOs():viewOrders();$('#pdf').onclick=()=>printWO(w);
   const go=async(q,next)=>{const r=await api(Object.assign({no:w.no},q));if(!r.ok){($('#msg')||$('#msg2')).innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
     /* lite answer (23 Dec 2026): the server sends back only this order; the page puts it in its own copy */
@@ -1145,6 +1146,7 @@ function viewSR(no){const x=(D.sreqs||[]).find(r=>r.no===no);if(!x){WTAB.view='r
   <details class="card"><summary><b>History</b></summary>${(x.history||[]).map(h=>`<p class="sub" style="margin:4px 0">${esc(h.at)} · <b>${esc(h.by)}</b> · ${esc(h.act)}</p>`).join('')}</details>`;
   $('#app').onclick=e=>{const a=e.target.closest('[data-wo]');if(a){e.preventDefault();viewWO(a.dataset.wo)}};
   $('#bk').onclick=()=>{WTAB.view='req';viewWH()};
+  voidBtn('sr',x.no,x.status);
   const go=async q=>{const r=await api(Object.assign({action:'sr_step',no:x.no},q));if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewSR(x.no);$('#msg').innerHTML='<div class="ok">Saved.</div>'};
   if($('#ssb'))$('#ssb').onclick=()=>{const o=$('#son').value.trim();if(!o)return $('#msg').innerHTML='<div class="err">Write the Oracle request number.</div>';go({to:'sent',oracle_no:o})};
   if($('#sqb'))$('#sqb').onclick=async()=>{let f;try{f=await readFiles('sqf',25,1)}catch(e){return $('#msg').innerHTML=`<div class="err">${esc(e.message)}</div>`}
@@ -1250,6 +1252,7 @@ function viewND(no){const x=(D.needs||[]).find(r=>r.no===no),back=()=>TAB==='mn'
   <div id="act">${act}</div><div id="msg"></div>
   <details class="card"><summary><b>History</b></summary>${(x.history||[]).map(h=>`<p class="sub" style="margin:4px 0">${esc(h.at)} · <b>${esc(h.by)}</b> · ${esc(h.act)}</p>`).join('')}</details>`;
   $('#app').onclick=null;$('#bk').onclick=back;
+  voidBtn('need',x.no,x.status);
   const go=async q=>{const r=await api(Object.assign({action:'need_step',no:x.no},q));if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewND(x.no);$('#msg').innerHTML='<div class="ok">Saved.</div>'};
   const pair=(b,f,c,y,fn)=>{if(!$(b))return;$(b).onclick=()=>{$(b).style.display='none';$(f).style.display='block'};$(c).onclick=()=>{$(f).style.display='none';$(b).style.display=''};$(y).onclick=fn};
   if($('#nap'))$('#nap').onclick=()=>go({to:'approved'});
@@ -1339,7 +1342,8 @@ function viewVisit(no){const v=(D.visits||[]).find(x=>x.no===no);if(!v)return vi
   <h2>Quotations</h2>${qs.length?qs.map(qCard).join(''):'<p class="sub">No quotations for this visit.</p>'}
   ${mine?`${v.result==='Issues'?'<button class="btn" id="aq">＋ Add quotation from subcontractor</button>':''}<button class="btn sec" id="ev" style="margin-top:8px">Edit visit / add files</button>`:''}<div id="msg2"></div>`;
   $('#app').onclick=e=>{const q=e.target.closest('[data-q]');if(q)viewQuote(q.dataset.q)};bindFiles();
-  $('#bk').onclick=()=>viewVisits();if($('#aq'))$('#aq').onclick=()=>quoteForm(v);if($('#ev'))$('#ev').onclick=()=>visitForm(v)}
+  $('#bk').onclick=()=>viewVisits();if($('#aq'))$('#aq').onclick=()=>quoteForm(v);if($('#ev'))$('#ev').onclick=()=>visitForm(v)
+  voidBtn('visit',v.no,v.status)}
 function quoteForm(v){
   $('#app').innerHTML=`<p style="margin:12px 0 0"><button class="btn sec sm" id="bk">← Back</button></p><h1>Add quotation</h1><p class="sub">${esc(v.system)} · ${esc(v.contractor)} · ${esc(v.no)}</p><div class="card">
   <div class="row"><div><label class="f">Quotation ref. no.</label><input id="qr" placeholder="e.g. Q-2026-118"></div><div><label class="f">Amount (SAR, incl. VAT) *</label><input id="qa" type="number" inputmode="decimal" min="0" step="any"></div></div>
@@ -1361,6 +1365,7 @@ function viewQuote(no){const q=(D.quotes||[]).find(x=>x.no===no);if(!q)return vi
   <div id="msg2"></div><details class="card"><summary><b>History</b></summary>${(q.history||[]).map(h=>`<p class="sub" style="margin:4px 0">${esc(h.at)} · <b>${esc(h.by)}</b> · ${esc(h.act)}</p>`).join('')}</details>
   <button class="btn sec" id="qpdf" style="margin-top:8px">🖨 Print / PDF</button>`;
   $('#app').onclick=null;bindFiles();$('#bk').onclick=()=>viewVisits();$('#gv').onclick=e=>{e.preventDefault();viewVisit(q.visit)};$('#qpdf').onclick=()=>printQuote(q);
+  voidBtn('quote',q.no,q.status);
   if(step){bindPad('qd');const go=async x=>{const r=await api(Object.assign({action:'quote_decide',no},x));if(!r.ok)return alertMsg(r.error);afterQuote(no)};
     $('#qap').onclick=()=>{const s=padData('qd');if(!s)return alertMsg('Please sign first.');go({sig:Object.assign({name:ME.name},s),note:$('#qn').value})};
     $('#qrj').onclick=()=>{if(!$('#qn').value.trim())return alertMsg('Write the reason for rejection.');go({decision:'reject',note:$('#qn').value.trim()})}}}
@@ -1744,6 +1749,7 @@ function viewRoster(no){const v=(D.rosters||[]).find(x=>x.no===no);if(!v)return 
   <button class="btn sec" id="rpr" style="margin-top:8px">🖨 Print / PDF</button>
   <p class="sub" style="font-size:12px;margin-top:10px">${(v.history||[]).map(h=>esc(h.at+' · '+h.by+': '+h.act)).join('<br>')}</p></div>`;
   $('#bk').onclick=()=>viewRosters();$('#rpr').onclick=()=>{$('#print').innerHTML=roBody(v,{a:'logos/sraco.jpg',b:'logos/vision2030.jpg',c:'logos/moh.jpg',d:'logos/jazan-health-cluster.jpg'});showPV()};
+  voidBtn('roster',v.no,v.status);
   if($('#red'))$('#red').onclick=()=>roForm(v);
   if($('#arb'))$('#arb').onclick=async()=>{const r=await api({action:'ro_archive',no,html:await roArchiveHTML(v)});if(!r.ok)return alertMsg(r.error);viewRoster(no)};
   if(step){bindPad('rod');const go=async x=>{const r=await api(Object.assign({action:'ro_decide',no},x));if(!r.ok)return alertMsg(r.error);afterRoster(no)};
@@ -1936,6 +1942,7 @@ function viewEval(no){const v=(D.evals||[]).find(x=>x.no===no);if(!v)return view
   <button class="btn sec" id="epr" style="margin-top:8px">🖨 طباعة / PDF</button>
   <p class="sub" style="font-size:12px;margin-top:10px">${(v.history||[]).map(h=>esc(h.at+' · '+h.by+': '+h.act)).join('<br>')}</p></div>`;
   $('#bk').onclick=()=>viewEvals();$('#epr').onclick=()=>{$('#print').innerHTML=evBody(v,'logos/sraco.jpg','logos/jazan-health-cluster.jpg');showPV()};
+  voidBtn('ev',v.no,v.status);
   if($('#eed'))$('#eed').onclick=()=>evForm(v);
   if($('#arb'))$('#arb').onclick=async()=>{const r=await api({action:'ev_archive',no,html:await evArchiveHTML(v)});if(!r.ok)return alertMsg(r.error);viewEval(no)};
   if(step){bindPad('evd');const go=async x=>{const r=await api(Object.assign({action:'ev_decide',no},x));if(!r.ok)return alertMsg(r.error);afterEval(no)};
@@ -2312,6 +2319,7 @@ async function viewCheck(no){const s=(D.checks||[]).find(x=>x.no===no);if(!s)ret
   <p class="sub" style="font-size:12px;margin-top:10px">${(v.history||[]).map(h=>esc(h.at+' · '+h.by+': '+h.act)).join('<br>')}</p></div>`;
   $('#app').onclick=null;bindFiles();
   $('#bk').onclick=()=>hcList(v.form);
+  voidBtn('hc',v.no,v.status);
   $('#hpr').onclick=()=>{$('#print').innerHTML=hcBody(v,data,'logos/sraco.jpg','logos/jazan-health-cluster.jpg');showPV()};
   if($('#hed'))$('#hed').onclick=()=>hcForm(v);
   if($('#hne'))$('#hne').onclick=()=>hcNotes(v,data);
@@ -2411,6 +2419,10 @@ const npNum=x=>x===''||x==null||isNaN(+x)?null:+x;
 const npBad={t:x=>x!==null&&(x<21||x>24),h:x=>x!==null&&(x<20||x>60),ach:x=>x!==null&&x<12,pa:x=>x!==null&&(x>-2.5||x<-16)};
 const npOut=r=>['t','h','ach','pa'].some(k=>npBad[k](npNum(r[k])));
 const npDone=r=>r.f==='N'?!!r.prob:['t','h','ach','pa'].every(k=>r[k]!==''&&r[k]!=null);
+/* a room goes to the lower (maintenance) table: marked not working, a reading out of range, or already sent to maintenance */
+const npDown=r=>r.f==='N'||npOut(r)||!!r.wo;
+const npWhy=r=>{const L=[['t','Temperature',' °C'],['h','Humidity','%'],['ach','Air changes','/h'],['pa','Pressure',' Pa']].filter(([k])=>npBad[k](npNum(r[k]))).map(([k,n,u])=>n+' '+r[k]+u);return L.length?'Out of range: '+L.join(', '):''};
+const npAc=r=>r.ac==='Y'?'Working':r.ac==='N'?'No':'';
 function npWeek(d){const t=new Date(String(d)+'T12:00');if(isNaN(t))return '';const x=new Date(Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()));const day=x.getUTCDay()||7;x.setUTCDate(x.getUTCDate()+4-day);const y0=new Date(Date.UTC(x.getUTCFullYear(),0,1));return Math.ceil(((x-y0)/864e5+1)/7)}
 const hcFinal=v=>v.form==='np'?true:v.status==='moh_review'; /* np: the server keeps the printout only when this was the last signature */
 const hcMonthNow=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')};
@@ -2619,19 +2631,21 @@ function npForm(old){const lk='om_hc_'+(old?old.no:'new_np');let loc=null;try{lo
     <div style="margin:8px 0"><span class="sg2"><button type="button" data-nfn="${i}" data-v="Y" class="${r.f==='Y'?'on':''}">✓ تعمل · Functional</button><button type="button" data-nfn="${i}" data-v="N" class="${r.f==='N'?'on bad':''}">✗ لا تعمل</button></span></div>
     ${r.f==='N'?`<p class="sub" style="font-size:12px;margin:4px 0;color:var(--red)">☒ لا تعمل · المشكلة والإجراء في قسم «الغرف اللي لا تعمل» تحت${r.wo?' · <span dir="ltr">'+esc(r.wo)+'</span>':''}</p>`
      :`<div class="g">${fld(i,'t','Temperature °C','21 – 24')}${fld(i,'h','Humidity %','20 – 60')}${fld(i,'ach','Air Changes/h','≥ 12')}${fld(i,'pa','Pressure Pa','-2.5 to -16')}</div>
-     <input data-nf="${i}.rm" placeholder="Remark · ملاحظة" value="${esc(r.rm)}" style="margin-top:6px">`}
+     <input data-nf="${i}.rm" placeholder="Remark · ملاحظة" value="${esc(r.rm)}" style="margin-top:6px">
+     <p class="npd" style="font-size:12px;margin:6px 0 0;color:var(--red)"${npDown(r)?'':' hidden'}>⬇ نزلت لجدول الصيانة تحت</p>`}
     <details style="margin-top:6px"><summary class="sub" style="font-size:12px">بيانات الغرفة · Room details</summary><div class="g">
      <div><span class="k">Room No.</span><input data-nf="${i}.no" value="${esc(r.no)}"></div><div><span class="k">Ward</span><input data-nf="${i}.ward" value="${esc(r.ward)}"></div><div><span class="k">Floor</span><input data-nf="${i}.floor" value="${esc(r.floor)}"></div></div></details></div>`;
   /* ☒ Rooms Non-functional, as on the paper form: each room with a problem gets an HVAC work order when the log is sent */
   const rn=r=>(r.g==='MDR'?'MDR ':'TB ')+'Room '+r.no;
-  const nfSec=()=>{const L=S.data.rooms.map((r,i)=>[r,i]).filter(([r])=>r.f==='N'),free=S.data.rooms.map((r,i)=>[r,i]).filter(([r])=>r.f!=='N');
-    return `<b style="color:var(--red)">☒ Rooms Non-functional · الغرف اللي لا تعمل</b><p class="sub" style="font-size:12px;margin:4px 0">لو غرفة فيها مشكلة اخترها هنا واكتب المشكلة. عند الإرسال ينفتح أمر عمل للصيانة (HVAC) لكل غرفة منها، ويطلع رقمه في السجل المطبوع.</p>
+  const nfSec=()=>{const L=S.data.rooms.map((r,i)=>[r,i]).filter(([r])=>npDown(r)),free=S.data.rooms.map((r,i)=>[r,i]).filter(([r])=>!npDown(r));
+    return `<b style="color:var(--red)">☒ Rooms Non-functional · الغرف اللي لا تعمل</b><p class="sub" style="font-size:12px;margin:4px 0">أي غرفة قراءتها خارج الحدود تنزل هنا لحالها. ولو فيها مشكلة ثانية اخترها واكتب المشكلة. عند الإرسال ينفتح أمر عمل للصيانة (HVAC) لكل غرفة منها، ويطلع رقمه في السجل المطبوع.</p>
     ${free.length?`<div class="row"><select id="nfs"><option value="">اختر الغرفة · Room</option>${free.map(([r,i])=>`<option value="${i}">${esc(rn(r))}</option>`).join('')}</select><button type="button" class="btn sec sm" id="nfa">＋ إضافة</button></div>`:''}
     ${L.map(([r,i])=>`<div class="u flag" style="margin-top:8px"><div class="uh"><span dir="ltr">${esc(rn(r))}</span><small dir="ltr">${esc(r.ward)} · Floor ${esc(r.floor)}${r.wo?' · '+esc(r.wo):''}</small></div>
-     <label class="f">Describe Problem · وصف مشكلة الأعطال</label><input data-nf="${i}.prob" value="${esc(r.prob)}">
+     <label class="f">Describe Problem · وصف مشكلة الأعطال</label><input data-nf="${i}.prob" value="${esc(r.prob)}" placeholder="${esc(npWhy(r))}">
+     <label class="f">AC · المكيف</label><div dir="ltr" style="text-align:start"><span class="sg2"><button type="button" data-rac="${i}" data-v="Y" class="${r.ac==='Y'?'on':''}">Working</button><button type="button" data-rac="${i}" data-v="N" class="${r.ac==='N'?'on bad':''}">No</button></span></div>
      <label class="f">Action Taken · Utility and Maintenance Staff</label><input data-nf="${i}.um" value="${esc(r.um)}">
      <label class="f">Action Taken · Infection Control Staff</label><input data-nf="${i}.ipc" value="${esc(r.ipc)}">
-     ${r.wo?`<p class="sub" style="font-size:12px;margin:6px 0 0">🔧 أمر العمل <span dir="ltr">${esc(r.wo)}</span> مفتوح للصيانة</p>`:`<button type="button" class="btn sec sm" data-nfn="${i}" data-v="Y" style="margin-top:8px">✓ الغرفة تعمل (إلغاء)</button>`}</div>`).join('')||'<p class="sub" style="font-size:13px;margin:6px 0 0">كل الغرف تعمل ✓</p>'}`};
+     ${r.wo?`<p class="sub" style="font-size:12px;margin:6px 0 0">🔧 أمر العمل <span dir="ltr">${esc(r.wo)}</span> مفتوح للصيانة</p>`:r.f==='N'?`<button type="button" class="btn sec sm" data-nfn="${i}" data-v="Y" style="margin-top:8px">✓ الغرفة تعمل (إلغاء)</button>`:'<p class="sub" style="font-size:12px;margin:6px 0 0">لو القراءة مكتوبة غلط صحّحها فوق وترجع الغرفة.</p>'}</div>`).join('')||'<p class="sub" style="font-size:13px;margin:6px 0 0">كل الغرف تعمل ✓</p>'}`};
   const body=()=>[['TB','TB Isolation rooms'],['MDR','MDR rooms']].map(([g,t])=>`<div class="gh"><span>${t}</span></div>${S.data.rooms.map((r,i)=>r.g===g?room(r,i):'').join('')}`).join('');
   const ret=old&&old.status==='returned'?(old.history||[]).slice().reverse().find(h=>/^Returned/.test(h.act)):null;
   const D2=S.data;
@@ -2661,14 +2675,17 @@ function npForm(old){const lk='om_hc_'+(old?old.no:'new_np');let loc=null;try{lo
   const nb=$('#nb'),nfc=$('#nfc'),nfDraw=()=>{nfc.innerHTML=nfSec()};
   const setF=(i,v)=>{const r=S.data.rooms[i];if(r.wo&&v==='Y')return;r.f=v;keep();redraw(i);nfDraw();if(v==='N'){const x=nfc.querySelector(`[data-nf="${i}.prob"]`);if(x)x.focus()}};
   nb.onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.nfn==null)return;setF(+b.dataset.nfn,b.dataset.v)};
-  nfc.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='nfa'){const v=$('#nfs').value;if(v==='')return alertMsg('اختر الغرفة.');return setF(+v,'N')}if(b.dataset.nfn!=null)setF(+b.dataset.nfn,b.dataset.v)};
+  nfc.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.rac!=null){const r=S.data.rooms[+b.dataset.rac];r.ac=b.dataset.v;keep();return nfDraw()}if(b.id==='nfa'){const v=$('#nfs').value;if(v==='')return alertMsg('اختر الغرفة.');return setF(+v,'N')}if(b.dataset.nfn!=null)setF(+b.dataset.nfn,b.dataset.v)};
   nfc.oninput=e=>nb.oninput(e);
+  /* moved when the reading is finished, not while it is being typed */
+  nb.onchange=e=>{const k=e.target.dataset.nf;if(!k||!npBad[k.split('.')[1]])return;const n=+k.split('.')[0],p=$('#n_'+n+' .npd');if(p){p.hidden=!npDown(S.data.rooms[n]);nfDraw()}};
   nb.oninput=e=>{const i=e.target;if(!i.dataset.nf)return;const[n,k]=i.dataset.nf.split('.'),r=S.data.rooms[+n];r[k]=i.value.trim();keep();
     if(npBad[k]){const bad=npBad[k](npNum(r[k]));i.style.borderColor=bad?'var(--red)':'';i.style.color=bad?'var(--red)':''}
     const el=$('#n_'+n);el.classList.toggle('done',npDone(r)&&!npOut(r)&&r.f!=='N');el.classList.toggle('flag',r.f==='N'||npOut(r));upd()};
-  const send=async submit=>{if(!S.period)return alertMsg('اختر التاريخ.');let sig=null,html='';const woNeed=S.data.rooms.some(r=>r.f==='N'&&!r.wo);
+  const send=async submit=>{if(!S.period)return alertMsg('اختر التاريخ.');let sig=null,html='';const woNeed=S.data.rooms.some(r=>(r.f==='N'||npOut(r))&&!r.wo);
     if(submit){const b=S.data.rooms.findIndex(r=>r.f==='N'&&!r.prob);if(b>=0){$('#nfc').scrollIntoView({block:'center'});return alertMsg('اكتب وصف المشكلة لكل غرفة لا تعمل.')}}
     if(submit){const i=S.data.rooms.findIndex(r=>!npDone(r));if(i>=0){const el=$('#n_'+i);if(el)el.scrollIntoView({block:'center'});return alertMsg(`باقي ${S.data.rooms.filter(r=>!npDone(r)).length} غرفة ما اكتملت قراءاتها.`)}
+      if(S.data.rooms.some(r=>npDown(r)&&!r.ac)){nfDraw();$('#nfc').scrollIntoView({block:'center'});return alertMsg('حدد المكيف شغال أو لا (Working / No) لكل غرفة في الجدول اللي تحت.')}
       sig=padData('hc');if(!sig){$('#sgc').scrollIntoView({block:'center'});return alertMsg('وقّع أولاً.')}
       if(eng&&!woNeed)html=await npArchiveHTML({no:S.no||'',form:'np',period:S.period,status:'approved',sigs:{eng:Object.assign({name:ME.name},sig)},history:[]},S.data)}
     const r=await api({action:'hc_save',no:S.no,form:'np',period:S.period,shift:'',data:S.data,submit:!!submit,sig,html});
@@ -2686,9 +2703,9 @@ function npForm(old){const lk='om_hc_'+(old?old.no:'new_np');let loc=null;try{lo
 function fxView(v){const np=v.form==='np',S=v.sigs||{},no=v.no;
   const data=np?npData(v.data):{items:((v.data&&v.data.items)||[]).map(u=>fxItem(v.form,u))};
   const step=hcMine(v),edit=['draft','returned'].includes(v.status)&&hcCan(ME),F=np?null:FX[v.form];
-  const iss=np?data.rooms.filter(r=>r.f==='N'||npOut(r)):data.items.filter(fxFlag);
+  const iss=np?data.rooms.filter(npDown):data.items.filter(fxFlag);
   const sigs=np?[['tech','الفني'],['eng','المهندس · Check by Engineer'],['ipc','مكافحة العدوى · Infection Control'],['dir','مدير المركز · Center Director']].filter(([k])=>k==='eng'||S[k]||k==='ipc'&&(v.status==='ipc_review'||person('ipc'))||k==='dir'&&(v.status==='dir_review'||person('director'))):HC_SIG.map(([k,,ar])=>[k,ar]);
-  const issTxt=np?iss.map(r=>`<b dir="ltr">${esc(r.g)} Room ${esc(r.no)}</b> · ${r.f==='N'?'لا تعمل: '+esc(r.prob)+(r.wo?' · 🔧 <span dir="ltr">'+esc(r.wo)+'</span>':''):['t','h','ach','pa'].filter(k=>npBad[k](npNum(r[k]))).map(k=>({t:'Temp ',h:'Humidity ',ach:'ACH ',pa:'Pressure '}[k])+esc(r[k])).join(' · ')}`)
+  const issTxt=np?iss.map(r=>`<b dir="ltr">${esc(r.g)} Room ${esc(r.no)}</b> · ${r.f==='N'?'لا تعمل: ':''}<span dir="ltr">${esc(r.prob||npWhy(r))}</span>${r.ac?' · AC: '+npAc(r):''}${r.wo?' · 🔧 <span dir="ltr">'+esc(r.wo)+'</span>':''}`)
     :iss.map(u=>`<b>${esc(u.loc)}</b> <small dir="ltr">${esc(u.id)}</small><br>${u.t.map((x,j)=>x.s==='NO'?esc(F.tasks[j][1])+(x.d?' ('+esc(x.d)+')':''):'').filter(Boolean).join(' · ')}`);
   const tbl=np?`<div class="scroll" data-keep style="background:#fff;border-radius:12px;padding:8px;direction:ltr;text-align:left">${npBody(v,data,'logos/jazan-health-cluster.jpg')}</div>`
     :data.items.map((u,i)=>`<details class="card" style="padding:8px" ${fxFlag(u)?'open':''}><summary><b style="color:var(--navy)">${i+1}. ${esc(u.loc)}</b> <small dir="ltr">${esc([u.zone,u.id,u.type,u.size&&u.size+' kg',u.pr&&u.pr+' bar'].filter(Boolean).join(' · '))}${fxFlag(u)?' · <span class="bad">⚠</span>':''}</small></summary>
@@ -2711,6 +2728,7 @@ function fxView(v){const np=v.form==='np',S=v.sigs||{},no=v.no;
   <p class="sub" style="font-size:12px;margin-top:10px">${(v.history||[]).map(h=>esc(h.at+' · '+h.by+': '+h.act)).join('<br>')}</p></div>`;
   $('#app').onclick=null;bindFiles();
   $('#bk').onclick=()=>hcList(v.form);
+  voidBtn('hc',v.no,v.status);
   const body=(la,lb)=>np?npBody(v,data,la):fxBody(v,data,la,lb);
   if($('#hpr'))$('#hpr').onclick=()=>{$('#print').innerHTML=np?body('logos/jazan-health-cluster.jpg'):body('logos/sraco.jpg','logos/jazan-health-cluster.jpg');showPV()};
   if($('#hed'))$('#hed').onclick=()=>hcForm(v);
@@ -2741,7 +2759,7 @@ async function fxArchiveHTML(v,data){const a=await logoData('sraco.jpg'),b=await
 /* the negative pressure log in the paper form's layout (Jazan Health Cluster header, room tables, signature lines, notes) */
 function npBody(v,data,logo){const S=v.sigs||{},bd='border:1px solid #333;padding:4px 5px;font-size:9pt;text-align:center',th=bd+';background:#d9e2f3;font-weight:bold',L=bd+';text-align:left';
   const d=new Date(String(v.period)+'T12:00'),dt=isNaN(d)?esc(v.period):String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
-  const R=data.rooms,ok=R.filter(r=>r.f!=='N'),bad=R.filter(r=>r.f==='N');
+  const R=data.rooms,ok=R.filter(r=>r.f!=='N'),bad=R.filter(npDown);
   const cell=(r,k)=>{const x=r[k],o=npBad[k](npNum(x));return `<td style="${bd}${o?';color:#b42318;font-weight:bold':''}">${esc(x)}</td>`};
   const row=r=>`<tr><td style="${bd}">${esc(r.no)}</td><td style="${bd}">${esc(r.ward)}</td><td style="${bd}">${esc(r.floor)}</td>${cell(r,'t')}${cell(r,'h')}${cell(r,'ach')}${cell(r,'pa')}<td style="${L}">${esc(r.rm)}</td></tr>`;
   const hd=(x,c)=>`<tr><td colspan="${c}" style="${bd};font-weight:bold;background:#f2f2f2" bgcolor="#f2f2f2">${x}</td></tr>`;
@@ -2753,21 +2771,38 @@ function npBody(v,data,logo){const S=v.sigs||{},bd='border:1px solid #333;paddin
   <p style="text-align:center;font-size:12.5pt;font-weight:bold;margin:10px 0;text-decoration:underline">NEGATIVE PRESSURE ISOLATION ROOMS WEEKLY MONITORING LOG</p>
   <table width="100%" style="border-collapse:collapse"><tr><td style="${th}" bgcolor="#d9e2f3">Hospital Name</td><td style="${bd}">AL-EWAA Center</td><td style="${th}" bgcolor="#d9e2f3">Hospital Bed Capacity</td><td style="${bd}">${esc(data.info.beds)}</td><td style="${th}" bgcolor="#d9e2f3">CBHAI AIIR standard</td><td style="${bd}">${esc(data.info.std)}</td></tr>
    <tr><td style="${th}" bgcolor="#d9e2f3">DATE</td><td style="${bd}">${dt}</td><td style="${th}" bgcolor="#d9e2f3">WEEK NO.</td><td style="${bd}" colspan="3">${npWeek(v.period)}</td></tr>
-   <tr><td style="${th}" bgcolor="#d9e2f3">Total AIIR In Hospital</td><td style="${bd}">${R.length}</td><td style="${th}" bgcolor="#d9e2f3">Total AIIR are functional</td><td style="${bd}">${ok.length}</td><td style="${th}" bgcolor="#d9e2f3">Total AIIR Non functional</td><td style="${bd}">${bad.length}</td></tr></table>
+   <tr><td style="${th}" bgcolor="#d9e2f3">Total AIIR In Hospital</td><td style="${bd}">${R.length}</td><td style="${th}" bgcolor="#d9e2f3">Total AIIR are functional</td><td style="${bd}">${R.length-bad.length}</td><td style="${th}" bgcolor="#d9e2f3">Total AIIR Non functional</td><td style="${bd}">${bad.length}</td></tr></table>
   <p style="margin:10px 0 4px;font-weight:bold;font-size:10pt">☑ Rooms are functional</p>
   <table width="100%" style="border-collapse:collapse"><tr><td style="${th}" bgcolor="#d9e2f3">Room No.</td><td style="${th}" bgcolor="#d9e2f3">Ward</td><td style="${th}" bgcolor="#d9e2f3">Floor</td><td style="${th}" bgcolor="#d9e2f3">Temperature<br>21-24 °C</td><td style="${th}" bgcolor="#d9e2f3">Humidity<br>20-60 %</td><td style="${th}" bgcolor="#d9e2f3">Air Changes/h ACH<br>(ACH=12)</td><td style="${th}" bgcolor="#d9e2f3">Pressure Reading<br>PASCAL (PA) -2.5</td><td style="${th}" bgcolor="#d9e2f3">Remark</td></tr>
    ${ok.filter(r=>r.g!=='MDR').map(row).join('')}${ok.some(r=>r.g==='MDR')?hd('MDR',8)+ok.filter(r=>r.g==='MDR').map(row).join(''):''}</table>
   <p style="margin:8px 0 2px;font-size:10pt"><b>Maintenance (PPM) and of HEPA filter Last Replacement</b> ${fd(data.hepa)}</p>
   <p style="margin:2px 0 8px;font-size:10pt"><b>Air conditioning/AC:</b> &nbsp; Working ${data.ac==='Working'?'☑':'☐'} &nbsp; / &nbsp; Not Working ${data.ac==='Not Working'?'☑':'☐'}</p>
   <p style="margin:6px 0 4px;font-weight:bold;font-size:10pt">☒ Rooms Non-functional</p>
-  <table width="100%" style="border-collapse:collapse"><tr><td style="${th}" bgcolor="#d9e2f3" rowspan="2">Room Numb</td><td style="${th}" bgcolor="#d9e2f3" rowspan="2">Ward</td><td style="${th}" bgcolor="#d9e2f3" rowspan="2">Floor</td><td style="${th}" bgcolor="#d9e2f3" rowspan="2">Describe Problem<br>وصف مشكلة الاعطال</td><td style="${th}" bgcolor="#d9e2f3" colspan="2">Action Taken</td></tr>
+  <table width="100%" style="border-collapse:collapse"><tr><td style="${th}" bgcolor="#d9e2f3" rowspan="2">Room Numb</td><td style="${th}" bgcolor="#d9e2f3" rowspan="2">Ward</td><td style="${th}" bgcolor="#d9e2f3" rowspan="2">Floor</td><td style="${th}" bgcolor="#d9e2f3" rowspan="2">Describe Problem<br>وصف مشكلة الاعطال</td><td style="${th}" bgcolor="#d9e2f3" rowspan="2">AC<br>Working / No</td><td style="${th}" bgcolor="#d9e2f3" colspan="2">Action Taken</td></tr>
    <tr><td style="${th}" bgcolor="#d9e2f3">Utility and Maintenance Staff</td><td style="${th}" bgcolor="#d9e2f3">Infection Control Staff</td></tr>
-   ${bad.length?bad.map(r=>`<tr><td style="${bd}">${esc(r.g==='MDR'?'MDR '+r.no:r.no)}</td><td style="${bd}">${esc(r.ward)}</td><td style="${bd}">${esc(r.floor)}</td><td style="${L}">${esc(r.prob)}</td><td style="${L}">${esc(r.um)}${r.wo?`<br><b>${esc(r.wo)}</b>`:''}</td><td style="${L}">${esc(r.ipc)}</td></tr>`).join(''):`<tr>${`<td style="${bd}">&nbsp;</td>`.repeat(6)}</tr>`}</table>
+   ${bad.length?bad.map(r=>`<tr><td style="${bd}">${esc(r.g==='MDR'?'MDR '+r.no:r.no)}</td><td style="${bd}">${esc(r.ward)}</td><td style="${bd}">${esc(r.floor)}</td><td style="${L}">${esc(r.prob||npWhy(r))}</td><td style="${bd}">${npAc(r)}</td><td style="${L}">${esc(r.um)}${r.wo?`<br><b>${esc(r.wo)}</b>`:''}</td><td style="${L}">${esc(r.ipc)}</td></tr>`).join(''):`<tr>${`<td style="${bd}">&nbsp;</td>`.repeat(7)}</tr>`}</table>
   <table width="100%" style="border-collapse:collapse;margin-top:8px">${sl('Check by Engineer:',S.eng?S.eng.name:NP_NAMES.eng,S.eng)}${sl('Infection Control Comments',S.ipc?S.ipc.name+(S.ipc.note?' · '+S.ipc.note:''):NP_NAMES.ipc,S.ipc)}${sl('Director of AL-EWAA Center',S.dir?S.dir.name:NP_NAMES.dir,S.dir)}</table>
   <div style="margin-top:10px;font-size:9pt;line-height:1.6">${NP_NOTES.map(n=>`☑ ${esc(n)}`).join('<br>')}</div>
   <p style="font-size:7pt;color:#888;margin-top:6px">${esc(v.no||'')} · ${HC_F.np.no}</p></div>`}
 async function npArchiveHTML(v,data){const a=await logoData('jazan-health-cluster.jpg');
   return `<html><head><meta charset="utf-8"></head><body style="margin:14px">${npBody(v,data,a)}<p style="font-size:7pt;color:#666">Archived ${nowTxt()} from the AL-Iwaa O&amp;M system.</p></body></html>`}
+
+/* ---------- cancel a record at any stage, also after the final approval (owner, 24 Dec 2026): the admin only, with a reason.
+   Nothing is erased: the record is marked cancelled and written in the cancellations log (Settings). ---------- */
+const VOID_AR={wo:'أمر العمل',hc:'التشييك',ev:'التقييم',roster:'جدول الفنيين',quote:'عرض السعر',visit:'تقرير الزيارة',sr:'طلب المستودع',need:'طلب الفني'};
+const VOID_EN={wo:'work order',hc:'checklist',ev:'evaluation',roster:'duty schedule',quote:'quotation',visit:'visit report',sr:'warehouse request',need:'technician request'};
+function voidBtn(kind,no,status){if(!ME||!ME.admin||status==='cancelled'||kind==='wo'&&$('#cnb'))return;const el=document.createElement('button');el.type='button';el.className='btn red sm';el.id='voidb';el.dataset.raw='1';el.style.marginTop='18px';
+  el.textContent=LANG==='ar'?'🚫 إلغاء '+VOID_AR[kind]+' (المدير)':'🚫 Cancel this '+VOID_EN[kind]+' (admin)';
+  el.onclick=async()=>{const extra=kind==='wo'?(LANG==='ar'?' القطع المصروفة ترجع للمخزون.':' Parts taken go back into stock.'):kind==='sr'?(LANG==='ar'?' المخزون ما يتغير، عدّله من المستودع.':' Stock is not changed, correct it in the warehouse.'):'';
+    const why=prompt((LANG==='ar'?`إلغاء ${no} نهائياً، ما فيه تراجع.${extra}\nاكتب السبب:`:`Cancel ${no}. This cannot be undone.${extra}\nWrite the reason:`));if(why===null)return;
+    if(why.trim().length<3)return alert(LANG==='ar'?'اكتب سبب الإلغاء.':'Write the reason.');
+    el.disabled=true;const r=await api({action:'admin_void',kind,no,reason:why.trim()});if(!r.ok){el.disabled=false;return alert(LANG==='ar'?trText(r.error):r.error)}
+    Object.keys(HCD).forEach(k=>delete HCD[k]);alert(LANG==='ar'?'انلغى '+no:no+' is cancelled');TAB={wo:'orders',hc:'hc',ev:'ev',roster:'ro',quote:'qt',visit:'vis',sr:'wh',need:'wh'}[kind];if(kind==='sr')WTAB.view='req';if(kind==='need')WTAB.view='nd';render()};
+  $('#app').appendChild(el)}
+async function viewVoids(){if(!ME.admin)return viewOrders();const ar=LANG==='ar';$('#app').onclick=null;
+  $('#app').innerHTML=`<div data-raw><button class="btn sec sm" id="bk" style="margin-top:12px">→ ${ar?'رجوع':'Back'}</button><h1>${ar?'سجل الإلغاء':'Cancelled records'}</h1><div id="vl">${SPIN}</div></div>`;$('#bk').onclick=openMenu;
+  const r=await api({action:'voids'});if(!$('#vl'))return;if(!r.ok)return $('#vl').innerHTML=`<div class="err">${esc(r.error)}</div>`;
+  $('#vl').innerHTML=r.res.list.map(x=>`<div class="card"><b dir="ltr">${esc(x.no)}</b> · ${esc((ar?VOID_AR:VOID_EN)[x.kind]||x.kind)}<div class="sub" style="margin:4px 0 0">${esc(x.reason)}</div><small dir="ltr">${esc(x.at)} · ${esc(x.by)} · ${esc(x.was)}</small></div>`).join('')||`<p class="sub">${ar?'ما فيه شي ملغي.':'Nothing was cancelled.'}</p>`}
 
 /* ---------- washing (service) of the A/C units (owner, 24 Dec 2026) ----------
    One round every calendar quarter, the first from Sunday 3 January 2027. Sunday to Thursday. First every outdoor unit, 4-5 a
