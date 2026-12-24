@@ -246,7 +246,7 @@ const AR={
 'Needs my action':'تحتاج إجرائي','All open':'كل المفتوحة','All':'الكل','Refresh':'تحديث','Nothing here.':'لا يوجد شيء هنا.',
 'Set your security question':'ضع سؤال الأمان','so you can reset your PIN yourself if you forget it.':'عشان تقدر تغيّر رقمك بنفسك لو نسيته.',
 'New':'جديد','Assigned':'مُسند','In progress':'قيد التنفيذ','Engineer review':'مراجعة المهندس','Site Manager review':'مراجعة مدير الموقع','MOH review':'مراجعة مدير الشؤون الهندسية','Cancelled':'ملغي',
-'Technician':'فني','Craftsman':'حرفي','Engineer':'مهندس','Infection Control':'مكافحة العدوى','Health Security':'الأمن الصحي','Take the photo before washing first':'صوّر «قبل الغسيل» أولاً','This unit is already washed and waiting for the engineer':'هذي الوحدة مغسولة وتنتظر المهندس','This unit is already approved for this round':'هذي الوحدة معتمدة لهالدورة','Nothing waiting for approval':'ما فيه شي ينتظر الاعتماد','The photo did not come through. Take it again.':'الصورة ما وصلت، صوّر مرة ثانية.','Take a photo of the unit first':'صوّر الوحدة أولاً','This washing round is not open':'دورة الغسيل هذي غير مفتوحة','Center Director':'مدير المركز','Site Manager':'مدير الموقع','MOH Engineer':'مدير الشؤون الهندسية','Not assigned':'غير مُسند',
+'Technician':'فني','Craftsman':'حرفي','Engineer':'مهندس','Infection Control':'مكافحة العدوى','Health Security':'الأمن الصحي','Take the photo before washing first':'صوّر «قبل الغسيل» أولاً','This unit is already washed and waiting for the engineer':'هذي الوحدة مغسولة وتنتظر المهندس','This unit is already approved for this round':'هذي الوحدة معتمدة لهالدورة','Nothing waiting for approval':'ما فيه شي ينتظر الاعتماد','The photo did not come through. Take it again.':'الصورة ما وصلت، صوّر مرة ثانية.','Take a photo of the unit first':'صوّر الوحدة أولاً','This washing round is not open':'دورة الغسيل هذي غير مفتوحة','Center Director':'مدير المركز','Site Manager':'مدير الموقع','MOH Engineer':'مدير الشؤون الهندسية','This was not saved because you were signed out. Send it now?':'هذا ما انحفظ لأن الدخول انتهى. ترسله الحين؟','Send it':'أرسله','Drop it':'تجاهله','Your last save':'آخر حفظ','Work completed':'تم إنجاز العمل','Approval':'اعتماد','Request':'طلب','Warehouse request':'طلب مستودع','Visit report':'تقرير زيارة','Evaluation':'تقييم','Duty schedule':'جدول المناوبة','Not assigned':'غير مُسند',
 'HVAC':'تكييف','Mechanical':'ميكانيكا','Plumbing':'سباكة','Electrical':'كهرباء','Low Current':'تيار خفيف','Civil':'مدني','Carpentry':'نجارة','Painting':'دهان',
 'Shelter Center':'مركز الإيواء','Services Building':'مبنى الخدمات','Shariyan':'الشريان','Hospitality Building':'مبنى الضيافة',
 'Emergency':'طارئ','High':'عالي','Medium':'متوسط','Low':'منخفض','Corrective':'تصحيحي','Preventive':'وقائي','Inspection':'فحص','PPM':'صيانة وقائية PPM','Testing & Commissioning':'اختبار وتشغيل',
@@ -607,7 +607,21 @@ function busy(on,read){const l=$('#load'),b=$('#pbar');busy.n=Math.max(0,(busy.n
 let LASTW=null;
 const hash32=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))|0;return (h>>>0).toString(36)+t.length};
 const newRid=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>(b%36).toString(36)).join('')+Date.now().toString(36);
-async function api(q,quiet){
+const ACT_N={wo_create:'New work order',wo_complete:'Work completed',wo_start:'Start work',wo_assign:'Assign',wo_approve:'Approval',need_create:'Request',sr_create:'Warehouse request',stock_in:'Stock in',visit_save:'Visit report',ev_save:'Evaluation',ro_save:'Duty schedule'};
+function resumeBar(){let x=null;try{x=JSON.parse(localStorage.getItem('om_resume')||'null')}catch(e){}
+  const old=$('#rsmb');if(old)old.remove();if(!x||!ME||ME.must_change)return;if(x.uid!==ME.id||Date.now()-x.at>864e5){localStorage.removeItem('om_resume');return}
+  const b=document.createElement('div');b.id='rsmb';b.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:80;background:#fff;border-inline-start:5px solid #B26A00;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:12px 14px;font-size:14px';
+  b.innerHTML=`<b>${esc(trText(ACT_N[x.q.action]||'Your last save'))}${x.q.no?' · '+esc(x.q.no):''}</b><div style="margin:4px 0 8px">${esc(trText('This was not saved because you were signed out. Send it now?'))}</div><div class="row"><button class="btn" id="rsms" style="min-height:42px">${esc(trText('Send it'))}</button><button class="btn sec" id="rsmx" style="min-height:42px">${esc(trText('Drop it'))}</button></div><div id="rsmm"></div>`;
+  document.body.appendChild(b);
+  $('#rsmx').onclick=()=>{localStorage.removeItem('om_resume');b.remove()};
+  $('#rsms').onclick=async()=>{$('#rsms').disabled=true;const r=await api(x.q);if(!r.ok){$('#rsms').disabled=false;$('#rsmm').innerHTML=`<div class="err">${esc(r.error)}</div>`;return}
+    localStorage.removeItem('om_resume');b.remove();render()}}
+/* the same save pressed again while the first is still on its way (24 Dec 2026 edge-case tests) waits for the first one's
+   answer instead of being sent a second time */
+const INFL={};
+async function api(q,quiet){if(READ_ACT[q.action]||q.rid)return api1(q,quiet);const k=hash32(JSON.stringify(q));if(INFL[k])return INFL[k];
+  const p=api1(q,quiet);INFL[k]=p;try{return await p}finally{delete INFL[k]}}
+async function api1(q,quiet){
   if(!READ_ACT[q.action]&&!q.rid){const k=hash32(JSON.stringify(q));q=Object.assign({},q,{rid:LASTW&&LASTW.fail&&LASTW.k===k&&Date.now()-LASTW.t<3e5?LASTW.rid:newRid()});LASTW={k,rid:q.rid,t:Date.now(),fail:false}}
   if(!quiet)busy(true,READ_ACT[q.action]);
   /* quick (23 Dec 2026): a save gets back only the lists it changed; the rest stays as the phone has it until the next refresh */
@@ -615,6 +629,9 @@ async function api(q,quiet){
     /* sign-in answers with a session token; the page keeps {uid, token} and drops the PIN. A new token also comes with my_pin. */
     const nt=j.ok&&(j.token||(j.res&&j.res.token));
     if(nt&&AUTH&&(j.me||AUTH.token)){AUTH={uid:(j.me&&j.me.id)||AUTH.uid,token:nt};if(store.get('om_auth'))store.set('om_auth',JSON.stringify(AUTH))}
+    /* a save refused because the sign-in ended (24 Dec 2026 edge-case tests): it is kept on the phone, and after signing in again
+       the person is offered to send it, so what they typed is not lost */
+    if(!j.ok&&j.expired&&AUTH&&AUTH.token&&ME&&!READ_ACT[q.action]&&!/^(my_pin|my_sq|staff_)/.test(q.action)){try{const k=Object.assign({},q);delete k.since;delete k.vers;delete k.quick;const t=JSON.stringify({uid:AUTH.uid,at:Date.now(),q:k});if(t.length<15e5)localStorage.setItem('om_resume',t)}catch(e){}}
     if(!j.ok&&j.expired&&AUTH&&AUTH.token&&ME){AUTH=null;ME=null;D.ts=null;store.del('om_auth');store.del('om_cache');setTimeout(()=>{TAB='orders';render()})}
     if(j.ok&&j.me&&!mergeData(j)){const f=await post({action:'load'});if(f.ok&&f.me)mergeData(f)}
     /* the admin asked this person to choose a new PIN (temporary PIN or official launch): only the PIN page until then */
@@ -835,6 +852,7 @@ function render(){nav();closeMenu();window.scrollTo(0,0);document.body.classList
   if(APPR(ME)&&!['appr','hchvac','hcd','sq','lang'].includes(TAB))TAB='appr';
   if(VIEWER(ME)&&!['orders','ro','hc','hcmech','hcelec','hccivil','hchvac','hcd','hcm','wash','rep','an','sq','lang'].includes(TAB))TAB='orders';
   if(ME.must_change)TAB='pin';
+  setTimeout(resumeBar,500);
   setTimeout(()=>{outBar();flush();prefetch()},400);
   ({orders:viewOrders,vis:viewVisits,wh:viewWH,mn:viewMyNeeds,new:viewNew,ro:viewRosters,mw:viewMyWOs,ev:()=>viewEvals(),hc:()=>viewChecks(),hcmech:()=>viewHcDept('mech'),hcelec:()=>viewHcDept('elec'),hccivil:()=>viewHcDept('civil'),hchvac:()=>viewHcSys('hvac'),hcd:()=>viewChecks(null,'daily'),hcm:()=>viewChecks(null,'monthly'),
     qt:viewQuotes,wash:viewWash,voids:viewVoids,appr:()=>viewChecks(null,'np'),rep:viewReport,an:viewAnalytics,team:viewTeam,pin:viewPin,sq:viewSQ,notif:viewNotif,qr:viewQR,lang:()=>viewLang(false)}[TAB]||viewOrders)()}
@@ -1314,10 +1332,12 @@ function viewVisits(){DLIST=viewVisits;const sys=SYS(),W=qWaiting();
 const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
 function fileInput(id,media){return media?`<label class="f">Photos or a short video (up to 3, video up to 25 MB)</label><input type="file" id="${id}" multiple accept="image/*,video/*"><div id="${id}_l" class="sub" style="margin:4px 0"></div>`:`<label class="f">Attach files (PDF or photos, up to 5, 8 MB each)</label><input type="file" id="${id}" multiple accept="application/pdf,image/*"><div id="${id}_l" class="sub" style="margin:4px 0"></div>`}
 async function readFiles(id,max,n){return readList([...($('#'+id).files||[])].slice(0,n||5),max)}
-async function readList(fs,max){max=max||8;const out=[];
+/* the busy cover shows while photos are prepared too (24 Dec 2026 edge-case tests): before, it came only when the send started,
+   so Save could be pressed again during the photo step and the order went twice */
+async function readList(fs,max){max=max||8;const out=[];if(!fs.length)return out;busy(true);try{
   for(const f of fs){let blob=f;if(/^image\//.test(f.type)&&!/gif/.test(f.type)&&f.size>3e5)blob=await shrink(f);if(blob.size>max*1024*1024)throw new Error(f.name+' is larger than '+max+' MB');
     const data=await new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=ko;r.readAsDataURL(blob)});
-    out.push({name:blob===f?f.name:f.name.replace(/\.\w+$/,'')+'.jpg',mime:blob.type||f.type,data})}return out}
+    out.push({name:blob===f?f.name:f.name.replace(/\.\w+$/,'')+'.jpg',mime:blob.type||f.type,data})}return out}finally{busy(false)}}
 /* photos are made smaller before upload (owner, 11 Dec 2026): longest side 1280 px, JPEG 72%, about 150-300 KB; kept as is if that is not smaller */
 function shrink(f){return new Promise(ok=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1280/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>ok(b&&b.size<f.size?b:f),'image/jpeg',.72)};im.onerror=()=>ok(f);im.src=URL.createObjectURL(f)})}
 function filesHTML(fs){return (fs||[]).length?`<div style="margin-top:8px">${fs.map(f=>f.removed?`<span class="sub" style="display:inline-block;margin:3px 6px 3px 0">🗑 ${esc(f.name)} <span>Removed after approval, photo kept in the PDF</span></span>`:`<span data-file="${esc(f.id)}"><button class="btn sec sm" data-fid="${esc(f.id)}" style="margin:3px 4px 3px 0">📎 ${esc(f.name)}</button></span>`).join('')}</div>`:''}
@@ -2962,7 +2982,7 @@ for(const k in HC_F){const f=HC_F[k];if(f.t&&f.ar){AR[f.t]=AR[f.t]||f.ar;AR[f.t.
 Object.assign(AR,{'Zone':'الزون','Valid from':'صالحة من','Valid to':'صالحة إلى','Photo':'صورة'});
 Object.assign(AR,{'MONTHLY FIRE HOSE CABINET INSPECTION':AR['MONTHLY FIRE HOSE CABINET INSPECTION']||'تشييك صناديق الحريق الشهري','MONTHLY SPRINKLER SYSTEM INSPECTION':AR['MONTHLY SPRINKLER SYSTEM INSPECTION']||'تشييك المرشات الشهري','MONTHLY FIRE EXTINGUISHER INSPECTION':AR['MONTHLY FIRE EXTINGUISHER INSPECTION']||'تشييك الطفايات الشهري'});
 /* full test pass in Arabic (23 Dec 2026): words still left in English on the checklist and warehouse screens */
-Object.assign(AR,{'Stock count (adjust)':AR['Stock count (adjust)']||'جرد (تعديل الكمية)','Not Working':AR['Not Working']||'لا يعمل','Working':AR['Working']||'يعمل','closed':AR['closed']||'مغلق','Pressure Pa':AR['Pressure Pa']||'الضغط Pa'});
+Object.assign(AR,{'Start work':AR['Start work']||'بدء العمل','Stock in':AR['Stock in']||'إدخال للمخزون','Stock count (adjust)':AR['Stock count (adjust)']||'جرد (تعديل الكمية)','Not Working':AR['Not Working']||'لا يعمل','Working':AR['Working']||'يعمل','closed':AR['closed']||'مغلق','Pressure Pa':AR['Pressure Pa']||'الضغط Pa'});
 AR_RX.push([/^(\d+) (units|split units|rooms)$/,m=>m[1]+' '+({units:'وحدة','split units':'وحدة سبليت',rooms:'غرف'})[m[2]]],[/^(today|this month) (\d+)$/,m=>(m[1]==='today'?'اليوم ':'هذا الشهر ')+m[2]],[/^total (\d+)$/,m=>'الإجمالي '+m[1]]);
 AR_RX.push([/^(Name|Date|Signature|Rev|Period|Ref): ?(.*)$/,m=>({Name:'الاسم',Date:'التاريخ',Signature:'التوقيع',Rev:'الإصدار',Period:'الفترة',Ref:'المرجع'})[m[1]]+': '+m[2]],
  [/^(\d+) unit\(s\) with issues$/,m=>m[1]+' وحدات فيها ملاحظات'],[/^Unit (\d+) \/ (\d+)$/,m=>'الوحدة '+m[1]+' / '+m[2]],[/^(.+) — (.+) · (\d+) UNITS$/,m=>arCI(m[1])+' — '+arCI(m[2])+' · '+m[3]+' وحدة'],[/^(.+) · (\d+) UNITS$/,m=>(arCI(m[1]))+' · '+m[2]+' وحدة'],[/^(\d+): (.+)$/,m=>AR[m[2]]!=null?m[1]+': '+AR[m[2]]:null],
