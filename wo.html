@@ -394,7 +394,7 @@ const EN={
 'لو غرفة فيها مشكلة اخترها هنا واكتب المشكلة. عند الإرسال ينفتح أمر عمل للصيانة (HVAC) لكل غرفة منها، ويطلع رقمه في السجل المطبوع.':'If a room has a problem, choose it here and write the problem. On sending, a maintenance work order (HVAC) opens for each such room, and its number shows on the printed log.',
 'بيانات المركز':'Center details','بيانات الغرفة':'Room details','مركز رعاية السجناء - الإيواء':'Inmates Care Center - AL-Iwaa','المملكه العربيه السعوديه':'Kingdom of Saudi Arabia','تجمع جازان الصحي':'Jazan Health Cluster',
 'وصف مشكلة الاعطال':'Describe the problem','وصف مشكلة الأعطال':'Describe the problem','اختر الغرفة':'Choose the room','التاريخ':'Date','الشهر':'Month','السنة':'Year','الأسبوع':'Week','ليلي':'Night','نهاري':'Day',
-'إرسال للمهندس ✓':'Send to the engineer ✓','إرسال للمهندس':'Send to the engineer','إرسال لمدير الموقع للاعتماد':'Send to the site manager for approval','إعادة للفني للتعديل':'Return to the technician to edit','إعادة للمهندس للتعديل':'Return to the engineer to edit',
+'إرسال للمهندس ✓':'Send to the engineer ✓','إرسال للمهندس':'Send to the engineer','بانتظار مدير الشؤون الهندسية':'Waiting for the engineering affairs manager','مُعاد للتعديل':'Returned for changes','معتمد':'Approved','✎ تعديل وإعادة الإرسال':'✎ Edit and resend','نموذج الحرفي AIW-OM-F04: السلامة 40 من 100. "ضعيف" في أي بند سلامة يخلي التقدير "يحتاج تحسين" وتصير خطة التحسين إجبارية.':'Craftsman form AIW-OM-F04: safety is 40 of 100. "Weak" on any safety item makes the grade "Needs improvement" and the improvement plan required.','توقيع مدير الموقع (المقيِّم)':'Site manager signature (evaluator)','إرسال لمدير الشؤون الهندسية للاعتماد':'Send to the engineering affairs manager for approval','↩ إعادة للمقيِّم للتعديل':'↩ Return to the evaluator for changes','إرسال لمدير الموقع للاعتماد':'Send to the site manager for approval','إعادة للفني للتعديل':'Return to the technician to edit','إعادة للمهندس للتعديل':'Return to the engineer to edit',
 'اعتماد وتوقيع':'Approve and sign','توقيع واعتماد':'Sign and approve','توقيع وإرسال لمدير الموقع':'Sign and send to the site manager','حفظ مسودة':'Save draft','حذف المسودة':'Delete the draft','حفظ التعديلات':'Save changes','متابعة التعبئة':'Continue filling','طباعة / PDF':'Print / PDF','طباعة للتوقيع والاعتماد':'Print for signing and approval',
 'تم':'Done','تم التوقيع':'Signed','تم الحفظ':'Saved','ما انقبل':'Not accepted','عرض التشييك':'View the checklist','عرض التقييم':'View the evaluation','كل التشييكات':'All checklists','كل التقييمات':'All evaluations','كل المباني':'All buildings',
 'إنشاء PDF في الأرشيف':'Make archive PDF','الأرشيف':'Archive','أمر العمل':'Work order',
@@ -465,6 +465,7 @@ Object.assign(EN,{'تقييم الأداء الأسبوعي للحرفي':'Weekl
  'المحافظة على المواد والعدد':'Care of materials and tools','بدون هدر، وإرجاع الزائد، والمسؤولية عن العهدة.':'No waste, returning what is left, and responsibility for issued items.',
  'التعامل في بيئة المستشفى':'Conduct in the hospital','العمل بهدوء، واحترام المرضى وخصوصيتهم، واختيار وقت العمل الذي لا يزعجهم.':'Working quietly, respecting patients and their privacy, and choosing a time that does not disturb them.',
  'الالتزام بالتوجيهات والحضور':'Instructions and attendance','تنفيذ تعليمات المهندس، والتعاون، والالتزام بالدوام.':'Following the engineer\'s instructions, cooperating and keeping working hours.'});
+EN_RX.push([/^(EV-\d{4}-\d+) · (.+)$/,m=>{const x=enText(m[2],1);return hasAr(x)?null:m[1]+' · '+x}],[/^تعديل التقييم (\S+)$/,m=>'Edit evaluation '+m[1]],[/^سبب الإعادة: (?:Returned: )?([\s\S]*)$/,m=>'Reason for return: '+m[1]]);
 EN_RX.push([/^سلّم التقدير: /,m=>null],[/^الأسبوع (الأول|الثاني|الثالث|الرابع|الخامس) - (\S+) (\d{4})$/,m=>'Week '+(['الأول','الثاني','الثالث','الرابع','الخامس'].indexOf(m[1])+1)+' - '+(MON_EN[MON_AR2.indexOf(m[2])]||m[2])+' '+m[3]]);
 EN_RX.unshift([/^سلّم التقدير: 90-100 ممتاز · 80-89 جيد جداً · 70-79 جيد · أقل من 70 يحتاج تحسين\.(.*)$/,m=>'Grade scale: 90-100 Excellent · 80-89 Very good · 70-79 Good · below 70 Needs improvement.'+(/ضعيف/.test(m[1])?' '+EN['تقدير "ضعيف" في أي بند سلامة يجعل التقدير "يحتاج تحسين" مهما كان المجموع، مع خطة تحسين إلزامية.']:'')+' '+EN['أي مخالفة سلامة جسيمة تُبلّغ فوراً بغض النظر عن الدرجة.']]);
 /* EN_DICT_END */
@@ -1833,7 +1834,8 @@ const EV_NEXT={sm_review:'site_manager',moh_review:'moh'};
 const EV_SIG=[['eng','المهندس المشرف'],['sm','مدير الموقع'],['moh','مدير الشؤون الهندسية']];
 const evGrade=t=>t>=90?['ممتاز','Excellent','#1e7d3a']:t>=80?['جيد جداً','Very Good','#2b6cb0']:t>=70?['جيد','Good','#b26a00']:['يحتاج تحسين','Needs Improvement','#c62828'];
 const evLevel=(s,m)=>{const r=s/m;return r>=.95?0:r>=.8?1:r>=.65?2:3};
-const evWaiting=()=>(D.evals||[]).filter(v=>EV_NEXT[v.status]===ME.role||(v.status==='returned'&&ME.role==='engineer'&&v.by===ME.name));
+const evWaiting=()=>(D.evals||[]).filter(v=>EV_NEXT[v.status]===ME.role||(v.status==='returned'&&evWriter()&&v.by===ME.name));
+const evWriter=()=>ME.role==='engineer'||ME.role==='site_manager';
 const MON_AR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const WK_AR=['الأول','الثاني','الثالث','الرابع','الخامس'];
 const evPeriod=v=>`الأسبوع ${WK_AR[(+v.week||1)-1]} - ${MON_AR[+String(v.month).slice(5,7)-1]||''} ${String(v.month).slice(0,4)}`;
@@ -1856,7 +1858,7 @@ const evCSS=`<style>.ev{text-align:start}.ev h1{font-size:21px}.ev .hero{backgro
 function viewEvals(f){f=f||(evWaiting().length?'wait':'all');const L=(D.evals||[]),W=evWaiting();const show=f==='wait'?W:L;DLIST=()=>viewEvals(f);
   $('#app').innerHTML=evCSS+`<div class="ev"><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
   <div class="hero"><b>التقييم الأسبوعي للفنيين والحرفيين</b><span>Weekly evaluation · AIW-OM-F03 (technicians) · AIW-OM-F04 (craftsmen)</span></div>
-  ${ME.role==='engineer'?`<button class="btn" id="nw">＋ تقييم جديد</button>`:''}
+  ${evWriter()?`<button class="btn" id="nw">＋ تقييم جديد</button>`:''}
   <div class="chips" style="margin-top:8px"><button class="chip ${f==='wait'?'on':''}" data-f="wait">بانتظاري (${W.length})</button><button class="chip ${f==='all'?'on':''}" data-f="all">الكل (${L.length})</button></div>
   ${show.map(v=>{const g=evG(v);return `<div class="ec" data-ev="${esc(v.no)}"><div class="ring" style="background:${g[2]}">${esc(v.total)}</div><div style="flex:1">
    <b style="color:var(--navy)">${esc(v.tech)}</b><div style="font-size:13px;color:var(--mut)">${esc(evPeriod(v))} · ${esc(v.no)}</div>
@@ -1864,7 +1866,7 @@ function viewEvals(f){f=f||(evWaiting().length?'wait':'all');const L=(D.evals||[
   $('#bk').onclick=openMenu;if($('#nw'))$('#nw').onclick=()=>evForm();
   document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>viewEvals(b.dataset.f));document.querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>viewEval(b.dataset.ev))}
 
-function evForm(old){const techs=D.staff.filter(WORKER);const t=new Date();const mo=old?old.month:t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0');
+function evForm(old){const bySm=ME.role==='site_manager',techs=D.staff.filter(s=>WORKER(s)&&(!bySm||s.role==='craftsman'));const t=new Date();const mo=old?old.month:t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0');
   let F=old?(old.form||'tech'):'tech',C=evCrit(F);
   const S={sc:old?old.scores.slice():C.map(()=>null),nt:old?(old.notes||[]).slice():C.map(()=>''),wk:old?+old.week:Math.min(5,Math.ceil(t.getDate()/7))};
   const bl=D.cfg.buildings||[];
@@ -1880,9 +1882,9 @@ function evForm(old){const techs=D.staff.filter(WORKER);const t=new Date();const
   <div id="crits"></div>
   <div class="card"><label class="f">نقاط القوة</label><textarea id="e1">${esc(old?old.strengths:'')}</textarea><label class="f">مجالات التحسين</label><textarea id="e2">${esc(old?old.improve:'')}</textarea>
   <label class="f" id="e3l">خطة الأسبوع القادم / توصيات المهندس</label><textarea id="e3">${esc(old?old.next:'')}</textarea></div>
-  <div class="card"><b>توقيع المهندس المشرف</b><div dir="ltr">${padHTML('ev')}</div></div><div id="msg"></div>
+  <div class="card"><b>${bySm?'توقيع مدير الموقع (المقيِّم)':'توقيع المهندس المشرف'}</b><div dir="ltr">${padHTML('ev')}</div></div><div id="msg"></div>
   <div class="bar"><div><b id="tot">0</b><span style="color:var(--mut)"> / 100</span></div><span class="pill" id="gr">—</span></div>
-  <button class="btn" id="esv" style="margin-top:10px">إرسال لمدير الموقع للاعتماد</button></div>`;
+  <button class="btn" id="esv" style="margin-top:10px">${bySm?'إرسال لمدير الشؤون الهندسية للاعتماد':'إرسال لمدير الموقع للاعتماد'}</button></div>`;
   bindPad('ev');$('#bk').onclick=()=>old?viewEval(old.no):viewEvals();
   const setWeek=()=>{const w=evWeek($('#em').value||mo,S.wk);if(w){$('#ef').value=w[0];$('#eto').value=w[1]}exLt()};
   /* a late extinguisher check in this week holds item 2 (periodic checks) to half its points; the server checks it too */
@@ -1924,7 +1926,7 @@ function evForm(old){const techs=D.staff.filter(WORKER);const t=new Date();const
     if(!r.ok)return alertMsg(r.error);afterEval(r.res.no)}}
 
 function viewEval(no){const v=(D.evals||[]).find(x=>x.no===no);if(!v)return viewEvals();const g=evG(v),S=v.sigs||{},C=evCrit(v.form);
-  const step=EV_NEXT[v.status]===ME.role,edit=v.status==='returned'&&ME.role==='engineer';
+  const step=EV_NEXT[v.status]===ME.role,edit=v.status==='returned'&&(ME.role==='engineer'&&!(S.sm&&!S.eng)||ME.role==='site_manager'&&v.by===ME.name);
   $('#app').innerHTML=evCSS+`<div class="ev"><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
   <div class="hero" style="display:flex;gap:14px;align-items:center"><div class="ring" style="background:#fff;color:${g[2]};width:72px;height:72px;font-size:24px">${esc(v.total)}</div>
    <div><b>${esc(v.tech)}</b><span>${esc(evPeriod(v))} · ${esc(v.from)} → ${esc(v.to)}</span><br><span class="pill" style="background:${g[2]};display:inline-block;margin-top:6px">${g[0]} · ${g[1]}</span></div></div>
@@ -1934,10 +1936,10 @@ function viewEval(no){const v=(D.evals||[]).find(x=>x.no===no);if(!v)return view
   <div class="card">${C.map((c,i)=>{const s=+v.scores[i],gg=evGrade(s/c[3]*100);return `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px"><span style="font-size:14px"><b>${i+1}.</b> ${c[0]}</span><b class="num">${s} / ${c[3]}</b></div>
    <div class="sb"><i style="width:${s/c[3]*100}%;background:${gg[2]}"></i></div>${(v.notes||[])[i]?`<small style="color:var(--mut)">${esc(v.notes[i])}</small>`:''}</div>`}).join('')}</div>
   ${[['نقاط القوة',v.strengths],['مجالات التحسين',v.improve],[v.form==='craft'&&evWeak(v.form,v.scores)?'خطة التحسين':'خطة الأسبوع القادم',v.next]].filter(x=>x[1]).map(x=>`<div class="card"><b style="color:var(--navy)">${x[0]}</b><div style="white-space:pre-wrap;margin-top:4px">${esc(x[1])}</div></div>`).join('')}
-  <div class="card"><b style="color:var(--navy)">التواقيع</b>${EV_SIG.map(([k,t])=>`<div class="sg"><span><b style="font-size:14px">${t}</b><br><small>${S[k]?esc(S[k].name)+' · '+esc(S[k].at||''):'لم يوقّع بعد'}</small></span>${S[k]?`<img class="sigimg" src="${sigURL(S[k])}">`:''}</div>`).join('')}</div>
+  <div class="card"><b style="color:var(--navy)">التواقيع</b>${EV_SIG.filter(([k])=>k!=='eng'||S.eng).map(([k,t])=>`<div class="sg"><span><b style="font-size:14px">${t}</b><br><small>${S[k]?esc(S[k].name)+' · '+esc(S[k].at||''):'لم يوقّع بعد'}</small></span>${S[k]?`<img class="sigimg" src="${sigURL(S[k])}">`:''}</div>`).join('')}</div>
   ${v.pdf?`<div class="card"><b>🗄 الأرشيف</b>${filesHTML([{id:v.pdf,name:v.no+'.pdf'}])}</div>`:v.status==='approved'&&['engineer','moh'].includes(ME.role)?`<button class="btn sec sm" id="arb" style="margin:6px 0">🗄 إنشاء PDF في الأرشيف</button>`:''}
   ${step?`<div class="card"><b>اعتمادك · ${ME.role==='moh'?'مدير الشؤون الهندسية':'مدير الموقع'}</b><label class="f">ملاحظة (إلزامية عند الإعادة)</label><textarea id="qn"></textarea><div dir="ltr">${padHTML('evd')}</div><div id="msg"></div>
-   <button class="btn grn" id="eap" style="margin-top:10px">✓ اعتماد وتوقيع</button><button class="btn red" id="erj" style="margin-top:8px">↩ إعادة للمهندس للتعديل</button></div>`:''}
+   <button class="btn grn" id="eap" style="margin-top:10px">✓ اعتماد وتوقيع</button><button class="btn red" id="erj" style="margin-top:8px">↩ إعادة للمقيِّم للتعديل</button></div>`:''}
   ${edit?`<div id="msg"></div><button class="btn" id="eed">✎ تعديل وإعادة الإرسال</button>`:''}
   <button class="btn sec" id="epr" style="margin-top:8px">🖨 طباعة / PDF</button>
   <p class="sub" style="font-size:12px;margin-top:10px">${(v.history||[]).map(h=>esc(h.at+' · '+h.by+': '+h.act)).join('<br>')}</p></div>`;
@@ -1974,7 +1976,7 @@ function evBody(v,la,lb){const S=v.sigs||{},g=evG(v),C=evCrit(v.form),craft=v.fo
   <tr><td style="${k}" bgcolor="#e9eef3" colspan="2">المجموع</td><td style="${k};text-align:center" bgcolor="#e9eef3">100</td><td style="${bd};text-align:center;font-size:12pt"><b>${esc(v.total)}</b></td><td style="${bd};text-align:center" colspan="2"><b style="color:${g[2]}">${g[0]} · ${g[1]}</b></td></tr></table>
   <p style="font-size:8pt;color:#555;margin:4px 0">سلّم التقدير: 90-100 ممتاز · 80-89 جيد جداً · 70-79 جيد · أقل من 70 يحتاج تحسين.${craft?' تقدير "ضعيف" في أي بند سلامة يجعل التقدير "يحتاج تحسين" مهما كان المجموع، مع خطة تحسين إلزامية.':''} أي مخالفة سلامة جسيمة تُبلّغ فوراً بغض النظر عن الدرجة.</p>
   <table width="100%" style="border-collapse:collapse;margin-top:6px"><tr>${cell('نقاط القوة',v.strengths)}</tr><tr>${cell('مجالات التحسين',v.improve)}</tr><tr>${cell(weak?'خطة التحسين / توصيات المهندس':'خطة الأسبوع القادم / توصيات المهندس',v.next)}</tr></table>
-  <table width="100%" style="border-collapse:collapse;margin-top:10px"><tr>${EV_SIG.map(([x,t])=>`<td style="${bd};text-align:center;width:33%"><b style="font-size:9pt">${t}</b><br>${S[x]?esc(S[x].name)+'<br>'+(S[x].b?`<img src="${sigURL(S[x])}" style="height:42px">`:'')+'<br><span style="font-size:8pt">'+esc(S[x].at||'')+'</span>':'<br><br>'}</td>`).join('')}</tr></table>
+  <table width="100%" style="border-collapse:collapse;margin-top:10px"><tr>${EV_SIG.filter(([x])=>x!=='eng'||S.eng).map(([x,t])=>`<td style="${bd};text-align:center;width:33%"><b style="font-size:9pt">${t}</b><br>${S[x]?esc(S[x].name)+'<br>'+(S[x].b?`<img src="${sigURL(S[x])}" style="height:42px">`:'')+'<br><span style="font-size:8pt">'+esc(S[x].at||'')+'</span>':'<br><br>'}</td>`).join('')}</tr></table>
   <p style="font-size:7.5pt;color:#666;margin-top:8px">${(v.history||[]).map(h=>esc(h.at+' '+h.by+': '+h.act)).join(' · ')}</p></div>`}
 async function evArchiveHTML(v){const a=await logoData('sraco.jpg'),b=await logoData('jazan-health-cluster.jpg');
   return `<html dir="rtl"><head><meta charset="utf-8"></head><body style="margin:18px">${evBody(v,a,b)}<p style="font-size:7.5pt;color:#666">Archived ${nowTxt()} from the AL-Iwaa O&amp;M system.</p></body></html>`}
