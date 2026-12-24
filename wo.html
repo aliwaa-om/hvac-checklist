@@ -2391,6 +2391,7 @@ async function viewCheck(no){const s=(D.checks||[]).find(x=>x.no===no);if(!s)ret
   const step=hcMine(v),ned=v.status==='eng_review'&&hcEngMe(),edit=['draft','returned'].includes(v.status)&&hcCan(ME);
   const iss=hcIssues(v,data);
   const woOk=ME.role==='engineer'&&iss.length&&['sm_review','moh_review','approved','eng_review'].includes(v.status);
+  const ref=v.no+' '+(daily?'Daily HVAC '+v.period+' '+v.shift:'Monthly split '+v.period);
   const tbl=daily?HC_GROUPS.map(g=>{const L=hcGrp(g);return `<details class="card" style="padding:8px" ${L.some(a=>hcRowFlag(data.rows[a.c]))?'open':''}><summary><b style="color:var(--navy)" dir="ltr">${esc(g[2])}</b> <small>· ${L.length}${L.filter(a=>hcRowFlag(data.rows[a.c])).length?' · <span class="bad">'+L.filter(a=>hcRowFlag(data.rows[a.c])).length+' ⚠</span>':''}</small></summary>
      <div class="scroll"><table class="rv" style="margin-top:6px"><tr><th>Unit</th><th>Power</th><th>Room</th><th>Set</th><th>Noise</th><th>Leak</th><th>Status</th><th>Remarks</th></tr>${L.map(a=>{const r=data.rows[a.c];return `<tr style="${hcRowFlag(r)?'background:#fdecea':''}"><td class="l">${esc(a.l)}<br><small>${esc(a.c.replace('ASSET-',''))}</small></td><td>${esc(r.p)}</td><td>${r.p==='ON'?esc(r.rt):'—'}</td><td>${r.p==='ON'?esc(r.st):'—'}</td><td class="${r.nz==='Yes'?'bad':''}">${esc(r.nz)}</td><td class="${r.lk==='Yes'?'bad':''}">${esc(r.lk)}</td><td class="${r.s==='NO'?'bad':''}">${esc(r.s)}</td><td class="l">${esc(r.rm)}</td></tr>`}).join('')}</table></div></details>`}).join('')
     :HC_SPLIT.map((a,i)=>{const u=data.units[a.c];return `<details class="card" style="padding:8px" ${hcUnitFlag(u)?'open':''}><summary><b style="color:var(--navy)" dir="ltr">${i+1}. ${esc(a.l)}</b> <small dir="ltr">${esc(a.c.replace('ASSET-',''))} · ${esc(u.date)}${hcUnitFlag(u)?' · <span class="bad">⚠</span>':''}</small></summary>
@@ -2399,7 +2400,7 @@ async function viewCheck(no){const s=(D.checks||[]).find(x=>x.no===no);if(!s)ret
   <div class="hero"><b>${HC_F[v.form].ar} · <span dir="ltr">${esc(hcPeriod(v))}</span></b><span dir="ltr">${esc(v.no)} · ${HC_F[v.form].no}</span><br><span class="badge" style="margin-top:6px">${esc(HC_ST[v.status]||v.status)}</span></div>
   <div class="card"><div class="row"><div><b style="font-size:22px;color:var(--navy)">${v.done}/${v.total}</b><br><span class="sub">وحدة مكتملة</span></div><div><b style="font-size:22px;color:${iss.length?'var(--red)':'#1E7D3A'}">${iss.length}</b><br><span class="sub">وحدات فيها ملاحظات</span></div></div>
    <p class="sub" style="margin:8px 0 0;font-size:12px">الفني: ${esc(v.tech)} · بدأه ${esc(v.by)} ${esc(v.created)}</p></div>
-  ${iss.length?`<div class="card" style="border-inline-start:5px solid var(--red)"><b style="color:var(--red)">⚠ وحدات فيها ملاحظات (${iss.length})</b>${iss.map(x=>`<div style="border-top:1px solid var(--soft);padding:6px 0;direction:ltr;text-align:left;font-size:13px"><b>${esc(x.loc)}</b> <small>${esc(x.asset)}</small><br>${esc(x.problem)}</div>`).join('')}
+  ${iss.length?`<div class="card" style="border-inline-start:5px solid var(--red)"><b style="color:var(--red)">⚠ وحدات فيها ملاحظات (${iss.length})</b>${iss.map((x,i)=>`<div style="border-top:1px solid var(--soft);padding:6px 0;direction:ltr;text-align:left;font-size:13px"><b>${esc(x.loc)}</b> <small>${esc(x.asset)}</small><br>${esc(x.problem)}${woOk?woBtn(ref,x,i):''}</div>`).join('')}
    ${woOk?`<div id="wom"></div><button class="btn sm" id="mkwo" style="margin-top:8px">🛠 ${LANG==='ar'?'إنشاء أوامر عمل للوحدات':'Create work orders for these units'} (${iss.length})</button>`:''}</div>`:''}
   <h2>القراءات</h2>${tbl}
   <div class="card"><b style="color:var(--navy)">التواقيع</b>${HC_SIG.map(([k,,ar])=>`<div class="sgl"><span><b style="font-size:14px">${ar}</b><br><small>${S[k]?esc(S[k].name)+' · '+esc(S[k].at||''):'لم يوقّع بعد'}</small>${S[k]&&S[k].note?`<br><small>${esc(S[k].note)}</small>`:''}</span>${S[k]&&S[k].b?`<img class="sigimg" src="${sigURL(S[k])}">`:''}</div>`).join('')}</div>
@@ -2416,10 +2417,12 @@ async function viewCheck(no){const s=(D.checks||[]).find(x=>x.no===no);if(!s)ret
   $('#hpr').onclick=()=>{$('#print').innerHTML=hcBody(v,data,'logos/sraco.jpg','logos/jazan-health-cluster.jpg');showPV()};
   if($('#hed'))$('#hed').onclick=()=>hcForm(v);
   if($('#hne'))$('#hne').onclick=()=>hcNotes(v,data);
+  if(woOk)bindWoBtns(ref,iss,'HVAC','Medium');
   if($('#arb'))$('#arb').onclick=async()=>{const r=await api({action:'hc_archive',no,html:await hcArchiveHTML(v,data)});if(!r.ok)return alertMsg(r.error);delete HCD[no];viewCheck(no)};
   if($('#mkwo'))$('#mkwo').onclick=async()=>{const b=$('#mkwo');b.disabled=true;
-    const r=await api({action:'ck_wo',ref:v.no+' '+(daily?'Daily HVAC '+v.period+' '+v.shift:'Monthly split '+v.period),items:iss.map(x=>Object.assign({trade:'HVAC',priority:'Medium'},x))});
+    const r=await api({action:'ck_wo',ref,items:iss.map(x=>Object.assign({trade:'HVAC',priority:'Medium'},x))});
     if(!r.ok){b.disabled=false;return $('#wom').innerHTML=`<div class="err">${esc(r.error)}</div>`}
+    document.querySelectorAll('#app [data-mk]').forEach(x=>{const w=D.wos.find(w=>w.src===woSrc(ref,iss[+x.dataset.mk].asset)&&w.status!=='cancelled');if(w)x.outerHTML=woDone(w.no)});
     const m=r.res.made||[],k=r.res.skip||[];b.remove();const ar=LANG==='ar';$('#wom').innerHTML=`<div class="ok">${m.length?(ar?'انعملت '+m.length+' أوامر عمل: ':'Work orders created ('+m.length+'): ')+'<span dir="ltr">'+esc(m.join(', '))+'</span>':''}${k.length?'<br>'+(ar?'موجودة من قبل: ':'Already open: ')+'<span dir="ltr">'+esc(k.join(', '))+'</span>':''}</div>`};
   if(step){bindPad('hcd');const go=async x=>{const q=Object.assign({action:'hc_decide',no},x);if(sendLater(q,no,v.form))return;const r=await api(q);if(!r.ok)return alertMsg(r.error);delete HCD[no];afterCheck(no)};
     $('#hap').onclick=async()=>{const s=padData('hcd');if(!s)return alertMsg('وقّع أولاً.');const sig=Object.assign({name:ME.name},s);let html='';
@@ -2446,6 +2449,16 @@ function hcNotes(v,data){const daily=v.form==='daily',N=JSON.parse(JSON.stringif
     if(!Object.keys(notes).length)return alertMsg('ما فيه تعديل.');
     const r=await api({action:'hc_notes',no:v.no,notes});if(!r.ok)return alertMsg(r.error);delete HCD[v.no];await viewCheck(v.no);
     $('#app').insertAdjacentHTML('afterbegin','<div class="ok" style="margin-top:10px">تم حفظ التعديلات. راجعها ثم اعتمد.</div>')}}
+
+/* one tap on a problem = its work order (owner, 24 Dec 2026). The server makes one per unit and checklist, never two. */
+const woSrc=(ref,asset)=>String(ref).slice(0,80)+' | '+String(asset||'').slice(0,30);
+const woDone=no=>`<span class="ok" data-wodone style="display:inline-block;padding:4px 10px;margin-top:6px">✓ ${LANG==='ar'?'أمر العمل':'Work order'} <span dir="ltr">${esc(no)}</span></span>`;
+function woBtn(ref,x,i){const w=D.wos.find(w=>w.src===woSrc(ref,x.asset)&&w.status!=='cancelled');
+  return `<div dir="${LANG==='ar'?'rtl':'ltr'}">${w?woDone(w.no):`<button class="btn sm" data-mk="${i}" style="margin-top:6px">🛠 ${LANG==='ar'?'أمر عمل':'Work order'}</button>`}</div>`}
+function bindWoBtns(ref,list,trade,priority){document.querySelectorAll('#app [data-mk]').forEach(b=>b.onclick=async()=>{b.disabled=true;
+  const r=await api({action:'ck_wo',ref,items:[Object.assign({trade,priority},list[+b.dataset.mk])]});
+  if(!r.ok){b.disabled=false;return b.insertAdjacentHTML('afterend',`<div class="err">${esc(r.error)}</div>`)}
+  b.outerHTML=woDone((r.res.made||[])[0]||(r.res.skip||[])[0]||'')})}
 
 /* units with issues, in the words used for work orders (same as the old page) */
 function hcIssues(v,data){if(v.form==='daily')return HC_ASSETS.filter(a=>hcRowFlag(data.rows[a.c])).map(a=>{const r=data.rows[a.c];
@@ -2800,6 +2813,9 @@ function fxView(v){const np=v.form==='np',S=v.sigs||{},no=v.no;
   const sigs=np?[['tech','الفني'],['eng','المهندس · Check by Engineer'],['ipc','مكافحة العدوى · Infection Control'],['dir','مدير المركز · Center Director']].filter(([k])=>k==='eng'||S[k]||k==='ipc'&&(v.status==='ipc_review'||person('ipc'))||k==='dir'&&(v.status==='dir_review'||person('director'))):HC_SIG.map(([k,,ar])=>[k,ar]);
   const issTxt=np?iss.map(r=>`<b dir="ltr">${esc(r.g)} Room ${esc(r.no)}</b> · ${r.f==='N'?'لا تعمل: ':''}<span dir="ltr">${esc(r.prob||npWhy(r))}</span>${r.ac?' · AC: '+npAc(r):''}${r.wo?' · 🔧 <span dir="ltr">'+esc(r.wo)+'</span>':''}`)
     :iss.map(u=>`<b>${esc(u.loc)}</b> <small dir="ltr">${esc(u.id)}</small><br>${u.t.map((x,j)=>x.s==='NO'?esc(F.tasks[j][1])+(x.d?' ('+esc(x.d)+')':''):'').filter(Boolean).join(' · ')}`);
+  const woOk=!np&&ME.role==='engineer'&&iss.length&&['sm_review','moh_review','approved','eng_review'].includes(v.status),ref=np?'':no+' '+HC_F[v.form].t+' '+v.period;
+  const woKey=u=>String(u.id||u.loc||'').slice(0,30),woAsset=u=>data.items.filter(x=>woKey(x)===woKey(u)).length>1?String(u.id||u.loc||'').slice(0,24)+' #'+(data.items.indexOf(u)+1):u.id||u.loc;
+  const woL=woOk?iss.map(u=>({asset:woAsset(u),building:'',loc:[u.zone,u.loc].filter(Boolean).join(' · '),problem:HC_F[v.form].t+': '+u.t.map((x,j)=>x.s==='NO'?F.tasks[j][0]+(x.d?' ('+x.d+')':''):'').filter(Boolean).join('; ')+(u.rm?' - '+u.rm:'')})):[];
   const tbl=np?`<div class="scroll" data-keep style="background:#fff;border-radius:12px;padding:8px;direction:ltr;text-align:left">${npBody(v,data,'logos/jazan-health-cluster.jpg')}</div>`
     :data.items.map((u,i)=>`<details class="card" style="padding:8px" ${fxFlag(u)?'open':''}><summary><b style="color:var(--navy)">${i+1}. ${esc(u.loc)}</b> <small dir="ltr">${esc([u.zone,u.id,u.type,u.size&&u.size+' kg',u.pr&&u.pr+' bar'].filter(Boolean).join(' · '))}${fxFlag(u)?' · <span class="bad">⚠</span>':''}</small></summary>
      ${F.photo?`<div style="font-size:13px;margin-top:6px"><span dir="ltr">${esc(u.from||'?')} → ${esc(u.to||'?')}</span> ${exTag(u.to)} ${u.ph?`<span><button class="btn sec sm" data-fid="${esc(u.ph)}">📷 عرض الصورة · Photo</button></span>`:'<small class="bad">بدون صورة · No photo</small>'}</div>`:''}
@@ -2809,7 +2825,7 @@ function fxView(v){const np=v.form==='np',S=v.sigs||{},no=v.no;
   <div class="hero"><b>${HC_F[v.form].ar} · <span dir="ltr">${esc(hcPeriod(v))}</span></b><span dir="ltr">${esc(no)} · ${HC_F[v.form].no}</span><br><span class="badge" style="margin-top:6px">${esc(HC_ST[v.status]||v.status)}</span></div>
   <div class="card"><div class="row"><div><b style="font-size:22px;color:var(--navy)">${v.done}/${v.total}</b><br><span class="sub">${np?'غرفة مكتملة':'بند مكتمل'}</span></div><div><b style="font-size:22px;color:${iss.length?'var(--red)':'#1E7D3A'}">${iss.length}</b><br><span class="sub">${np?'غرف خارج الحدود أو لا تعمل':'بنود فيها ملاحظات'}</span></div></div>
    <p class="sub" style="margin:8px 0 0;font-size:12px">${np?'عبّأه':'الفني'}: ${esc(v.tech)} · بدأه ${esc(v.by)} ${esc(v.created)}</p></div>
-  ${iss.length?`<div class="card" style="border-inline-start:5px solid var(--red)"><b style="color:var(--red)">⚠ ${np?'غرف تحتاج متابعة':'بنود فيها ملاحظات'} (${iss.length})</b>${issTxt.map(x=>`<div style="border-top:1px solid var(--soft);padding:6px 0;font-size:13px">${x}</div>`).join('')}</div>`:''}
+  ${iss.length?`<div class="card" style="border-inline-start:5px solid var(--red)"><b style="color:var(--red)">⚠ ${np?'غرف تحتاج متابعة':'بنود فيها ملاحظات'} (${iss.length})</b>${issTxt.map((x,i)=>`<div style="border-top:1px solid var(--soft);padding:6px 0;font-size:13px">${x}${woOk?woBtn(ref,woL[i],i):''}</div>`).join('')}</div>`:''}
   <h2>${np?'السجل · بنفس شكل الورقة':'القراءات'}</h2>${tbl}
   <div class="card"><b style="color:var(--navy)">التواقيع</b>${sigs.map(([k,ar])=>`<div class="sgl"><span><b style="font-size:14px">${ar}</b><br><small>${S[k]?esc(S[k].name)+' · '+esc(S[k].at||''):'لم يوقّع بعد'}</small>${S[k]&&S[k].note?`<br><small>${esc(S[k].note)}</small>`:''}</span>${S[k]&&S[k].b?`<img class="sigimg" src="${sigURL(S[k])}">`:''}</div>`).join('')}
    ${np&&!sigs.some(([k])=>k==='ipc'||k==='dir')?`<p class="sub" style="font-size:12px;margin:6px 0 0">مكافحة العدوى (${esc(NP_NAMES.ipc)}) ومدير المركز (${esc(NP_NAMES.dir)}) يوقّعون على الورقة بعد الطباعة.</p>`:''}</div>
@@ -2822,6 +2838,7 @@ function fxView(v){const np=v.form==='np',S=v.sigs||{},no=v.no;
   $('#app').onclick=null;bindFiles();
   $('#bk').onclick=()=>hcList(v.form);
   voidBtn('hc',v.no,v.status);
+  if(woOk)bindWoBtns(ref,woL,'Mechanical','High');
   const body=(la,lb)=>np?npBody(v,data,la):fxBody(v,data,la,lb);
   if($('#hpr'))$('#hpr').onclick=()=>{$('#print').innerHTML=np?body('logos/jazan-health-cluster.jpg'):body('logos/sraco.jpg','logos/jazan-health-cluster.jpg');showPV()};
   if($('#hed'))$('#hed').onclick=()=>hcForm(v);
