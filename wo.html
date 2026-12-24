@@ -394,7 +394,7 @@ const EN={
 'لو غرفة فيها مشكلة اخترها هنا واكتب المشكلة. عند الإرسال ينفتح أمر عمل للصيانة (HVAC) لكل غرفة منها، ويطلع رقمه في السجل المطبوع.':'If a room has a problem, choose it here and write the problem. On sending, a maintenance work order (HVAC) opens for each such room, and its number shows on the printed log.',
 'بيانات المركز':'Center details','بيانات الغرفة':'Room details','مركز رعاية السجناء - الإيواء':'Inmates Care Center - AL-Iwaa','المملكه العربيه السعوديه':'Kingdom of Saudi Arabia','تجمع جازان الصحي':'Jazan Health Cluster',
 'وصف مشكلة الاعطال':'Describe the problem','وصف مشكلة الأعطال':'Describe the problem','اختر الغرفة':'Choose the room','التاريخ':'Date','الشهر':'Month','السنة':'Year','الأسبوع':'Week','ليلي':'Night','نهاري':'Day',
-'إرسال للمهندس ✓':'Send to the engineer ✓','إرسال للمهندس':'Send to the engineer','بانتظار مدير الشؤون الهندسية':'Waiting for the engineering affairs manager','مُعاد للتعديل':'Returned for changes','معتمد':'Approved','✎ تعديل وإعادة الإرسال':'✎ Edit and resend','نموذج الحرفي AIW-OM-F04: السلامة 40 من 100. "ضعيف" في أي بند سلامة يخلي التقدير "يحتاج تحسين" وتصير خطة التحسين إجبارية.':'Craftsman form AIW-OM-F04: safety is 40 of 100. "Weak" on any safety item makes the grade "Needs improvement" and the improvement plan required.','توقيع مدير الموقع (المقيِّم)':'Site manager signature (evaluator)','إرسال لمدير الشؤون الهندسية للاعتماد':'Send to the engineering affairs manager for approval','↩ إعادة للمقيِّم للتعديل':'↩ Return to the evaluator for changes','إرسال لمدير الموقع للاعتماد':'Send to the site manager for approval','إعادة للفني للتعديل':'Return to the technician to edit','إعادة للمهندس للتعديل':'Return to the engineer to edit',
+'إرسال للمهندس ✓':'Send to the engineer ✓','إرسال للمهندس':'Send to the engineer','بانتظار مدير الشؤون الهندسية':'Waiting for the engineering affairs manager','مُعاد للتعديل':'Returned for changes','معتمد':'Approved','✎ تعديل وإعادة الإرسال':'✎ Edit and resend','نموذج الحرفي AIW-OM-F04: السلامة 40 من 100. "ضعيف" في أي بند سلامة يخلي التقدير "يحتاج تحسين" وتصير خطة التحسين إجبارية.':'Craftsman form AIW-OM-F04: safety is 40 of 100. "Weak" on any safety item makes the grade "Needs improvement" and the improvement plan required.','توقيع مدير الموقع (المقيِّم)':'Site manager signature (evaluator)','إرسال لمدير الشؤون الهندسية للاعتماد':'Send to the engineering affairs manager for approval','↩ إعادة للمقيِّم للتعديل':'↩ Return to the evaluator for changes','جدول غسيل الوحدات وصور قبل وبعد':'Unit washing timetable with before and after photos','إرسال لمدير الموقع للاعتماد':'Send to the site manager for approval','إعادة للفني للتعديل':'Return to the technician to edit','إعادة للمهندس للتعديل':'Return to the engineer to edit',
 'اعتماد وتوقيع':'Approve and sign','توقيع واعتماد':'Sign and approve','توقيع وإرسال لمدير الموقع':'Sign and send to the site manager','حفظ مسودة':'Save draft','حذف المسودة':'Delete the draft','حفظ التعديلات':'Save changes','متابعة التعبئة':'Continue filling','طباعة / PDF':'Print / PDF','طباعة للتوقيع والاعتماد':'Print for signing and approval',
 'تم':'Done','تم التوقيع':'Signed','تم الحفظ':'Saved','ما انقبل':'Not accepted','عرض التشييك':'View the checklist','عرض التقييم':'View the evaluation','كل التشييكات':'All checklists','كل التقييمات':'All evaluations','كل المباني':'All buildings',
 'إنشاء PDF في الأرشيف':'Make archive PDF','الأرشيف':'Archive','أمر العمل':'Work order',
@@ -639,7 +639,7 @@ const SVG=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 /* menu groups start closed every time the menu opens, and only one is open at a time (owner, 13 Dec 2026) */
 const GRP={};
 function menuHTML(){const W=WORKER(ME),isEng=ME.role==='engineer',qn=W?0:qWaiting().length,ev=W?0:evWaiting().length,ro=W?0:roWaiting().length,hc=hcWaiting().length,mine=D.wos.filter(mineNeeds).length;
-  const on=t=>TAB===t||t==='hcmech'&&['hchvac','hcd','hcm'].includes(TAB)?' on':'',cnt=c=>c?`<i class="cnt">${c}</i>`:'';
+  const on=t=>TAB===t||t==='hcmech'&&['hchvac','hcd','hcm','wash'].includes(TAB)?' on':'',cnt=c=>c?`<i class="cnt">${c}</i>`:'';
   const it=(t,ic,l,c)=>`<button class="mi${on(t)}" data-tab="${t}">${ic?SVG(ICO[ic]):''}<span>${l}</span>${cnt(c)}</button>`;
   const soon=l=>`<div class="mi dis"><span>${l}</span><small>Soon · قريباً</small></div>`;
   const grp=(k,l,c,items)=>`<div class="grp${GRP[k]?' open':''}"><button class="mi" data-g="${k}">${SVG(ICO[k])}<span>${l}</span>${cnt(c)}<span class="ar">▾</span></button><div class="sub2">${items}</div></div>`;
@@ -647,14 +647,14 @@ function menuHTML(){const W=WORKER(ME),isEng=ME.role==='engineer',qn=W?0:qWaitin
   const out=`<button class="mi lo" id="lo">${SVG(ICO.lo)}<span>Sign out · تسجيل الخروج</span></button>`;
   if(APPR(ME))return head+it('appr','hc','Weekly report · التقرير الأسبوعي',hc)+it('sq','','Security question · سؤال الأمان')+it('lang','','Language · اللغة')+out;
   if(VIEWER(ME))return head+it('orders','orders','Work orders · أوامر العمل')+it('ro','ro','Technicians schedule · جدول الفنيين')
-    +grp('hc','Checklists · التشييكات',0,HC_DEPTS.map(d=>it('hc'+d.k,'',d.en+' · '+d.ar)).join('')+it('wash','','Washing (service) · الغسيل (السيرفس)'))
+    +grp('hc','Checklists · التشييكات',0,HC_DEPTS.map(d=>it('hc'+d.k,'',d.en+' · '+d.ar)).join(''))
     +it('rep','rep','Monthly report · التقرير الشهري')+it('an','an','Analytics · تحليل')+it('sq','','Security question · سؤال الأمان')+it('lang','','Language · اللغة')+out;
   return `${head}
   ${it('ro','ro','Technicians schedule · جدول الفنيين',ro)}
   ${it('orders','orders','Work orders · أوامر العمل',mine)}
   ${W?it('mw','an','My work orders · أوامر عملي'):''}
   ${W?it('mn','wh','My requests · طلباتي'):''}
-  ${grp('hc','Checklists · التشييكات',hc,HC_DEPTS.map(d=>it('hc'+d.k,'',d.en+' · '+d.ar,d.k==='mech'?hc:0)).join('')+(washSee()?it('wash','','Washing (service) · الغسيل (السيرفس)'):''))}
+  ${grp('hc','Checklists · التشييكات',hc,HC_DEPTS.map(d=>it('hc'+d.k,'',d.en+' · '+d.ar,d.k==='mech'?hc:0)).join(''))}
   ${W?'':grp('vis','Subcontractor visits · زيارة مقاولي الباطن',qn,it('vis','','Visit reports · تقارير الزيارات')+it('qt','','Quotations · عروض الأسعار',qn))}
   ${W?'':it('ev','ev','Technician evaluations · تقييمات الفنيين',ev)}
   ${W?'':it('wh','wh','Warehouse · المستودع',srNeeds().length+ndNeeds().length)}
@@ -2207,6 +2207,7 @@ function viewChecks(f,fm,sk){if(APPR(ME)){fm='np';sk=undefined}if(!fm&&!sk)retur
   ${old}</div>`:`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ ${hd.ar}</button></p>
   <div class="hero"><b>${hs.ic} ${hs.ar} · ${hs.en}</b><span>${hd.ar} · ${hd.en} · اختر نوع التشييك</span></div>
   ${(hs.forms||[]).map(x=>x==='daily'?card('daily','يومي',HC_ASSETS.length+' units',td,'today'):x==='monthly'?card('monthly','شهري',HC_SPLIT.length+' split units',ym,'this month'):x==='np'?card('np','أسبوعي','5 rooms',ym,'this month'):card(x,'شهري',FX[x].unit,ym,'this month')).join('')}
+  ${hs.k==='hvac'&&washSee()?`<div class="fc" data-wash="1" style="cursor:pointer"><div><b>💧 الغسيل (السيرفس) · Washing</b><small>جدول غسيل الوحدات وصور قبل وبعد</small></div><span>←</span></div>`:''}
   ${(hs.ups||[]).map(upCard).join('')}
   ${hs.wo?`<div class="fc" data-wbox="${hs.k}" style="cursor:pointer"><div><b>🗂 أوامر العمل المقفلة · Closed work orders</b><small>${hcWos(hs).length} · تبقى هنا 180 يوم، ونسختها PDF في Google Drive</small></div><span>←</span></div>`:''}
   ${hs.soon?`<div class="fc soon"><div><b>التشييك السنوي</b><small>${hs.soon}</small></div></div>`:''}
@@ -2217,6 +2218,7 @@ function viewChecks(f,fm,sk){if(APPR(ME)){fm='np';sk=undefined}if(!fm&&!sk)retur
   document.querySelectorAll('[data-hc]').forEach(b=>b.onclick=()=>viewCheck(b.dataset.hc));
   document.querySelectorAll('[data-exl]').forEach(b=>b.onclick=()=>viewExts(b.dataset.exl,b.dataset.exz));
   document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>hcList(b.dataset.open));
+  document.querySelectorAll('[data-wash]').forEach(b=>b.onclick=()=>viewWash());
   document.querySelectorAll('[data-wbox]').forEach(b=>b.onclick=()=>viewHcWos(b.dataset.wbox));
   document.querySelectorAll('[data-upb]').forEach(b=>b.onclick=()=>viewUpBox(b.dataset.upb,hs.k));
   document.querySelectorAll('[data-new]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(can)hcForm(null,b.dataset.new)});
@@ -2868,7 +2870,7 @@ function viewWash(){if(!washSee())return viewOrders();TAB='wash';nav();const td=
    <button type="button" class="btn sec" id="wpr" style="margin-top:8px">🖨 ${T('طباعة الجدول','Print the timetable')}</button></div>`;
   bindFiles();
   opened.forEach(k=>{const el=[...document.querySelectorAll('[data-wp]')].find(x=>x.dataset.wp===k);if(el)el.open=true});window.scrollTo(0,keepY);
-  $('#bk').onclick=openMenu;
+  $('#bk').onclick=()=>{TAB='hchvac';nav();viewHcSys('hvac')};
   document.querySelectorAll('[data-wc]').forEach(b=>b.onclick=()=>{WASHC=b.dataset.wc;viewWash()});
   const after=r=>{if(!r.ok){viewWash();return alertMsg(r.error)}viewWash()};
   if($('#wok'))$('#wok').onclick=async()=>after(await api({action:'wash_ok',ids:wait.map(x=>x.id)}));
