@@ -95,15 +95,20 @@ const TR_EN={HVAC:['HVAC','AC, cooling, ventilation'],Mechanical:['Mechanical','
 const trName=(t,x)=>EN?(TR_EN[t]||[t])[0]:x[1],trHint=(t,x)=>EN?(TR_EN[t]||[t,''])[1]:x[2],bName=x=>EN?x:(BAR[x]||x);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const TR={HVAC:['❄️','تكييف','مكيف، تبريد، تهوية'],Mechanical:['⚙️','ميكانيكا','مضخات، أبواب أوتوماتيك، معدات'],Plumbing:['🚰','سباكة','تسريب، انسداد، مياه'],Electrical:['⚡','كهرباء','إنارة، أفياش، فصل كهرباء'],'Low Current':['📡','تيار خفيف / إلكترونيات','نداء التمريض، كاميرات، شبكة'],Civil:['🧱','مدني','جدران، أرضيات، أسقف، بلاط'],Carpentry:['🪚','نجارة','أبواب، خزائن، أثاث'],Painting:['🎨','دهان','دهان الجدران والأسقف']};
-const BAR={'Shelter Center':'الإيواء','Court Building':'المحكمة','Shariyan':'الشريان','Hospitality Building':'الضيافة'};
+const BAR={'Shelter Center':'الإيواء','Services Building':'الخدمات','Shariyan':'الشريان','Hospitality Building':'الضيافة'};
 const MAXV=25;let CFG=null,FILES=[],TRADE='';
-async function call(q,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||30000);try{const r=await fetch(API,{method:'POST',body:JSON.stringify(q),signal:c.signal});return await r.json()}catch(e){return{ok:false,error:T('مشكلة في الاتصال. تأكد من الإنترنت وحاول مرة ثانية.','Connection problem. Check the internet and try again.')}}finally{clearTimeout(t)}}
+/* the building was renamed (owner, 24 Dec 2026). The sheet and the server keep the old name, the pages show and print the
+   new one: it is swapped on the way in and on the way out. The archive page (html) goes as it is printed. */
+const OLDB='Court Building',NEWB='Services Building';
+const bOut=q=>JSON.stringify(q,(k,v)=>k!=='html'&&typeof v==='string'?v.split(NEWB).join(OLDB):v);
+const bIn=t=>String(t).split(OLDB).join(NEWB);
+async function call(q,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||30000);try{const r=await fetch(API,{method:'POST',body:bOut(q),signal:c.signal});return JSON.parse(bIn(JSON.stringify(await r.json())))}catch(e){return{ok:false,error:T('مشكلة في الاتصال. تأكد من الإنترنت وحاول مرة ثانية.','Connection problem. Check the internet and try again.')}}finally{clearTimeout(t)}}
 
 async function boot(){const r=await call({action:'req_cfg'},20000);
   if(!r.ok)return $('#app').innerHTML=`<div class="err">${esc(SE(r.error,T('حدث خطأ','Something went wrong')))}</div><button class="btn" onclick="location.reload()">${T('حاول مرة ثانية','Try again')}</button>`;
   CFG=r;P.get('status')?viewStatus():viewForm()}
 
-function viewForm(){const b=P.get('b');FILES=[];TRADE='';
+function viewForm(){const b=bIn(P.get('b')||'');FILES=[];TRADE='';
   $('#app').innerHTML=`<h1>${T('بلّغ عن عطل','Report a problem')}</h1><p class="sub">${T('يوصل بلاغك مباشرة للمهندس المختص. Report a maintenance problem.','Your request goes straight to the responsible engineer.')}</p>
   <div class="card">
   <div class="row"><div><label class="f">${T('الاسم','Name')}</label><input id="nm" autocomplete="name" value="${esc(store.get('rq_name')||'')}"></div>
