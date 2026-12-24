@@ -982,9 +982,9 @@ function bindComplete(w,go){let parts=(w.parts||[]).map(p=>({code:p.code,qty:p.q
     if(rs&&!rn)return $('#msg').innerHTML='<div class="err">Write the name of the requester who signed.</div>';
     go({action:'wo_complete',...(rs?{rsig:Object.assign({},rs,{name:rn})}:{}),work_done:$('#wd').value.trim(),root_cause:$('#rc').value.trim(),parts,mat:k,sig:Object.assign({name:ME.name,at:new Date().toISOString().slice(0,16).replace('T',' ')},s)},'complete')}}
 function afterAct(no,kind){const w=D.wos.find(x=>x.no===no);let to=null,msg='';
-  if(kind==='tech'){to=D.staff.find(s=>s.name===w.tech);msg=`New work order ${no} assigned to you: ${w.desc}. Open: `}
-  else if(kind==='complete'||kind==='approve'){const r=NEXT[w.status];to=r==='engineer'?engsFor(w)[0]:r?person(r):engsFor(w)[0];msg=w.status==='closed'?`Work order ${no} is approved and closed. `:`Work order ${no} is waiting for your approval. Open: `}
-  else if(kind==='return'){to=D.staff.find(s=>s.name===w.tech);msg=`Work order ${no} was returned: ${(w.history.slice(-1)[0]||{}).act}. Open: `}
+  if(kind==='tech'){to=D.staff.find(s=>s.name===w.tech);const d=String(w.desc).slice(0,200);msg=bi(`أمر عمل جديد ${no} مُسند لك: ${d}`,`New work order ${no} assigned to you: ${d}`)}
+  else if(kind==='complete'||kind==='approve'){const r=NEXT[w.status];to=r==='engineer'?engsFor(w)[0]:r?person(r):engsFor(w)[0];msg=w.status==='closed'?bi(`أمر العمل ${no} اعتُمد وأُغلق`,`Work order ${no} is approved and closed`):bi(`أمر العمل ${no} بانتظار اعتمادك`,`Work order ${no} is waiting for your approval`)}
+  else if(kind==='return'){to=D.staff.find(s=>s.name===w.tech);const why=String((w.history.slice(-1)[0]||{}).act||'').slice(0,300);msg=bi(`أمر العمل ${no} رجع لك: ${why}`,`Work order ${no} was returned: ${why}`)}
   const link=location.href.split('?')[0].split('#')[0];
   $('#app').innerHTML=`<h1 style="margin-top:20px">✓ Saved</h1><div class="ok">${esc(no)} · ${esc(ST[w.status])}</div>
   ${to&&to.phone?`<div class="card"><p class="sub" style="margin:0 0 6px">Let the next person know</p><b style="font-size:18px;color:var(--navy)">${esc(to.name)}</b>
@@ -1354,7 +1354,8 @@ function viewQuote(no){const q=(D.quotes||[]).find(x=>x.no===no);if(!q)return vi
     $('#qap').onclick=()=>{const s=padData('qd');if(!s)return alertMsg('Please sign first.');go({sig:Object.assign({name:ME.name},s),note:$('#qn').value})};
     $('#qrj').onclick=()=>{if(!$('#qn').value.trim())return alertMsg('Write the reason for rejection.');go({decision:'reject',note:$('#qn').value.trim()})}}}
 function afterQuote(no){nav();const q=D.quotes.find(x=>x.no===no);const r=QNEXT[q.status];const to=r?person(r):D.staff.find(s=>s.name===q.by);
-  const msg=r?`Quotation ${no} (${q.system}, ${sar(q.amount)}) is waiting for your approval. Open: `:`Quotation ${no} (${q.system}) was ${q.status}. Open: `;const link=location.href.split('?')[0].split('#')[0];
+  const msg=r?bi(`عرض السعر ${no} (${q.system}، ${sar(q.amount)}) بانتظار اعتمادك`,`Quotation ${no} (${q.system}, ${sar(q.amount)}) is waiting for your approval`)
+    :bi(`عرض السعر ${no} (${q.system}) ${q.status==='approved'?'اعتُمد':'انرفض'}`,`Quotation ${no} (${q.system}) was ${q.status}`);const link=location.href.split('?')[0].split('#')[0];
   $('#app').innerHTML=`<h1 style="margin-top:20px">✓ Saved</h1><div class="ok">${esc(no)} · ${esc(QST[q.status])}</div>
   ${to&&to.phone&&to.id!==ME.id?`<div class="card"><p class="sub" style="margin:0 0 6px">Let the next person know</p><b style="font-size:18px;color:var(--navy)">${esc(to.name)}</b>
   <a class="btn grn" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${esc(String(to.phone).replace(/\D/g,''))}?text=${encodeURIComponent(msg+link)}">Send on WhatsApp</a></div>`:''}
@@ -1445,7 +1446,8 @@ function viewTeam(){if(!ME.admin)return viewOrders();
 /* the new random PINs, shown once: send each person his own on WhatsApp, or print the list */
 function showPins(L){if(!L||!L.length)return $('#pins').innerHTML='<div class="card sub">Nobody needed a PIN. · ما فيه أحد يحتاج رقم.</div>';
   const link=location.origin+location.pathname,num=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('05'))d='966'+d.slice(1);return d};
-  const msg=x=>`السلام عليكم ${x.name}\n${x.worker?'رقمك السري المؤقت':'كلمة السر المؤقتة'} لنظام التشغيل والصيانة: ${x.pin}\nادخل برقم جوالك و${x.worker?'هالرقم':'هالكلمة'}، وأول مرة بيطلب منك تختار ${x.worker?'رقم':'كلمة سر'} خاص فيك.\n${link}`;
+  const msg=x=>bi(`السلام عليكم ${x.name}\n${x.worker?'رقمك السري المؤقت':'كلمة السر المؤقتة'} لنظام التشغيل والصيانة: ${x.pin}\nادخل برقم جوالك و${x.worker?'هالرقم':'هالكلمة'}، وأول مرة بيطلب منك تختار ${x.worker?'رقم':'كلمة سر'} خاص فيك.`,
+    `Hello ${x.name}\nYour temporary ${x.worker?'PIN':'password'} for the O&M system: ${x.pin}\nSign in with your mobile number and this ${x.worker?'PIN':'password'}. The first time you will be asked to choose your own.`)+link;
   $('#pins').innerHTML=`<div class="card" id="pinlist" style="border-color:#b07a00"><b><span>New PINs · الأرقام الجديدة</span> <span>(${L.length})</span></b><p class="sub" style="margin:4px 0 8px;font-size:13px">Shown only now: send them before leaving this page. · تطلع الحين بس، أرسلها قبل ما تطلع من الصفحة.</p>
   <table class="tbl" style="width:100%" data-raw>${L.map(x=>`<tr data-pin="${esc(x.id)}"><td>${esc(x.name)}<div class="sub" style="margin:0;font-size:12px" dir="ltr">${esc(x.phone)}</div></td><td dir="ltr" style="font-family:monospace;font-size:16px"><b>${esc(x.pin)}</b></td><td>${num(x.phone)?`<a class="btn sm grn" target="_blank" rel="noopener" href="https://wa.me/${num(x.phone)}?text=${encodeURIComponent(msg(x))}">WhatsApp</a>`:''}</td></tr>`).join('')}</table>
   <button class="btn sm sec" id="pinpr" style="margin-top:8px">Print · طباعة</button></div>`;
@@ -1459,20 +1461,20 @@ const reqBase=()=>location.href.split('?')[0].split('#')[0].replace(/[^/]*$/,'')
 let QRLIB=null;function qrLib(){return QRLIB||(QRLIB=new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';s.integrity='sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1';s.crossOrigin='anonymous';s.onload=()=>ok(window.qrcode);s.onerror=()=>{QRLIB=null;ko(new Error('Could not load the QR maker. Check internet.'))};document.head.appendChild(s)}))}
 const qrSVG=(q,t,px)=>{const x=q(0,'M');x.addData(unescape(encodeURIComponent(t)));x.make();return x.createSvgTag({cellSize:px||5,margin:2,scalable:true})};
 /* one link for every building: the requester picks the building in the form (owner, 11 Dec 2026). Old ?b= posters still work. */
-async function viewQR(){const L=[{n:'',u:reqBase()}];
+async function viewQR(){const L=[{n:'عربي',u:reqBase()+'?lang=ar'},{n:'English',u:reqBase()+'?lang=en'}];
   $('#app').innerHTML=`<button class="btn sec sm" id="bk" style="margin-top:12px">← Back</button><h1>Request link &amp; QR · رابط البلاغات</h1>
   <p class="sub">Anyone in the hospital can report a problem from this link without signing in, and picks the building in the form. Print the QR poster and put copies where staff can see them.</p>
   <div id="ql"><p class="sub">Making QR codes…</p></div><button class="btn" id="qp" style="margin-top:8px">🖨 Print poster</button>`;
   $('#app').onclick=null;$('#bk').onclick=openMenu;
   let q;try{q=await qrLib()}catch(e){const el=$('#ql');if(el)el.innerHTML=`<div class="err">${esc(e.message)}</div>`;return}
   if(!$('#ql'))return; /* the person went to another page before the QR was ready */
-  $('#ql').innerHTML=L.map(x=>`<div class="card" style="display:flex;gap:10px;align-items:center"><div style="width:96px;flex:0 0 96px">${qrSVG(q,x.u,3)}</div><div style="min-width:0"><b>${esc(x.n||'Request link · رابط البلاغات')}</b><p class="sub" style="margin:4px 0;font-size:12px;word-break:break-all" dir="ltr">${esc(x.u)}</p><button class="btn sec sm" data-cp="${esc(x.u)}">Copy link</button></div></div>`).join('');
+  $('#ql').innerHTML=L.map(x=>`<div class="card" style="display:flex;gap:10px;align-items:center"><div style="width:96px;flex:0 0 96px">${qrSVG(q,x.u,3)}</div><div style="min-width:0"><b data-raw>${esc(x.n)}</b><p class="sub" style="margin:4px 0;font-size:12px;word-break:break-all" dir="ltr">${esc(x.u)}</p><button class="btn sec sm" data-cp="${esc(x.u)}">Copy link</button></div></div>`).join('');
   $('#ql').onclick=async e=>{const b=e.target.closest('[data-cp]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.cp);b.textContent='Copied'}catch(x){b.textContent='Press and hold the link to copy'}};
   $('#qp').onclick=async()=>{const a=await logoData('sraco.jpg'),c=await logoData('jazan-health-cluster.jpg');
-    $('#print').innerHTML=L.map(x=>`<div style="page-break-after:always;text-align:center;padding-top:10mm"><div class="ph"><img src="${a}"><div style="text-align:center"><b style="color:#1b3a5c;font-size:14pt">SRACO Company</b><br>AL-Iwaa Project · Operation &amp; Maintenance</div><img src="${c}"></div>
-      <div style="font-size:30pt;font-weight:bold;color:#1b3a5c;margin-top:12mm" dir="rtl">بلّغ عن أي عطل</div><div style="font-size:18pt;margin:2mm 0 8mm">Report a maintenance problem</div>
-      <div style="width:120mm;margin:0 auto">${qrSVG(q,x.u,8)}</div>
-      <div style="font-size:14pt;margin-top:4mm" dir="rtl">امسح الكود بكاميرا الجوال، اكتب المشكلة وأرفق صورة</div><div style="font-size:12pt;color:#555">Scan with your phone camera, describe the problem and add a photo</div></div>`).join('');
+    $('#print').innerHTML=`<div data-keep dir="ltr" style="text-align:center;padding-top:10mm"><div class="ph"><img src="${a}"><div style="text-align:center"><b style="color:#1b3a5c;font-size:14pt">SRACO Company</b><br>AL-Iwaa Project · Operation &amp; Maintenance</div><img src="${c}"></div>
+      <div style="font-size:30pt;font-weight:bold;color:#1b3a5c;margin-top:12mm" dir="rtl">بلّغ عن أي عطل</div><div style="font-size:18pt;margin:2mm 0 10mm">Report a maintenance problem</div>
+      <table style="width:100%;border-collapse:collapse"><tr>${L.map(x=>`<td style="width:50%;text-align:center;vertical-align:top;padding:0 5mm"><div style="font-size:20pt;font-weight:bold;color:#1b3a5c;margin-bottom:3mm">${x.n}</div><div style="width:75mm;margin:0 auto">${qrSVG(q,x.u,6)}</div></td>`).join('')}</tr></table>
+      <div style="font-size:14pt;margin-top:8mm" dir="rtl">امسح الكود بكاميرا الجوال، اكتب المشكلة وأرفق صورة</div><div style="font-size:12pt;color:#555">Scan with your phone camera, describe the problem and add a photo</div></div>`;
     showPV()}}
 const BAR={'Shelter Center':'الإيواء','Court Building':'المحكمة','Shariyan':'الشريان','Hospitality Building':'الضيافة'};
 
@@ -1609,9 +1611,12 @@ function printAnalytics(){
 
 /* ---------- requester message and archive PDF ---------- */
 const nowTxt=()=>{const t=new Date(),z=n=>String(n).padStart(2,'0');return t.getFullYear()+'-'+z(t.getMonth()+1)+'-'+z(t.getDate())+' '+z(t.getHours())+':'+z(t.getMinutes())};
+/* every WhatsApp text goes in both languages (owner, 24 Dec 2026: some of the people are not Arabic speakers) */
+const bi=(ar,en)=>ar+'\n\n'+en+'\n\n';
 function reqMsg(w){const d=String(w.desc).slice(0,60),bn=BAR[w.building]||w.building;
-  return w.status==='closed'?`السلام عليكم ${w.req_name}، بلاغك رقم ${w.no} (${d}) في ${bn} - ${w.location} تم إصلاحه وإغلاقه. شكراً لك على التبليغ. قسم الصيانة - مشروع الإيواء`
-    :`السلام عليكم ${w.req_name}، بخصوص بلاغك رقم ${w.no} (${d}) في ${bn} - ${w.location}: `}
+  return w.status==='closed'?bi(`السلام عليكم ${w.req_name}، بلاغك رقم ${w.no} (${d}) في ${bn} - ${w.location} تم إصلاحه وإغلاقه. شكراً لك على التبليغ. قسم الصيانة - مشروع الإيواء`,
+      `Hello ${w.req_name}, your request ${w.no} (${d}) at ${w.building} - ${w.location} has been fixed and closed. Thank you for reporting it. Maintenance Department - AL-Iwaa Project`).trim()
+    :bi(`السلام عليكم ${w.req_name}، بخصوص بلاغك رقم ${w.no} (${d}) في ${bn} - ${w.location}`,`Hello ${w.req_name}, about your request ${w.no} (${d}) at ${w.building} - ${w.location}`)}
 const LOGO={};async function logoData(f){if(LOGO[f])return LOGO[f];try{const b=await (await fetch('logos/'+f)).blob();LOGO[f]=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(b)})}catch(e){LOGO[f]=''}return LOGO[f]}
 /* plain tables and inline styles only: the server turns this HTML into the archive PDF */
 /* the archive PDF (Drive, at the final approval) is the same Job Order Form as the printout, plus the history */
@@ -1737,7 +1742,7 @@ function viewRoster(no){const v=(D.rosters||[]).find(x=>x.no===no);if(!v)return 
 
 function afterRoster(no){nav();const v=D.rosters.find(x=>x.no===no);const r=RO_NEXT[v.status];const to=r?person(r):v.status==='draft'?null:D.staff.find(s=>s.name===v.by);
   const link=location.href.split('?')[0].split('#')[0];const per=v.dept+' '+roMonthName(v.month);
-  const msg=r?`السلام عليكم، جدول دوام ${per} بانتظار اعتمادك. الرابط: `:v.status==='returned'?`جدول ${per} رجع لك للتعديل. الرابط: `:`جدول دوام ${per} اعتُمد نهائياً. الرابط: `;
+  const msg=r?bi(`السلام عليكم، جدول دوام ${per} بانتظار اعتمادك`,`Hello, the duty schedule ${per} is waiting for your approval`):v.status==='returned'?bi(`جدول ${per} رجع لك للتعديل`,`The schedule ${per} was returned to you for changes`):bi(`جدول دوام ${per} اعتُمد نهائياً`,`The duty schedule ${per} has its final approval`);
   $('#app').innerHTML=`<h1 style="margin-top:30px">✓ Saved</h1><div class="ok">${esc(no)} · ${esc(RO_ST[v.status])}</div>
   ${to&&to.phone&&to.id!==ME.id?`<div class="card"><p class="sub" style="margin:0 0 6px">Let the next person know</p><b style="font-size:18px;color:var(--navy)">${esc(to.name)}</b>
   <a class="btn grn" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${esc(String(to.phone).replace(/\D/g,''))}?text=${encodeURIComponent(msg+link)}">Send on WhatsApp</a></div>`:''}
@@ -1925,7 +1930,10 @@ function viewEval(no){const v=(D.evals||[]).find(x=>x.no===no);if(!v)return view
 
 function afterEval(no){nav();const v=D.evals.find(x=>x.no===no);const r=EV_NEXT[v.status];const to=r?person(r):D.staff.find(s=>s.name===v.by);
   const link=location.href.split('?')[0].split('#')[0];
-  const msg=r?`السلام عليكم، تقييم ${EV_WHO(v.form)} ${v.tech} (${evPeriod(v)}) بانتظار اعتمادك. الرابط: `:v.status==='returned'?`تقييم ${v.tech} (${evPeriod(v)}) رجع لك للتعديل. الرابط: `:`تقييم ${v.tech} (${evPeriod(v)}) اعتُمد نهائياً (${v.total}/100). الرابط: `;
+  const enP=`week ${+v.week||1}, ${roMonthName(v.month)}`,enW=v.form==='craft'?'craftsman':'technician';
+  const msg=r?bi(`السلام عليكم، تقييم ${EV_WHO(v.form)} ${v.tech} (${evPeriod(v)}) بانتظار اعتمادك`,`Hello, the evaluation of ${enW} ${v.tech} (${enP}) is waiting for your approval`)
+    :v.status==='returned'?bi(`تقييم ${v.tech} (${evPeriod(v)}) رجع لك للتعديل`,`The evaluation of ${v.tech} (${enP}) was returned to you for changes`)
+    :bi(`تقييم ${v.tech} (${evPeriod(v)}) اعتُمد نهائياً (${v.total}/100)`,`The evaluation of ${v.tech} (${enP}) has its final approval (${v.total}/100)`);
   $('#app').innerHTML=`<div style="text-align:start"><h1 style="margin-top:20px">✓ تم الحفظ</h1><div class="ok">${esc(no)} · ${esc(EV_ST[v.status])}</div>
   ${to&&to.phone&&to.id!==ME.id?`<div class="card"><p class="sub" style="margin:0 0 6px">بلّغ الشخص التالي</p><b style="font-size:18px;color:var(--navy)">${esc(to.name)}</b>
   <a class="btn grn" style="margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${esc(String(to.phone).replace(/\D/g,''))}?text=${encodeURIComponent(msg+link)}">إرسال واتساب</a></div>`:''}
@@ -2333,7 +2341,9 @@ function hcIssues(v,data){if(v.form==='daily')return HC_ASSETS.filter(a=>hcRowFl
 function afterCheck(no){nav();const v=D.checks.find(x=>x.no===no);if(!v)return viewChecks();const r=HC_NEXT[v.status];
   const to=r==='engineer'?engsFor({trade:'HVAC'})[0]:r?person(r):D.staff.find(s=>s.name===v.tech);
   const what=(HC_F[v.form]?HC_F[v.form].ar+' ':'')+hcPeriod(v)+' ('+v.no+')';const link=location.href.split('?')[0].split('#')[0];
-  const msg=r?`السلام عليكم، ${what} بانتظار اعتمادك في نظام الإيواء. `:v.status==='returned'?`${what} رجع لك للتعديل في نظام الإيواء. `:`${what} اعتُمد نهائياً. `;
+  const whatEn=(HC_F[v.form]?HC_F[v.form].t+' ':'')+(v.form==='daily'?`${v.period} (${v.shift})`:v.period)+' ('+v.no+')';
+  const msg=r?bi(`السلام عليكم، ${what} بانتظار اعتمادك في نظام الإيواء`,`Hello, ${whatEn} is waiting for your approval in the AL-Iwaa system`)
+    :v.status==='returned'?bi(`${what} رجع لك للتعديل في نظام الإيواء`,`${whatEn} was returned to you for changes`):bi(`${what} اعتُمد نهائياً`,`${whatEn} has its final approval`);
   $('#app').innerHTML=`<div style="text-align:start"><h1 style="margin-top:20px">✓ تم</h1><div class="ok"><span dir="ltr">${esc(no)}</span> · ${esc(HC_ST[v.status]||v.status)}</div>
   <p class="sub">وصله تنبيه في تطبيق ntfy. لو تبغى تبلّغه بالواتساب كمان:</p>
   ${to&&to.phone&&to.id!==ME.id?`<div class="card"><b style="font-size:18px;color:var(--navy)">${esc(to.name)}</b>
