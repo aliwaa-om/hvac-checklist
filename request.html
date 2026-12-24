@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh http://localhost:* http://127.0.0.1:*; frame-src 'self' blob: about:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com https://ntfy.sh http://localhost:* http://127.0.0.1:*; frame-src 'self' blob: about: https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <title>بلاغ صيانة · AL-Iwaa</title>
 <style>
@@ -123,12 +123,17 @@ function viewForm(){const b=bIn(P.get('b')||'');FILES=[];TRADE='';
   <div class="thumbs" id="th"></div>
   <label class="urg"><input type="checkbox" id="ur"><span><b>${T('عاجل','Urgent')}</b> · ${T('يأثر على المرضى أو السلامة (تسريب كبير، انقطاع كهرباء، توقف تكييف في منطقة حرجة)','affects patients or safety (big leak, power cut, AC stopped in a critical area)')}</span></label>
   <input class="hp" id="web" tabindex="-1" autocomplete="off" aria-hidden="true">
-  <div id="msg"></div><button class="btn" id="go">${T('إرسال البلاغ','Send request')}</button></div>
+  <div id="tsw" style="margin:10px 0"></div><div id="msg"></div><button class="btn" id="go">${T('إرسال البلاغ','Send request')}</button></div>
   <button class="btn sec" id="my">${T('متابعة بلاغاتي','My requests')}</button>`;
   $('#tr').onclick=e=>{const x=e.target.closest('[data-t]');if(!x)return;TRADE=x.dataset.t;document.querySelectorAll('#tr button').forEach(y=>y.classList.toggle('on',y===x))};
   ['cam','vid','gal'].forEach(id=>$('#'+id).onchange=e=>{addFiles([...e.target.files]);e.target.value=''});
   $('#th').onclick=e=>{const x=e.target.closest('[data-rm]');if(x){FILES.splice(+x.dataset.rm,1);drawThumbs()}};
-  $('#go').onclick=send;$('#my').onclick=()=>viewStatus()}
+  $('#go').onclick=send;$('#my').onclick=()=>viewStatus();tsBox()}
+/* review 24 Dec 2026: Cloudflare Turnstile (bot check) shows only when Settings has turnstile_site */
+let TS_TOKEN='';
+function tsBox(){TS_TOKEN='';if(!CFG||!CFG.ts_site)return;const draw=()=>{try{window.turnstile.render('#tsw',{sitekey:CFG.ts_site,language:EN?'en':'ar',callback:t=>{TS_TOKEN=t},'expired-callback':()=>{TS_TOKEN=''}})}catch(e){}};
+  if(window.turnstile)return draw();if(document.getElementById('tsjs'))return;const sc=document.createElement('script');sc.id='tsjs';sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.async=true;sc.onload=draw;document.head.appendChild(sc)}
+function codes(){try{return JSON.parse(store.get('rq_codes')||'[]')}catch(e){return[]}}
 
 function addFiles(L){for(const f of L){if(FILES.length>=3){err(T('الحد 3 ملفات','3 files at most'));break}
   if(!/^(image|video)\//.test(f.type)){err(T('أرفق صور أو فيديو فقط','Attach photos or video only'));continue}
@@ -146,22 +151,24 @@ async function send(){$('#msg').innerHTML='';
   if(!/^(\+?966|0)?5\d{8}$/.test(q.phone.replace(/[\s-]/g,'')))return err(T('اكتب رقم جوال صحيح يبدأ بـ 05','Write a valid mobile number starting with 05'));
   if(!q.building)return err(T('اختر المبنى','Choose the building'));if(!q.location)return err(T('اكتب الغرفة أو المكان','Write the room or place'));
   if(!q.trade)return err(T('اختر نوع العطل','Choose the type of problem'));if(q.desc.length<5)return err(T('اكتب وصف المشكلة','Describe the problem'));
+  if(CFG.ts_site&&!TS_TOKEN)return err(T('أكمل التحقق تحت (لست برنامج آلي)','Complete the check below first'));q.ts_token=TS_TOKEN;
   const b=$('#go');b.disabled=true;b.textContent=FILES.length?T('جاري رفع المرفقات والإرسال…','Uploading and sending…'):T('جاري الإرسال…','Sending…');
   try{q.files=[];for(const f of FILES){const blob=/^image\//.test(f.type)&&!/gif/.test(f.type)&&f.size>3e5?await shrink(f):f;q.files.push({name:(f.name||'file').slice(-60),mime:blob.type||f.type,data:await b64(blob)})}}
   catch(e){b.disabled=false;b.textContent=T('إرسال البلاغ','Send request');return err(T('تعذر قراءة المرفق. جرب صورة ثانية.','Could not read the file. Try another photo.'))}
   const r=await call(q,FILES.length?180000:30000);b.disabled=false;b.textContent=T('إرسال البلاغ','Send request');
+  if(!r.ok&&window.turnstile&&CFG.ts_site){TS_TOKEN='';try{window.turnstile.reset('#tsw')}catch(e){}}
   if(!r.ok)return err(SE(r.error,T('ما وصل البلاغ. حاول مرة ثانية.','The request did not arrive. Try again.')));
-  store.set('rq_name',q.name);store.set('rq_phone',q.phone);
-  $('#app').innerHTML=`<div class="ok">✓ ${T('وصل بلاغك','Request received')}<br>${T('رقم البلاغ','Request number')}<b>${esc(r.no)}</b>${T('المهندس المختص بيوجّهه للفني. وإذا انحلت المشكلة يوصلك خبر على الواتساب.','The engineer will send a technician. You will get a WhatsApp message when it is fixed.')}</div>
+  store.set('rq_name',q.name);store.set('rq_phone',q.phone);if(r.code){const L=codes();L.push(r.code);store.set('rq_codes',JSON.stringify(L.slice(-50)))}
+  $('#app').innerHTML=`<div class="ok">✓ ${T('وصل بلاغك','Request received')}<br>${T('رقم البلاغ','Request number')}<b>${esc(r.no)}</b>${T('المهندس المختص بيوجّهه للفني. وإذا انحلت المشكلة يوصلك خبر على الواتساب.','The engineer will send a technician. You will get a WhatsApp message when it is fixed.')}${r.code?`<br>${T('رمز المتابعة','Tracking code')} <b dir="ltr">${esc(r.code)}</b>`:''}${r.dropped?`<br>${T('وصل البلاغ بدون المرفقات لأن مساحة اليوم انتهت.','Sent without the files: today\'s upload space is used up.')}`:''}</div>
   <button class="btn" id="nw">${T('بلاغ جديد','New request')}</button><button class="btn sec" id="my">${T('متابعة بلاغاتي','My requests')}</button>`;
   $('#nw').onclick=viewForm;$('#my').onclick=()=>viewStatus()}
 
 async function viewStatus(){const ph=store.get('rq_phone')||'';
   $('#app').innerHTML=`<h1>${T('متابعة بلاغاتي','My requests')}</h1><div class="card"><label class="f">${T('رقم الجوال اللي بلّغت منه','The mobile number you used')}</label><input id="sp" inputmode="tel" dir="ltr" value="${esc(ph)}" placeholder="05xxxxxxxx"><button class="btn" id="sg">${T('عرض البلاغات','Show requests')}</button></div><div id="sl"></div><button class="btn sec" id="bk">${T('بلاغ جديد','New request')}</button>`;
   $('#bk').onclick=viewForm;
-  const load=async()=>{const p=$('#sp').value.trim();if(!p)return;$('#sl').innerHTML=`<p class="sub">${T('جاري البحث…','Searching…')}</p>`;const r=await call({action:'req_status',phone:p});
+  const load=async()=>{const p=$('#sp').value.trim();if(!p)return;$('#sl').innerHTML=`<p class="sub">${T('جاري البحث…','Searching…')}</p>`;const r=await call({action:'req_status',phone:p,codes:codes()});
     if(!r.ok)return $('#sl').innerHTML=`<div class="err">${esc(SE(r.error,T('حدث خطأ','Something went wrong')))}</div>`;
-    $('#sl').innerHTML=r.list.length?r.list.map(w=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b dir="ltr">${esc(w.no)}</b><span class="st ${w.status==='closed'?'closed':''}">${esc(EN?ST_EN[w.status]||w.status:w.label)}</span></div><div style="margin:4px 0">${esc(w.desc)}</div><div class="sub" style="margin:0">${esc(bName(w.building))} · ${esc(w.location)} · ${esc(trName(w.trade,TR[w.trade]||[0,w.trade]))} · <span dir="ltr">${esc(w.created)}</span></div></div>`).join(''):`<div class="card sub">${T('ما فيه بلاغات من هذا الرقم.','No requests from this number.')}</div>`};
+    $('#sl').innerHTML=r.list.length?r.list.map(w=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b dir="ltr">${esc(w.no)}</b><span class="st ${w.status==='closed'?'closed':''}">${esc(EN?ST_EN[w.status]||w.status:w.label)}</span></div><div style="margin:4px 0">${esc(w.desc)}</div><div class="sub" style="margin:0">${w.building?esc(bName(w.building))+' · '+esc(w.location)+' · '+esc(trName(w.trade,TR[w.trade]||[0,w.trade]))+' · ':''}<span dir="ltr">${esc(w.created)}</span></div></div>`).join(''):`<div class="card sub">${T('ما فيه بلاغات من هذا الرقم.','No requests from this number.')}</div>`};
   $('#sg').onclick=load;if(ph)load()}
 
 boot();
