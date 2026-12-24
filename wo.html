@@ -107,6 +107,58 @@ canvas.pad{width:100%;height:150px;border:1.5px dashed #9AA8A5;border-radius:12p
 @keyframes pb{from{left:-40%}to{left:100%}}
 .stat{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stat div{background:#fff;border:0;border-radius:14px;padding:10px 4px;text-align:center;box-shadow:0 4px 16px rgba(16,40,37,.06)}.stat b{display:block;font-size:24px;font-weight:800;color:var(--navy)}.stat span{font-size:11px;color:var(--ink2)}
 #print{display:none}
+/* laptop layout (owner, 24 Dec 2026): from 1024 px the menu stays open at the side (right in Arabic, left in English),
+   list pages show the list beside the opened item. Phones keep the layout above. */
+#tbar,#lst,#mp .brand{display:none}
+@media screen and (min-width:1024px){
+body.desk{padding-inline-start:250px}
+body.desk #mb,body.desk .menu .sh,body.desk .menu .x{display:none}
+body.desk .menu{display:block;inset-inline-end:auto;width:250px;z-index:6}
+body.desk .menu .pn{width:100%;background:var(--navy);box-shadow:none;padding:0 10px 16px;display:flex;flex-direction:column}
+body.desk #mp .brand{display:block;color:#fff;padding:18px 8px 12px;border-bottom:1px solid rgba(255,255,255,.18);margin-bottom:8px}
+#mp .brand b{display:block;font-size:17px;font-weight:800}#mp .brand small{font-size:12px;color:#CFE6E2}
+body.desk #mp .mh{order:9;margin-top:auto;border-top:1px solid rgba(255,255,255,.18);background:none;padding:12px 8px 0}
+body.desk #mp .mi{color:#fff;border:0;border-radius:10px;min-height:44px;padding:0 12px;flex:none}
+body.desk #mp .mi svg,body.desk #mp .mi .ar{color:inherit}
+body.desk #mp .mi:hover{background:rgba(255,255,255,.12)}
+body.desk #mp .mi.on{background:#fff;color:var(--navy)}
+body.desk #mp .mi.lo{color:#FFD9D5}
+body.desk #mp .grp{flex:none}body.desk #mp .sub2{background:rgba(0,0,0,.14);border-radius:10px}
+body.desk #mp .sub2 .mi{min-height:38px;padding-inline-start:45px}
+body.desk #mp .mi.dis{color:#A9C9C5}
+body.desk header.top{background:none;padding:12px 24px 0;position:absolute;top:0;inset-inline-end:0;z-index:5}
+body.desk .bar{max-width:1240px;justify-content:flex-end}
+body.desk .bar .mid,body.desk .bar .sp{display:none}
+body.desk .hb{background:#fff;color:var(--navy);border:1px solid var(--line)}
+body.desk .wrap{max-width:980px;margin:0 auto;padding:0 24px 48px}
+body.desk .wrap>h1:first-child,body.desk .wrap>p:first-child+h1{margin-top:0}
+body.desk h1{margin-top:4px}
+body.desk .bp{top:56px;inset-inline-end:24px}
+body.desk .btn{min-height:44px}
+body.desk #upd{inset-inline-start:274px}
+body.desk #ws.split{display:grid;grid-template-columns:clamp(290px,30vw,400px) minmax(0,1fr);grid-template-areas:"tb tb" "lp app";grid-template-rows:auto 1fr;column-gap:16px;max-width:1288px;margin:0 auto;padding:0 24px 24px;align-items:start}
+body.desk #ws.split #tbar{display:block;grid-area:tb;position:relative}
+body.desk #ws.split #lst{display:block;grid-area:lp;position:sticky;top:10px;max-height:calc(100vh - 20px);overflow-y:auto;padding:0 2px 8px}
+body.desk #ws.split #app{grid-area:app;max-width:none;margin:0;padding:0 0 24px}
+body.desk #lst>:first-child{margin-top:0}
+body.desk #lst .sel{outline:2px solid var(--navy);background:var(--acc-soft)}
+body.desk #lst .stat{grid-template-columns:repeat(2,1fr)}
+body.desk #tbar #nwo{position:absolute;top:0;inset-inline-end:56px;width:auto;margin:0}
+/* room under the bell; the orders page keeps its title beside it */
+body.desk #ws,body.desk #ws.split{padding-top:58px}body.desk #ws.split.ord{padding-top:12px}
+body.desk #tbar .sub{margin-bottom:6px}body.desk #tbar .card{margin:6px 0;max-width:640px}body.desk #tbar .stat div{padding:6px 4px}body.desk #tbar .stat b{font-size:20px}
+body.desk #tbar .dtb{margin-bottom:8px}
+body.desk #app table.t,body.desk #lst table.t{display:table;width:100%}
+body.desk #tbar .chips{flex-wrap:wrap}
+body.desk .dtb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
+body.desk .dtb select,body.desk .dtb input{width:auto;min-height:40px;padding:6px 10px;font-size:13px}
+body.desk .dtb input{flex:1;min-width:180px}
+body.desk .dtb .btn{min-height:40px;margin:0}
+body.desk .dtb .chip.late{color:var(--red)}body.desk .dtb .chip.late.on{background:var(--red);border-color:var(--red);color:#fff}
+body.desk .late-b{color:var(--red);font-weight:800}
+}
+@media screen and (min-width:1280px){body.desk #app .kv{grid-template-columns:auto 1fr auto 1fr}
+}
 html[dir=ltr] .fc>span{display:inline-block;transform:scaleX(-1)}
 /* English reads left to right everywhere, also in the parts written for Arabic (owner, 19 Dec 2026) */
 html[dir=ltr] .ev,html[dir=ltr] .hc,html[dir=ltr] .ev .kv,html[dir=ltr] .ev label.f,html[dir=ltr] .hc label.f{direction:ltr;text-align:left}
@@ -130,7 +182,7 @@ body{background:#fff}.psg{display:grid;grid-template-columns:repeat(4,1fr);gap:8
 <body>
 <header class="top"><div class="bar"><button class="hb off" id="mb" type="button" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span class="mid"><b>Operation & Maintenance</b>AL-Iwaa Project & Annexes</span><button class="hb off" id="bl" type="button" aria-label="Notifications"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></button></div><div id="bp" class="bp"></div><div id="tst" class="tst"></div></header>
 <button type="button" id="exal" data-raw style="display:none"></button>
-<main class="wrap" id="app"><div class="spinbox"><i class="spin"></i></div></main>
+<div id="ws"><main class="wrap" id="app"><div class="spinbox"><i class="spin"></i></div></main><div id="tbar"></div><div id="lst"></div></div>
 <nav class="nav" id="nav" style="display:none"></nav>
 <div class="menu" id="menu"><div class="sh"></div><aside class="pn" id="mp"></aside></div>
 <div class="load" id="load" role="status" aria-label="Please wait"><i class="spin"></i></div><div id="pbar"></div>
@@ -526,6 +578,10 @@ async function api(q,quiet){
     /* the admin asked this person to choose a new PIN (temporary PIN or official launch): only the PIN page until then */
     if(!j.ok&&j.must_change&&ME&&!ME.must_change){ME.must_change=true;saveCache();setTimeout(()=>{TAB='pin';render()})}
     if(LASTW&&LASTW.rid===q.rid)LASTW.fail=false;
+    /* laptop: the list beside the page and the menu counts follow a save (after the caller has drawn its own page) */
+    if(j.ok&&!READ_ACT[q.action]&&isDesk()){const g=DGEN;
+      /* if the save drew the list itself (with its "saved" note), it is not drawn a second time */
+      setTimeout(()=>{if(g===DGEN)deskRefresh();else if(ME)nav()},0)}
     return j}catch(e){if(LASTW&&LASTW.rid===q.rid)LASTW.fail=true;return{ok:false,error:NET_ERR}}
   finally{if(!quiet)busy(false)}
 }
@@ -545,7 +601,7 @@ function menuHTML(){const W=WORKER(ME),isEng=ME.role==='engineer',qn=W?0:qWaitin
   const it=(t,ic,l,c)=>`<button class="mi${on(t)}" data-tab="${t}">${ic?SVG(ICO[ic]):''}<span>${l}</span>${cnt(c)}</button>`;
   const soon=l=>`<div class="mi dis"><span>${l}</span><small>Soon · قريباً</small></div>`;
   const grp=(k,l,c,items)=>`<div class="grp${GRP[k]?' open':''}"><button class="mi" data-g="${k}">${SVG(ICO[k])}<span>${l}</span>${cnt(c)}<span class="ar">▾</span></button><div class="sub2">${items}</div></div>`;
-  return `<div class="mh"><div><b>${esc(ME.name)}</b><small>${esc(RN(ME))}</small></div><button class="x" id="mx" type="button" aria-label="Close">✕</button></div>
+  return `<div class="brand" data-raw><b>${LANG==='ar'?'التشغيل والصيانة':'Operation &amp; Maintenance'}</b><small>${LANG==='ar'?'مشروع الإيواء وملحقاته':'AL-Iwaa Project &amp; Annexes'}</small></div><div class="mh"><div><b>${esc(ME.name)}</b><small>${esc(RN(ME))}</small></div><button class="x" id="mx" type="button" aria-label="Close">✕</button></div>
   ${it('ro','ro','Technicians schedule · جدول الفنيين',ro)}
   ${it('orders','orders','Work orders · أوامر العمل',mine)}
   ${W?it('mw','an','My work orders · أوامر عملي'):''}
@@ -577,7 +633,7 @@ function bell(){exBar();const b=$('#bl');if(!b)return;b.classList.toggle('off',!
   const t=$('#tst');if(nw.length&&!bell.shown.has(nw[0].no)){nw.forEach(w=>bell.shown.add(w.no));const w=nw[0];
     t.innerHTML=`🔔 <b>New work order for you</b><br><span data-raw>${esc(w.no)} · ${esc(String(w.desc).slice(0,70))}</span>${nw.length>1?` <b>(+${nw.length-1})</b>`:''}`;
     t.classList.add('show');clearTimeout(bell.t);bell.t=setTimeout(()=>t.classList.remove('show'),8000);
-    t.onclick=()=>{t.classList.remove('show');markSeen([w.no]);closeMenu();$('#bp').classList.remove('open');viewWO(w.no);bell()};return}
+    t.onclick=()=>{t.classList.remove('show');markSeen([w.no]);closeMenu();$('#bp').classList.remove('open');if(TAB!=='mw'){TAB='orders';nav()}viewWO(w.no);bell()};return}
   const ne=evNew().filter(v=>!bell.shown.has(evKey(v)));if(ne.length){ne.forEach(v=>bell.shown.add(evKey(v)));t.innerHTML=`<span data-raw>${evLine(ne[0])}</span>`;
     t.classList.add('show');clearTimeout(bell.t);bell.t=setTimeout(()=>t.classList.remove('show'),8000);t.onclick=e=>{e.stopPropagation();t.classList.remove('show');if(!$('#bp').classList.contains('open'))bellPanel()};return}
   /* a checklist sent to this person for approval (or returned to the technician): a one-time alert too */
@@ -598,7 +654,7 @@ function bellPanel(){const p=$('#bp');if(p.classList.contains('open'))return p.c
   p.classList.add('open');$('#tst').classList.remove('show');markSeen(L.map(w=>w.no).concat(C.map(hcKey),evMine().map(evKey)));bell();
   p.querySelectorAll('[data-bx]').forEach(x=>x.onclick=()=>{p.classList.remove('open');closeMenu();TAB='hchvac';nav();viewExts(x.dataset.bx)});
   p.querySelectorAll('[data-bc]').forEach(x=>x.onclick=()=>{p.classList.remove('open');closeMenu();viewCheck(x.dataset.bc);bell()});
-  p.querySelectorAll('[data-bn]').forEach(x=>x.onclick=()=>{p.classList.remove('open');closeMenu();viewWO(x.dataset.bn);bell()});
+  p.querySelectorAll('[data-bn]').forEach(x=>x.onclick=()=>{p.classList.remove('open');closeMenu();if(TAB!=='mw'){TAB='orders';nav()}viewWO(x.dataset.bn);bell()});
   p.querySelectorAll('[data-bs]').forEach(x=>x.onclick=()=>{p.classList.remove('open');closeMenu();TAB='wh';nav();viewSR(x.dataset.bs)})}
 function openMenu(){if(!ME)return;for(const k in GRP)delete GRP[k];nav();$('#menu').classList.add('open')}
 function closeMenu(){$('#menu').classList.remove('open')}
@@ -607,8 +663,90 @@ async function signOut(){
   const a=AUTH;
   /* end the session on the server first (3 s at most, so a bad connection never blocks signing out), then clear the phone */
   if(a&&a.token){try{await Promise.race([fetch(API,{method:'POST',body:JSON.stringify(Object.assign({},a,{action:'logout'}))}),new Promise(r=>setTimeout(r,3000))])}catch(e){}}
-  store.del('om_auth');store.del('om_cache');store.del('om_t');AUTH=null;ME=null;D.ts=null;TAB='orders';LANG_OK=!!new URLSearchParams(location.search).get('lang');outBar.bad='';outBar();render()}
-function setupMenu(){$('#mb').onclick=openMenu;$('#bl').onclick=e=>{e.stopPropagation();bellPanel()};document.addEventListener('click',e=>{const p=$('#bp');if(p&&p.classList.contains('open')&&!e.target.closest('#bp,#bl'))p.classList.remove('open')});
+  store.del('om_auth');store.del('om_cache');store.del('om_t');AUTH=null;ME=null;D.ts=null;TAB='orders';Object.assign(DF,{q:'',trade:'',pr:'',tech:'',late:false});SEL='';viewOrders.picked=0;LANG_OK=!!new URLSearchParams(location.search).get('lang');outBar.bad='';outBar();render()}
+/* ---------- laptop layout (owner, 24 Dec 2026) ---------- */
+const DESK_MQ=window.matchMedia?window.matchMedia('(min-width:1024px)'):null;
+const isDesk=()=>!!(DESK_MQ&&DESK_MQ.matches);
+const DF={q:'',trade:'',pr:'',tech:'',late:false};
+/* list pages that sit beside the opened item: how to tell the list page, and its items */
+const SPLIT={orders:{list:'#nwo',item:'.wo[data-no]'},vis:{list:'[data-vf]',item:'[data-v]'},qt:{list:'[data-q]',item:'[data-q]',noBack:true},
+  ev:{list:'[data-ev],.ev [data-f]',item:'[data-ev]'},wh:{list:'[data-wv]',item:'[data-code],[data-sr],[data-nd]'},
+  hcd:{list:'[data-f="wait"]',item:'[data-hc]'},hcm:{list:'[data-f="wait"]',item:'[data-hc]'},hchvac:{list:'[data-f="wait"]',item:'[data-hc]'}};
+let LPTAB='',SEL='';
+const selKey=el=>['no','v','q','ev','code','sr','nd','hc'].map(k=>el.dataset[k]?k+':'+el.dataset[k]:'').join('');
+const late=w=>['new','assigned','in_progress'].includes(w.status)&&!!w.created&&dd(pd(w.created),new Date())>(SLA[w.priority]||7);
+const openCount=name=>D.wos.filter(w=>w.tech===name&&['new','assigned','in_progress'].includes(w.status)).length;
+function deskClear(){LPTAB='';const w=$('#ws');w.classList.remove('split');$('#lst').innerHTML='';$('#tbar').innerHTML='';$('#lst').onclick=$('#tbar').onclick=null}
+/* DLIST = the list view now on screen (to redraw it at the side), DAUTO = the first item is being opened by the page itself
+   (not read by the person yet), DTOP/TOPSIG = which page on the right was opened from the list (no Back button on it) */
+let DLIST=null,DAUTO=false,DTOP=false,TOPSIG=null,DGEN=0;
+/* move a list page that was just drawn in src into the side column */
+function deskMove(src){const lp=$('#lst'),tb=$('#tbar'),h=src.onclick;
+  const box=src.querySelector(':scope>.ev,:scope>.hc')||src;
+  if(TAB==='orders')for(const x of [...box.children])if(!x.matches('.wo,.card.sub'))tb.appendChild(x);
+  if(box!==src){const shell=box.cloneNode(false);for(const x of [...src.children])if(x!==box)lp.appendChild(x);while(box.firstChild)shell.appendChild(box.firstChild);lp.appendChild(shell);box.remove()}
+  else while(src.firstChild)lp.appendChild(src.firstChild);
+  lp.onclick=tb.onclick=h;src.onclick=null}
+/* the cursor stays in the box being typed in */
+function deskKeep(){const at=document.activeElement,id=at&&at.id&&$('#ws').contains(at)&&at.id;return()=>{const f=id&&document.getElementById(id);if(f&&f!==document.activeElement){f.focus();if(f.setSelectionRange&&f.type!=='number')try{f.setSelectionRange(f.value.length,f.value.length)}catch(e){}}}}
+function deskMark(){const c=SPLIT[LPTAB];if(!c)return;$('#lst').querySelectorAll(c.item).forEach(x=>x.classList.toggle('sel',selKey(x)===SEL));
+  for(const b of $('#lst').querySelectorAll('#bk'))if(b.onclick===openMenu)b.style.display='none'}
+/* redraw only the list at the side (after a save, a search or a filter): what is open on the right, and anything typed
+   there, is not touched. The list view draws into a hidden stand-in for #app. */
+function deskRefresh(){if(!ME||!isDesk())return;nav();
+  const ws=$('#ws'),lp=$('#lst'),tb=$('#tbar');if(!ws.classList.contains('split')||LPTAB!==TAB||!DLIST)return;
+  const real=$('#app'),tmp=document.createElement('main'),back=deskKeep(),y=lp.scrollTop;
+  real.id='app-d';tmp.id='app';tmp.style.display='none';lp.innerHTML='';tb.innerHTML='';ws.insertBefore(tmp,real);
+  try{DLIST();deskMove(tmp)}finally{tmp.remove();real.id='app'}
+  back();lp.scrollTop=y;deskMark()}
+function deskSync(){
+  const on=isDesk()&&!!ME&&!needLang();document.body.classList.toggle('desk',on);
+  const ws=$('#ws'),app=$('#app'),lp=$('#lst');
+  /* the orders list reached from another list page (a bell item, then Back): it becomes the orders page */
+  if(on&&TAB!=='orders'&&TAB!=='new'&&app.querySelector('#nwo')){TAB='orders';nav()}
+  const c=on&&SPLIT[TAB];
+  if(!c){if(ws.classList.contains('split'))deskClear()}
+  else if(app.firstElementChild){
+    if(LPTAB&&LPTAB!==TAB)deskClear();
+    const bk=app.querySelector('#bk'),isList=app.querySelector(c.list)&&!(c.noBack&&bk&&bk.onclick!==openMenu);
+    if(isList&&TAB!=='orders'&&!app.querySelector(c.item))deskClear();
+    else if(isList){
+      const back=deskKeep(),y=lp.scrollTop;
+      lp.innerHTML='';$('#tbar').innerHTML='';ws.classList.add('split');ws.classList.toggle('ord',TAB==='orders');LPTAB=TAB;DGEN++;deskMove(app);lp.scrollTop=y;back();
+      const items=[...lp.querySelectorAll(c.item)],it=items.find(x=>selKey(x)===SEL)||items[0];
+      if(it){SEL=selKey(it);DAUTO=true;try{it.click()}finally{DAUTO=false}}}
+    deskMark()}
+  if(on){for(const b of app.querySelectorAll('#bk')){let hide=b.onclick===openMenu;
+      if(!hide&&ws.classList.contains('split')){const h=app.querySelector('h1'),t=h?h.firstChild:app.querySelector('.hero b'),sig=t?t.textContent.trim():'';
+        if(sig){if(DTOP){TOPSIG=sig;DTOP=false}hide=sig===TOPSIG}}
+      b.style.display=hide?'none':''}}}
+function setupDesk(){new MutationObserver(deskSync).observe($('#app'),{childList:true});
+  $('#lst').addEventListener('click',e=>{if(e.target.closest('#bk'))return deskClear();const c=SPLIT[LPTAB];if(!c)return;const it=e.target.closest(c.item);
+    if(it){SEL=selKey(it);DTOP=true;$('#lst').querySelectorAll(c.item).forEach(x=>x.classList.toggle('sel',x===it));window.scrollTo(0,0)}},true);
+  /* crossing 1024 px (window resized, zoom, tablet turned): only the looks change, nothing is drawn again, so typed text stays */
+  if(DESK_MQ&&DESK_MQ.addEventListener)DESK_MQ.addEventListener('change',()=>{const app=$('#app');
+    if(!isDesk()){document.body.classList.remove('desk');for(const b of app.querySelectorAll('#bk'))b.style.display='';if(ME&&!app.firstElementChild)render()}
+    else{if(ME)nav();deskSync()}})}
+/* filters above the orders list, laptop only */
+function deskFilter(list){if(!isDesk())return list;const q=DF.q.trim().toLowerCase();
+  return list.filter(w=>(!q||[w.no,w.desc,w.building,w.location,w.asset].join(' ').toLowerCase().includes(q))&&(!DF.trade||w.trade===DF.trade)&&(!DF.pr||w.priority===DF.pr)&&(!DF.tech||w.tech===DF.tech)&&(!DF.late||late(w)))}
+function deskBar(base){if(!isDesk())return '';const ar=LANG==='ar',L=(e,a)=>ar?a:e,uniq=(k,cur)=>[...new Set(D.wos.map(w=>w[k]).concat(cur).filter(Boolean))].sort();
+  const sel=(id,all,vals,cur,lab)=>`<select id="${id}" aria-label="${all}"><option value="">${all}</option>${vals.map(v=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(lab(v))}</option>`).join('')}</select>`;
+  return `<div class="dtb" data-raw><input id="dq" type="search" value="${esc(DF.q)}" placeholder="${L('Search number, description or place','ابحث بالرقم أو الوصف أو المكان')}">
+  <button type="button" class="chip late ${DF.late?'on':''}" id="dlate">${L('Late','متأخرة')} (${base.filter(late).length})</button>
+  ${sel('dtr',L('All trades','كل التخصصات'),uniq('trade',DF.trade),DF.trade,v=>ar?(TAR[v]||v):v)}${sel('dpr',L('All priorities','كل الأولويات'),uniq('priority',DF.pr),DF.pr,v=>ar?({Emergency:'طارئة',High:'عالية',Medium:'متوسطة',Low:'منخفضة'}[v]||v):v)}${WORKER(ME)?'':`${sel('dtech',L('All technicians','كل الفنيين'),uniq('tech',DF.tech),DF.tech,v=>v)}
+  <button type="button" class="btn sec sm" id="dcsv">${L('Export to Excel','تصدير Excel')}</button>`}</div>`}
+function bindDeskBar(list){if(!$('#dq'))return;const again=()=>{if($('#ws').classList.contains('split'))deskRefresh();else viewOrders()};
+  $('#dq').oninput=e=>{DF.q=e.target.value;clearTimeout(bindDeskBar.t);bindDeskBar.t=setTimeout(()=>{if(TAB==='orders')again()},350)};
+  $('#dlate').onclick=()=>{DF.late=!DF.late;again()};$('#dtr').onchange=e=>{DF.trade=e.target.value;again()};$('#dpr').onchange=e=>{DF.pr=e.target.value;again()};if($('#dtech'))$('#dtech').onchange=e=>{DF.tech=e.target.value;again()};
+  if($('#dcsv'))$('#dcsv').onclick=()=>{const cell=v=>{v=String(v==null?'':v);if(/^\s*[=+\-@]|^[\t\r\n]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+    const rows=[['No','Status','Priority','Trade','Building','Place','Description','Technician','Created','Completed']].concat(list.map(w=>[w.no,ST[w.status]||w.status,w.priority,w.trade,w.building,w.location,w.desc,w.tech,w.created,w.completed]));
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv'}));a.download='work-orders.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}}
+/* earlier orders of the same place, so a repeated fault shows */
+function sameRoom(w){if(!isDesk()||!w.building||!String(w.location||'').trim())return '';const k=x=>String(x.location||'').trim().toLowerCase();
+  const L=D.wos.filter(x=>x.no!==w.no&&x.status!=='cancelled'&&x.building===w.building&&k(x)===k(w)).sort((a,b)=>String(b.created).localeCompare(String(a.created)));
+  if(!L.length)return '';return `<div class="card" data-raw style="background:#FFF7E6"><b>${LANG==='ar'?'نفس المكان قبل':'Same place before'} (${L.length})</b>${L.slice(0,5).map(x=>`<p class="sub" style="margin:4px 0">${esc(String(x.created||'').slice(0,10))} · ${esc(x.no)} · ${esc(x.desc)}</p>`).join('')}</div>`}
+function setupMenu(){setupDesk();$('#mb').onclick=openMenu;$('#bl').onclick=e=>{e.stopPropagation();bellPanel()};document.addEventListener('click',e=>{const p=$('#bp');if(p&&p.classList.contains('open')&&!e.target.closest('#bp,#bl'))p.classList.remove('open')});
   $('#nav').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;TAB=b.dataset.tab;render()};
   $('#menu').onclick=e=>{if(e.target.classList.contains('sh')||e.target.closest('#mx'))return closeMenu();
     const g=e.target.closest('[data-g]');if(g){const k=g.dataset.g,o=!GRP[k];for(const x in GRP)delete GRP[x];$('#mp').querySelectorAll('.grp.open').forEach(x=>x.classList.remove('open'));if(o){GRP[k]=1;g.parentNode.classList.add('open')}return}
@@ -683,28 +821,31 @@ const mineNeeds=w=>{if(!ME)return false;const r=ME.role;
   if(r==='engineer')return ((w.status==='new'||w.status==='eng_review')&&isMyTrade(w))||(w.tech===ME.name&&['assigned','in_progress'].includes(w.status));
   if(r==='site_manager')return w.status==='sm_review';if(r==='moh')return w.status==='moh_review';return false};
 function woCard(w){return `<div class="wo p-${esc(w.priority)}" data-no="${esc(w.no)}"><div class="h"><span>${esc(w.no)}</span><span class="badge b-${esc(w.status)}">${esc(ST[w.status]||w.status)}</span></div>
-  <div class="d">${w.src==='request'?'📱 ':''}${(w.files||[]).length?'📎 ':''}${esc(w.desc)}</div><div class="m">${esc(w.building)}${w.location?' · '+esc(w.location):''} · ${esc(w.trade)} · ${esc(w.priority)}${w.tech?' · 👷 '+esc(w.tech):''}${onHold(w)?` · <b class="hl">⏸ ${esc(HOLD_WHY[w.hold.why]||'')}</b>`:''}</div></div>`}
+  <div class="d">${w.src==='request'?'📱 ':''}${(w.files||[]).length?'📎 ':''}${esc(w.desc)}</div><div class="m">${esc(w.building)}${w.location?' · '+esc(w.location):''} · ${esc(w.trade)} · ${esc(w.priority)}${w.tech?' · 👷 '+esc(w.tech):''}${onHold(w)?` · <b class="hl">⏸ ${esc(HOLD_WHY[w.hold.why]||'')}</b>`:''}${isDesk()&&late(w)?` · <b class="late-b" data-raw>${LANG==='ar'?'متأخر':'Late'}</b>`:''}</div></div>`}
 function viewOrders(){
+  DLIST=viewOrders;
   const W=D.wos.filter(w=>w.status!=='cancelled');
   const sets={mine:D.wos.filter(mineNeeds),open:W.filter(w=>w.status!=='closed'),closed:W.filter(w=>w.status==='closed'),all:D.wos};
-  const cnt=k=>sets[k].length;const list=sets[FIL];
+  if(isDesk()&&FIL==='mine'&&!sets.mine.length&&!viewOrders.picked)FIL='open';
+  const cnt=k=>sets[k].length;const list=deskFilter(sets[FIL]);
   const open=sets.open.length,rev=W.filter(w=>/review/.test(w.status)).length,low=D.items.filter(i=>+i.qty<=+i.min).length;
   $('#app').innerHTML=`<h1>Work orders</h1><p class="sub">Signed in as <b>${esc(ME.name)}</b> · ${esc(RN(ME))}</p>${ME.has_sq?'':`<div class="card" id="sqb" style="border-color:#e0a800;background:#fff8e1;cursor:pointer;padding:10px 12px;font-size:14px">🔐 <b>Set your security question</b> <span>so you can reset your PIN yourself if you forget it.</span> ←</div>`}
   <button class="btn" data-tab="new" id="nwo" style="margin:10px 0 4px">＋ <span>New work order</span></button>
   <div class="stat"><div><b>${open}</b><span>Open</span></div><div><b>${rev}</b><span>In approval</span></div><div><b>${cnt('closed')}</b><span>Closed</span></div><div><b style="color:${low?'var(--red)':''}">${low}</b><span>Low stock</span></div></div>
   <div class="chips" style="margin-top:8px">${[['mine','Needs my action'],['open','All open'],['closed','Closed'],['all','All']].map(c=>`<button class="chip ${FIL===c[0]?'on':''}" data-f="${c[0]}">${c[1]} (${cnt(c[0])})</button>`).join('')}</div>
-  <button class="btn sec sm" id="rf" style="margin:4px 0">↻ Refresh</button>
+  <button class="btn sec sm" id="rf" style="margin:4px 0">↻ Refresh</button>${deskBar(sets[FIL])}
   ${list.length?list.map(woCard).join(''):'<div class="card sub">Nothing here.</div>'}`;
-  $('#app').onclick=e=>{if(e.target.closest('#nwo')){TAB='new';return render()}const c=e.target.closest('[data-f]');if(c){FIL=c.dataset.f;return viewOrders()}const w=e.target.closest('[data-no]');if(w)viewWO(w.dataset.no)};
+  $('#app').onclick=e=>{if(e.target.closest('#nwo')){TAB='new';return render()}const c=e.target.closest('[data-f]');if(c){FIL=c.dataset.f;viewOrders.picked=1;return viewOrders()}const w=e.target.closest('[data-no]');if(w)viewWO(w.dataset.no)};
   $('#rf').onclick=async()=>{const b=$('#rf');b.disabled=true;b.innerHTML='<i class="spin s"></i>';D.ts=null;await quietLoad();if(TAB==='orders')viewOrders()};
   if($('#sqb'))$('#sqb').onclick=e=>{e.stopPropagation();TAB='sq';render()};
+  bindDeskBar(list);
 }
 const person=role=>D.staff.find(s=>s.role===role);
 function sigBlock(k,t){return `<div class="card" id="signbox"><b style="color:var(--navy)">${t}</b>${padHTML(k)}</div>`}
 function viewWO(no){
   const w=D.wos.find(x=>x.no===no);if(!w)return viewOrders();
   /* a closed or cancelled order comes in the list without its signatures (23 Dec 2026): fetch it whole once, then show it */
-  if(w.sigs_off){$('#app').onclick=null;$('#app').innerHTML=SPIN;api({action:'wo_get',no}).then(r=>{if(r.ok&&r.res&&r.res.wo){const i=D.wos.findIndex(x=>x.no===no);if(i>=0)D.wos[i]=r.res.wo;viewWO(no)}else{$('#app').innerHTML=`<div class="err">${esc(r.error||NET_ERR)}</div><button class="btn sec" id="bk2" style="margin-top:8px">Back</button>`;$('#bk2').onclick=()=>TAB==='mw'?viewMyWOs():viewOrders()}});return}markSeen([no]);bell();
+  if(w.sigs_off){$('#app').onclick=null;$('#app').innerHTML=SPIN;api({action:'wo_get',no}).then(r=>{if(r.ok&&r.res&&r.res.wo){const i=D.wos.findIndex(x=>x.no===no);if(i>=0)D.wos[i]=r.res.wo;viewWO(no)}else{$('#app').innerHTML=`<div class="err">${esc(r.error||NET_ERR)}</div><button class="btn sec" id="bk2" style="margin-top:8px">Back</button>`;$('#bk2').onclick=()=>TAB==='mw'?viewMyWOs():viewOrders()}});return}if(!DAUTO)markSeen([no]);bell();
   const isTech=w.tech===ME.name,isEng=ME.role==='engineer';
   let act='';
   if(isEng&&['new','assigned','in_progress'].includes(w.status))act+=`<div class="card"><b>${CIVIL_WO(w)?'Assign craftsman':'Assign technician'}</b><div class="row" style="margin-top:6px"><select id="as">${w.tech?'':`<option value="">${CIVIL_WO(w)?'— Choose craftsman —':'— Choose technician —'}</option>`}${techOpts(w.tech,w)}</select><button class="btn sm" id="asb">Assign</button></div></div>`;
@@ -729,7 +870,7 @@ function viewWO(no){
   ${w.work_done?`<div class="card"><b>Work performed</b><p style="margin:4px 0">${esc(w.work_done)}</p>${w.root_cause?`<b>Root cause</b><p style="margin:4px 0">${esc(w.root_cause)}</p>`:''}
   ${(w.parts||[]).length?`<table class="t"><tr><th>Code</th><th>Item</th><th>Qty</th></tr>${w.parts.map(p=>`<tr><td>${esc(p.code)}</td><td>${esc(p.name)}</td><td>${esc(p.qty)} ${esc(p.unit)}</td></tr>`).join('')}</table>`:'<p class="sub">No parts used.</p>'}</div>`:''}
   ${sigsHTML(w)}<div id="act">${act}</div><div id="msg2"></div>
-  <details class="card"><summary><b>History</b></summary>${(w.history||[]).map(h=>`<p class="sub" style="margin:4px 0">${esc(h.at)} · <b>${esc(h.by)}</b> · ${esc(h.act)}</p>`).join('')}</details>
+  ${sameRoom(w)}<details class="card"${isDesk()?' open':''}><summary><b>History</b></summary>${(w.history||[]).map(h=>`<p class="sub" style="margin:4px 0">${esc(h.at)} · <b>${esc(h.by)}</b> · ${esc(h.act)}</p>`).join('')}</details>
   <button class="btn sec" id="pdf" style="margin-top:8px">🖨 Print / PDF</button>`;
   $('#app').onclick=null;
   $('#bk').onclick=()=>TAB==='mw'?viewMyWOs():viewOrders();$('#pdf').onclick=()=>printWO(w);
@@ -758,7 +899,7 @@ function viewWO(no){
 const CIVIL_T=['Civil','Plumbing','Carpentry','Painting'],CIVIL_WO=w=>CIVIL_T.includes(w&&w.trade);
 const OWN_TRADE=(s,w)=>String(s.trade||'').split(',').map(x=>x.trim()).includes(w&&w.trade);
 function techOpts(cur,w){if(typeof w==='string')w={trade:w};const role=CIVIL_WO(w)?'craftsman':'technician',all=D.staff.filter(s=>s.role===role&&String(s.active).toUpperCase()!=='FALSE'),mine=all.filter(s=>OWN_TRADE(s,w)),L=mine.length?mine:all;
-  const t=L.concat(cur&&!L.some(s=>s.name===cur)?D.staff.filter(s=>s.name===cur):[]);return t.map(s=>`<option ${s.name===cur?'selected':''}>${esc(s.name)}</option>`).join('')}
+  const t=L.concat(cur&&!L.some(s=>s.name===cur)?D.staff.filter(s=>s.name===cur):[]);return t.map(s=>`<option value="${esc(s.name)}" ${s.name===cur?'selected':''}>${esc(s.name)}${isDesk()?` (${openCount(s.name)})`:''}</option>`).join('')}
 function sigsHTML(w){const S=w.sigs||{};const L=[['tech','Technician'],...(S.req?[['req','Requester']]:[]),['eng','Engineer'],['sm','Site Manager'],['moh','MOH Engineer']];
   if(!Object.keys(S).length)return '';return `<div class="card"><b style="color:var(--navy)">Signatures</b>${L.map(([k,t])=>`<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--soft);padding:6px 0"><span><b style="font-size:14px">${t}</b><br><small>${S[k]?esc(S[k].name)+' · '+esc(S[k].at||''):'Pending'}</small></span>${S[k]?`<img class="sigimg" src="${sigURL(S[k])}">`:''}</div>`).join('')}</div>`}
 function completeForm(w){return `<div class="card"><b style="color:var(--navy)">Complete the work</b>
@@ -863,7 +1004,7 @@ function viewNew(){const ar=LANG==='ar',NF=[],c=D.cfg,W=WORKER(ME);let TRD='';
     const r=await api(q);if(!r.ok)return err(r.error);TAB='orders';nav();viewWO(r.res.no);if(ME.role==='engineer'&&$('#as'))$('#act').scrollIntoView({block:'center'})}}
 
 /* ---------- warehouse ---------- */
-function viewWH(){const isEng=ME.role==='engineer',c=D.cfg,inStore=t=>WTAB.store==='All'||storeOf(t)===WTAB.store;
+function viewWH(){DLIST=viewWH;const isEng=ME.role==='engineer',c=D.cfg,inStore=t=>WTAB.store==='All'||storeOf(t)===WTAB.store;
   const list=D.items.filter(i=>i.category===WTAB.cat&&inStore(i.trade)&&(!WTAB.q||(i.name+' '+i.code).toLowerCase().includes(WTAB.q.toLowerCase())));
   const nNeed=(D.sreqs||[]).filter(x=>x.status==='needed').length,nNd=(D.needs||[]).filter(x=>x.status==='new').length;
   $('#app').innerHTML=`<h1>Warehouse</h1>
@@ -877,7 +1018,7 @@ function viewWH(){const isEng=ME.role==='engineer',c=D.cfg,inStore=t=>WTAB.store
     const rf=e.target.closest('[data-rf]');if(rf){WTAB.rf=rf.dataset.rf;return viewWH()}const sr=e.target.closest('[data-sr]');if(sr)return viewSR(sr.dataset.sr);
     const nf=e.target.closest('[data-nf]');if(nf){WTAB.nf=nf.dataset.nf;return viewWH()}const nd=e.target.closest('[data-nd]');if(nd)return viewND(nd.dataset.nd);
     const a=e.target.closest('[data-cat]');if(a){WTAB.cat=a.dataset.cat;return viewWH()}const it=e.target.closest('[data-code]');if(it)viewItem(it.dataset.code)};
-  if($('#sq'))$('#sq').oninput=e=>{WTAB.q=e.target.value;clearTimeout(viewWH.t);viewWH.t=setTimeout(()=>{viewWH();const s=$('#sq');s.focus();s.setSelectionRange(s.value.length,s.value.length)},400)};
+  if($('#sq'))$('#sq').oninput=e=>{WTAB.q=e.target.value;clearTimeout(viewWH.t);viewWH.t=setTimeout(()=>{if($('#ws').classList.contains('split'))return deskRefresh();viewWH();const s=$('#sq');s.focus();s.setSelectionRange(s.value.length,s.value.length)},400)};
   if($('#ad'))$('#ad').onclick=()=>itemForm();if($('#srn'))$('#srn').onclick=()=>srNewForm()}
 function itemForm(it){const c=D.cfg;const opt=(a,v)=>(a||[]).map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');it=it||{category:WTAB.cat,trade:WTAB.store==='All'?'':STORES[WTAB.store][0]};
   $('#app').innerHTML=`<p style="margin:12px 0 0"><button class="btn sec sm" id="bk">← Back</button></p><h1>${it.code?'Edit item':'Add item'}</h1><div class="card">
@@ -1089,11 +1230,11 @@ function qCard(q){return `<div class="wo" data-q="${esc(q.no)}" style="border-in
   <div class="d">${esc(q.desc)}</div><div class="m">${esc(q.system)} · ${esc(q.contractor)} · ${esc(q.visit)}</div></div>`}
 function vCard(v){const qs=(D.quotes||[]).filter(q=>q.visit===v.no);return `<div class="wo" data-v="${esc(v.no)}" style="border-inline-start-color:${v.result==='Issues'?'var(--amber)':'var(--green)'}"><div class="h"><span>${esc(v.system)} · ${esc(v.date)}</span><span class="badge ${v.result==='Issues'?'b-in_progress':'b-closed'}">${v.result==='Issues'?'Issues found':'OK'}</span></div>
   <div class="d">${esc(v.contractor)} · ${esc(v.type)}${v.building?' · '+esc(v.building):''}</div><div class="m">${esc(v.no)} · ${esc(v.by)}${qs.length?' · '+qs.length+' quotation(s): '+qs.map(q=>QST[q.status]).join(', '):''}${(v.files||[]).length?' · 📎'+v.files.length:''}</div></div>`}
-function viewQuotes(){const W=qWaiting(),A=D.quotes||[];
+function viewQuotes(){DLIST=viewQuotes;const W=qWaiting(),A=D.quotes||[];
   $('#app').innerHTML=`<h1>Quotations</h1>${W.length?`<h2>Waiting for your approval (${W.length})</h2>${W.map(qCard).join('')}`:''}
   <h2>All quotations (${A.length})</h2>${A.length?A.map(qCard).join(''):'<div class="card sub">Nothing here.</div>'}`;
   $('#app').onclick=e=>{const q=e.target.closest('[data-q]');if(q)viewQuote(q.dataset.q)}}
-function viewVisits(){const sys=SYS(),W=qWaiting();
+function viewVisits(){DLIST=viewVisits;const sys=SYS(),W=qWaiting();
   const list=(D.visits||[]).filter(v=>VF==='All'||v.system===VF);
   $('#app').innerHTML=`<h1>Subcontractor visits</h1><p class="sub">Visit reports and quotations for systems maintained by subcontractors.</p>
   ${W.length?`<h2>Quotations waiting for your approval (${W.length})</h2>${W.map(qCard).join('')}`:''}
@@ -1643,7 +1784,7 @@ const evCSS=`<style>.ev{text-align:start}.ev h1{font-size:21px}.ev .hero{backgro
 .ev .sb{height:8px;background:var(--soft);border-radius:5px;overflow:hidden;margin-top:6px}.ev .sb i{display:block;height:100%;border-radius:5px}
 .ev .sg{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--soft);padding:7px 0}.ev label.f{text-align:start}.ev .kv{direction:inherit}</style>`;
 
-function viewEvals(f){f=f||(evWaiting().length?'wait':'all');const L=(D.evals||[]),W=evWaiting();const show=f==='wait'?W:L;
+function viewEvals(f){f=f||(evWaiting().length?'wait':'all');const L=(D.evals||[]),W=evWaiting();const show=f==='wait'?W:L;DLIST=()=>viewEvals(f);
   $('#app').innerHTML=evCSS+`<div class="ev"><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
   <div class="hero"><b>التقييم الأسبوعي للفنيين والحرفيين</b><span>Weekly evaluation · AIW-OM-F03 (technicians) · AIW-OM-F04 (craftsmen)</span></div>
   ${ME.role==='engineer'?`<button class="btn" id="nw">＋ تقييم جديد</button>`:''}
@@ -1966,7 +2107,7 @@ function viewHcWos(k){const [d,x]=hcSysOf(k),L=hcWos(x);
 function viewHcSys(k){viewChecks(null,'',k)}
 function hcList(form,sk){TAB=form==='daily'?'hcd':form==='monthly'?'hcm':'hchvac';nav();viewChecks(null,form,sk)}
 const hcSysFull=x=>(x.forms||[]).length||(x.ups||[]).length;
-function viewChecks(f,fm,sk){if(!fm&&!sk)return hcTop();const [hd,hs]=hcSysOf(fm?hcFormSys(fm):sk);const L=(D.checks||[]).filter(v=>!fm||v.form===fm),W=hcWaiting().filter(v=>!fm||v.form===fm);f=f||(W.length?'wait':'all');const show=f==='wait'?W:L;const can=hcCan(ME);
+function viewChecks(f,fm,sk){if(!fm&&!sk)return hcTop();const [hd,hs]=hcSysOf(fm?hcFormSys(fm):sk);const L=(D.checks||[]).filter(v=>!fm||v.form===fm),W=hcWaiting().filter(v=>!fm||v.form===fm);f=f||(W.length?'wait':'all');const show=f==='wait'?W:L;const can=hcCan(ME);if(fm)DLIST=()=>viewChecks(f,fm,sk);
   const t=new Date(),ym=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0'),td=today();
   const cur=(form,per)=>(D.checks||[]).filter(v=>v.form===form&&String(v.period).startsWith(per));
   const mine=form=>hcWaiting().filter(v=>v.form===form).length,all=form=>(D.checks||[]).filter(v=>v.form===form).length;
