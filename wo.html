@@ -2504,7 +2504,7 @@ const FX={
     ['Pressure gauge reading normal','قراءة مقياس الضغط طبيعية'],
     ['Spare heads and wrench in the spare cabinet','رؤوس احتياط والمفتاح موجودة في صندوقها']]},
   fhc:{unit:'cabinets',one:'صندوق',add:'＋ صندوق',fields:[['loc','الموقع · Location'],['id','رقم الصندوق · Cabinet No.']],tasks:[
-    ['Accessible, door opens, glass and sign OK','الوصول سهل والباب يفتح والزجاج واللوحة سليمة'],
+    ['Accessible, steel cover opens, sign OK','الوصول سهل والغطاء الحديدي يفتح وسليم واللوحة موجودة'],
     ['Hose racked / reeled right, no cuts or damage','الخرطوم ملفوف صح وبدون قطع أو تلف'],
     ['Nozzle in place and works','الفوهة موجودة وتشتغل'],
     ['Valve opens freely, no leak','المحبس يفتح بسهولة وبدون تسريب'],
@@ -2935,7 +2935,34 @@ function washPlan(cycle){const next=washDays(cycle),P=[];const add=(side,b,units
   return P}
 const washT=(ar,en)=>LANG==='ar'?ar:en,washSide=s=>s==='out'?washT('الخارجية','Outdoor'):washT('الداخلية','Indoor'),washBn=b=>washT(WASH_BAR[b]||b,b);
 const washDay=d=>new Date(d+'T12:00:00').toLocaleDateString(LANG==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{weekday:'long',day:'numeric',month:'long'});
-let WASHC='';
+let WASHC='',WASHV='cal',WASHP='';
+const WASH_CLR={'Shelter Center':'#0B5E5A','Services Building':'#2563A8','Shariyan':'#A8456B','Hospitality Building':'#B7791F'};
+const WASH_TYPE={'Split A/C':['سبليت','Split'],'Concealed A/C':['كونسيلد','Concealed'],'Inverter Package A/C':['باكج','Package']};
+const washShort=d=>new Date(d+'T12:00:00').toLocaleDateString(LANG==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{day:'numeric',month:'long'});
+const washCode=u=>u.c.replace('ASSET-',''),washNext=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
+function washSt(x,day,td){return x&&x.status==='approved'?'ok':x&&x.status==='done'?'wait':x&&x.status==='redo'?'redo':x&&x.status==='started'?'half':day<td?'late':'plan'}
+/* the working weeks (Sunday to Thursday) of the round, holidays kept in their place */
+function washWeeks(P){const W=new Map(),by=new Map(P.map(g=>[g.day,g]));for(let d=P[0].day;d<=P[P.length-1].day;d=washNext(d,1)){const w=new Date(d+'T12:00:00Z').getUTCDay();if(w>4)continue;
+    const k=washNext(d,-w);if(!W.has(k))W.set(k,[]);W.get(k).push(by.get(d)||{day:d,off:true})}return [...W.values()]}
+const washCSS=`<style>.wkp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.wkp div{background:#fff;border-radius:14px;padding:11px 4px;text-align:center}.wkp b{display:block;font-size:19px;color:var(--navy)}.wkp span{font-size:11px;color:var(--mut)}
+.wlg{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin:8px 0}.wlg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:5px;vertical-align:-1px}
+.wwk h3{font-size:13px;color:var(--mut);margin:12px 0 6px}.wdays{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.wd{background:#fff;border-radius:12px;border:1px solid #e3eae9;overflow:hidden}.wd.now{border:2px solid #0B5E5A}@media(min-width:641px){.wd{grid-column:var(--col)}}
+.wd .dt{display:flex;justify-content:space-between;gap:4px;padding:6px 8px;border-bottom:1px solid #e3eae9;font-size:12px;font-weight:800}.wd .dt small{font-weight:400;color:var(--mut)}
+.wd .bd{padding:7px;display:flex;flex-direction:column;gap:4px;align-items:stretch}
+.wtag{align-self:flex-start;font-size:10px;font-weight:700;border-radius:20px;padding:2px 8px;color:#fff}
+.hc .wu{font-family:inherit;font-size:12px;font-weight:700;direction:ltr;border-radius:7px;padding:6px 4px;margin:0;width:auto;min-height:0;border:1.5px solid var(--c);color:var(--c);background:#fff;cursor:pointer;min-width:0}
+.hc .wu.in{background:#eef2f1;background:color-mix(in srgb,var(--c) 11%,#fff);border-color:transparent}
+.hc .wu.ok{background:#1E7D3A;border-color:#1E7D3A;color:#fff}.hc .wu.wait{background:#fff1cf;border-color:#E0A800;color:#7a5600}.hc .wu.half{border-style:dashed;border-color:#E0A800;color:#7a5600}
+.hc .wu.late,.hc .wu.redo{background:#fde8e8;border-color:#C62828;color:#C62828}.hc .wu.sel{box-shadow:0 0 0 3px #14211f}
+.wd.off{background:repeating-linear-gradient(45deg,#f6f1e6,#f6f1e6 7px,#efe7d3 7px,#efe7d3 14px)}.wd.off .bd{color:#8a6d1f;font-weight:700;font-size:12px;text-align:center;padding:14px 4px}
+.wpick{background:#fff;border-radius:14px;padding:4px 12px 10px;margin-top:6px;border:2px solid #14211f}
+.wsec{background:#fff;border-radius:14px;overflow:hidden;margin-top:12px;border:1px solid #e3eae9}.wsec .sh{color:#fff;padding:11px 13px;display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:14px}.wsec .sh span{font-size:12px;font-weight:400}
+.wsec .pb{height:6px;background:#e8eeed}.wsec .pb i{display:block;height:100%}.wsec table{width:100%;border-collapse:collapse;font-size:12px}
+.wsec th{font-size:11px;color:var(--mut);padding:7px 3px;text-align:center;border-bottom:2px solid #e3eae9}.wsec td{text-align:center;padding:5px 3px;border-bottom:1px solid #e3eae9}
+.wsec td b{direction:ltr;display:inline-block}.wsec td small{display:block;color:var(--mut)}.hc .wsec .wu{width:100%;padding:5px 2px;font-size:11px}.wsec .wpick{margin:6px}
+@media(max-width:640px){.wdays{grid-template-columns:1fr}.wd{display:flex}.wd .dt{flex-direction:column;justify-content:center;align-items:center;width:82px;flex:none;border-bottom:0;border-inline-end:1px solid #e3eae9}
+.wd .bd{flex:1;flex-direction:row;flex-wrap:wrap;align-items:center}.wtag{align-self:center}.hc .wu{padding:6px 9px}.wd.off .bd{justify-content:center;padding:10px}}</style>`;
 function viewWash(){if(!washSee())return viewOrders();TAB='wash';nav();const td=today(),cur=washQ(td)<WASH_FIRST?WASH_FIRST:washQ(td),prev=washPrevOf(cur);
   if(!WASHC||(WASHC!==cur&&WASHC!==prev))WASHC=cur;const cyc=WASHC,T=washT,eng=hcEngMe(),can=hcCan(ME)&&washQ(td)>=WASH_FIRST;
   const M=new Map((D.washes||[]).filter(x=>x.cycle===cyc).map(x=>[x.unit+'|'+x.side,x])),P=washPlan(cyc);
@@ -2954,28 +2981,41 @@ function viewWash(){if(!washSee())return viewOrders();TAB='wash';nav();const td=
   const block=g=>`<div style="margin-top:10px"><b style="color:var(--navy)">${washDay(g.day)}${g.day===td?' · '+T('اليوم','Today'):''}</b><div class="sub" style="margin:0;font-size:12px">${gHead(g)}</div>${g.units.map(u=>unit(u,g)).join('')}</div>`;
   const parts=[];P.forEach(g=>{const k=g.side+'|'+g.b;let q=parts.find(x=>x.k===k);if(!q)parts.push(q={k,side:g.side,b:g.b,days:[]});q.days.push(g)});
   const [y,q]=cyc.split('-Q');
-  /* after a photo the page is drawn again: the parts the person opened and the place on the screen stay */
-  const opened=[...document.querySelectorAll('[data-wp][open]')].map(x=>x.dataset.wp),keepY=document.querySelector('[data-wp]')?window.scrollY:0;
-  $('#app').onclick=null;$('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ ${T('رجوع','Back')}</button></p>
+  const ST={ok:T('✓ معتمد','✓ Approved'),wait:T('ينتظر','Waiting'),redo:T('يعاد','Again'),half:T('باقي صورة','Photo left'),late:T('متأخر','Late'),plan:T('مجدول','Planned')};
+  const chip=(u,g,label)=>{const k=u.c+'|'+g.side,st=washSt(rec(u,g.side),g.day,td);return `<button type="button" class="wu ${g.side==='in'?'in':''} ${st}" style="--c:${WASH_CLR[g.b]}" data-wu="${esc(k)}" title="${esc(u.l)} · ${ST[st]}">${label||(st==='ok'?'✓ ':'')+esc(washCode(u))}</button>`};
+  const cal=()=>`<div class="wlg">${WASH_BLD.map(b=>`<span><i style="background:${WASH_CLR[b]}"></i>${washBn(b)}</span>`).join('')}</div>
+   <p class="sub" style="font-size:11px;margin:0">${T('إطار = خارجية · تعبئة = داخلية · أخضر = معتمد · أصفر = ينتظر · أحمر = متأخر. اضغط على الوحدة.','Outline = outdoor · filled = indoor · green = approved · yellow = waiting · red = late. Tap a unit.')}</p>
+   ${washWeeks(P).map((L,i)=>`<div class="wwk"><h3>${T('الأسبوع','Week')} ${i+1}</h3><div class="wdays">${L.map(g=>{const d=new Date(g.day+'T12:00:00'),head=`<div class="dt"><span>${d.toLocaleDateString(LANG==='ar'?'ar-SA':'en-GB',{weekday:'long'})}</span><small>${washShort(g.day)}</small></div>`;
+     if(g.off)return `<div class="wd off" style="--col:${d.getDay()+1}">${head}<div class="bd">${T('إجازة رسمية','Holiday')}</div></div>`;
+     return `<div class="wd ${g.day===td?'now':''}" data-wp="${g.side} ${esc(g.b)}" style="--col:${d.getDay()+1}">${head}<div class="bd"><span class="wtag" style="background:${WASH_CLR[g.b]}">${washSide(g.side)}</span>${g.units.map(u=>chip(u,g)).join('')}</div></div>`}).join('')}</div></div>`).join('')}`;
+  const when=(u,side)=>P.find(g=>g.side===side&&g.units.includes(u));
+  const reg=()=>WASH_BLD.map(b=>{const L=HC_ASSETS.filter(a=>a.b===b);let n=0,d=0;
+    const rows=L.map(u=>`<tr><td><b>${esc(washCode(u))}</b><small>${T(...(WASH_TYPE[u.t]||[u.t,u.t]))}</small></td>${['out','in'].map(side=>{const g=when(u,side);if(!g)return '<td colspan="2">—</td>';n++;if(ok(rec(u,side)))d++;return `<td>${washShort(g.day)}</td><td>${chip(u,g,ST[washSt(rec(u,side),g.day,td)])}</td>`}).join('')}</tr>`).join('');
+    const pc=n?Math.round(d/n*100):0;
+    return `<div class="wsec" data-wb="${esc(b)}"><div class="sh" style="background:${WASH_CLR[b]}">${washBn(b)}<span>${L.length} ${T('وحدة','units')} · <span dir="ltr">${d}/${n}</span> · ${pc}%</span></div><div class="pb"><i style="width:${pc}%;background:${WASH_CLR[b]}"></i></div>
+     <table><tr><th>${T('الوحدة','Unit')}</th><th colspan="2">${washSide('out')}</th><th colspan="2">${washSide('in')}</th></tr>${rows}</table></div>`}).join('');
+  /* after a photo the page is drawn again: the view, the opened unit and the place on the screen stay */
+  const keepY=document.querySelector('[data-wu]')?window.scrollY:0;
+  const behind=todo.filter(g=>g.day<td),was=document.querySelector('[data-wl]'),lateOpen=was?was.open:!todayG.length;
+  $('#app').onclick=null;$('#app').innerHTML=hcCSS+washCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ ${T('رجوع','Back')}</button></p>
    <div class="hero"><b>💧 ${T('الغسيل (السيرفس)','Washing (service)')}</b><span>${T('الربع','Quarter')} ${q} · ${y} · ${washDay(P[0].day)} ← ${washDay(P[P.length-1].day)}</span></div>
    ${prev>=WASH_FIRST?`<div class="chips" style="margin-top:10px"><button class="chip ${cyc===cur?'on':''}" data-wc="${cur}">${T('الدورة الحالية','This round')}</button><button class="chip ${cyc===prev?'on':''}" data-wc="${prev}">${T('الدورة السابقة','Previous round')}</button></div>`:''}
-   <div class="card"><div class="row"><div><b style="font-size:22px;color:var(--navy)" dir="ltr">${done}/${total}</b><br><span class="sub">${T('تم غسلها','Washed')} (${Math.round(done/total*100)}%)</span></div><div><b style="font-size:22px;color:var(--navy)">${due}</b><br><span class="sub">${T('المطلوب لين اليوم','Due by today')}</span></div><div><b style="font-size:22px;color:${late?'var(--red)':'#1E7D3A'}">${late}</b><br><span class="sub">${T('متأخرة','Late')}</span></div></div></div>
+   <div class="wkp"><div><b dir="ltr">${done}/${total}</b><span>${T('تم غسلها','Washed')} (${Math.round(done/total*100)}%)</span></div><div><b>${due}</b><span>${T('المطلوب لين اليوم','Due by today')}</span></div><div><b style="color:${late?'var(--red)':'#1E7D3A'}">${late}</b><span>${T('متأخرة','Late')}</span></div><div><b>${P.length}</b><span>${T('يوم عمل','Work days')}</span></div></div>
    ${eng&&wait.length?`<button type="button" class="btn grn" id="wok">✓ ${T('اعتماد كل المغسول','Approve all washed')} (${wait.length})</button>`:''}
    <div id="msg"></div>
    ${td<P[0].day?`<p class="sub">${T('تبدأ الدورة','The round starts')} ${washDay(P[0].day)}.</p>`:''}
-   ${todo.length?`<div class="card"><b>${T('المطلوب الحين','To do now')}</b>${todo.map(block).join('')}</div>`:nxt&&td>=P[0].day?`<p class="sub">${T('الجاي','Next')}: ${washDay(nxt.day)} · ${gHead(nxt)} (${nxt.units.length})</p>`:''}
-   <h2>${T('الجدول كامل','Full timetable')}</h2>
-   ${parts.map(p=>{const n=p.days.reduce((a,g)=>a+g.units.length,0),d=p.days.reduce((a,g)=>a+g.units.filter(u=>ok(rec(u,g.side))).length,0);
-     return `<details class="card" style="padding:8px" data-wp="${p.side} ${esc(p.b)}"><summary><b style="color:var(--navy)">${washBn(p.b)} · ${washSide(p.side)}</b> <small>${washDay(p.days[0].day)} ← ${washDay(p.days[p.days.length-1].day)} · <span dir="ltr">${d}/${n}</span></small></summary>${p.days.map(block).join('')}</details>`}).join('')}
-   <button type="button" class="btn sec" id="wpr" style="margin-top:8px">🖨 ${T('طباعة الجدول','Print the timetable')}</button></div>`;
-  bindFiles();
-  opened.forEach(k=>{const el=[...document.querySelectorAll('[data-wp]')].find(x=>x.dataset.wp===k);if(el)el.open=true});window.scrollTo(0,keepY);
+   ${todo.length?`<div class="card"><b>${T('المطلوب الحين','To do now')}</b>${todayG.map(block).join('')}${behind.length?`<details data-wl ${lateOpen?'open':''} style="margin-top:10px"><summary style="color:var(--red);font-weight:700;cursor:pointer">${T('المتأخر من أيام قبل','Late from earlier days')} (${behind.reduce((a,g)=>a+g.units.filter(u=>!ok(rec(u,g.side))).length,0)})</summary>${behind.map(block).join('')}</details>`:''}</div>`:nxt&&td>=P[0].day?`<p class="sub">${T('الجاي','Next')}: ${washDay(nxt.day)} · ${gHead(nxt)} (${nxt.units.length})</p>`:''}
+   <div class="chips" style="margin-top:12px"><button type="button" class="chip ${WASHV==='cal'?'on':''}" data-wv2="cal">📅 ${T('التقويم','Calendar')}</button><button type="button" class="chip ${WASHV==='reg'?'on':''}" data-wv2="reg">🏢 ${T('سجل الوحدات','Unit register')}</button></div>
+   <div id="wview">${WASHV==='reg'?reg():cal()}</div>
+   <button type="button" class="btn sec" id="wpr" style="margin-top:12px">🖨 ${T('طباعة التقويم (للفني)','Print the calendar')}</button>
+   <button type="button" class="btn sec" id="wpm" style="margin-top:8px">🖨 ${T('طباعة سجل الوحدات (للإدارة)','Print the unit register')}</button></div>`;
   $('#bk').onclick=()=>{TAB='hchvac';nav();viewHcSys('hvac')};
   document.querySelectorAll('[data-wc]').forEach(b=>b.onclick=()=>{WASHC=b.dataset.wc;viewWash()});
   const after=r=>{if(!r.ok){viewWash();return alertMsg(r.error)}viewWash()};
   if($('#wok'))$('#wok').onclick=async()=>after(await api({action:'wash_ok',ids:wait.map(x=>x.id)}));
-  document.querySelectorAll('[data-wr]').forEach(b=>b.onclick=async()=>{const note=prompt(T('ليش يعاد غسلها؟','Why must it be washed again?'));if(!note||!note.trim())return;after(await api({action:'wash_redo',id:b.dataset.wr,note:note.trim()}))});
-  document.querySelectorAll('[data-wd]').forEach(b=>b.onclick=async()=>{const u=HC_ASSETS.find(a=>a.c===b.dataset.wd),side=b.dataset.side,stage=b.dataset.st;
+  const bind=root=>{
+  root.querySelectorAll('[data-wr]').forEach(b=>b.onclick=async()=>{const note=prompt(T('ليش يعاد غسلها؟','Why must it be washed again?'));if(!note||!note.trim())return;after(await api({action:'wash_redo',id:b.dataset.wr,note:note.trim()}))});
+  root.querySelectorAll('[data-wd]').forEach(b=>b.onclick=async()=>{const u=HC_ASSETS.find(a=>a.c===b.dataset.wd),side=b.dataset.side,stage=b.dataset.st;
     const blob=await exCam(u.b+' · '+u.l+'\n'+u.c.replace('ASSET-','')+' · '+washSide(side)+' · '+(stage==='before'?T('قبل الغسيل','Before washing'):T('بعد الغسيل','After washing')));if(!blob)return;b.disabled=true;b.innerHTML='<i class="spin s"></i>';
     let r,ph='',data='';try{data=await new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.onerror=ko;f.readAsDataURL(blob)})}catch(e){}
     /* lost connection: the same photo is kept and sent again, so the 'before' picture is not lost after the washing has started */
@@ -2983,13 +3023,34 @@ function viewWash(){if(!washSee())return viewOrders();TAB='wash';nav();const td=
       if(ph)r=await api({action:'wash_done',cycle:cyc,unit:u.c,side,stage,ph});
       if(r.ok||r.error!==NET_ERR||!confirm(T('الصورة ما انرسلت (الاتصال ضعيف). نعيد إرسال نفس الصورة؟','The photo was not sent (weak connection). Send the same photo again?')))break}
     /* the message at the top of a long page is not seen, and our list may be old: say it on the screen and read again */
-    if(!r.ok){alert(LANG==='ar'?trText(r.error):r.error);await quietLoad()}viewWash()});
-  $('#wpr').onclick=()=>{$('#print').innerHTML=washPaper(cyc,P,M);showPV()}}
-/* the timetable on paper: one line per working day, a box for each unit */
-function washPaper(cyc,P,M){const bd='border:1px solid #333;padding:3px 5px;font-size:8.5pt;vertical-align:top;text-align:left',th=bd+';background:#d9e2f3;font-weight:bold';const [y,q]=cyc.split('-Q');
-  return `<div data-keep style="font-family:Arial,sans-serif;color:#111;direction:ltr;text-align:left"><p style="text-align:center;font-size:12.5pt;font-weight:bold;margin:0 0 4px">AL-Iwaa Project · A/C Units Washing Schedule · جدول غسيل وحدات التكييف</p>
-  <p style="text-align:center;font-size:10pt;margin:0 0 8px">Quarter ${q} / ${y}</p><table width="100%" style="border-collapse:collapse"><tr><td style="${th}">Date</td><td style="${th}">Building · المبنى</td><td style="${th}">Side</td><td style="${th}">Units (☑ = washed)</td></tr>
-  ${P.map(g=>`<tr><td style="${bd};white-space:nowrap">${g.day.split('-').reverse().join('/')}</td><td style="${bd}">${esc(g.b)}<br>${esc(WASH_BAR[g.b]||'')}</td><td style="${bd}">${g.side==='out'?'Outdoor · خارجية':'Indoor · داخلية'}</td><td style="${bd}">${g.units.map(u=>{const x=M.get(u.c+'|'+g.side);return (washOk(x)?'☑ ':'☐ ')+esc(u.c.replace('ASSET-',''))+' '+esc(u.l)}).join('<br>')}</td></tr>`).join('')}</table></div>`}
+    if(!r.ok){alert(LANG==='ar'?trText(r.error):r.error);await quietLoad()}viewWash()});};
+  /* a unit tapped in the calendar or the register opens under its week (or building) with its photos and buttons */
+  const pick=()=>{document.querySelectorAll('.wpick').forEach(x=>x.remove());document.querySelectorAll('[data-wu]').forEach(x=>x.classList.toggle('sel',x.dataset.wu===WASHP));
+    const el=WASHP&&[...document.querySelectorAll('[data-wu]')].find(x=>x.dataset.wu===WASHP);if(!el)return;const [c,side]=WASHP.split('|'),u=HC_ASSETS.find(a=>a.c===c),g=when(u,side);
+    const d=document.createElement('div');d.className='wpick';d.innerHTML=`<div class="sub" style="margin:8px 0 0;font-size:12px">${washDay(g.day)} · ${gHead(g)}</div>${unit(u,g)}`;el.closest('.wwk,.wsec').appendChild(d);bind(d);bindFiles()};
+  bind($('#app'));bindFiles();
+  document.querySelectorAll('[data-wu]').forEach(b=>b.onclick=()=>{WASHP=WASHP===b.dataset.wu?'':b.dataset.wu;pick();const d=$('.wpick');if(d)d.scrollIntoView({block:'nearest'})});
+  document.querySelectorAll('[data-wv2]').forEach(b=>b.onclick=()=>{WASHV=b.dataset.wv2;WASHP='';viewWash()});
+  pick();window.scrollTo(0,keepY);
+  $('#wpr').onclick=()=>{$('#print').innerHTML=washPaper(cyc,P,M);showPV()};
+  $('#wpm').onclick=()=>{$('#print').innerHTML=washRegPaper(cyc,P,M);showPV()}}
+/* on paper: the calendar for the technician (one box per working day) and the unit register for management */
+const washHead=(cyc,title,sub)=>{const [y,q]=cyc.split('-Q');return `<div class="ph"><img src="logos/sraco.jpg"><div style="text-align:center"><b style="color:#0B5E5A;font-size:13pt">${title}</b><br><span style="font-size:10pt">${sub}</span><br><span style="font-size:9pt;color:#555">AL-Iwaa Project · Quarter ${q} / ${y}</span></div><img src="logos/jazan-health-cluster.jpg"></div>
+  <p style="font-size:8pt;margin:6px 0">${WASH_BLD.map(b=>`<span style="display:inline-block;margin-right:12px"><span style="display:inline-block;width:9px;height:9px;background:${WASH_CLR[b]}"></span> ${esc(b)} · ${WASH_BAR[b]}</span>`).join('')}</p>`};
+const washWrap=h=>`<div data-keep dir="ltr" style="font-family:Arial,sans-serif;color:#111;direction:ltr;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact">${h}</div>`;
+const washDmy=d=>d.split('-').reverse().join('/'),washTick=x=>washOk(x)?'☑':'☐';
+function washPaper(cyc,P,M){const bd='border:1px solid #9bb0ad;vertical-align:top;padding:0;width:20%';
+  return washWrap(washHead(cyc,'A/C Units Washing Calendar','تقويم غسيل وحدات التكييف')+washWeeks(P).map((L,i)=>{const sun=washNext(L[0].day,-new Date(L[0].day+'T12:00:00Z').getUTCDay());
+    return `<table width="100%" style="border-collapse:collapse;table-layout:fixed;margin-bottom:7px"><caption style="text-align:left;font-size:8.5pt;font-weight:bold;color:#0B5E5A;padding:2px 0">Week ${i+1}</caption><tr>${['Sunday','Monday','Tuesday','Wednesday','Thursday'].map((name,n)=>{const k=washNext(sun,n),g=L.find(x=>x.day===k);
+    const head=`<div style="background:#eef4f3;padding:3px 5px;font-size:8pt;font-weight:bold">${name}<br><span style="font-weight:normal">${washDmy(k)}</span></div>`;
+    if(!g||g.off)return `<td style="${bd};background:#f6f1e6">${head}<div style="font-size:8pt;text-align:center;padding:8px 2px;color:#8a6d1f">${g?'Holiday · إجازة':'—'}</div></td>`;
+    const c=WASH_CLR[g.b];return `<td style="${bd}">${head}<div style="background:${c};color:#fff;font-size:8pt;font-weight:bold;padding:2px 5px">${g.side==='out'?'Outdoor · خارجية':'Indoor · داخلية'}</div>${g.units.map(u=>`<div style="font-size:8pt;padding:2px 5px;border-bottom:1px solid #e3eae9">${washTick(M.get(u.c+'|'+g.side))} <b style="color:${c}">${esc(washCode(u))}</b><br><span style="font-size:7pt;color:#555">${esc(u.l)}</span></div>`).join('')}</td>`}).join('')}</tr></table>`}).join(''))}
+function washRegPaper(cyc,P,M){const bd='border:1px solid #9bb0ad;padding:3px 5px;font-size:8pt;text-align:center',th=bd+';background:#eef4f3;font-weight:bold';
+  const when=(u,side)=>P.find(g=>g.side===side&&g.units.includes(u));let all=0,ok=0;P.forEach(g=>g.units.forEach(u=>{all++;if(washOk(M.get(u.c+'|'+g.side)))ok++}));
+  const body=WASH_BLD.map(b=>{const L=HC_ASSETS.filter(a=>a.b===b);let n=0,d=0;
+    const rows=L.map((u,i)=>`<tr style="background:${i%2?'#f6f9f8':'#fff'}"><td style="${bd};font-weight:bold">${esc(washCode(u))}</td><td style="${bd}">${esc((WASH_TYPE[u.t]||[0,u.t])[1])}</td><td style="${bd};text-align:left">${esc(u.l)}</td>${['out','in'].map(side=>{const g=when(u,side);if(!g)return `<td style="${bd}">—</td><td style="${bd}">—</td>`;n++;const x=M.get(u.c+'|'+side);if(washOk(x))d++;return `<td style="${bd}">${washDmy(g.day)}</td><td style="${bd};font-size:10pt">${washTick(x)}</td>`}).join('')}</tr>`).join('');
+    return `<table width="100%" style="border-collapse:collapse;margin-bottom:9px"><tr><td colspan="7" style="background:${WASH_CLR[b]};color:#fff;font-weight:bold;font-size:9.5pt;padding:4px 7px">${esc(b)} · <bdi>${WASH_BAR[b]}</bdi> &nbsp;·&nbsp; <bdi>${d}/${n} washed (${n?Math.round(d/n*100):0}%)</bdi></td></tr><tr><td style="${th}">Unit</td><td style="${th}">Type</td><td style="${th}">Location</td><td style="${th}">Outdoor date</td><td style="${th}">Done</td><td style="${th}">Indoor date</td><td style="${th}">Done</td></tr>${rows}</table>`}).join('');
+  return washWrap(washHead(cyc,'A/C Washing Register','سجل غسيل وحدات التكييف')+`<p style="font-size:9pt;margin:0 0 7px"><b>${ok} / ${all}</b> washes done (${Math.round(ok/all*100)}%) · ${washDmy(P[0].day)} to ${washDmy(P[P.length-1].day)}</p>`+body)}
 
 /* ---------- uploaded checks and schedules (owner, 15 Dec 2026): Electrical daily / weekly / monthly / annual checks and
    the Electrical duty schedule stay on paper; each one done is uploaded as a PDF or photo to its box (Code.gs UP_BOX). ---------- */
