@@ -905,7 +905,7 @@ function viewWO(no){
   if(w.sigs_off){$('#app').onclick=null;$('#app').innerHTML=SPIN;api({action:'wo_get',no}).then(r=>{if(r.ok&&r.res&&r.res.wo){const i=D.wos.findIndex(x=>x.no===no);if(i>=0)D.wos[i]=r.res.wo;viewWO(no)}else{$('#app').innerHTML=`<div class="err">${esc(r.error||NET_ERR)}</div><button class="btn sec" id="bk2" style="margin-top:8px">Back</button>`;$('#bk2').onclick=()=>TAB==='mw'?viewMyWOs():viewOrders()}});return}if(!DAUTO)markSeen([no]);bell();
   const isTech=w.tech===ME.name,isEng=ME.role==='engineer';
   let act='';
-  if(isEng&&['new','assigned','in_progress'].includes(w.status))act+=`<div class="card"><b>${CIVIL_WO(w)?'Assign craftsman':'Assign technician'}</b><div class="row" style="margin-top:6px"><select id="as">${w.tech?'':`<option value="">${CIVIL_WO(w)?'— Choose craftsman —':'— Choose technician —'}</option>`}${techOpts(w.tech,w)}</select><button class="btn sm" id="asb">Assign</button></div></div>`;
+  if(isEng&&['new','assigned','in_progress'].includes(w.status))act+=`<div class="card"><b>${CIVIL_WO(w)?'Assign craftsman':'Assign technician'}</b><div class="row" style="margin-top:6px"><select id="as">${w.tech?'':`<option value="">${CIVIL_WO(w)?'— Choose craftsman —':'— Choose technician —'}</option>`}${techOpts(w.tech,w)}</select><button class="btn sm" id="asb">Assign</button></div><label class="f">Priority · الأولوية</label><select id="apr">${['Emergency','High','Medium','Low'].map(p=>`<option value="${p}" ${w.priority===p?'selected':''}>${p}</option>`).join('')}</select></div>`;
   if((isTech||isEng)&&w.status==='assigned')act+=`<button class="btn" id="stb">▶ Start work</button>`;
   const canHold=(isTech||isEng)&&['new','assigned','in_progress'].includes(w.status);
   act+=holdHTML(w,canHold&&w.status!=='new'||isEng&&canHold);
@@ -935,7 +935,7 @@ function viewWO(no){
     /* lite answer (23 Dec 2026): the server sends back only this order; the page puts it in its own copy */
     if(r.lite&&r.res&&r.res.wo){const i=D.wos.findIndex(x=>x.no===w.no);if(i>=0)D.wos[i]=r.res.wo;else D.wos.unshift(r.res.wo);saveCache()}
     if(next)return afterAct(w.no,next);viewWO(w.no)};
-  if($('#asb'))$('#asb').onclick=()=>{if(!$('#as').value)return $('#msg2').innerHTML=`<div class="err">${CIVIL_WO(w)?'Choose a craftsman.':'Choose a technician.'}</div>`;go({action:'wo_assign',tech:$('#as').value,lite:true},'tech')};
+  if($('#asb'))$('#asb').onclick=()=>{if(!$('#as').value)return $('#msg2').innerHTML=`<div class="err">${CIVIL_WO(w)?'Choose a craftsman.':'Choose a technician.'}</div>`;go({action:'wo_assign',tech:$('#as').value,priority:$('#apr').value,lite:true},'tech')};
   if($('#stb'))$('#stb').onclick=()=>go({action:'wo_start'});
   if($('#cnb')){$('#cnb').onclick=()=>{$('#cnb').style.display='none';$('#cnf').style.display='block';$('#cnr').focus()};$('#cnx').onclick=()=>{$('#cnf').style.display='none';$('#cnb').style.display=''};$('#cny').onclick=()=>{const n=$('#cnr').value.trim();if(!n)return $('#msg2').innerHTML='<div class="err">Write the reason for cancelling.</div>';$('#cny').disabled=true;go({action:'wo_cancel',note:n})}}
   if($('#apb')){bindPad('ap');$('#apb').onclick=async()=>{const s=padData('ap');if(!s)return $('#msg').innerHTML='<div class="err">Please sign first.</div>';const sig=Object.assign({name:ME.name,at:nowTxt()},s);let html='';if(w.status==='moh_review'){try{html=await archiveHTML(Object.assign({},w,{status:'closed',sigs:Object.assign({},w.sigs,{moh:sig}),history:(w.history||[]).concat({at:sig.at,by:ME.name,act:'Approved'+($('#apn').value.trim()?': '+$('#apn').value.trim():'')})}))}catch(e){}}
@@ -1881,8 +1881,12 @@ function evForm(old){const techs=D.staff.filter(WORKER);const t=new Date();const
   const setWeek=()=>{const w=evWeek($('#em').value||mo,S.wk);if(w){$('#ef').value=w[0];$('#eto').value=w[1]}exLt()};
   /* a late extinguisher check in this week holds item 2 (periodic checks) to half its points; the server checks it too */
   /* the daily checks' points for the week are put in item 2 by themselves (the sooner sent, the more); the engineer can change them */
-  let XL=0,XM=10,xq=0,XA=null;
-  const exLt=async()=>{const me=++xq,tech=$('#et').value;XL=0;XM=10;let DY=null;if(tech&&F==='tech'){const r=await api({action:'ev_auto',tech,from:$('#ef').value,to:$('#eto').value},true);if(me!==xq||!$('#crits'))return;if(r.ok){XL=r.res.days;XM=r.res.max;DY=r.res.daily}}
+  let XL=0,XM=10,xq=0,XA=null,WA=null;
+  const exLt=async()=>{const me=++xq,tech=$('#et').value;XL=0;XM=10;let DY=null,WO=null;if(tech){const r=await api({action:'ev_auto',tech,from:$('#ef').value,to:$('#eto').value},true);if(me!==xq||!$('#crits'))return;if(r.ok){XL=r.res.days;XM=r.res.max;DY=r.res.daily;WO=r.res.wo}}
+    /* work orders: item 6 of the technician's form, item 7 (on time) of the craftsman's */
+    const wi=F==='craft'?6:5,wmax=C[wi][3],wset=WO&&WO.rate!=null?Math.round(WO.rate*wmax):null,wd=$('#evwo');if(wd)wd.remove();
+    if(!old&&(S.sc[wi]==null||S.sc[wi]===WA))S.sc[wi]=WA=wset;
+    if(wset!=null&&$('#cr'+wi)){const WT={ontime:'في وقته',late:'متأخر',open:'ما خلص'};$('#cr'+wi).insertAdjacentHTML('beforeend',`<details id="evwo" open style="margin-top:8px;font-size:13px"><summary><b>أوامر العمل: ${Math.round(WO.rate*100)}% = ${wset} من ${wmax}</b></summary>${WO.orders.map(x=>`<div style="display:flex;justify-content:space-between;border-top:1px solid var(--soft);padding:4px 0"><span dir="ltr">${esc(x.no)}</span><span dir="rtl" class="${x.pts<1?'bad':''}">${WT[x.st]} · ${x.pts*100}%</span></div>`).join('')}</details>`)}
     const dl=$('#evdy');if(dl)dl.remove();const set=DY&&DY.score!=null?DY.score:null;
     if(!old&&(S.sc[1]==null||S.sc[1]===XA)&&F==='tech')S.sc[1]=XA=set==null?null:XL?Math.min(set,XM):set;
     if(set!=null&&$('#cr1'))$('#cr1').insertAdjacentHTML('beforeend',`<details id="evdy" open style="margin-top:8px;font-size:13px"><summary><b>التشييك اليومي: ${set} من 10</b></summary>${DY.days.map(x=>`<div style="display:flex;justify-content:space-between;border-top:1px solid var(--soft);padding:4px 0"><span dir="ltr">${esc(x.day)} · ${esc(x.sys)}</span><span class="${x.pts<8?'bad':''}" dir="ltr">${x.at==='missing'?'✗':esc(x.at.slice(0,10)===x.day?x.at.slice(11,16):x.at.slice(5,16))} · ${x.pts}</span></div>`).join('')}</details>`);
@@ -1896,7 +1900,7 @@ function evForm(old){const techs=D.staff.filter(WORKER);const t=new Date();const
     document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c;S.sc[i]=Math.round(C[i][3]*EV_LV[+b.dataset.l][1]);draw()});
     C.forEach((c,i)=>{$('#cs'+i).oninput=()=>{const x=$('#cs'+i).value;S.sc[i]=x===''?null:Math.max(0,Math.min(c[3],Math.round(+x)));draw()};$('#cs'+i).onblur=draw})};
   $('#et').onchange=()=>{const s=D.staff.find(x=>x.name===$('#et').value);if(s){$('#ee').value=s.emp_no||'';$('#ej').value=s.title||'';if(tradesOf(s)[0])$('#es').value=tradesOf(s)[0];
-    const nf=evFormOf(s);if(nf!==F){S.nt=C.map((c,i)=>$('#cnt'+i)?$('#cnt'+i).value:'');F=nf;C=evCrit(F);S.sc=C.map(()=>null);S.nt=C.map(()=>'');build();draw()}}exLt()};$('#ef').onchange=$('#eto').onchange=exLt;
+    const nf=evFormOf(s);if(nf!==F){WA=null;S.nt=C.map((c,i)=>$('#cnt'+i)?$('#cnt'+i).value:'');F=nf;C=evCrit(F);S.sc=C.map(()=>null);S.nt=C.map(()=>'');build();draw()}}exLt()};$('#ef').onchange=$('#eto').onchange=exLt;
   build();
   if(!old)$('#et').onchange();else{const s=D.staff.find(x=>x.name===old.tech);if(s&&evFormOf(s)!==F)$('#et').onchange()}
   if(old)exLt();
