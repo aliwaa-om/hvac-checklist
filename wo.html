@@ -411,7 +411,7 @@ Object.assign(AR,{'Daily':AR['Daily']||'يومي','Monthly':AR['Monthly']||'شه
 /* Arabic -> English for the parts of the page written in Arabic (19 Dec 2026) */
 const EN={
 'تكييف':'HVAC','ميكانيكا':'Mechanical','سباكة':'Plumbing','كهرباء':'Electrical','تيار خفيف / إلكترونيات':'Low current / electronics','مدني':'Civil','نجارة':'Carpentry','دهان':'Painting',
-'التكييف':'HVAC','الكهرباء':'Electrical','التيار الخفيف':'Low current','السباكة':'Plumbing','النجارة':'Carpentry','البناء':'Building','الدهان':'Painting','نظام الحريق':'Fire system','السنوي':'Annual check',
+'التكييف':'HVAC','الكهرباء':'Electrical','التيار الخفيف':'Low current','السباكة':'Plumbing','النجارة':'Carpentry','البناء':'Building','الدهان':'Painting','نظام الحريق':'Fire system','السنوي':'Annual check','خطة الصيانة الوقائية':'PPM plan',
 'مكيف، تبريد، تهوية':'AC, cooling, ventilation','مضخات، أبواب أوتوماتيك، معدات':'Pumps, automatic doors, equipment','تسريب، انسداد، مياه':'Leak, blockage, water','إنارة، أفياش، فصل كهرباء':'Lights, sockets, power cut','نداء التمريض، كاميرات، شبكة':'Nurse call, cameras, network','جدران، أرضيات، أسقف، بلاط':'Walls, floors, ceilings, tiles','أبواب، خزائن، أثاث':'Doors, cabinets, furniture','دهان الجدران والأسقف':'Walls and ceilings paint',
 'الإيواء':'Shelter Center','الخدمات':'Services Building','الشريان':'Shariyan','الضيافة':'Hospitality Building',
 'تصحيحي':'Corrective','وقائي':'Preventive','طارئ':'Emergency','فحص':'Inspection','متوسطة':'Medium','عالية':'High','طارئة':'Emergency','منخفضة':'Low',
@@ -1706,7 +1706,7 @@ const AC={g:'#1E7D3A',b:'#2F6FB0',a:'#E0A800',r:'#B42318',n:'#0B5E5A',m:'#8A9592
 const WHY_C={parts:'#0B5E5A',subcontractor:'#2F6FB0',approval:'#E0A800',other:'#8A9592',none:'#B42318'};
 /* the whole site in Analytics (owner, 24 Dec 2026). The labels are written in both languages here; paper is English. */
 const AN_CK=[['daily','HVAC daily','التكييف اليومي','Mechanical','day'],['np','Negative pressure rooms (weekly)','غرف الضغط السالب (أسبوعي)','Mechanical','week'],['monthly','Split A/C monthly','السبليت الشهري','Mechanical','month'],
-  ['ext','Fire extinguishers','طفايات الحريق','Mechanical','month'],['spr','Sprinklers','الرشاشات','Mechanical','month'],['fhc','Hose cabinets','كبائن خراطيم الحريق','Mechanical','month'],['mech_annual','Mechanical annual','الميكانيكا السنوي','Mechanical','year'],
+  ['ext','Fire extinguishers','طفايات الحريق','Mechanical','month'],['spr','Sprinklers','الرشاشات','Mechanical','month'],['fhc','Hose cabinets','كبائن خراطيم الحريق','Mechanical','month'],
   ['elec_daily','Electrical daily','الكهرباء اليومي','Electrical','day'],['elec_weekly','Electrical weekly','الكهرباء الأسبوعي','Electrical','week'],['elec_monthly','Electrical monthly','الكهرباء الشهري','Electrical','month'],['elec_annual','Electrical annual','الكهرباء السنوي','Electrical','year'],
   ['lc_daily','Low Current daily','التيار الخفيف اليومي','Electrical','day'],['lc_weekly','Low Current weekly','التيار الخفيف الأسبوعي','Electrical','week'],['lc_monthly','Low Current monthly','التيار الخفيف الشهري','Electrical','month'],
   ['civil_notes','Civil other notes','ملاحظات المدني','Civil','note']];
@@ -2310,7 +2310,7 @@ const HC_DEPTS=[
   {k:'mech',ar:'ميكانيكا',en:'Mechanical',ic:'⚙️',sys:[
     {k:'hvac',ar:'التكييف',en:'HVAC',ic:'❄️',forms:['daily','monthly','np'],wo:['HVAC']},
     {k:'fire',ar:'نظام الحريق',en:'Fire system',ic:'🧯',forms:['ext','spr','fhc'],wo:['Fire Fighting'],kw:/fire|extingu|sprinkl|hose|حريق|طفاي|مرش|رشاش/i,kwT:['Mechanical']},
-    {k:'mann',ar:'السنوي',en:'Annual check',ic:'📅',ups:['mech_annual']}]},
+    {k:'ppm',ar:'خطة الصيانة الوقائية',en:'PPM plan',ic:'🗓️',ppm:1}]},
   {k:'elec',ar:'كهرباء',en:'Electrical',ic:'⚡',sys:[
     {k:'power',ar:'الكهرباء',en:'Electrical power',ic:'🔌',ups:['elec_daily','elec_weekly','elec_monthly','elec_annual'],wo:['Electrical']},
     {k:'lc',ar:'التيار الخفيف',en:'Low Current',ic:'📡',ups:['lc_daily','lc_weekly','lc_monthly'],wo:['Low Current']}]},
@@ -2344,11 +2344,12 @@ function hcTop(){
 function viewHcDept(k){const d=HC_DEPTS.find(x=>x.k===k)||HC_DEPTS[0];
   $('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ كل الأقسام</button></p>
   <div class="hero"><b>${d.ic} ${d.ar} · ${d.en}</b><span>اختر النظام · Choose the system</span></div>
-  ${d.sys.map(x=>hcSysFull(x)?`<div class="fc" data-sys="${x.k}" style="cursor:pointer"><div><b>${x.ic} ${x.ar} · ${x.en}</b><small>${(x.forms||[]).map(f=>HC_F[f].ar).concat((x.ups||[]).map(b=>UP_B[b].ar)).join(' · ')}${x.wo?' · أوامر العمل المقفلة '+hcWos(x).length:''}</small>${hcBadge(hcSysWait(x))}</div><span>←</span></div>`:x.wo?`<div class="fc" data-wsys="${x.k}" style="cursor:pointer"><div><b>${x.ic} ${x.ar} · ${x.en}</b><small>أوامر العمل المقفلة · Closed work orders: ${hcWos(x).length}</small></div><span>←</span></div>`
+  ${d.sys.map(x=>x.ppm?`<div class="fc" data-ppm style="cursor:pointer"><div><b>${x.ic} ${x.ar} · ${x.en}</b><small>${LANG==='ar'?'خطة 2027 · مهام كل أسبوع · طباعة وتواقيع':'2027 plan · tasks by week · print and signatures'}</small></div><span>←</span></div>`:hcSysFull(x)?`<div class="fc" data-sys="${x.k}" style="cursor:pointer"><div><b>${x.ic} ${x.ar} · ${x.en}</b><small>${(x.forms||[]).map(f=>HC_F[f].ar).concat((x.ups||[]).map(b=>UP_B[b].ar)).join(' · ')}${x.wo?' · أوامر العمل المقفلة '+hcWos(x).length:''}</small>${hcBadge(hcSysWait(x))}</div><span>←</span></div>`:x.wo?`<div class="fc" data-wsys="${x.k}" style="cursor:pointer"><div><b>${x.ic} ${x.ar} · ${x.en}</b><small>أوامر العمل المقفلة · Closed work orders: ${hcWos(x).length}</small></div><span>←</span></div>`
     :`<div class="fc soon"><div><b>${x.ic} ${x.ar} · ${x.en}</b><small>يُضاف لما توصل نماذجه · Added when its forms arrive</small></div></div>`).join('')}</div>`;
   $('#app').onclick=null;$('#bk').onclick=()=>{TAB='hc';nav();hcTop()};
   document.querySelectorAll('[data-sys]').forEach(b=>b.onclick=()=>{TAB='hchvac';nav();viewHcSys(b.dataset.sys)});
   document.querySelectorAll('[data-wsys]').forEach(b=>b.onclick=()=>viewHcWos(b.dataset.wsys));
+  document.querySelectorAll('[data-ppm]').forEach(b=>b.onclick=()=>viewPPM());
 }
 /* a Civil system: its closed work orders, newest first; a card opens the work order */
 function viewHcWos(k){const [d,x]=hcSysOf(k),L=hcWos(x);
@@ -2357,6 +2358,61 @@ function viewHcWos(k){const [d,x]=hcSysOf(k),L=hcWos(x);
   ${L.length?L.map(woCard).join(''):'<p class="sub" style="margin-top:14px" data-raw>ما فيه أوامر عمل مقفلة هنا للحين · No closed work orders here yet.</p>'}</div>`;
   $('#app').onclick=e=>{const w=e.target.closest('[data-no]');if(w)viewWO(w.dataset.no)};
   $('#bk').onclick=()=>hcSysFull(x)?viewHcSys(k):viewHcDept(d.k)}
+/* ---------- PPM plan 2027, mechanical (owner, 25 Dec 2026): a draft to read and print; nothing is tracked or saved yet.
+   Weeks start on Sunday, week 1 = 3 Jan 2027; a week belongs to the month that holds its Wednesday. One colour per
+   frequency. Washing here: outdoor 3 times a year, indoor coils twice (the Washing page is still quarterly). */
+const PPM_W0=Date.UTC(2027,0,3),PPM_C={d:'#1f4b99',w:'#d9540b',m:'#b42318',q:'#7c5c46',o:'#0e7c86',i:'#2f855a',h:'#7a3fb0'};
+/* what each colour means, shown on the page and on the paper */
+const ppmKey=()=>{const T=(e,a)=>LANG==='ar'?a:e;return`<div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0;font-size:12px">${[['d','Daily','يومي'],['w','Weekly','أسبوعي'],['m','Monthly','شهري'],['q','Every 3 months','كل 3 شهور'],['h','Every 6 months','كل 6 شهور'],['o','Outdoor washing','غسيل خارجي'],['i','Indoor coil cleaning','غسيل الكويل الداخلي']].map(([k,e,a])=>`<span style="display:inline-flex;align-items:center;gap:5px"><span style="display:inline-block;width:11px;height:11px;border-radius:2px;background:${PPM_C[k]}"></span>${T(e,a)}</span>`).join('')}</div>`};
+const ppmDate=i=>new Date(PPM_W0+i*7*86400000),ppmWeek=iso=>Math.floor((Date.parse(iso+'T00:00:00Z')-PPM_W0)/(7*86400000));
+/* washes per week for one building: the same daily limits as the Washing page */
+function ppmWash(starts,side){const out={};for(const start of starts){let t=Date.parse(start+'T12:00:00Z');
+  const next=()=>{for(;;){const d=new Date(t),k=d.toISOString().slice(0,10);t+=86400000;if(d.getUTCDay()<=4&&!WASH_OFF.includes(k))return k}};
+  for(const b of WASH_BLD){const L=HC_ASSETS.filter(a=>a.b===b),days=[];
+    if(side==='out'){const k=Math.ceil(L.length/5);for(let i=0;i<k;i++)days.push(Math.round((i+1)*L.length/k)-Math.round(i*L.length/k))}
+    else{const sp=L.filter(a=>a.t==='Split A/C').length,cc=L.filter(a=>a.t==='Concealed A/C').length;for(let i=0;i*3<sp;i++)days.push(Math.min(3,sp-i*3));for(let i=0;i<cc;i++)days.push(1)}
+    const m=out[b]=out[b]||{};for(const n of days){const w=ppmWeek(next());m[w]=(m[w]||0)+n}}}
+  return out}
+function ppmRows(){const T=(e,a)=>LANG==='ar'?a:e,months=[];
+  for(let i=0;i<52;i++){const mo=new Date(+ppmDate(i)+3*86400000).getUTCMonth();(months[mo]=months[mo]||[]).push(i)}
+  const marks=(L,c='●')=>Object.fromEntries(L.map(i=>[i,c])),all=marks([...Array(52).keys()]),monthly=marks(months.map(w=>w[0]));
+  const R=[],add=(g,t,q,f,m,col,p)=>R.push({g,t,q,f,m,col,p});
+  const ck=T('Checklists','التشييكات'),fire=T('Fire','الحريق'),units=n=>n+' '+T('units','وحدة'),mon=T('Monthly','شهري'),q=T('Every 3 months','كل 3 شهور'),asList=T('As per checklist','حسب التشيك');
+  add(ck,T('Daily HVAC check','تشييك التكييف اليومي'),units(47),T('Daily','يومي'),all,PPM_C.d);
+  add(ck,T('Negative pressure rooms log','سجل غرف الضغط السالب'),T('5 rooms','5 غرف'),T('Weekly','أسبوعي'),all,PPM_C.w);
+  add(ck,T('Monthly split A/C check','التشيك الشهري للسبليت'),units(27),mon,monthly,PPM_C.m);
+  add(fire,T('Fire extinguishers','طفايات الحريق'),'19 '+T('extinguishers','طفاية'),mon,monthly,PPM_C.m);
+  add(fire,T('Fire sprinklers','مرشات الحريق'),asList,mon,monthly,PPM_C.m);
+  add(fire,T('Fire hose cabinets','صناديق الحريق'),asList,mon,monthly,PPM_C.m);
+  const BL={'Shelter Center':'مركز الإيواء','Services Building':'مبنى الخدمات','Shariyan':'الشريان','Hospitality Building':'مبنى الضيافة'};
+  for(const[side,g,f,col,starts]of[['out',T('Outdoor units washing','غسيل الوحدات الخارجية'),T('3 times a year','3 مرات في السنة'),PPM_C.o,['2027-01-03','2027-05-02','2027-09-05']],
+      ['in',T('Indoor units: coil cleaning','غسيل الوحدات الداخلية: الكويل'),T('Twice a year','مرتين في السنة'),PPM_C.i,['2027-03-14','2027-09-26']]]){
+    const W=ppmWash(starts,side);for(const b of WASH_BLD){const m=W[b];if(m&&Object.keys(m).length)add(g,T(b,BL[b]||b),units(HC_ASSETS.filter(a=>a.b===b&&(side==='out'||a.t!=='Inverter Package A/C')).length),f,m,col)}}
+  add(T('Isolation rooms','غرف العزل'),T('HEPA filter replacement','تغيير فلاتر HEPA'),T('5 filters','5 فلاتر'),T('Every 6 months','كل 6 شهور'),marks([ppmWeek('2027-02-28'),ppmWeek('2027-08-29')],'★'),PPM_C.h);
+  add(T('Ventilation','التهوية'),T('Exhaust fans service','صيانة مراوح الشفط'),T('To be counted','يحدد بعد الإحصاء'),q,marks([5,18,31,44]),PPM_C.q,1);
+  const ex=T('Proposed additions','مقترحات');
+  add(ex,T('Filter cleaning and drain check','تنظيف الفلاتر وفحص صرف الموية'),units(47),mon,marks(months.map(w=>w[1])),PPM_C.m,1);
+  add(ex,T('Refrigerant pressure and compressor current','ضغط الفريون وتيار الضاغط'),units(47),q,marks([10,23,36,49]),PPM_C.q,1);
+  return{R,months}}
+const ppmMonth=m=>new Date(Date.UTC(2027,m,15)).toLocaleDateString(LANG==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{month:'long',timeZone:'UTC'});
+const ppmDay=d=>d.getUTCDate()+' '+ppmMonth(d.getUTCMonth());
+/* the paper: four quarters of 13 weeks, so it reads on A4 upright */
+function ppmPaper(){const T=(e,a)=>LANG==='ar'?a:e,{R,months}=ppmRows(),bd='border:1px solid #9aa6b8;padding:2px 3px;font-size:7.5pt;text-align:center';
+  const quarter=n=>{const from=n*13,W=[...Array(13).keys()].map(i=>from+i),head=months.map((w,m)=>({m,c:w.filter(i=>W.includes(i)).length})).filter(x=>x.c);let g='';
+    return`<table width="100%" style="border-collapse:collapse;margin-bottom:9px"><tr><th rowspan="2" style="${bd};text-align:start;width:34%">${T('Task','المهمة')}</th>${head.map(x=>`<th colspan="${x.c}" style="${bd};background:#eaf0fb">${ppmMonth(x.m)}</th>`).join('')}</tr><tr>${W.map(i=>`<th style="${bd}">${i+1}</th>`).join('')}</tr>${R.filter(r=>W.some(i=>r.m[i])).map(r=>{const t=r.g!==g?`<tr><td colspan="14" style="${bd};text-align:start;background:#12233d;color:#fff;font-weight:bold">${g=r.g}</td></tr>`:'';
+      return t+`<tr><td style="${bd};text-align:start">${esc(r.t)}${r.p?' ('+T('proposed','مقترح')+')':''}</td>${W.map(i=>r.m[i]?`<td style="${bd};background:${r.col};color:#fff;font-weight:bold">${r.m[i]}</td>`:`<td style="${bd}"></td>`).join('')}</tr>`}).join('')}</table>`};
+  const sig=`<table width="100%" style="border-collapse:collapse;table-layout:fixed;margin-top:8px"><tr>${[T('Mechanical Engineer','مهندس الميكانيكا'),T('Site Manager','مدير الموقع'),T('Engineering Affairs Manager','مدير الشؤون الهندسية')].map(n=>`<td style="${bd};text-align:start;vertical-align:top;height:80px"><b>${n}</b><br><br>${T('Name','الاسم')}:<br><br>${T('Signature','التوقيع')}:<br><br>${T('Date','التاريخ')}:</td>`).join('')}</tr></table>`;
+  const head=`<div class="ph"><img src="logos/sraco.jpg"><div style="text-align:center"><b style="color:#1b3a5c;font-size:13pt">${T('Planned Preventive Maintenance 2027 · Mechanical','خطة الصيانة الوقائية 2027 · الميكانيكا')}</b><br>${T('AL-Iwaa Project & Annexes · Draft for review','مشروع الإيواء وملحقاته · مسودة للمراجعة')}</div><img src="logos/jazan-health-cluster.jpg"></div>`;
+  return`<div data-keep dir="${LANG==='ar'?'rtl':'ltr'}" style="font:8pt Arial,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact">${head}${ppmKey()}${quarter(0)}${quarter(1)}<div style="page-break-after:always"></div>${head}${ppmKey()}${quarter(2)}${quarter(3)}${sig}</div>`}
+function viewPPM(wk){const T=(e,a)=>LANG==='ar'?a:e,{R}=ppmRows();
+  if(wk==null)wk=Math.max(0,Math.min(51,Math.floor((Date.parse(today()+'T00:00:00Z')-PPM_W0)/(7*86400000))));
+  const due=R.filter(r=>r.m[wk]);let g='';
+  $('#app').innerHTML=hcCSS+`<div class="hc" data-keep><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">${T('← Mechanical','→ ميكانيكا')}</button> <button class="btn sm" id="ppr">${T('🖨 Print the whole year','🖨 طباعة خطة السنة')}</button></p>
+  <div class="hero"><b>🗓️ ${T('PPM plan 2027','خطة الصيانة الوقائية 2027')}</b><span>${T('Draft for review · not tracked yet','مسودة للمراجعة · بدون متابعة للحين')}</span></div>${ppmKey()}
+  <p style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 0"><button class="btn sec sm" id="ppv"${wk?'':' disabled'}>${T('‹ Before','› السابق')}</button><b style="text-align:center">${T('Week','الأسبوع')} ${wk+1}<br><small>${ppmDay(ppmDate(wk))} – ${ppmDay(new Date(+ppmDate(wk)+4*86400000))}</small></b><button class="btn sec sm" id="pnx"${wk<51?'':' disabled'}>${T('Next ›','التالي ‹')}</button></p>
+  ${due.map(r=>{const h=r.g!==g?`<p class="sub" style="margin:14px 0 4px"><b>${g=r.g}</b></p>`:'';return h+`<div class="fc" data-pt style="border-inline-start:6px solid ${r.col}"><div><b>${esc(r.t)}</b><small>${esc(r.f)} · ${/^\d+$/.test(r.m[wk])?r.m[wk]+' '+T('washes this week','غسلات هذا الأسبوع'):esc(r.q)}${r.p?' · '+T('proposed','مقترح'):''}</small></div></div>`}).join('')}</div>`;
+  $('#app').onclick=null;$('#bk').onclick=()=>viewHcDept('mech');$('#ppv').onclick=()=>viewPPM(wk-1);$('#pnx').onclick=()=>viewPPM(wk+1);
+  $('#ppr').onclick=()=>{$('#print').innerHTML=ppmPaper();showPV()}}
 /* level 3 is viewChecks with a system: one card per check type; a form's own list is viewChecks(.., form) */
 function viewHcSys(k){viewChecks(null,'',k)}
 function hcList(form,sk){TAB=form==='daily'?'hcd':form==='monthly'?'hcm':'hchvac';nav();viewChecks(null,form,sk)}
