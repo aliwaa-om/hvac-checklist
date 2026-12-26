@@ -345,7 +345,7 @@ const AR={
 'Subcontractor visits and quotations':'زيارات المقاولين وعروض الأسعار','Spare parts used (top 10)':'قطع الغيار المصروفة (أعلى 10)','PDF':'PDF','Fully approved':'معتمد نهائياً','Source':'المصدر','Maintenance request link':'رابط البلاغات','WhatsApp':'واتساب','OUT':'صرف','RETURN':'إرجاع','IN':'استلام','COUNT':'جرد',
 /* server errors */
 'Wrong name or PIN':'الاسم أو الرقم السري غلط','Too many wrong PINs. Try again in 15 minutes.':'محاولات خاطئة كثيرة. حاول بعد 15 دقيقة.','Only engineers can do this':'هذا للمهندسين فقط',
-'PIN must be 6 digits':'الرقم السري لازم 6 أرقام','Signature is required':'التوقيع مطلوب','Description is required':'الوصف مطلوب','Quantity must be more than 0':'الكمية لازم أكثر من صفر',
+'PIN must be 6 digits':'الرقم السري لازم 6 أرقام','Signature is required':'التوقيع مطلوب','Only the mechanical engineer sends the plan':'مهندس الميكانيكا بس يرسل الخطة','The plan is already with the approvers':'الخطة عند المعتمدين الحين','The plan is empty':'الخطة فاضية','The plan is already approved':'الخطة معتمدة من قبل','The plan is too long to save':'الخطة أطول من اللي ينحفظ','Nothing to decide':'ما فيه شي ينتظر قرارك','Waiting for site manager':'بانتظار مدير الموقع','Waiting for moh':'بانتظار مدير الشؤون الهندسية','Description is required':'الوصف مطلوب','Quantity must be more than 0':'الكمية لازم أكثر من صفر',
 'Item name is required':'اسم الصنف مطلوب','Name and role are required':'الاسم والدور مطلوبين','Work order not found':'أمر العمل غير موجود','Not your work order':'هذا مو أمر عملك',
 'Write the reason':'اكتب السبب','Write the reason for rejection':'اكتب سبب الرفض','Write the work performed':'اكتب العمل المنفّذ','Write the subcontractor name':'اكتب اسم المقاول',
 'Write the quotation amount':'اكتب مبلغ العرض','Describe the work in the quotation':'اكتب الأعمال في العرض','Choose the visit date':'اختر تاريخ الزيارة','Nothing to approve':'لا يوجد شيء للاعتماد',
@@ -615,7 +615,7 @@ function mergeData(j){
   if(!j.delta){for(const L in LISTS)D[L]=j[L]||[];D.full=Date.now()}
   else{const nx={},sm=j.same||[];for(const L in LISTS){if(sm.includes(L)&&D[L]){nx[L]=D[L];continue}const k=LISTS[L],m=new Map((D[L]||[]).map(x=>[String(x[k]),x]));(j[L]||[]).forEach(x=>m.set(String(x[k]),x));
     const ks=(j.keys||{})[L]||[];if(ks.some(id=>!m.has(id)))return false;nx[L]=ks.map(id=>m.get(id))}Object.assign(D,nx)}
-  D.staff=j.staff;D.cfg=j.cfg;if(ME&&j.me&&ME.id===j.me.id&&ME.evs&&!j.me.evs)j.me.evs=ME.evs;ME=j.me;D.ts=j.ts||null;D.vers=j.vers||null;saveCache();return true}
+  D.staff=j.staff;D.cfg=j.cfg;D.ppm=j.ppm||'';if(ME&&j.me&&ME.id===j.me.id&&ME.evs&&!j.me.evs)j.me.evs=ME.evs;ME=j.me;D.ts=j.ts||null;D.vers=j.vers||null;saveCache();return true}
 /* The phone keeps at most about 5 MB per site. Work orders carry signatures, so months of them could pass that: the copy is held
    to about 3 MB by keeping only the newest rows of the long lists (the server sends newest first). A trimmed copy forgets its sync
    marks, so the first refresh after opening is a full one and nothing old is missing for good. */
@@ -643,7 +643,7 @@ async function post(q){const t0=performance.now();const r=await fetch(API,{metho
 /* a background refresh: only the thin moving bar at the top, the screen stays usable */
 async function quietLoad(){const b=$('#pbar');quietLoad.n=(quietLoad.n||0)+1;if(b)b.classList.add('on');
   try{return await api({action:'load'},true)}finally{if(!--quietLoad.n&&!busy.n&&b)b.classList.remove('on')}}
-const READ_ACT={wo_get:1,load:1,hc_get:1,file_get:1,report:1,analytics:1,moves:1,hc_legacy:1,ext_photo:1,wash_photo:1,ev_auto:1,voids:1};
+const READ_ACT={pp_get:1,wo_get:1,load:1,hc_get:1,file_get:1,report:1,analytics:1,moves:1,hc_legacy:1,ext_photo:1,wash_photo:1,ev_auto:1,voids:1};
 function busy(on,read){const l=$('#load'),b=$('#pbar');busy.n=Math.max(0,(busy.n||0)+(on?1:-1));
   if(!busy.n){clearTimeout(busy.t);l.style.display='none';l.classList.remove('soft');if(b&&!quietLoad.n)b.classList.remove('on');return}
   if(!on)return;if(b)b.classList.add('on');if(l.style.display!=='flex'){l.classList.add('soft');l.style.display='flex';clearTimeout(busy.t);busy.t=setTimeout(()=>l.classList.remove('soft'),read?800:300)}}
@@ -731,7 +731,7 @@ function nav(){const n=$('#nav'),mb=$('#mb');n.style.display=ME?'flex':'none';mb
   if(!ME){closeMenu();n.innerHTML='';mb.innerHTML=mb.innerHTML.replace(/<i class="cnt">.*?<\/i>/,'');return}
   /* no floating "New work order" button over every page (owner, 15 Dec 2026: it caused taps by mistake); it sits in the Work orders page only */
   n.innerHTML='';
-  const W=WORKER(ME),tot=(W?0:qWaiting().length+evWaiting().length+roWaiting().length)+hcWaiting().length;
+  const W=WORKER(ME),tot=(W?0:qWaiting().length+evWaiting().length+roWaiting().length)+hcWaiting().length+ppmWait();
   mb.innerHTML=mb.innerHTML.replace(/<i class="cnt">.*?<\/i>/,'')+(tot?`<i class="cnt">${tot}</i>`:'');
   $('#mp').innerHTML=menuHTML()}
 /* bell (left in Arabic): the work orders that need this person, with a one-time alert for new ones */
@@ -739,7 +739,7 @@ const seenKey=()=>'om_seen_'+(ME&&ME.id);
 function seen(){try{return JSON.parse(store.get(seenKey())||'[]')}catch(e){return[]}}
 function markSeen(nos){const s=new Set(seen());nos.forEach(n=>s.add(n));store.set(seenKey(),JSON.stringify([...s].slice(-300)))}
 function bell(){exBar();const b=$('#bl');if(!b)return;b.classList.toggle('off',!ME);if(!ME){$('#bp').classList.remove('open');$('#tst').classList.remove('show');b.innerHTML=b.innerHTML.replace(/<i class="cnt">.*?<\/i>/,'');return}
-  const L=D.wos.filter(mineNeeds),S=new Set(seen()),nw=L.filter(w=>!S.has(w.no)),C=hcBell(),n=L.length+srNeeds().length+C.length+exAlerts().length+evNew().length;
+  const L=D.wos.filter(mineNeeds),S=new Set(seen()),nw=L.filter(w=>!S.has(w.no)),C=hcBell(),n=L.length+srNeeds().length+C.length+exAlerts().length+evNew().length+ppmWait();
   b.innerHTML=b.innerHTML.replace(/<i class="cnt">.*?<\/i>/,'')+(n?`<i class="cnt">${n}</i>`:'');
   const t=$('#tst');if(nw.length&&!bell.shown.has(nw[0].no)){nw.forEach(w=>bell.shown.add(w.no));const w=nw[0];
     t.innerHTML=`🔔 <b>New work order for you</b><br><span data-raw>${esc(w.no)} · ${esc(String(w.desc).slice(0,70))}</span>${nw.length>1?` <b>(+${nw.length-1})</b>`:''}`;
@@ -761,8 +761,9 @@ const evKey=v=>'ev:'+v.no,evMine=()=>ME&&ME.evs||[],evNew=()=>{const S=new Set(s
 const evLine=v=>{const g=v.grade==='Needs Improvement'?evGrade(0):evGrade(+v.total);return LANG==='ar'?`⭐ تقييمك ${evPeriod(v)}: <b>${esc(v.total)} من 100</b> · ${g[0]}`:`⭐ Your evaluation, ${esc(v.month)} week ${esc(v.week)}: <b>${esc(v.total)}/100</b> · ${g[1]}`};
 function bellPanel(){const p=$('#bp');if(p.classList.contains('open'))return p.classList.remove('open');const L=D.wos.filter(mineNeeds),S=new Set(seen());
   const R=srNeeds(),C=hcBell(),X=exAlerts();
-  p.innerHTML=(evMine().length?`<div class="bh" data-raw>${LANG==='ar'?'تقييمي الأسبوعي':'My weekly evaluation'}</div>`+evMine().map(v=>`<div class="bi${evNew().includes(v)?' nw':''}" data-be="${esc(v.no)}" data-raw>${evLine(v)}</div>`).join(''):'')+(X.length?`<div class="bh" data-raw>طفايات الحريق · Fire extinguishers</div>`+X.map(x=>`<button class="bi nw" data-bx="${x.k}" data-raw>${x.k==='left'?'📋':'⚠'} <b>${x.n}</b> ${x.t}</button>`).join(''):'')+(C.length?`<div class="bh">Checklists waiting for you</div>`+C.map(v=>`<button class="bi${S.has(hcKey(v))?'':' nw'}" data-bc="${esc(v.no)}"><b data-raw>${esc(v.no)}</b> · <span class="badge b-${v.status==='returned'?'hold':'sm_review'}" data-raw>${esc(HC_ST[v.status]||v.status)}</span><small data-raw>${esc(HC_F[v.form]?HC_F[v.form].ar:v.form)} · ${esc(hcPeriod(v))}${v.by?' · '+esc(v.by):''}</small></button>`).join(''):'')+(R.length?`<div class="bh">Parts not ordered yet</div>`+R.map(x=>`<button class="bi nw" data-bs="${esc(x.no)}"><b data-raw>${esc(x.no)}</b> · <span class="badge b-hold">${esc(SRST.needed)}</span><small data-raw>${esc(srLine(x).slice(0,80))}${x.wo?' · '+esc(x.wo):''}</small></button>`).join(''):'')+`<div class="bh">Work orders for you</div>`+(L.map(w=>`<button class="bi${S.has(w.no)?'':' nw'}" data-bn="${esc(w.no)}"><b data-raw>${esc(w.no)}</b> · <span class="badge b-${esc(w.status)}">${esc(ST[w.status]||w.status)}</span>${S.has(w.no)?'':' <b style="color:#B26A00">new</b>'}<small data-raw>${esc(String(w.desc).slice(0,80))} · ${esc(w.building)}</small></button>`).join('')||'<div class="be">Nothing new for you.</div>');
+  p.innerHTML=(ppmWait()?`<div class="bh" data-raw>${LANG==='ar'?'خطة الصيانة الوقائية 2027':'PPM plan 2027'}</div><button class="bi nw" data-bp data-raw>🗓️ ${ppmStatus()}</button>`:'')+(evMine().length?`<div class="bh" data-raw>${LANG==='ar'?'تقييمي الأسبوعي':'My weekly evaluation'}</div>`+evMine().map(v=>`<div class="bi${evNew().includes(v)?' nw':''}" data-be="${esc(v.no)}" data-raw>${evLine(v)}</div>`).join(''):'')+(X.length?`<div class="bh" data-raw>طفايات الحريق · Fire extinguishers</div>`+X.map(x=>`<button class="bi nw" data-bx="${x.k}" data-raw>${x.k==='left'?'📋':'⚠'} <b>${x.n}</b> ${x.t}</button>`).join(''):'')+(C.length?`<div class="bh">Checklists waiting for you</div>`+C.map(v=>`<button class="bi${S.has(hcKey(v))?'':' nw'}" data-bc="${esc(v.no)}"><b data-raw>${esc(v.no)}</b> · <span class="badge b-${v.status==='returned'?'hold':'sm_review'}" data-raw>${esc(HC_ST[v.status]||v.status)}</span><small data-raw>${esc(HC_F[v.form]?HC_F[v.form].ar:v.form)} · ${esc(hcPeriod(v))}${v.by?' · '+esc(v.by):''}</small></button>`).join(''):'')+(R.length?`<div class="bh">Parts not ordered yet</div>`+R.map(x=>`<button class="bi nw" data-bs="${esc(x.no)}"><b data-raw>${esc(x.no)}</b> · <span class="badge b-hold">${esc(SRST.needed)}</span><small data-raw>${esc(srLine(x).slice(0,80))}${x.wo?' · '+esc(x.wo):''}</small></button>`).join(''):'')+`<div class="bh">Work orders for you</div>`+(L.map(w=>`<button class="bi${S.has(w.no)?'':' nw'}" data-bn="${esc(w.no)}"><b data-raw>${esc(w.no)}</b> · <span class="badge b-${esc(w.status)}">${esc(ST[w.status]||w.status)}</span>${S.has(w.no)?'':' <b style="color:#B26A00">new</b>'}<small data-raw>${esc(String(w.desc).slice(0,80))} · ${esc(w.building)}</small></button>`).join('')||'<div class="be">Nothing new for you.</div>');
   p.classList.add('open');$('#tst').classList.remove('show');markSeen(L.map(w=>w.no).concat(C.map(hcKey),evMine().map(evKey)));bell();
+  p.querySelectorAll('[data-bp]').forEach(x=>x.onclick=()=>{p.classList.remove('open');closeMenu();TAB='hcmech';nav();viewPPM()});
   p.querySelectorAll('[data-bx]').forEach(x=>x.onclick=()=>{p.classList.remove('open');closeMenu();TAB='hchvac';nav();viewExts(x.dataset.bx)});
   p.querySelectorAll('[data-bc]').forEach(x=>x.onclick=()=>{p.classList.remove('open');closeMenu();viewCheck(x.dataset.bc);bell()});
   p.querySelectorAll('[data-bn]').forEach(x=>x.onclick=()=>{p.classList.remove('open');closeMenu();if(TAB!=='mw'){TAB='orders';nav()}viewWO(x.dataset.bn);bell()});
@@ -974,7 +975,7 @@ function homeBars(){const T=washT,td=today(),m=td.slice(0,7),R=[];
   return R.length?`<div class="bars">${R.join('')}</div>`:''}
 /* what waits for this person, by kind */
 const homeWaits=()=>{const W=WORKER(ME),T=washT;return [['orders',T('أوامر عمل تنتظرك','Work orders waiting for you'),D.wos.filter(mineNeeds).length,'var(--red)'],['hc',T('تشييكات تنتظرك','Checklists waiting for you'),hcWaiting().length,'var(--amber)'],
-  ['ro',T('جداول مناوبة تنتظرك','Duty schedules waiting for you'),W?0:roWaiting().length,'var(--navy)'],['qt',T('عروض أسعار تنتظرك','Quotations waiting for you'),W?0:qWaiting().length,'var(--green)'],['ev',T('تقييمات تنتظرك','Evaluations waiting for you'),W?0:evWaiting().length,'var(--navy)']].filter(x=>x[2])};
+  ['ro',T('جداول مناوبة تنتظرك','Duty schedules waiting for you'),W?0:roWaiting().length,'var(--navy)'],['qt',T('عروض أسعار تنتظرك','Quotations waiting for you'),W?0:qWaiting().length,'var(--green)'],['ev',T('تقييمات تنتظرك','Evaluations waiting for you'),W?0:evWaiting().length,'var(--navy)'],['ppm',T('خطة الصيانة الوقائية تنتظرك','PPM plan waiting for you'),ppmWait(),'var(--amber)']].filter(x=>x[2])};
 /* head: greeting and tiles; dash: the month ring and the four counts (not for technicians); foot: progress and what waits */
 function homeHTML(open,rev,closed,low){const T=washT,W=WORKER(ME),V=VIEWER(ME),h=new Date().getHours(),first=String(ME.name).replace(/^(Eng\.?|م\.)\s*/i,'').split(' ')[0],name=/[ء-ي]/.test(first)===(LANG==='ar')?first:''; /* one language per screen: a name in the other script is left out */
   const head=`<div data-raw><div class="hi"><b>${h<12?T('صباح الخير','Good morning'):T('مساء الخير','Good evening')} <bdi>${esc(name)}</bdi></b><span>${new Date().toLocaleDateString(LANG==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{weekday:'long',day:'numeric',month:'long'})}</span></div>${homeTiles()}</div>`;
@@ -988,7 +989,7 @@ function homeHTML(open,rev,closed,low){const T=washT,W=WORKER(ME),V=VIEWER(ME),h
    <div class="stat" data-raw>${kpi(open,T('مفتوحة','Open'),'var(--navy)','open')}${kpi(lateN,T('متأخرة','Late'),'var(--red)','late',lateN)}${kpi(V?rev:wait,V?T('في الاعتماد','In approval'):T('تنتظرك','Waiting for you'),'var(--amber)',V?'open':wait>mine?'needs':'mine')}${ex.length?kpi(ex.length,bad?T(`طفايات · ${bad} منتهية`,`Extinguishers · ${bad} expired`):T('طفايات الحريق','Extinguishers'),'var(--green)','hc',bad):kpi(closed,T('مقفلة','Closed'),'var(--green)','closed')}</div>
    ${homeBars()}${needs}</div>`}
 function homeGo(t){if(t==='needs')return $('.needs').scrollIntoView();if(t==='open'||t==='closed'||t==='mine'||t==='late'){FIL=t;viewOrders.picked=1;viewOrders();return $('#ordh').scrollIntoView()}
-  if(t==='orders')return $('#ordh').scrollIntoView();TAB=t;render()}
+  if(t==='orders')return $('#ordh').scrollIntoView();if(t==='ppm'){TAB='hcmech';nav();return viewPPM()}TAB=t;render()}
 function viewOrders(){
   DLIST=viewOrders;
   const W=D.wos.filter(w=>w.status!=='cancelled');
@@ -2346,7 +2347,7 @@ function hcTop(){
 function viewHcDept(k){const d=HC_DEPTS.find(x=>x.k===k)||HC_DEPTS[0];
   $('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ كل الأقسام</button></p>
   <div class="hero"><b>${d.ic} ${d.ar} · ${d.en}</b><span>اختر النظام · Choose the system</span></div>
-  ${d.sys.map(x=>x.ppm?`<div class="fc" data-ppm style="cursor:pointer"><div><b>${x.ic} ${x.ar} · ${x.en}</b><small>${LANG==='ar'?'خطة 2027 · مهام كل أسبوع · طباعة وتواقيع':'2027 plan · tasks by week · print and signatures'}</small></div><span>←</span></div>`:hcSysFull(x)?`<div class="fc" data-sys="${x.k}" style="cursor:pointer"><div><b>${x.ic} ${x.ar} · ${x.en}</b><small>${(x.forms||[]).map(f=>HC_F[f].ar).concat((x.ups||[]).map(b=>UP_B[b].ar)).join(' · ')}${x.wo?' · أوامر العمل المقفلة '+hcWos(x).length:''}</small>${hcBadge(hcSysWait(x))}</div><span>←</span></div>`:x.wo?`<div class="fc" data-wsys="${x.k}" style="cursor:pointer"><div><b>${x.ic} ${x.ar} · ${x.en}</b><small>أوامر العمل المقفلة · Closed work orders: ${hcWos(x).length}</small></div><span>←</span></div>`
+  ${d.sys.map(x=>x.ppm?`<div class="fc" data-ppm style="cursor:pointer"><div><b>${x.ic} ${x.ar} · ${x.en}</b><small>${LANG==='ar'?'خطة 2027 · مهام كل أسبوع · طباعة وتواقيع':'2027 plan · tasks by week · print and signatures'}</small>${hcBadge(ppmWait())}</div><span>←</span></div>`:hcSysFull(x)?`<div class="fc" data-sys="${x.k}" style="cursor:pointer"><div><b>${x.ic} ${x.ar} · ${x.en}</b><small>${(x.forms||[]).map(f=>HC_F[f].ar).concat((x.ups||[]).map(b=>UP_B[b].ar)).join(' · ')}${x.wo?' · أوامر العمل المقفلة '+hcWos(x).length:''}</small>${hcBadge(hcSysWait(x))}</div><span>←</span></div>`:x.wo?`<div class="fc" data-wsys="${x.k}" style="cursor:pointer"><div><b>${x.ic} ${x.ar} · ${x.en}</b><small>أوامر العمل المقفلة · Closed work orders: ${hcWos(x).length}</small></div><span>←</span></div>`
     :`<div class="fc soon"><div><b>${x.ic} ${x.ar} · ${x.en}</b><small>يُضاف لما توصل نماذجه · Added when its forms arrive</small></div></div>`).join('')}</div>`;
   $('#app').onclick=null;$('#bk').onclick=()=>{TAB='hc';nav();hcTop()};
   document.querySelectorAll('[data-sys]').forEach(b=>b.onclick=()=>{TAB='hchvac';nav();viewHcSys(b.dataset.sys)});
@@ -2360,7 +2361,8 @@ function viewHcWos(k){const [d,x]=hcSysOf(k),L=hcWos(x);
   ${L.length?L.map(woCard).join(''):'<p class="sub" style="margin-top:14px" data-raw>ما فيه أوامر عمل مقفلة هنا للحين · No closed work orders here yet.</p>'}</div>`;
   $('#app').onclick=e=>{const w=e.target.closest('[data-no]');if(w)viewWO(w.dataset.no)};
   $('#bk').onclick=()=>hcSysFull(x)?viewHcSys(k):viewHcDept(d.k)}
-/* ---------- PPM plan 2027, mechanical (owner, 25 Dec 2026): a draft to read and print; nothing is tracked or saved yet.
+/* ---------- PPM plan 2027, mechanical (owner, 25 Dec 2026): read, print and approve (engineer > site manager >
+   engineering affairs manager, 26 Dec 2026); doing the tasks is not tracked yet. The signed copy is kept on the server (pp_*).
    Weeks start on Sunday, week 1 = 3 Jan 2027; a week belongs to the month that holds its Wednesday. One colour per
    frequency. Washing here: outdoor 3 times a year, indoor coils twice (the Washing page is still quarterly). */
 const PPM_W0=Date.UTC(2027,0,3),PPM_C={d:'#1f4b99',w:'#d9540b',m:'#b42318',q:'#7c5c46',o:'#0e7c86',i:'#2f855a',h:'#7a3fb0'};
@@ -2375,10 +2377,10 @@ function ppmWash(starts,side){const out={};for(const start of starts){let t=Date
     else{const sp=L.filter(a=>a.t==='Split A/C').length,cc=L.filter(a=>a.t==='Concealed A/C').length;for(let i=0;i*3<sp;i++)days.push(Math.min(3,sp-i*3));for(let i=0;i<cc;i++)days.push(1)}
     const m=out[b]=out[b]||{};for(const n of days){const w=ppmWeek(next());m[w]=(m[w]||0)+n}}}
   return out}
-function ppmRows(){const T=(e,a)=>LANG==='ar'?a:e,months=[];
+function ppmRows(L){const T=(e,a)=>(L||LANG)==='ar'?a:e,months=[];
   for(let i=0;i<52;i++){const mo=new Date(+ppmDate(i)+3*86400000).getUTCMonth();(months[mo]=months[mo]||[]).push(i)}
   const marks=(L,c='●')=>Object.fromEntries(L.map(i=>[i,c])),all=marks([...Array(52).keys()]),monthly=marks(months.map(w=>w[0]));
-  const R=[],add=(g,t,q,f,m,col,p)=>R.push({g,t,q,f,m,col,p});
+  const R=[],add=(g,t,q,f,m,col)=>R.push({g,t,q,f,m,col});
   const ck=T('Checklists','التشييكات'),fire=T('Fire','الحريق'),units=n=>n+' '+T('units','وحدة'),mon=T('Monthly','شهري'),q=T('Every 3 months','كل 3 شهور'),asList=T('As per checklist','حسب التشيك');
   add(ck,T('Daily HVAC check','تشييك التكييف اليومي'),units(47),T('Daily','يومي'),all,PPM_C.d);
   add(ck,T('Negative pressure rooms log','سجل غرف الضغط السالب'),T('5 rooms','5 غرف'),T('Weekly','أسبوعي'),all,PPM_C.w);
@@ -2390,30 +2392,60 @@ function ppmRows(){const T=(e,a)=>LANG==='ar'?a:e,months=[];
   for(const[side,g,f,col,starts]of[['out',T('Outdoor units washing','غسيل الوحدات الخارجية'),T('3 times a year','3 مرات في السنة'),PPM_C.o,['2027-01-03','2027-05-02','2027-09-05']],
       ['in',T('Indoor units: coil cleaning','غسيل الوحدات الداخلية: الكويل'),T('Twice a year','مرتين في السنة'),PPM_C.i,['2027-03-14','2027-09-26']]]){
     const W=ppmWash(starts,side);for(const b of WASH_BLD){const m=W[b];if(m&&Object.keys(m).length)add(g,T(b,BL[b]||b),units(HC_ASSETS.filter(a=>a.b===b&&(side==='out'||a.t!=='Inverter Package A/C')).length),f,m,col)}}
-  add(T('Isolation rooms','غرف العزل'),T('HEPA filter replacement','تغيير فلاتر HEPA'),T('5 filters','5 فلاتر'),T('Every 6 months','كل 6 شهور'),marks([ppmWeek('2027-02-28'),ppmWeek('2027-08-29')],'★'),PPM_C.h);
-  add(T('Ventilation','التهوية'),T('Exhaust fans service','صيانة مراوح الشفط'),T('To be counted','يحدد بعد الإحصاء'),q,marks([5,18,31,44]),PPM_C.q,1);
-  const ex=T('Proposed additions','مقترحات');
-  add(ex,T('Filter cleaning and drain check','تنظيف الفلاتر وفحص صرف الموية'),units(47),mon,marks(months.map(w=>w[1])),PPM_C.m,1);
-  add(ex,T('Refrigerant pressure and compressor current','ضغط الفريون وتيار الضاغط'),units(47),q,marks([10,23,36,49]),PPM_C.q,1);
+  add(T('Isolation rooms','غرف العزل'),T('HEPA filter replacement','تغيير فلاتر HEPA'),T('5 filters','5 فلاتر'),T('Every 6 months: 21 Feb, 22 Aug','كل 6 شهور: 21 فبراير و22 أغسطس'),marks([ppmWeek('2027-02-21'),ppmWeek('2027-08-22')],'★'),PPM_C.h);
+  add(T('Ventilation','التهوية'),T('Exhaust fans service','صيانة مراوح الشفط'),T('5 fans','5 مراوح'),q,marks([5,18,31,44]),PPM_C.q);
+  const ex=T('A/C maintenance','صيانة المكيفات');
+  add(ex,T('Filter cleaning and drain check','تنظيف الفلاتر وفحص صرف الموية'),units(47),mon,marks(months.map(w=>w[1])),PPM_C.m);
+  add(ex,T('Refrigerant pressure and compressor current','ضغط الفريون وتيار الضاغط'),units(47),q,marks([10,23,36,49]),PPM_C.q);
   return{R,months}}
 const ppmMonth=m=>new Date(Date.UTC(2027,m,15)).toLocaleDateString(LANG==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{month:'long',timeZone:'UTC'});
 const ppmDay=d=>d.getUTCDate()+' '+ppmMonth(d.getUTCMonth());
+/* the approvals (owner, 26 Dec 2026). D.ppm (from load) = where the plan stands; PPM = the signed copy, asked when needed.
+   The week view and the paper show the signed copy while it is with the approvers or approved, else the plan of this page. */
+let PPM=null;
+const ppmMech=()=>!!ME&&ME.role==='engineer'&&String(ME.trade||'').split(/[|,]/).some(t=>/^\s*(Mechanical|HVAC)\s*$/.test(t));
+const ppmWait=()=>ME&&(ME.role==='site_manager'&&D.ppm==='sm_review'||ME.role==='moh'&&D.ppm==='moh_review'||D.ppm==='returned'&&ppmMech())?1:0;
+const ppmSnap=()=>({en:ppmRows('en').R,ar:ppmRows('ar').R}),ppmSame=(a,b)=>JSON.stringify(a.map(r=>[r.g,r.t,r.q,r.f,r.m,r.col]))===JSON.stringify(b.map(r=>[r.g,r.t,r.q,r.f,r.m,r.col]));
+const ppmPlan=()=>PPM&&PPM.plan&&PPM.plan.status!=='returned'?PPM.plan:null;
+const ppmShown=()=>{const p=ppmPlan();return p?p.plan[LANG==='ar'?'ar':'en']:ppmRows().R};
+const PPM_WHO=()=>{const T=(e,a)=>LANG==='ar'?a:e;return[['eng',T('Mechanical Engineer','مهندس الميكانيكا')],['sm',T('Site Manager','مدير الموقع')],['moh',T('Engineering Affairs Manager','مدير الشؤون الهندسية')]]};
+const ppmStatus=()=>{const T=(e,a)=>LANG==='ar'?a:e;return{sm_review:T('Waiting for the site manager','بانتظار مدير الموقع'),moh_review:T('Waiting for the engineering affairs manager','بانتظار مدير الشؤون الهندسية'),approved:T('Approved','معتمدة'),returned:T('Returned to the engineer','رجعت للمهندس')}[D.ppm]||T('Draft, not sent for approval','مسودة، ما أرسلت للاعتماد')};
+async function ppmLoad(){const r=await api({action:'pp_get'},true);if(!r.ok)return false;PPM=r.res;D.ppm=PPM.plan?PPM.plan.status:'';return true}
+function ppmCard(wk){const T=(e,a)=>LANG==='ar'?a:e,p=PPM&&PPM.plan,st=D.ppm||'',box=$('#ppa');if(!box)return;
+  if(st&&!p){box.innerHTML=SPIN;return}
+  const changed=st==='approved'&&!ppmSame(p.plan.en,ppmRows('en').R),send=ppmMech()&&(!st||st==='returned'||changed),
+    decide=ME.role==='site_manager'&&st==='sm_review'||ME.role==='moh'&&st==='moh_review',back=st==='returned'&&[...(p.history||[])].reverse().find(h=>/^Returned: /.test(h.act));
+  const sigs=p?PPM_WHO().map(([k,n])=>{const s=(p.sigs||{})[k];return`<p class="sub" style="margin:4px 0">${s?'✅':'⏳'} <b>${n}</b>${s?`<br><small data-raw style="display:block;padding-inline-start:24px"><bdi>${esc(s.name)}</bdi> · <bdi>${esc(String(s.at).slice(0,10))}</bdi></small>`:''}</p>`}).join(''):'';
+  box.innerHTML=`<div class="card" style="margin-top:10px"><b style="color:var(--navy)">${T('Approval','الاعتماد')}: ${ppmStatus()}</b>${sigs}
+  ${back?`<div class="err">${T('Reason','السبب')}: <span data-raw>${esc(back.act.slice(10))} (${esc(back.by)})</span></div>`:''}
+  ${changed?`<p class="sub">${T('The plan changed after it was approved. It needs the three signatures again.','الخطة تغيرت بعد الاعتماد، وتحتاج التواقيع الثلاثة من جديد.')}</p>`:''}
+  ${send?`<div dir="ltr">${padHTML('pps')}</div><div id="msg"></div><button class="btn grn" id="ppsend" style="margin-top:10px">${T('✓ Sign and send for approval','✓ وقّع وأرسل للاعتماد')}</button>`:''}
+  ${decide?`<label class="f">${T('Note (required to return)','ملاحظة (لازمة للإرجاع)')}</label><textarea id="ppn"></textarea><div dir="ltr">${padHTML('ppd')}</div><div id="msg"></div>
+   <button class="btn grn" id="ppok" style="margin-top:10px">${T('✓ Approve and sign','✓ اعتمد ووقّع')}</button><button class="btn red" id="ppno" style="margin-top:8px">${T('Return to engineer','أرجعها للمهندس')}</button>`:''}</div>`;
+  const go=async q=>{const r=await api(q);if(!r.ok)return alertMsg(r.error);PPM=null;await ppmLoad();bell();nav();viewPPM(wk)};
+  const signed=k=>{const s=padData(k);if(!s){alertMsg('Please sign first.');return null}return Object.assign({name:ME.name},s)};
+  if(send){bindPad('pps');$('#ppsend').onclick=()=>{const sig=signed('pps');if(sig)go({action:'pp_submit',plan:ppmSnap(),sig})}}
+  if(decide){bindPad('ppd');$('#ppok').onclick=()=>{const sig=signed('ppd');if(sig)go({action:'pp_decide',no:p.no,sig,note:$('#ppn').value.trim()})};
+    $('#ppno').onclick=()=>{const note=$('#ppn').value.trim();if(!note)return alertMsg('Write the reason');go({action:'pp_decide',no:p.no,decision:'return',note})}}}
 /* the paper: the whole year on one A4 sheet lying down (owner, 26 Dec 2026); data-land makes the preview and the PDF landscape */
-function ppmPaper(){const T=(e,a)=>LANG==='ar'?a:e,{R,months}=ppmRows(),bd='border:1px solid #9aa6b8;padding:1px 0;font-size:7pt;line-height:1.5;text-align:center',tx=bd+';padding:1px 4px;text-align:start',W=[...Array(52).keys()];let g='';
-  const table=`<table width="100%" style="width:100%;border-collapse:collapse;table-layout:fixed"><colgroup><col style="width:21%"><col style="width:7%">${W.map(()=>'<col>').join('')}</colgroup><tr><th rowspan="2" style="${tx}">${T('Task','المهمة')}</th><th rowspan="2" style="${bd}">${T('Qty','العدد')}</th>${months.map((w,m)=>`<th colspan="${w.length}" style="${bd};background:#eaf0fb">${ppmMonth(m)}</th>`).join('')}</tr><tr>${W.map(i=>`<th style="${bd};font-size:6pt">${i+1}</th>`).join('')}</tr>${R.map(r=>{const h=r.g!==g?`<tr><td colspan="54" style="${tx};background:#12233d;color:#fff;font-weight:bold">${g=r.g}</td></tr>`:'';
-    return h+`<tr><td style="${tx}">${esc(r.t)}${r.p?' ('+T('proposed','مقترح')+')':''}</td><td style="${bd}">${esc(r.q)}</td>${W.map(i=>r.m[i]?`<td style="${bd};background:${r.col};color:#fff;font-weight:bold">${r.m[i]}</td>`:`<td style="${bd}"></td>`).join('')}</tr>`}).join('')}</table>`;
-  const sig=`<table width="100%" style="border-collapse:collapse;table-layout:fixed;margin-top:8px"><tr>${[T('Mechanical Engineer','مهندس الميكانيكا'),T('Site Manager','مدير الموقع'),T('Engineering Affairs Manager','مدير الشؤون الهندسية')].map(n=>`<td style="${tx};font-size:8pt;vertical-align:top;height:66px"><b>${n}</b><br>${T('Name','الاسم')}:<br>${T('Signature','التوقيع')}:<br>${T('Date','التاريخ')}:</td>`).join('')}</tr></table>`;
-  const head=`<div class="ph"><img src="logos/sraco.jpg"><div style="text-align:center"><b style="color:#1b3a5c;font-size:13pt">${T('Planned Preventive Maintenance 2027 · Mechanical','خطة الصيانة الوقائية 2027 · الميكانيكا')}</b><br>${T('AL-Iwaa Project & Annexes · Draft for review','مشروع الإيواء وملحقاته · مسودة للمراجعة')}</div><img src="logos/jazan-health-cluster.jpg"></div>`;
+function ppmPaper(){const T=(e,a)=>LANG==='ar'?a:e,{months}=ppmRows(),R=ppmShown(),P=ppmPlan(),bd='border:1px solid #9aa6b8;padding:1px 0;font-size:7pt;line-height:1.5;text-align:center',tx=bd+';padding:1px 4px;text-align:start',W=[...Array(52).keys()];let g='';
+  const table=`<table width="100%" style="width:100%;border-collapse:collapse;table-layout:fixed"><colgroup><col style="width:21%"><col style="width:7%">${W.map(()=>'<col>').join('')}</colgroup><tr><th rowspan="2" style="${tx}">${T('Task','المهمة')}</th><th rowspan="2" style="${bd}">${T('Qty','العدد')}</th>${months.map((w,m)=>`<th colspan="${w.length}" style="${bd};background:#eaf0fb">${ppmMonth(m)}</th>`).join('')}</tr><tr>${W.map(i=>`<th style="${bd};font-size:6pt">${i+1}</th>`).join('')}</tr>${R.map(r=>{const h=r.g!==g?`<tr><td colspan="54" style="${tx};background:#12233d;color:#fff;font-weight:bold">${esc(g=r.g)}</td></tr>`:'';
+    return h+`<tr><td style="${tx}">${esc(r.t)}</td><td style="${bd}">${esc(r.q)}</td>${W.map(i=>r.m[i]?`<td style="${bd};background:${r.col};color:#fff;font-weight:bold">${r.m[i]}</td>`:`<td style="${bd}"></td>`).join('')}</tr>`}).join('')}</table>`;
+  const sig=`<table width="100%" style="border-collapse:collapse;table-layout:fixed;margin-top:8px"><tr>${PPM_WHO().map(([k,n])=>{const v=P&&(P.sigs||{})[k];return`<td style="${tx};font-size:8pt;vertical-align:top;height:66px"><b>${n}</b><br>${T('Name','الاسم')}: ${v?esc(v.name):''}<br>${T('Signature','التوقيع')}: ${v&&v.b?`<img src="${sigURL(v)}" style="height:30px;vertical-align:middle">`:''}<br>${T('Date','التاريخ')}: ${v?esc(String(v.at).slice(0,10)):''}</td>`}).join('')}</tr></table>`;
+  const head=`<div class="ph"><img src="logos/sraco.jpg"><div style="text-align:center"><b style="color:#1b3a5c;font-size:13pt">${T('Planned Preventive Maintenance 2027 · Mechanical','خطة الصيانة الوقائية 2027 · الميكانيكا')}</b><br>${T('AL-Iwaa Project & Annexes','مشروع الإيواء وملحقاته')} · ${P?ppmStatus():T('Draft for review','مسودة للمراجعة')}</div><img src="logos/jazan-health-cluster.jpg"></div>`;
   return`<style>@page{size:A4 landscape;margin:7mm}</style><div data-keep data-land dir="${LANG==='ar'?'rtl':'ltr'}" style="font:8pt Arial,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact">${head}${ppmKey()}${table}${sig}</div>`}
-function viewPPM(wk){const T=(e,a)=>LANG==='ar'?a:e,{R}=ppmRows();
-  if(wk==null)wk=Math.max(0,Math.min(51,Math.floor((Date.parse(today()+'T00:00:00Z')-PPM_W0)/(7*86400000))));
-  const due=R.filter(r=>r.m[wk]);let g='';
-  $('#app').innerHTML=hcCSS+`<div class="hc" data-keep><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">${T('← Mechanical','→ ميكانيكا')}</button> <button class="btn sm" id="ppr">${T('🖨 Print the whole year','🖨 طباعة خطة السنة')}</button></p>
-  <div class="hero"><b>🗓️ ${T('PPM plan 2027','خطة الصيانة الوقائية 2027')}</b><span>${T('Draft for review · not tracked yet','مسودة للمراجعة · بدون متابعة للحين')}</span></div>${ppmKey()}
+function viewPPM(wk){const T=(e,a)=>LANG==='ar'?a:e;
+  if(wk==null){wk=Math.max(0,Math.min(51,Math.floor((Date.parse(today()+'T00:00:00Z')-PPM_W0)/(7*86400000))));PPM=null}
+  const R=ppmShown(),due=R.filter(r=>r.m[wk]);let g='';
+  $('#app').innerHTML=hcCSS+`<div class="hc"><div data-keep><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">${T('← Mechanical','→ ميكانيكا')}</button> <button class="btn sm" id="ppr">${T('🖨 Print the whole year','🖨 طباعة خطة السنة')}</button></p>
+  <div class="hero"><b>🗓️ ${T('PPM plan 2027','خطة الصيانة الوقائية 2027')}</b><span>${ppmStatus()}</span></div></div><div id="ppa"></div><div data-keep>${ppmKey()}
   <p style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 0"><button class="btn sec sm" id="ppv"${wk?'':' disabled'}>${T('‹ Before','› السابق')}</button><b style="text-align:center">${T('Week','الأسبوع')} ${wk+1}<br><small>${ppmDay(ppmDate(wk))} – ${ppmDay(new Date(+ppmDate(wk)+4*86400000))}</small></b><button class="btn sec sm" id="pnx"${wk<51?'':' disabled'}>${T('Next ›','التالي ‹')}</button></p>
-  ${due.map(r=>{const h=r.g!==g?`<p class="sub" style="margin:14px 0 4px"><b>${g=r.g}</b></p>`:'';return h+`<div class="fc" data-pt style="border-inline-start:6px solid ${r.col}"><div><b>${esc(r.t)}</b><small>${esc(r.f)} · ${/^\d+$/.test(r.m[wk])?r.m[wk]+' '+T('washes this week','غسلات هذا الأسبوع'):esc(r.q)}${r.p?' · '+T('proposed','مقترح'):''}</small></div></div>`}).join('')}</div>`;
+  ${due.map(r=>{const h=r.g!==g?`<p class="sub" style="margin:14px 0 4px"><b>${esc(g=r.g)}</b></p>`:'';return h+`<div class="fc" data-pt style="border-inline-start:6px solid ${esc(r.col)}"><div><b>${esc(r.t)}</b><small>${esc(r.f)} · ${/^\d+$/.test(r.m[wk])?esc(r.m[wk])+' '+T('washes this week','غسلات هذا الأسبوع'):esc(r.q)}</small></div></div>`}).join('')}</div></div>`;
   $('#app').onclick=null;$('#bk').onclick=()=>viewHcDept('mech');$('#ppv').onclick=()=>viewPPM(wk-1);$('#pnx').onclick=()=>viewPPM(wk+1);
-  $('#ppr').onclick=()=>{$('#print').innerHTML=ppmPaper();showPV()}}
+  $('#ppr').onclick=async()=>{if(D.ppm&&!PPM&&!await ppmLoad())return alert(T('Connection problem. Check internet and try again.','مشكلة اتصال. تأكد من الإنترنت وحاول مرة ثانية.'));$('#print').innerHTML=ppmPaper();showPV()};
+  ppmCard(wk);
+  /* the signed copy is asked for once per visit; the page is drawn again when it arrives */
+  if(!PPM&&!viewPPM.busy&&D.ppm){viewPPM.busy=true;ppmLoad().then(ok=>{viewPPM.busy=false;if($('#ppa')){if(ok)viewPPM(wk);else $('#ppa').innerHTML=`<div class="err">${T('Could not load the approval','ما قدرنا نجيب الاعتماد')}</div>`}})}}
 /* level 3 is viewChecks with a system: one card per check type; a form's own list is viewChecks(.., form) */
 function viewHcSys(k){viewChecks(null,'',k)}
 function hcList(form,sk){TAB=form==='daily'?'hcd':form==='monthly'?'hcm':'hchvac';nav();viewChecks(null,form,sk)}
