@@ -1671,10 +1671,13 @@ const anMon=(m,en)=>{const[y,mo]=m.split('-');return LANG==='ar'&&!en?MON_AR2[+m
 const WO_B={closed:'closed',cancelled:'cancelled'},anB=s=>WO_B[s]||(/review/.test(s)?'appr':'open');
 /* the HVAC technician's days off in a month, from the Mechanical duty schedule (approved first, else the newest not cancelled):
    a day is off when every HVAC technician on it (support rows aside) has O that day. No schedule: null, every day counts. */
-const roHvac=w=>{const s=D.staff.find(x=>x.name===w.name);return s?tradesOf(s).includes('HVAC'):/hvac|a\/c|تكييف/i.test(w.pos||'')};
+const roNm=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,' ');
+const roHvac=w=>{const s=D.staff.find(x=>roNm(x.name)===roNm(w.name));return s?tradesOf(s).includes('HVAC'):/hvac|a\/c|تكييف/i.test(w.pos||'')};
 const hvacOff=m=>{const r=(D.rosters||[]).filter(x=>x.dept==='Mechanical'&&x.month===m&&x.status!=='cancelled').sort((a,b)=>(b.status==='approved')-(a.status==='approved')||String(b.updated).localeCompare(String(a.updated)))[0];
-  if(!r)return null;const H=(r.rows||[]).filter(w=>!w.support&&roHvac(w));if(!H.length)return null;
-  const off=new Set();for(let d=1;d<=roDays(m);d++)if(H.every(w=>String(w.days||'')[d-1]==='O'))off.add(d);return off};
+  /* the technician's day off never counts as a missed check (owner, 26 Dec 2026). With no duty schedule for the month, or none of
+     its names matching the HVAC technician, the weekly day off is Friday (technicians work Saturday to Thursday) */
+  const H=r?(r.rows||[]).filter(w=>!w.support&&roHvac(w)):[],off=new Set();
+  for(let d=1;d<=roDays(m);d++)if(H.length?H.every(w=>String(w.days||'').charAt(d-1).toUpperCase()==='O'):roDow(m,d)===5)off.add(d);return off};
 function anData(){const X=ANL.x,dep=ANL.dept,inD=t=>dep==='All'||anStore(t)===dep;
   const W=X.wos.filter(w=>inD(w[1])).map(w=>({m:w[0],tr:w[1],st:w[2],b:anB(w[2]),days:w[3],late:w[4],holds:w[5],now:w[6]}));
   const live=W.filter(w=>w.b!=='cancelled'),done=live.filter(w=>w.days!=null&&w.days>=0);
@@ -1693,7 +1696,7 @@ function anData(){const X=ANL.x,dep=ANL.dept,inD=t=>dep==='All'||anStore(t)===de
   const ck=(dep==='All'||dep==='Mechanical')?X.months.map(m=>{const[y,mo]=m.split('-').map(Number),dim=new Date(y,mo,0).getDate(),last=X.today.slice(0,7)===m?+X.today.slice(8,10):dim;
     const D2=X.checks.filter(c=>c[0]==='daily'&&c[1].slice(0,7)===m&&+c[1].slice(8,10)<=last),same=D2.filter(c=>c[2]<=c[1]).length,mon=X.checks.find(c=>c[0]==='monthly'&&c[1]===m);
     /* a day with no daily checklist counts as missing, unless the duty schedule has the HVAC technician off that day */
-    const offD=hvacOff(m),have=new Set(D2.map(c=>+c[1].slice(8,10)));const s0=(X.more&&X.more.start)||'',d0=m<s0.slice(0,7)?last+1:m===s0.slice(0,7)?+s0.slice(8,10):1;let off=0,miss=0;for(let d=d0;d<=last;d++){if(have.has(d))continue;if(offD&&offD.has(d))off++;else miss++}
+    const offD=hvacOff(m),have=new Set(D2.map(c=>+c[1].slice(8,10)));const s0=(X.more&&X.more.start)||'',d0=m<s0.slice(0,7)?last+1:m===s0.slice(0,7)?+s0.slice(8,10):1;let off=0,miss=0;for(let d=d0;d<=last;d++){if(have.has(d))continue;if(offD&&offD.has(d))off++;else if(!(X.today.slice(0,7)===m&&d===last))miss++}
     return{m,days:D2.length+miss,same,late:D2.length-same,miss,off,ros:!!offD,full:D2.filter(c=>c[3]>=4).length,mon:mon?(mon[2].slice(0,7)<=m?'On time':'Late'):(m<s0.slice(0,7)?'-':X.today.slice(0,7)===m?'Not yet':'Missing')}}):null;
   return{W,n:W.length,closed:live.filter(w=>w.b==='closed').length,appr:live.filter(w=>w.b==='appr').length,open:live.filter(w=>w.b==='open').length,canc:W.length-live.length,
     late:live.filter(w=>w.late).length,avg:done.length?done.reduce((t,w)=>t+w.days,0)/done.length:null,byM,why,hold,byS,its,used,low,sr,ck}}
@@ -2422,7 +2425,9 @@ function ppmCard(wk){const T=(e,a)=>LANG==='ar'?a:e,p=PPM&&PPM.plan,st=D.ppm||''
   ${send?`<div dir="ltr">${padHTML('pps')}</div><div id="msg"></div><button class="btn grn" id="ppsend" style="margin-top:10px">${T('✓ Sign and send for approval','✓ وقّع وأرسل للاعتماد')}</button>`:''}
   ${decide?`<label class="f">${T('Note (required to return)','ملاحظة (لازمة للإرجاع)')}</label><textarea id="ppn"></textarea><div dir="ltr">${padHTML('ppd')}</div><div id="msg"></div>
    <button class="btn grn" id="ppok" style="margin-top:10px">${T('✓ Approve and sign','✓ اعتمد ووقّع')}</button><button class="btn red" id="ppno" style="margin-top:8px">${T('Return to engineer','أرجعها للمهندس')}</button>`:''}</div>`;
-  const go=async q=>{const r=await api(q);if(!r.ok)return alertMsg(r.error);PPM=null;await ppmLoad();bell();nav();viewPPM(wk)};
+  const go=async q=>{const r=await api(q);if(!r.ok)return alertMsg(r.error);
+    /* the answer already carries the plan as signed (26 Dec 2026): no second trip to the server */
+    if(r.res&&r.res.plan){PPM={plan:r.res.plan,approved:r.res.approved};D.ppm=r.res.plan.status}else{PPM=null;await ppmLoad()}bell();nav();viewPPM(wk)};
   const signed=k=>{const s=padData(k);if(!s){alertMsg('Please sign first.');return null}return Object.assign({name:ME.name},s)};
   if(send){bindPad('pps');$('#ppsend').onclick=()=>{const sig=signed('pps');if(sig)go({action:'pp_submit',plan:ppmSnap(),sig})}}
   if(decide){bindPad('ppd');$('#ppok').onclick=()=>{const sig=signed('ppd');if(sig)go({action:'pp_decide',no:p.no,sig,note:$('#ppn').value.trim()})};
