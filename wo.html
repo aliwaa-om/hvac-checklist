@@ -323,7 +323,7 @@ const AR={
 'My work':'شغلي','Everything in the system (optional)':'كل الحركة (اختياري)','Keep these names private: anyone who has them can read the alerts.':'لا تشارك هذي الأسماء.',
 'Team':'الفريق','Add team member':'إضافة عضو','Role':'الدور','Trades this engineer covers':'التخصصات اللي يغطيها المهندس','WhatsApp (966…)':'واتساب (966…)','Employee no.':'الرقم الوظيفي','Job title':'المسمى',
 'Remove from the team (can no longer sign in)':'إزالة من الفريق (ما يقدر يدخل)','Reset PIN':'إعادة تعيين الرقم','Request link & QR codes':'رابط البلاغات و QR','Monthly report':'التقرير الشهري',
-'Weekly evaluation':'التقييم الأسبوعي','Checklists':'التشيكات','Sign out':'تسجيل الخروج',
+'Weekly evaluation':'التقييم الأسبوعي','Checklists':'التشيكات','Departments':'الأقسام','Sign out':'تسجيل الخروج',
 'Report a maintenance problem':'بلّغ عن عطل','Scan with your phone camera, describe the problem and add a photo':'امسح بكاميرا جوالك، اكتب المشكلة وأضف صورة','Making QR codes…':'جاري إنشاء رموز QR…',
 'Anyone in the hospital can report a problem from this link without signing in, and picks the building in the form. Print the QR poster and put copies where staff can see them.':'أي أحد في المستشفى يقدر يبلّغ عن عطل من هذا الرابط بدون تسجيل دخول، ويختار المبنى من النموذج. اطبع ملصق QR وعلّق نسخه في أماكن واضحة.',
 'All buildings':'كل المباني','All / not specific':'الكل / غير محدد','Press and hold the link to copy':'اضغط مطوّلاً على الرابط لنسخه',
@@ -418,7 +418,7 @@ const EN={
 'التشغيل والصيانة':'Operation & Maintenance','مشروع الإيواء وملحقاته':'AL-Iwaa Project & Annexes','التشغيل والصيانة · مشروع الإيواء وملحقاته':'Operation & Maintenance · AL-Iwaa Project & Annexes',
 'العربية':'Arabic','الإنجليزية':'English','عربي':'Arabic','اختر اللغة':'Choose your language',
 'رجوع':'Back','كل الأقسام':'All departments','اختر':'Choose','— اختر':'— Choose','— اختر —':'— Choose —','اختر —':'Choose —','جديد':'New','إضافة':'Add','حذف':'Delete','رفع':'Upload','نعم':'Yes','من':'From','إلى':'To','الكل':'All','قريباً':'Soon','مسودة':'Draft','ملف':'file','صندوق':'Cabinet','طفاية':'Extinguisher','منطقة':'Zone',
-'اختر القسم':'Choose the department','اختر النظام':'Choose the system','اختر نوع التشييك':'Choose the type of check','التشييكات':'Checklists',
+'اختر القسم':'Choose the department','اختر النظام':'Choose the system','اختر نوع التشييك':'Choose the type of check','التشييكات':'Checklists','الأقسام':'Departments',
 'تشييك التكييف اليومي':'HVAC daily check','تشييك السبليت الشهري':'Split AC monthly check','الضغط السالب لغرف العزل':'Negative pressure isolation rooms','سجل الضغط السالب الأسبوعي':'Weekly negative pressure log',
 'تشييك الطفايات الشهري':'Fire extinguishers monthly check','تشييك المرشات الشهري':'Sprinklers monthly check','تشييك صناديق الحريق الشهري':'Fire hose cabinets monthly check',
 'يومي':'Daily','أسبوعي':'Weekly','شهري':'Monthly','التشييك اليومي':'Daily check','التشييك الأسبوعي':'Weekly check','التشييك الشهري':'Monthly check','التشييك السنوي':'Annual check','ملاحظات أخرى':'Other notes',
@@ -710,14 +710,14 @@ function menuHTML(){const W=WORKER(ME),isEng=ME.role==='engineer',qn=W?0:qWaitin
   const out=`<button class="mi lo" id="lo">${SVG(ICO.lo)}<span>Sign out · تسجيل الخروج</span></button>`;
   if(APPR(ME))return head+it('appr','hc','Weekly report · التقرير الأسبوعي',hc)+it('sq','','Security question · سؤال الأمان')+it('lang','','Language · اللغة')+out;
   if(VIEWER(ME))return head+it('orders','orders','Work orders · أوامر العمل')+it('ro','ro','Technicians schedule · جدول الفنيين')
-    +grp('hc','Checklists · التشييكات',0,HC_DEPTS.map(d=>it('hc'+d.k,'',d.en+' · '+d.ar)).join(''))
+    +grp('hc','Departments · الأقسام',0,HC_DEPTS.map(d=>it('hc'+d.k,'',d.en+' · '+d.ar)).join(''))
     +it('rep','rep','Monthly report · التقرير الشهري')+it('an','an','Analytics · تحليل')+it('sq','','Security question · سؤال الأمان')+it('lang','','Language · اللغة')+out;
   return `${head}
   ${it('ro','ro','Technicians schedule · جدول الفنيين',ro)}
   ${it('orders','orders','Work orders · أوامر العمل',mine)}
   ${W?it('mw','an','My work orders · أوامر عملي'):''}
   ${W?it('mn','wh','My requests · طلباتي'):''}
-  ${grp('hc','Checklists · التشييكات',hc,HC_DEPTS.map(d=>it('hc'+d.k,'',d.en+' · '+d.ar,d.k==='mech'?hc:0)).join(''))}
+  ${grp('hc','Departments · الأقسام',hc,HC_DEPTS.map(d=>it('hc'+d.k,'',d.en+' · '+d.ar,d.k==='mech'?hc:0)).join(''))}
   ${W?'':grp('vis','Subcontractor visits · زيارة مقاولي الباطن',qn,it('vis','','Visit reports · تقارير الزيارات')+it('qt','','Quotations · عروض الأسعار',qn))}
   ${W?'':it('ev','ev','Technician evaluations · تقييمات الفنيين',ev)}
   ${W?'':it('wh','wh','Warehouse · المستودع',srNeeds().length+ndNeeds().length)}
@@ -951,7 +951,7 @@ function woCard(w){return `<div class="wo p-${esc(w.priority)}" data-no="${esc(w
   <div class="d">${w.src==='request'?'📱 ':''}${(w.files||[]).length?'📎 ':''}${esc(w.desc)}</div><div class="m">${esc(w.building)}${w.location?' · '+esc(w.location):''} · ${esc(w.trade)} · ${esc(w.priority)}${w.tech?' · 👷 '+esc(w.tech):''}${onHold(w)?` · <b class="hl">⏸ ${esc(HOLD_WHY[w.hold.why]||'')}</b>`:''}${isDesk()&&late(w)?` · <b class="late-b" data-raw>${LANG==='ar'?'متأخر':'Late'}</b>`:''}</div></div>`}
 /* ---------- phone home: tiles, month ring, counts and progress (owner, 25 Dec 2026) ---------- */
 const HOME_ICO={drop:'<path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/>',mw:'<circle cx="12" cy="8" r="4"/><path d="M5 20c1-4 4-5 7-5s6 1 7 5"/>'};
-function homeTiles(){const T=washT,W=WORKER(ME),V=VIEWER(ME),mine=D.wos.filter(mineNeeds).length,L=[['orders','orders',T('أوامر العمل','Work orders'),mine],['hc','hc',T('التشييكات','Checklists'),hcWaiting().length],['ro','ro',T('جدول الفنيين','Schedules'),W||V?0:roWaiting().length]];
+function homeTiles(){const T=washT,W=WORKER(ME),V=VIEWER(ME),mine=D.wos.filter(mineNeeds).length,L=[['orders','orders',T('أوامر العمل','Work orders'),mine],['hc','hc',T('الأقسام','Departments'),hcWaiting().length],['ro','ro',T('جدول الفنيين','Schedules'),W||V?0:roWaiting().length]];
   if(W)L.push(['mw','mw',T('أوامر عملي','My work'),0],['mn','wh',T('طلباتي','My requests'),0]);
   else if(V)L.push(['rep','rep',T('التقرير الشهري','Report'),0],['an','an',T('التحليل','Analytics'),0]);
   else L.push(['wh','wh',T('المستودع','Warehouse'),srNeeds().length+ndNeeds().length],['an','an',T('التحليل','Analytics'),0]);
@@ -2334,7 +2334,7 @@ const hcBadge=n=>n?`<span class="badge b-sm_review" style="margin-top:4px;displa
 /* level 1: the departments */
 function hcTop(){
   $('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
-  <div class="hero"><b>التشييكات · Checklists</b><span>اختر القسم · Choose the department</span></div>
+  <div class="hero"><b>الأقسام · Departments</b><span>اختر القسم · Choose the department</span></div>
   ${HC_DEPTS.map(d=>{const w=d.sys.reduce((a,x)=>a+hcSysWait(x),0),n=d.sys.filter(x=>(x.forms||[]).length).length;
     return `<div class="fc" data-dept="${d.k}" style="cursor:pointer"><div><b>${d.ic} ${d.ar} · ${d.en}</b><small>${d.sys.map(x=>x.ar).join(' · ')}${n?'':' · قريباً'}</small>${hcBadge(w)}</div><span>←</span></div>`}).join('')}</div>`;
   $('#app').onclick=null;$('#bk').onclick=openMenu;
@@ -2396,14 +2396,13 @@ function ppmRows(){const T=(e,a)=>LANG==='ar'?a:e,months=[];
   return{R,months}}
 const ppmMonth=m=>new Date(Date.UTC(2027,m,15)).toLocaleDateString(LANG==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{month:'long',timeZone:'UTC'});
 const ppmDay=d=>d.getUTCDate()+' '+ppmMonth(d.getUTCMonth());
-/* the paper: four quarters of 13 weeks, so it reads on A4 upright */
-function ppmPaper(){const T=(e,a)=>LANG==='ar'?a:e,{R,months}=ppmRows(),bd='border:1px solid #9aa6b8;padding:2px 3px;font-size:7.5pt;text-align:center';
-  const quarter=n=>{const from=n*13,W=[...Array(13).keys()].map(i=>from+i),head=months.map((w,m)=>({m,c:w.filter(i=>W.includes(i)).length})).filter(x=>x.c);let g='';
-    return`<table width="100%" style="border-collapse:collapse;margin-bottom:9px"><tr><th rowspan="2" style="${bd};text-align:start;width:34%">${T('Task','المهمة')}</th>${head.map(x=>`<th colspan="${x.c}" style="${bd};background:#eaf0fb">${ppmMonth(x.m)}</th>`).join('')}</tr><tr>${W.map(i=>`<th style="${bd}">${i+1}</th>`).join('')}</tr>${R.filter(r=>W.some(i=>r.m[i])).map(r=>{const t=r.g!==g?`<tr><td colspan="14" style="${bd};text-align:start;background:#12233d;color:#fff;font-weight:bold">${g=r.g}</td></tr>`:'';
-      return t+`<tr><td style="${bd};text-align:start">${esc(r.t)}${r.p?' ('+T('proposed','مقترح')+')':''}</td>${W.map(i=>r.m[i]?`<td style="${bd};background:${r.col};color:#fff;font-weight:bold">${r.m[i]}</td>`:`<td style="${bd}"></td>`).join('')}</tr>`}).join('')}</table>`};
-  const sig=`<table width="100%" style="border-collapse:collapse;table-layout:fixed;margin-top:8px"><tr>${[T('Mechanical Engineer','مهندس الميكانيكا'),T('Site Manager','مدير الموقع'),T('Engineering Affairs Manager','مدير الشؤون الهندسية')].map(n=>`<td style="${bd};text-align:start;vertical-align:top;height:80px"><b>${n}</b><br><br>${T('Name','الاسم')}:<br><br>${T('Signature','التوقيع')}:<br><br>${T('Date','التاريخ')}:</td>`).join('')}</tr></table>`;
+/* the paper: the whole year on one A4 sheet lying down (owner, 26 Dec 2026); data-land makes the preview and the PDF landscape */
+function ppmPaper(){const T=(e,a)=>LANG==='ar'?a:e,{R,months}=ppmRows(),bd='border:1px solid #9aa6b8;padding:1px 0;font-size:7pt;line-height:1.5;text-align:center',tx=bd+';padding:1px 4px;text-align:start',W=[...Array(52).keys()];let g='';
+  const table=`<table width="100%" style="width:100%;border-collapse:collapse;table-layout:fixed"><colgroup><col style="width:21%"><col style="width:7%">${W.map(()=>'<col>').join('')}</colgroup><tr><th rowspan="2" style="${tx}">${T('Task','المهمة')}</th><th rowspan="2" style="${bd}">${T('Qty','العدد')}</th>${months.map((w,m)=>`<th colspan="${w.length}" style="${bd};background:#eaf0fb">${ppmMonth(m)}</th>`).join('')}</tr><tr>${W.map(i=>`<th style="${bd};font-size:6pt">${i+1}</th>`).join('')}</tr>${R.map(r=>{const h=r.g!==g?`<tr><td colspan="54" style="${tx};background:#12233d;color:#fff;font-weight:bold">${g=r.g}</td></tr>`:'';
+    return h+`<tr><td style="${tx}">${esc(r.t)}${r.p?' ('+T('proposed','مقترح')+')':''}</td><td style="${bd}">${esc(r.q)}</td>${W.map(i=>r.m[i]?`<td style="${bd};background:${r.col};color:#fff;font-weight:bold">${r.m[i]}</td>`:`<td style="${bd}"></td>`).join('')}</tr>`}).join('')}</table>`;
+  const sig=`<table width="100%" style="border-collapse:collapse;table-layout:fixed;margin-top:8px"><tr>${[T('Mechanical Engineer','مهندس الميكانيكا'),T('Site Manager','مدير الموقع'),T('Engineering Affairs Manager','مدير الشؤون الهندسية')].map(n=>`<td style="${tx};font-size:8pt;vertical-align:top;height:66px"><b>${n}</b><br>${T('Name','الاسم')}:<br>${T('Signature','التوقيع')}:<br>${T('Date','التاريخ')}:</td>`).join('')}</tr></table>`;
   const head=`<div class="ph"><img src="logos/sraco.jpg"><div style="text-align:center"><b style="color:#1b3a5c;font-size:13pt">${T('Planned Preventive Maintenance 2027 · Mechanical','خطة الصيانة الوقائية 2027 · الميكانيكا')}</b><br>${T('AL-Iwaa Project & Annexes · Draft for review','مشروع الإيواء وملحقاته · مسودة للمراجعة')}</div><img src="logos/jazan-health-cluster.jpg"></div>`;
-  return`<div data-keep dir="${LANG==='ar'?'rtl':'ltr'}" style="font:8pt Arial,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact">${head}${ppmKey()}${quarter(0)}${quarter(1)}<div style="page-break-after:always"></div>${head}${ppmKey()}${quarter(2)}${quarter(3)}${sig}</div>`}
+  return`<style>@page{size:A4 landscape;margin:7mm}</style><div data-keep data-land dir="${LANG==='ar'?'rtl':'ltr'}" style="font:8pt Arial,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact">${head}${ppmKey()}${table}${sig}</div>`}
 function viewPPM(wk){const T=(e,a)=>LANG==='ar'?a:e,{R}=ppmRows();
   if(wk==null)wk=Math.max(0,Math.min(51,Math.floor((Date.parse(today()+'T00:00:00Z')-PPM_W0)/(7*86400000))));
   const due=R.filter(r=>r.m[wk]);let g='';
@@ -3299,6 +3298,7 @@ AR_RX.push([/^(Name|Date|Signature|Rev|Period|Ref): ?(.*)$/,m=>({Name:'الاس�
    checked for mistakes before managers sign. Some in-app browsers ignore window.print(); the preview still shows the paper.
    The preview is an iframe with the same HTML and the same paper styles as the real print. */
 const PV_CSS=`html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{margin:0;background:#5E6B69;font:10pt Arial,sans-serif;color:#111;-webkit-text-size-adjust:100%;text-size-adjust:100%}.pg{background:#fff;width:730px;margin:10px auto;padding:22px;box-shadow:0 2px 12px rgba(0,0,0,.3);box-sizing:border-box}
+.pg.land{width:1085px}
 .ph{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1b3a5c;padding-bottom:6px}.ph img{height:46px}
 .pt{background:#1b3a5c;color:#fff;font-weight:700;font-size:13pt;padding:6px 10px;margin:8px 0}
 table.pk{width:100%;border-collapse:collapse;margin:6px 0}table.pk td,table.pk th{border:1px solid #8d99a6;padding:5px 7px;font-size:9.5pt;text-align:left;vertical-align:top}table.pk th,.k{background:#e9eef3;color:#1b3a5c;font-weight:700}
@@ -3344,8 +3344,8 @@ async function pvPDF(f,name){
     const pos=e=>e.getBoundingClientRect().bottom-top;
     const forced=[...g.querySelectorAll('[style*="page-break-after"]')].map(pos);
     const safe=[...g.querySelectorAll('tr,table,p,.pt,.ph,.psg,.pg>div>*,.pg>div>div>*')].map(pos).sort((a,b)=>a-b);
-    const PW=595.28,PH=841.89,M=16,k=(PW-2*M)/W,pages=pvBreaks(H,(PH-2*M)/k,forced,safe);
-    const doc=new window.jspdf.jsPDF({unit:'pt',format:'a4',compress:true});const imgs=[];
+    const land=g.classList.contains('land'),PW=land?841.89:595.28,PH=land?595.28:841.89,M=16,k=(PW-2*M)/W,pages=pvBreaks(H,(PH-2*M)/k,forced,safe);
+    const doc=new window.jspdf.jsPDF({unit:'pt',format:'a4',orientation:land?'landscape':'portrait',compress:true});const imgs=[];
     for(let i=0;i<pages.length;i++){const[a,b]=pages[i],sc=2;
       const cv=await window.html2canvas(g,{scale:sc,backgroundColor:'#ffffff',useCORS:true,logging:false,windowWidth:Math.max(W+40,fw.innerWidth),x:0,y:a,width:W,height:Math.max(1,Math.ceil(b-a)),scrollX:0,scrollY:0});
       const u=cv.toDataURL('image/jpeg',.93);imgs.push(u);if(i)doc.addPage();doc.addImage(u,'JPEG',M,M,PW-2*M,(b-a)*k)}
@@ -3357,10 +3357,10 @@ function showPV(){langPaper($('#print'));const h=$('#print').innerHTML,ar=LANG==
   <div id="pvr" class="pvr" hidden></div>
   <p class="pvn">${T('This is the paper as it is now. Empty boxes are signatures not done yet. Print / PDF makes an A4 PDF you can print, share or save.','هذا شكل الورقة الآن. الخانات الفاضية تواقيع ما انعملت للحين. زر طباعة / PDF يجهّز ملف PDF مقاس A4 تطبعه أو ترسله أو تحفظه.')}</p><iframe id="pvf" title="${T('Preview','معاينة')}"></iframe>`;
   /* the paper is shown smaller to fit the phone; its thin lines are made thicker by the same amount so table borders stay visible */
-  const f=$('#pvf'),fit=()=>{try{const d=f.contentDocument,g=d&&d.querySelector('.pg');if(!g)return;const z=Math.min(1,(f.clientWidth-12)/730);g.style.zoom=z;
+  const f=$('#pvf'),fit=()=>{try{const d=f.contentDocument,g=d&&d.querySelector('.pg');if(!g)return;const z=Math.min(1,(f.clientWidth-12)/(g.classList.contains('land')?1085:730));g.style.zoom=z;
     let s=d.getElementById('pvz');if(!s){s=d.createElement('style');s.id='pvz';d.head.appendChild(s)}
     const bw=z<1?(Math.ceil(100/z)/100)+'px':'1px';s.textContent=`body:not(.cap) .pg td,body:not(.cap) .pg th,body:not(.cap) .pg .psg>div{border-width:${bw}!important}`}catch(e){}};
-  f.onload=fit;f.srcdoc=`<!DOCTYPE html><html><head><meta charset="utf-8"><base href="${esc(location.href.split('#')[0])}"><meta name="viewport" content="width=device-width"><style>${PV_CSS}</style></head><body><div class="pg">${h}</div></body></html>`;
+  f.onload=fit;f.srcdoc=`<!DOCTYPE html><html><head><meta charset="utf-8"><base href="${esc(location.href.split('#')[0])}"><meta name="viewport" content="width=device-width"><style>${PV_CSS}</style></head><body><div class="pg${$('#print').querySelector('[data-land]')?' land':''}">${h}</div></body></html>`;
   o.classList.add('show');document.body.classList.add('pvopen');
   const close=()=>{o.classList.remove('show');document.body.classList.remove('pvopen');removeEventListener('keydown',key);if(url)URL.revokeObjectURL(url)},key=e=>{if(e.key==='Escape')close()};
   addEventListener('keydown',key);addEventListener('resize',fit,{once:true});
