@@ -2373,13 +2373,17 @@ const PPM_W0=Date.UTC(2027,0,3),PPM_C={d:'#1f4b99',w:'#d9540b',m:'#b42318',q:'#7
 /* what each colour means, shown on the page and on the paper */
 const ppmKey=()=>{const T=(e,a)=>LANG==='ar'?a:e;return`<div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0;font-size:12px">${[['d','Daily','يومي'],['w','Weekly','أسبوعي'],['m','Monthly','شهري'],['q','Every 3 months','كل 3 شهور'],['h','Every 6 months','كل 6 شهور'],['o','Outdoor washing','غسيل خارجي'],['i','Indoor coil cleaning','غسيل الكويل الداخلي']].map(([k,e,a])=>`<span style="display:inline-flex;align-items:center;gap:5px"><span style="display:inline-block;width:11px;height:11px;border-radius:2px;background:${PPM_C[k]}"></span>${T(e,a)}</span>`).join('')}</div>`};
 const ppmDate=i=>new Date(PPM_W0+i*7*86400000),ppmWeek=iso=>Math.floor((Date.parse(iso+'T00:00:00Z')-PPM_W0)/(7*86400000));
-/* washes per week for one building: the same daily limits as the Washing page */
-function ppmWash(starts,side){const out={};for(const start of starts){let t=Date.parse(start+'T12:00:00Z');
+/* washes per week for one building. One HVAC technician (owner, 26 Dec 2026): outdoor 3 a day, indoor split 2 a day, concealed 1 a day.
+   days1: also collects the date of every unit's wash, so its filter cleaning (and a split's monthly check) is done on the same visit.
+   The month of a date is the month its week is printed under (the month of the week's Wednesday). */
+const ppmColM=w=>new Date(+ppmDate(w)+3*86400000).getUTCMonth();
+function ppmWash(starts,side,days1){const out={};for(const start of starts){let t=Date.parse(start+'T12:00:00Z');
   const next=()=>{for(;;){const d=new Date(t),k=d.toISOString().slice(0,10);t+=86400000;if(d.getUTCDay()<=4&&!WASH_OFF.includes(k))return k}};
   for(const b of WASH_BLD){const L=HC_ASSETS.filter(a=>a.b===b),days=[];
-    if(side==='out'){const k=Math.ceil(L.length/5);for(let i=0;i<k;i++)days.push(Math.round((i+1)*L.length/k)-Math.round(i*L.length/k))}
-    else{const sp=L.filter(a=>a.t==='Split A/C').length,cc=L.filter(a=>a.t==='Concealed A/C').length;for(let i=0;i*3<sp;i++)days.push(Math.min(3,sp-i*3));for(let i=0;i<cc;i++)days.push(1)}
-    const m=out[b]=out[b]||{};for(const n of days){const w=ppmWeek(next());m[w]=(m[w]||0)+n}}}
+    if(side==='out'){for(let i=0;i<L.length;i+=3)days.push(L.slice(i,i+3))}
+    else{const sp=L.filter(a=>a.t==='Split A/C');for(let i=0;i<sp.length;i+=2)days.push(sp.slice(i,i+2));L.filter(a=>a.t==='Concealed A/C').forEach(a=>days.push([a]))}
+    const m=out[b]=out[b]||{};for(const u of days){const d=next(),w=ppmWeek(d);m[w]=(m[w]||0)+u.length;
+      if(days1){const ym='2027-'+String(ppmColM(w)+1).padStart(2,'0');for(const a of u)(days1[a.c+'|'+ym]=days1[a.c+'|'+ym]||[]).push([d,side])}}}}
   return out}
 function ppmRows(L){const T=(e,a)=>(L||LANG)==='ar'?a:e,months=[];
   for(let i=0;i<52;i++){const mo=new Date(+ppmDate(i)+3*86400000).getUTCMonth();(months[mo]=months[mo]||[]).push(i)}
@@ -2388,19 +2392,20 @@ function ppmRows(L){const T=(e,a)=>(L||LANG)==='ar'?a:e,months=[];
   const ck=T('Checklists','التشييكات'),fire=T('Fire','الحريق'),units=n=>n+' '+T('units','وحدة'),mon=T('Monthly','شهري'),q=T('Every 3 months','كل 3 شهور'),asList=T('As per checklist','حسب التشيك');
   add(ck,T('Daily HVAC check','تشييك التكييف اليومي'),units(47),T('Daily','يومي'),all,PPM_C.d);
   add(ck,T('Negative pressure rooms log','سجل غرف الضغط السالب'),T('5 rooms','5 غرف'),T('Weekly','أسبوعي'),all,PPM_C.w);
-  add(ck,T('Monthly split A/C check','التشيك الشهري للسبليت'),units(27),mon,monthly,PPM_C.m);
+  const washDays={},washOut=ppmWash(['2027-01-03','2027-05-02','2027-09-05'],'out',washDays),washIn=ppmWash(['2027-03-14','2027-10-03'],'in',washDays);
+  add(ck,T('Monthly split A/C check','التشيك الشهري للسبليت'),units(27),mon,ppmSplit(washDays),PPM_C.m);
   add(fire,T('Fire extinguishers','طفايات الحريق'),'19 '+T('extinguishers','طفاية'),mon,monthly,PPM_C.m);
   add(fire,T('Fire sprinklers','مرشات الحريق'),asList,mon,monthly,PPM_C.m);
-  add(fire,T('Fire hose cabinets','صناديق الحريق'),asList,mon,monthly,PPM_C.m);
+  add(fire,T('Fire hose cabinets','صناديق الحريق'),FHC_LIST.length+' '+T('cabinets','صناديق'),mon,monthly,PPM_C.m);
   const BL={'Shelter Center':'مركز الإيواء','Services Building':'مبنى الخدمات','Shariyan':'الشريان','Hospitality Building':'مبنى الضيافة'};
-  for(const[side,g,f,col,starts]of[['out',T('Outdoor units washing','غسيل الوحدات الخارجية'),T('3 times a year','3 مرات في السنة'),PPM_C.o,['2027-01-03','2027-05-02','2027-09-05']],
-      ['in',T('Indoor units: coil cleaning','غسيل الوحدات الداخلية: الكويل'),T('Twice a year','مرتين في السنة'),PPM_C.i,['2027-03-14','2027-09-26']]]){
-    const W=ppmWash(starts,side);for(const b of WASH_BLD){const m=W[b];if(m&&Object.keys(m).length)add(g,T(b,BL[b]||b),units(HC_ASSETS.filter(a=>a.b===b&&(side==='out'||a.t!=='Inverter Package A/C')).length),f,m,col)}}
+  for(const[side,g,f,col,W]of[['out',T('Outdoor units washing','غسيل الوحدات الخارجية'),T('3 times a year','3 مرات في السنة'),PPM_C.o,washOut],
+      ['in',T('Indoor units: coil cleaning','غسيل الوحدات الداخلية: الكويل'),T('Twice a year','مرتين في السنة'),PPM_C.i,washIn]]){
+    for(const b of WASH_BLD){const m=W[b];if(m&&Object.keys(m).length)add(g,T(b,BL[b]||b),units(HC_ASSETS.filter(a=>a.b===b&&(side==='out'||a.t!=='Inverter Package A/C')).length),f,m,col)}}
   add(T('Isolation rooms','غرف العزل'),T('HEPA filter replacement','تغيير فلاتر HEPA'),T('5 filters','5 فلاتر'),T('Every 6 months: 21 Feb, 22 Aug','كل 6 شهور: 21 فبراير و22 أغسطس'),marks([ppmWeek('2027-02-21'),ppmWeek('2027-08-22')],'★'),PPM_C.h);
   add(T('Ventilation','التهوية'),T('Exhaust fans service','صيانة مراوح الشفط'),T('5 fans','5 مراوح'),q,marks([5,18,31,44]),PPM_C.q);
   const ex=T('A/C maintenance','صيانة المكيفات');
-  add(ex,T('Filter cleaning and drain check','تنظيف الفلاتر وفحص صرف الموية'),units(47),mon,marks(months.map(w=>w[1])),PPM_C.m);
-  add(ex,T('Refrigerant pressure and compressor current','ضغط الفريون وتيار الضاغط'),units(47),q,marks([10,23,36,49]),PPM_C.q);
+  add(ex,T('Filter cleaning and drain check','تنظيف الفلاتر وفحص صرف الموية'),units(47),mon,ppmFilter(washDays,months),PPM_C.m);
+  add(ex,T('Refrigerant pressure and compressor current','ضغط الفريون وتيار الضاغط'),units(47),q,marks([8,23,34,49]),PPM_C.q);
   return{R,months}}
 const ppmMonth=m=>new Date(Date.UTC(2027,m,15)).toLocaleDateString(LANG==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{month:'long',timeZone:'UTC'});
 const ppmDay=d=>d.getUTCDate()+' '+ppmMonth(d.getUTCMonth());
@@ -2425,16 +2430,37 @@ function ppmCard(wk){const T=(e,a)=>LANG==='ar'?a:e,p=PPM&&PPM.plan,st=D.ppm||''
   ${changed?`<p class="sub">${T('The plan changed after it was approved. It needs the three signatures again.','الخطة تغيرت بعد الاعتماد، وتحتاج التواقيع الثلاثة من جديد.')}</p>`:''}
   ${send?`<div dir="ltr">${padHTML('pps')}</div><div id="msg"></div><button class="btn grn" id="ppsend" style="margin-top:10px">${T('✓ Sign and send for approval','✓ وقّع وأرسل للاعتماد')}</button>`:''}
   ${decide?`<label class="f">${T('Note (required to return)','ملاحظة (لازمة للإرجاع)')}</label><textarea id="ppn"></textarea><div dir="ltr">${padHTML('ppd')}</div><div id="msg"></div>
-   <button class="btn grn" id="ppok" style="margin-top:10px">${T('✓ Approve and sign','✓ اعتمد ووقّع')}</button><button class="btn red" id="ppno" style="margin-top:8px">${T('Return to engineer','أرجعها للمهندس')}</button>`:''}</div>`;
-  const go=async q=>{const r=await api(q);if(!r.ok)return alertMsg(r.error);
+   <button class="btn grn" id="ppok" style="margin-top:10px">${T('✓ Approve and sign','✓ اعتمد ووقّع')}</button><button class="btn red" id="ppno" style="margin-top:8px">${T('Return to engineer','أرجعها للمهندس')}</button>`:''}
+  ${ppmMech()&&st&&st!=='returned'?`${send||decide?'':'<div id="msg"></div>'}<button class="btn red sm" id="ppx" style="margin-top:12px">${T('Cancel this plan','إلغاء هذي الخطة')}</button>`:''}</div>`;
+  const go=async q=>{const r=await api(q);
+    /* the plan was cancelled or sent again while this page was open: show how it stands now */
+    if(!r.ok){if(r.error==='Nothing to decide'&&await ppmLoad()){bell();nav();viewPPM(wk);return alert(T('This plan was cancelled or changed. The page now shows where it stands.','الخطة انلغت أو تغيرت. الصفحة الحين تعرض وضعها الحالي.'))}return alertMsg(r.error)}
     /* the answer already carries the plan as signed (26 Dec 2026): no second trip to the server */
-    if(r.res&&r.res.plan){PPM={plan:r.res.plan,approved:r.res.approved};D.ppm=r.res.plan.status}else{PPM=null;await ppmLoad()}bell();nav();viewPPM(wk)};
+    if(r.res&&r.res.plan!==undefined){PPM={plan:r.res.plan,approved:r.res.approved};D.ppm=r.res.plan?r.res.plan.status:''}else{PPM=null;await ppmLoad()}bell();nav();viewPPM(wk)};
   const signed=k=>{const s=padData(k);if(!s){alertMsg('Please sign first.');return null}return Object.assign({name:ME.name},s)};
+  if($('#ppx'))$('#ppx').onclick=()=>{if(confirm(T('Cancel this plan and its signatures? You will sign a new one.','تلغي الخطة وتواقيعها؟ بعدها توقّع خطة جديدة.')))go({action:'pp_decide',no:p.no,decision:'withdraw'})};
   if(send){bindPad('pps');$('#ppsend').onclick=()=>{const sig=signed('pps');if(sig)go({action:'pp_submit',plan:ppmSnap(),sig})}}
   if(decide){bindPad('ppd');$('#ppok').onclick=()=>{const sig=signed('ppd');if(sig)go({action:'pp_decide',no:p.no,sig,note:$('#ppn').value.trim()})};
     $('#ppno').onclick=()=>{const note=$('#ppn').value.trim();if(!note)return alertMsg('Write the reason');go({action:'pp_decide',no:p.no,decision:'return',note})}}}
+/* the monthly split check, day by day: a unit washed that month is checked on the washing day (the coil day if both);
+   the rest go 3 a day on the first working days (Sun-Thu) that have no split washing, only in weeks printed under that
+   month (a week belongs to the month of its Wednesday), so each month's column adds up to 27. Returns the number per week. */
+function ppmSplit(washDays){const W={};
+  for(let m=1;m<=12;m++){const ym='2027-'+String(m).padStart(2,'0'),busy=new Set(),rest=[],put=d=>{const w=Math.max(0,ppmWeek(d));W[w]=(W[w]||0)+1};
+    for(const a of HC_SPLIT){const L=washDays[a.c+'|'+ym];if(!L){rest.push(a);continue}L.forEach(x=>busy.add(x[0]));put((L.find(x=>x[1]==='in')||L[0])[0])}
+    let t=Date.parse(ym+'-01T12:00:00Z'),d='';
+    rest.forEach((a,i)=>{if(i%3===0)for(;;){const x=new Date(t),k=x.toISOString().slice(0,10);t+=86400000;if(x.getUTCDay()<=4&&!WASH_OFF.includes(k)&&!busy.has(k)&&ppmColM(ppmWeek(k))===m-1){d=k;break}}put(d)})}
+  return W}
 /* the paper: the whole year on one A4 sheet lying down (owner, 26 Dec 2026); data-land makes the preview and the PDF landscape */
-function ppmPaper(){const T=(e,a)=>LANG==='ar'?a:e,{months}=ppmRows(),R=ppmShown(),P=ppmPlan(),bd='border:1px solid #9aa6b8;padding:1px 0;font-size:7pt;line-height:1.5;text-align:center',tx=bd+';padding:1px 4px;text-align:start',W=[...Array(52).keys()];let g='';
+/* filter cleaning and drain check, all 47 units: in a month where a unit is washed it counts in the wash week (coil day if
+   both), otherwise in the month's second week. Returns the number per week. */
+function ppmFilter(washDays,months){const W={};
+  for(let m=0;m<12;m++){const ym='2027-'+String(m+1).padStart(2,'0');
+    for(const a of HC_ASSETS){const L=washDays[a.c+'|'+ym],w=L?ppmWeek((L.find(x=>x[1]==='in')||L[0])[0]):months[m][1];W[w]=(W[w]||0)+1}}
+  return W}
+/* the paper is always English, left to right, whatever the screen's language (owner, 26 Dec 2026); the signed copy gives plan.en */
+function ppmPaper(){const was=LANG;LANG='en';try{return ppmSheet()}finally{LANG=was}}
+function ppmSheet(){const T=(e,a)=>LANG==='ar'?a:e,{months}=ppmRows(),R=ppmShown(),P=ppmPlan(),bd='border:1px solid #9aa6b8;padding:1px 0;font-size:7pt;line-height:1.5;text-align:center',tx=bd+';padding:1px 4px;text-align:start',W=[...Array(52).keys()];let g='';
   const table=`<table width="100%" style="width:100%;border-collapse:collapse;table-layout:fixed"><colgroup><col style="width:21%"><col style="width:7%">${W.map(()=>'<col>').join('')}</colgroup><tr><th rowspan="2" style="${tx}">${T('Task','المهمة')}</th><th rowspan="2" style="${bd}">${T('Qty','العدد')}</th>${months.map((w,m)=>`<th colspan="${w.length}" style="${bd};background:#eaf0fb">${ppmMonth(m)}</th>`).join('')}</tr><tr>${W.map(i=>`<th style="${bd};font-size:6pt">${i+1}</th>`).join('')}</tr>${R.map(r=>{const h=r.g!==g?`<tr><td colspan="54" style="${tx};background:#12233d;color:#fff;font-weight:bold">${esc(g=r.g)}</td></tr>`:'';
     return h+`<tr><td style="${tx}">${esc(r.t)}</td><td style="${bd}">${esc(r.q)}</td>${W.map(i=>r.m[i]?`<td style="${bd};background:${r.col};color:#fff;font-weight:bold">${r.m[i]}</td>`:`<td style="${bd}"></td>`).join('')}</tr>`}).join('')}</table>`;
   const sig=`<table width="100%" style="border-collapse:collapse;table-layout:fixed;margin-top:8px"><tr>${PPM_WHO().map(([k,n])=>{const v=P&&(P.sigs||{})[k];return`<td style="${tx};font-size:8pt;vertical-align:top;height:66px"><b>${n}</b><br>${T('Name','الاسم')}: ${v?esc(v.name):''}<br>${T('Signature','التوقيع')}: ${v&&v.b?`<img src="${sigURL(v)}" style="height:30px;vertical-align:middle">`:''}<br>${T('Date','التاريخ')}: ${v?esc(String(v.at).slice(0,10)):''}</td>`}).join('')}</tr></table>`;
@@ -2446,7 +2472,7 @@ function viewPPM(wk){const T=(e,a)=>LANG==='ar'?a:e;
   $('#app').innerHTML=hcCSS+`<div class="hc"><div data-keep><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">${T('← Mechanical','→ ميكانيكا')}</button> <button class="btn sm" id="ppr">${T('🖨 Print the whole year','🖨 طباعة خطة السنة')}</button></p>
   <div class="hero"><b>🗓️ ${T('PPM plan 2027','خطة الصيانة الوقائية 2027')}</b><span>${ppmStatus()}</span></div></div><div id="ppa"></div><div data-keep>${ppmKey()}
   <p style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 0"><button class="btn sec sm" id="ppv"${wk?'':' disabled'}>${T('‹ Before','› السابق')}</button><b style="text-align:center">${T('Week','الأسبوع')} ${wk+1}<br><small>${ppmDay(ppmDate(wk))} – ${ppmDay(new Date(+ppmDate(wk)+4*86400000))}</small></b><button class="btn sec sm" id="pnx"${wk<51?'':' disabled'}>${T('Next ›','التالي ‹')}</button></p>
-  ${due.map(r=>{const h=r.g!==g?`<p class="sub" style="margin:14px 0 4px"><b>${esc(g=r.g)}</b></p>`:'';return h+`<div class="fc" data-pt style="border-inline-start:6px solid ${esc(r.col)}"><div><b>${esc(r.t)}</b><small>${esc(r.f)} · ${/^\d+$/.test(r.m[wk])?esc(r.m[wk])+' '+T('washes this week','غسلات هذا الأسبوع'):esc(r.q)}</small></div></div>`}).join('')}</div></div>`;
+  ${due.map(r=>{const h=r.g!==g?`<p class="sub" style="margin:14px 0 4px"><b>${esc(g=r.g)}</b></p>`:'';return h+`<div class="fc" data-pt style="border-inline-start:6px solid ${esc(r.col)}"><div><b>${esc(r.t)}</b><small>${esc(r.f)} · ${/^\d+$/.test(r.m[wk])?esc(r.m[wk])+' '+(r.g===T('A/C maintenance','صيانة المكيفات')?T('units this week','وحدة هذا الأسبوع'):r.col===PPM_C.m?T('checks this week','تشييكات هذا الأسبوع'):T('washes this week','غسلات هذا الأسبوع')):esc(r.q)}</small></div></div>`}).join('')}</div></div>`;
   $('#app').onclick=null;$('#bk').onclick=()=>viewHcDept('mech');$('#ppv').onclick=()=>viewPPM(wk-1);$('#pnx').onclick=()=>viewPPM(wk+1);
   $('#ppr').onclick=async()=>{if(D.ppm&&!PPM&&!await ppmLoad())return alert(T('Connection problem. Check internet and try again.','مشكلة اتصال. تأكد من الإنترنت وحاول مرة ثانية.'));$('#print').innerHTML=ppmPaper();showPV()};
   ppmCard(wk);
