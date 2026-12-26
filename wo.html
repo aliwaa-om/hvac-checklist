@@ -288,6 +288,7 @@ const AR={
 'Technician':'فني','Craftsman':'حرفي','Engineer':'مهندس','Infection Control':'مكافحة العدوى','Health Security':'الأمن الصحي','Take the photo before washing first':'صوّر «قبل الغسيل» أولاً','This unit is already washed and waiting for the engineer':'هذي الوحدة مغسولة وتنتظر المهندس','This unit is already approved for this round':'هذي الوحدة معتمدة لهالدورة','Nothing waiting for approval':'ما فيه شي ينتظر الاعتماد','The photo did not come through. Take it again.':'الصورة ما وصلت، صوّر مرة ثانية.','Take a photo of the unit first':'صوّر الوحدة أولاً','This washing round is not open':'دورة الغسيل هذي غير مفتوحة','Center Director':'مدير المركز','Site Manager':'مدير الموقع','MOH Engineer':'مدير الشؤون الهندسية','This was not saved because you were signed out. Send it now?':'هذا ما انحفظ لأن الدخول انتهى. ترسله الحين؟','Send it':'أرسله','Drop it':'تجاهله','Your last save':'آخر حفظ','Work completed':'تم إنجاز العمل','Approval':'اعتماد','Request':'طلب','Warehouse request':'طلب مستودع','Visit report':'تقرير زيارة','Evaluation':'تقييم','Duty schedule':'جدول المناوبة','Not assigned':'غير مُسند',
 'HVAC':'تكييف','Mechanical':'ميكانيكا','Plumbing':'سباكة','Electrical':'كهرباء','Low Current':'تيار خفيف','Civil':'مدني','Carpentry':'نجارة','Painting':'دهان',
 'Shelter Center':'مركز الإيواء','Services Building':'مبنى الخدمات','Shariyan':'الشريان','Hospitality Building':'مبنى الضيافة',
+'Isolation ward':'جناح العزل','GF, opposite Emergency':'الدور الأرضي، مقابل الطوارئ','1F, General Ward 1':'الدور الأول، الجناح العام 1','1F, General Ward 2':'الدور الأول، الجناح العام 2',
 'Emergency':'طارئ','High':'عالي','Medium':'متوسط','Low':'منخفض','Corrective':'تصحيحي','Preventive':'وقائي','Inspection':'فحص','PPM':'صيانة وقائية PPM','Testing & Commissioning':'اختبار وتشغيل',
 'New work order':'أمر عمل جديد','Problem description *':'وصف المشكلة *','Building':'المبنى','Location / room':'الموقع / الغرفة','Trade':'التخصص','Asset code':'رمز المعدة','Type':'النوع','Priority':'الأولوية',
 'Photos or a short video (up to 3, video up to 25 MB)':'صور أو فيديو قصير (حتى 3، الفيديو حتى 25 ميجا)','— Choose technician —':'— اختر الفني —','Choose a technician.':'اختر الفني.','Create work order':'إنشاء أمر العمل',
@@ -2691,6 +2692,10 @@ const FX={
     ['Coupling and gasket OK','الوصلة والجلدة سليمة'],
     ['Extinguisher in the cabinet OK (if any)','الطفاية اللي داخل الصندوق سليمة (إن وجدت)'],
     ['Clean, no rust, nothing stored inside','نظيف وبدون صدأ ومافيه أغراض']]}};
+/* the hose cabinets of the site (owner, 26 Dec 2026): fixed, the monthly check always has these seven */
+const FHC_LIST=['Shelter Center · Isolation ward','Shelter Center · GF, opposite Emergency','Shelter Center · 1F, General Ward 1','Shelter Center · 1F, General Ward 2','Services Building','Shariyan','Hospitality Building'].map((loc,i)=>({id:String(i+1),loc}));
+/* saved and printed in English; an Arabic screen shows these seven names in Arabic (any other name stays as typed) */
+const fhcName=l=>LANG==='ar'&&FHC_LIST.some(x=>x.loc===l)?l.split(' · ').map(p=>AR[p]||p).join(' · '):l;
 const fxEmpty=form=>({zone:'',from:'',to:'',ph:'',loc:'',id:'',type:'',size:'',pr:'',t:FX[form].tasks.map(()=>({s:'',d:''})),rm:''});
 const fxItem=(form,u)=>{const e=fxEmpty(form);u=u||{};return Object.assign(e,{zone:u.zone||'',from:u.from||'',to:u.to||'',ph:u.ph||'',loc:u.loc||'',id:u.id||'',type:u.type||'',size:u.size||'',pr:u.pr||'',rm:u.rm||'',t:e.t.map((x,i)=>Object.assign(x,(u.t||[])[i]||{}))})};
 const fxDone=(u,f)=>!!(u&&u.loc&&u.t.every(x=>x.s)&&(!f||!FX[f].photo||u.ph));
@@ -2838,6 +2843,10 @@ async function fxForm(old,form){const F=FX[form],lk='om_hc_'+(old?old.no:'new_'+
   if(form==='ext'){const mineL=!!(loc&&loc.form===form&&(!old||loc.base===old.updated)),M=new Map(S.items.filter(u=>u.id).map(u=>[exKey(u.id),u]));
     exAll().forEach(x=>{const u=M.get(exKey(x.id));if(u){u.reg=1;['zone','loc','type','size','from','to'].forEach(k=>{if(x[k]&&!(mineL&&u[k]&&k!=='zone'&&k!=='loc'))u[k]=x[k]})}else S.items.push(Object.assign(fxItem(form,x),{reg:1}))});
     S.items.sort((a,b)=>exSort(a,b))}
+  if(form==='fhc'){if(!old&&!(loc&&loc.form===form))S.items=[];
+    const M=new Map(S.items.filter(u=>u.id).map(u=>[String(u.id).trim(),u]));
+    FHC_LIST.forEach(x=>{const u=M.get(x.id);if(u){u.reg=1;u.loc=x.loc}else S.items.push(Object.assign(fxItem(form,x),{reg:1}))});
+    S.items=S.items.filter(u=>u.reg||u.loc||u.t.some(x=>x.s)).sort((a,b)=>(+a.id||99)-(+b.id||99))}
   if(!S.items.length)S.items=[fxEmpty(form)];
   const up=new Map();/* photos on their way: item -> {st:'up'|'bad', blob} */
   const pho=(u,i)=>{if(!F.photo)return'';const p=up.get(u);return `<div class="xph" style="margin-top:8px;padding:8px;border-radius:10px;background:${u.ph?'#E8F5EC':'#FFF6E0'}">${p&&p.st==='up'?'<i class="spin" style="width:18px;height:18px;display:inline-block;vertical-align:middle"></i> الصورة تنرفع · Uploading'
@@ -2846,8 +2855,8 @@ async function fxForm(old,form){const F=FX[form],lk='om_hc_'+(old?old.no:'new_'+
     :`<button type="button" class="btn sm" data-xcam="${i}">📷 صوّر الطفاية · Take photo</button> <small style="color:var(--mut)">لازم صورة لكل طفاية · Required</small>`}</div>`};
   const keep=()=>store.set(lk,JSON.stringify({form,base:old?old.updated:'',period:S.period,items:S.items.map(({reg,...u})=>u)}));
   const seg=(i,j,v)=>`<span class="sg2">${['OK','NO','N/A'].map(o=>`<button type="button" data-xi="${i}" data-xt="${j}" data-v="${o}" class="${v===o?'on':''}${v===o&&o==='NO'?' bad':''}">${o}</button>`).join('')}</span>`;
-  const item=(u,i)=>`<details class="u ${fxFlag(u)?'flag':fxDone(u,form)?'done':''}" id="x_${i}" ${S.open===i?'open':''}><summary><div class="uh"><span>${i+1}. ${esc(u.loc||F.one+' جديدة')}${u.id?' · <span dir="ltr">'+esc(u.id)+'</span>':''}</span><small>${F.photo?(u.ph?'📷 ':'')+(u.zone?esc(u.zone)+' · ':''):''}${u.t.filter(x=>x.s).length}/${u.t.length}${fxFlag(u)?' · <span class="bad">⚠</span>':''}</small></div></summary>
-    <div class="g">${F.fields.map(([k,l,o])=>`<div><span class="k">${l}</span>${o==='date'?`<input type="date" data-xf="${i}.${k}" value="${esc(u[k])}">${k==='to'?exTag(u.to):''}`:o?`<select data-xf="${i}.${k}"><option value=""></option>${o.map(x=>`<option ${u[k]===x?'selected':''}>${x}</option>`).join('')}</select>`:`<input data-xf="${i}.${k}" value="${esc(u[k])}" ${k==='pr'||k==='size'?'inputmode="decimal" dir="ltr"':''}${u.reg&&(k==='id'||k==='loc'||k==='zone')?' readonly style="background:#F1F4F3"':''}>`}</div>`).join('')}</div>${pho(u,i)}
+  const item=(u,i)=>`<details class="u ${fxFlag(u)?'flag':fxDone(u,form)?'done':''}" id="x_${i}" ${S.open===i?'open':''}><summary><div class="uh"><span>${i+1}. ${esc(fhcName(u.loc)||F.one+' جديدة')}${u.id?' · <span dir="ltr">'+esc(u.id)+'</span>':''}</span><small>${F.photo?(u.ph?'📷 ':'')+(u.zone?esc(u.zone)+' · ':''):''}${u.t.filter(x=>x.s).length}/${u.t.length}${fxFlag(u)?' · <span class="bad">⚠</span>':''}</small></div></summary>
+    <div class="g">${F.fields.map(([k,l,o])=>`<div><span class="k">${l}</span>${o==='date'?`<input type="date" data-xf="${i}.${k}" value="${esc(u[k])}">${k==='to'?exTag(u.to):''}`:o?`<select data-xf="${i}.${k}"><option value=""></option>${o.map(x=>`<option ${u[k]===x?'selected':''}>${x}</option>`).join('')}</select>`:`<input data-xf="${i}.${k}" value="${esc(k==='loc'&&u.reg?fhcName(u[k]):u[k])}" ${k==='pr'||k==='size'?'inputmode="decimal" dir="ltr"':''}${u.reg&&(k==='id'||k==='loc'||k==='zone')?' readonly style="background:#F1F4F3"':''}>`}</div>`).join('')}</div>${pho(u,i)}
     <button type="button" class="btn sec sm" data-xok="${i}" style="margin-top:8px">✓ كل البنود OK</button>
     ${F.tasks.map((tk,j)=>`<div class="tk"><b>${j+1}. ${esc(tk[1])}</b><small dir="ltr" style="display:block;color:var(--mut);font-size:11px;text-align:start">${esc(tk[0])}</small><div style="margin:6px 0">${seg(i,j,u.t[j].s)}</div>${u.t[j].s==='NO'?`<input data-xf="${i}.t.${j}.d" placeholder="وش المشكلة؟ · Finding" value="${esc(u.t[j].d)}">`:''}</div>`).join('')}
     <input data-xf="${i}.rm" placeholder="ملاحظات · Remarks" value="${esc(u.rm)}" style="margin-top:6px">
@@ -2859,7 +2868,7 @@ async function fxForm(old,form){const F=FX[form],lk='om_hc_'+(old?old.no:'new_'+
   <div class="card"><label class="f">Month · الشهر</label><input type="month" id="hd" value="${esc(S.period)}">
    <p class="sub" style="margin:8px 0 0;font-size:12px">الفني: ${esc(ME.name)} · المهندس: ${esc((engsFor({trade:'HVAC'})[0]||{}).name||'')}</p></div>
   <div id="xb">${S.items.map(item).join('')}</div>
-  <button type="button" class="btn sec" id="xadd" style="margin-top:6px">${F.add}</button>
+  ${form==='fhc'?'':`<button type="button" class="btn sec" id="xadd" style="margin-top:6px">${F.add}</button>`}
   <div class="card" id="sgc"><b>${hcEngMe()?'توقيع المهندس · Engineer signature':'توقيع الفني · Technician signature'}</b><div dir="ltr">${padHTML('hc')}</div></div><div id="msg"></div>
   <div class="bar"><div class="pg"><i id="pgi"></i></div><b id="pgt" dir="ltr" style="font-size:14px"></b></div>
   <div class="row" style="margin-top:10px"><button class="btn sec" id="hsv">💾 حفظ مسودة</button><button class="btn" id="hsb">${hcEngMe()?'✓ توقيع وإرسال لمدير الموقع':'إرسال للمهندس ✓'}</button></div>
@@ -2871,7 +2880,7 @@ async function fxForm(old,form){const F=FX[form],lk='om_hc_'+(old?old.no:'new_'+
   upd();
   $('#bk').onclick=()=>old?viewCheck(old.no):hcList(form);
   $('#hd').onchange=e=>{S.period=e.target.value;keep()};
-  $('#xadd').onclick=()=>{S.items.push(fxEmpty(form));S.open=S.items.length-1;keep();all();const el=$('#x_'+S.open);if(el)el.scrollIntoView({block:'center'})};
+  if($('#xadd'))$('#xadd').onclick=()=>{S.items.push(fxEmpty(form));S.open=S.items.length-1;keep();all();const el=$('#x_'+S.open);if(el)el.scrollIntoView({block:'center'})};
   const xb=$('#xb');bindFiles();
   const redrawU=u=>{const i=S.items.indexOf(u);if(i>=0&&document.contains(xb)){const o=S.open,el=$('#x_'+i),was=el&&el.open;redraw(i);S.open=o;const n=$('#x_'+i);if(n)n.open=!!was}};
   const sendPh=async(u,blob)=>{up.set(u,{st:'up',blob});redrawU(u);let r;
@@ -2992,12 +3001,12 @@ function fxView(v){const np=v.form==='np',S=v.sigs||{},no=v.no;
   const iss=np?data.rooms.filter(npDown):data.items.filter(fxFlag);
   const sigs=np?[['tech','الفني'],['eng','المهندس · Check by Engineer'],['ipc','مكافحة العدوى · Infection Control'],['dir','مدير المركز · Center Director']].filter(([k])=>k==='eng'||S[k]||k==='ipc'&&(v.status==='ipc_review'||person('ipc'))||k==='dir'&&(v.status==='dir_review'||person('director'))):HC_SIG.map(([k,,ar])=>[k,ar]);
   const issTxt=np?iss.map(r=>`<b dir="ltr">${esc(r.g)} Room ${esc(r.no)}</b> · ${r.f==='N'?'لا تعمل: ':''}<span dir="ltr">${esc(r.prob||npWhy(r))}</span>${r.ac?' · AC: '+npAc(r):''}${r.wo?' · 🔧 <span dir="ltr">'+esc(r.wo)+'</span>':''}`)
-    :iss.map(u=>`<b>${esc(u.loc)}</b> <small dir="ltr">${esc(u.id)}</small><br>${u.t.map((x,j)=>x.s==='NO'?esc(F.tasks[j][1])+(x.d?' ('+esc(x.d)+')':''):'').filter(Boolean).join(' · ')}`);
+    :iss.map(u=>`<b>${esc(fhcName(u.loc))}</b> <small dir="ltr">${esc(u.id)}</small><br>${u.t.map((x,j)=>x.s==='NO'?esc(F.tasks[j][1])+(x.d?' ('+esc(x.d)+')':''):'').filter(Boolean).join(' · ')}`);
   const woOk=!np&&ME.role==='engineer'&&iss.length&&['sm_review','moh_review','approved','eng_review'].includes(v.status),ref=np?'':no+' '+HC_F[v.form].t+' '+v.period;
   const woKey=u=>String(u.id||u.loc||'').slice(0,30),woAsset=u=>data.items.filter(x=>woKey(x)===woKey(u)).length>1?String(u.id||u.loc||'').slice(0,24)+' #'+(data.items.indexOf(u)+1):u.id||u.loc;
   const woL=woOk?iss.map(u=>({asset:woAsset(u),building:'',loc:[u.zone,u.loc].filter(Boolean).join(' · '),problem:HC_F[v.form].t+': '+u.t.map((x,j)=>x.s==='NO'?F.tasks[j][0]+(x.d?' ('+x.d+')':''):'').filter(Boolean).join('; ')+(u.rm?' - '+u.rm:'')})):[];
   const tbl=np?`<div class="scroll" data-keep style="background:#fff;border-radius:12px;padding:8px;direction:ltr;text-align:left">${npBody(v,data,'logos/jazan-health-cluster.jpg')}</div>`
-    :data.items.map((u,i)=>`<details class="card" style="padding:8px" ${fxFlag(u)?'open':''}><summary><b style="color:var(--navy)">${i+1}. ${esc(u.loc)}</b> <small dir="ltr">${esc([u.zone,u.id,u.type,u.size&&u.size+' kg',u.pr&&u.pr+' bar'].filter(Boolean).join(' · '))}${fxFlag(u)?' · <span class="bad">⚠</span>':''}</small></summary>
+    :data.items.map((u,i)=>`<details class="card" style="padding:8px" ${fxFlag(u)?'open':''}><summary><b style="color:var(--navy)">${i+1}. ${esc(fhcName(u.loc))}</b> <small dir="ltr">${esc([u.zone,u.id,u.type,u.size&&u.size+' kg',u.pr&&u.pr+' bar'].filter(Boolean).join(' · '))}${fxFlag(u)?' · <span class="bad">⚠</span>':''}</small></summary>
      ${F.photo?`<div style="font-size:13px;margin-top:6px"><span dir="ltr">${esc(u.from||'?')} → ${esc(u.to||'?')}</span> ${exTag(u.to)} ${u.ph?`<span><button class="btn sec sm" data-fid="${esc(u.ph)}">📷 عرض الصورة · Photo</button></span>`:'<small class="bad">بدون صورة · No photo</small>'}</div>`:''}
      <div class="scroll"><table class="rv" style="margin-top:6px"><tr><th>Check</th><th>State</th><th>Finding</th></tr>${u.t.map((x,j)=>`<tr style="${x.s==='NO'?'background:#fdecea':''}"><td class="l">${esc(F.tasks[j][0])}</td><td class="${x.s==='NO'?'bad':''}">${esc(x.s)}</td><td class="l">${esc(x.d)}</td></tr>`).join('')}</table></div>${u.rm?`<p class="sub" style="margin:6px 0 0">Remarks: ${esc(u.rm)}</p>`:''}</details>`).join('');
   const canPrint=true; /* preview and print before any signature too (owner, 19 Dec 2026) */
