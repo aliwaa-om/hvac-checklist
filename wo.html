@@ -279,7 +279,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
    placeholders and titles through AR below. "English · عربي" labels show only the side of the current language.
    #print (paper / archive) is never touched. */
 let LANG=(()=>{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ar'){store.set('om_lang',q);return q}return store.get('om_lang')||'en'})(); /* English first (owner, 19 Dec 2026); Arabic is the added option */
-const AR={'Choose the task and its day':'اختر المهمة ويومها','This day has not come yet':'هذا اليوم ما جا للحين','This task is not yours':'هذي المهمة مو لك','Only the person who marked it can undo it':'ما يتراجع عنها إلا اللي سجلها','Edit and resubmit':'عدّل وأعد الإرسال','Comment (required to return or reject)':'ملاحظة (لازمة للإرجاع أو الرفض)','This quotation is already with the approvers':'عرض السعر عند المعتمدين','Write the Infection Control action for each room that is down':'اكتب إجراء مكافحة العدوى لكل غرفة متعطلة','Only the admin and the site manager open and cancel work orders':'فتح أوامر العمل وإلغاؤها للأدمن ومدير الموقع فقط','Only the admin and the site manager manage the tasks':'المهام يديرها الأدمن ومدير الموقع فقط','Choose who does it':'اختر مين يسويها','Not found':'غير موجود','Quotation not found':'عرض السعر غير موجود','Visit not found':'الزيارة غير موجودة','Write the task':'اكتب المهمة','Check the dates':'راجع التواريخ','Choose the days of the week':'اختر أيام الأسبوع',
+const AR={'Choose the task and its day':'اختر المهمة ويومها','A day that has passed needs a photo of the work':'هذا يوم فات، ويحتاج صورة للشغل كدليل','You can change only the tasks you added':'تقدر تعدّل المهام اللي أضفتها أنت بس','This task is not yours':'هذي المهمة مو لك','This day has not come yet':'هذا اليوم ما جا للحين','This task is not yours':'هذي المهمة مو لك','Only the person who marked it can undo it':'ما يتراجع عنها إلا اللي سجلها','Edit and resubmit':'عدّل وأعد الإرسال','Comment (required to return or reject)':'ملاحظة (لازمة للإرجاع أو الرفض)','This quotation is already with the approvers':'عرض السعر عند المعتمدين','Write the Infection Control action for each room that is down':'اكتب إجراء مكافحة العدوى لكل غرفة متعطلة','Only the admin and the site manager open and cancel work orders':'فتح أوامر العمل وإلغاؤها للأدمن ومدير الموقع فقط','Only the admin and the site manager manage the tasks':'المهام يديرها الأدمن ومدير الموقع فقط','Choose who does it':'اختر مين يسويها','Not found':'غير موجود','Quotation not found':'عرض السعر غير موجود','Visit not found':'الزيارة غير موجودة','Write the task':'اكتب المهمة','Check the dates':'راجع التواريخ','Choose the days of the week':'اختر أيام الأسبوع',
 'Removed after approval, photo kept in the PDF':'حُذف بعد الاعتماد، والصورة محفوظة في ملف PDF',
 'Operation & Maintenance':'التشغيل والصيانة','Notifications':'التنبيهات','Work orders for you':'أوامر العمل اللي تخصك','Nothing new for you.':'ما فيه شي جديد لك.','New work order for you':'أمر عمل جديد لك','Checklists waiting for you':'تشييكات بانتظارك','Checklist waiting for your approval':'تشييك بانتظار اعتمادك','Checklist returned to you':'تشييك مُعاد لك','new':'جديد','AL-Iwaa Project & Annexes':'مشروع الإيواء وملحقاته','Menu':'القائمة','Close':'إغلاق','Waiting for your approval':'بانتظار اعتمادك','All quotations':'كل عروض الأسعار','Notifications are not set for you yet.':'التنبيهات غير مفعّلة لك حتى الآن.','Loading…':'جاري التحميل…','Please wait…':'لحظة…',
 'Orders':'الأوامر','Visits':'الزيارات','Warehouse':'المستودع','New order':'أمر جديد','More':'المزيد',
@@ -380,6 +380,7 @@ const AR_RX=[[/^(.+) visit$/,m=>AR[m[1]]?'زيارة '+AR[m[1]]:null],[/^([\d.]+
  [/^Reject (TN-\S+)\?$/,m=>'رفض '+m[1]+'؟'],[/^Only (.+) can cancel this request$/,m=>'بس '+m[1]+' يقدر يلغي هالطلب'],[/^(TN-\S+) is already (\w+)\. Ask the engineer\.$/,m=>m[1]+' صار '+(AR[NDST[m[2]]]||m[2])+'. كلم المهندس.'],
  [/^Approved: (.+)$/,m=>'تمت الموافقة: '+m[1]],[/^Ordered( \(Oracle (.+?)\))?(: (.+))?$/,m=>'انطلب'+(m[2]?' (Oracle '+m[2]+')':'')+(m[4]?': '+m[4]:'')],[/^Delivered to (.+?)(: (.+))?$/,m=>'تم التسليم لـ '+m[1]+(m[3]?': '+m[3]:'')],[/^Rejected: (.+)$/,m=>'مرفوض: '+m[1]]];
 /* Arabic for parts that stayed English in Arabic mode (19 Dec 2026): checklist screens, team, history lines */
+Object.assign(AR,{'Site list':'طلبات داخل الموقع','Waiting to be ordered':'تنتظر الطلب','Moved to Oracle':'انتقلت للأوراكل','Removed':'محذوفة','Add to the site list':'أضف لطلبات الموقع','Items the site needs, written here until they can be requested in Oracle. Only you and the site manager see this list.':'احتياجات الموقع، تنكتب هنا لين نقدر نطلبها من الأوراكل. القائمة تشوفها أنت ومدير الموقع بس.','Move to Oracle':'انقلها للأوراكل','When it can be ordered, this makes a warehouse request with these items and keeps following it there.':'لما نقدر نطلبها، هذا يسوي طلب مستودع بنفس البنود ونتابعه هناك.','Move to Oracle request':'انقلها لطلب أوراكل','Added by':'أضافها','Only the admin and the site manager keep the site list':'قائمة طلبات الموقع للمدير ومدير الموقع بس','You can change only the lines you added':'تقدر تعدّل البنود اللي أضفتها أنت بس','Only the admin moves the site list to Oracle':'نقلها للأوراكل للمدير بس'});
 Object.assign(AR,{'Remarks':'ملاحظات','Remark':'ملاحظة','Yes':'نعم','No':'لا','ON':'تشغيل','OFF':'إطفاء','Status':'الحالة','Room':'الغرفة','Room No.':'رقم الغرفة','Night':'ليلي','Day':'نهاري','Working':'تعمل','Work':'عمل','Unit Power':'تشغيل الوحدة','Power':'الكهرباء',
  'Room Temp °C':'حرارة الغرفة °م','Set Temp °C':'الحرارة المضبوطة °م','Set':'مضبوطة','Temperature':'الحرارة','Temperature °C':'الحرارة °م','Humidity':'الرطوبة','Humidity %':'الرطوبة %','Noise':'ضجيج','Noise / Vibration':'ضجيج / اهتزاز','Water Leakage':'تسريب ماء','Leak':'تسريب',
  'Unit':'الوحدة','Ward':'القسم','Floor':'الدور','Days':'الأيام','Su':'أحد','Mo':'إثنين','Tu':'ثلاثاء','We':'أربعاء','Th':'خميس','Fr':'جمعة','Sa':'سبت','Load image':'تحميل صورة','Remember my signature on this phone':'احفظ توقيعي في هذا الجوال',
@@ -617,7 +618,7 @@ let D={staff:[],cfg:{},items:[],wos:[],visits:[],quotes:[],evals:[],rosters:[],c
    missing from our copy, it asks for everything once. An older backend ignores 'since' and sends everything, which also works.
    Once an hour it asks for everything anyway, so changes typed straight into the Google Sheet also reach the phones.
    With "Keep me signed in", the data is kept on the phone (om_cache) so the app opens at once and refreshes quietly. */
-const LISTS={items:'code',wos:'no',visits:'no',quotes:'no',evals:'no',rosters:'no',checks:'no',sreqs:'no',needs:'no',ups:'no',exts:'id',washes:'id',pdone:'id',tasks:'id'};
+const LISTS={items:'code',wos:'no',visits:'no',quotes:'no',evals:'no',rosters:'no',checks:'no',sreqs:'no',needs:'no',ups:'no',exts:'id',washes:'id',pdone:'id',tasks:'id',slist:'no'};
 const NET_ERR='Connection problem. Check internet and try again.';
 function mergeData(j){
   if(!j.delta){for(const L in LISTS)D[L]=j[L]||[];D.full=Date.now()}
@@ -651,7 +652,7 @@ async function post(q){const t0=performance.now();const r=await fetch(API,{metho
 /* a background refresh: only the thin moving bar at the top, the screen stays usable */
 async function quietLoad(){const b=$('#pbar');quietLoad.n=(quietLoad.n||0)+1;if(b)b.classList.add('on');
   try{return await api({action:'load'},true)}finally{if(!--quietLoad.n&&!busy.n&&b)b.classList.remove('on')}}
-const READ_ACT={pp_get:1,wo_get:1,load:1,hc_get:1,file_get:1,report:1,analytics:1,moves:1,hc_legacy:1,ext_photo:1,wash_photo:1,ev_auto:1,voids:1};
+const READ_ACT={pp_get:1,wo_get:1,load:1,hc_get:1,file_get:1,report:1,analytics:1,moves:1,hc_legacy:1,ext_photo:1,wash_photo:1,pt_photo:1,ev_auto:1,voids:1};
 function busy(on,read){const l=$('#load'),b=$('#pbar');busy.n=Math.max(0,(busy.n||0)+(on?1:-1));
   if(!busy.n){clearTimeout(busy.t);l.style.display='none';l.classList.remove('soft');if(b&&!quietLoad.n)b.classList.remove('on');return}
   if(!on)return;if(b)b.classList.add('on');if(l.style.display!=='flex'){l.classList.add('soft');l.style.display='flex';clearTimeout(busy.t);busy.t=setTimeout(()=>l.classList.remove('soft'),read?800:300)}}
@@ -1186,20 +1187,22 @@ function viewNew(){const ar=LANG==='ar',NF=[],c=D.cfg,W=WORKER(ME);let TRD='';
 /* ---------- warehouse ---------- */
 function viewWH(){DLIST=viewWH;const isEng=ME.role==='engineer',c=D.cfg,inStore=t=>WTAB.store==='All'||storeOf(t)===WTAB.store;
   const list=D.items.filter(i=>i.category===WTAB.cat&&inStore(i.trade)&&(!WTAB.q||(i.name+' '+i.code).toLowerCase().includes(WTAB.q.toLowerCase())));
-  const nNeed=(D.sreqs||[]).filter(x=>x.status==='needed').length,nNd=(D.needs||[]).filter(x=>x.status==='new').length;
+  const nNeed=(D.sreqs||[]).filter(x=>x.status==='needed').length,nNd=(D.needs||[]).filter(x=>x.status==='new').length,nSl=(D.slist||[]).filter(x=>x.status==='open').length;
+  if(WTAB.view==='sl'&&!slMgr())WTAB.view='stock';
   $('#app').innerHTML=`<h1>Warehouse</h1>
-  <div class="seg">${[['stock','Stock'],['req','Requests'],['nd',"Technicians' needs"]].map(([k,l])=>{const n=k==='req'?nNeed:k==='nd'?nNd:0;return `<button class="${WTAB.view===k?'on':''}" data-wv="${k}">${l}${n?` <i class="cnt">${n}</i>`:''}</button>`}).join('')}</div>
+  <div class="seg">${[['stock','Stock'],['req','Requests'],['nd',"Technicians' needs"]].concat(slMgr()?[['sl','Site list']]:[]).map(([k,l])=>{const n=k==='req'?nNeed:k==='nd'?nNd:k==='sl'?nSl:0;return `<button class="${WTAB.view===k?'on':''}" data-wv="${k}">${l}${n?` <i class="cnt">${n}</i>`:''}</button>`}).join('')}</div>
   <div class="chips">${['All'].concat(Object.keys(STORES)).map(x=>`<button class="chip ${WTAB.store===x?'on':''}" data-st="${esc(x)}">${esc(x==='All'?'All stores':x)}</button>`).join('')}</div>
-  ${WTAB.view==='req'?viewSRList():WTAB.view==='nd'?viewNDList():`<div class="chips">${(c.categories||['Consumable','Spare Part']).map(x=>`<button class="chip ${WTAB.cat===x?'on':''}" data-cat="${esc(x)}">${esc(x==='Consumable'?'Consumables':'Spare parts')}</button>`).join('')}</div>
+  ${WTAB.view==='req'?viewSRList():WTAB.view==='nd'?viewNDList():WTAB.view==='sl'?viewSLList():`<div class="chips">${(c.categories||['Consumable','Spare Part']).map(x=>`<button class="chip ${WTAB.cat===x?'on':''}" data-cat="${esc(x)}">${esc(x==='Consumable'?'Consumables':'Spare parts')}</button>`).join('')}</div>
   <input id="sq" placeholder="Search name or code" value="${esc(WTAB.q)}" style="margin:6px 0">
   ${isEng?`<button class="btn" id="ad">＋ Add item</button>`:''}
   <div id="il">${list.length?list.map(i=>`<div class="it ${+i.qty<=+i.min?'low':''}" data-code="${esc(i.code)}"><div><b>${esc(i.name)}</b><div class="sub" style="margin:0;font-size:12px">${esc(i.code)} · ${esc(i.trade)}${i.location?' · '+esc(i.location):''}${+i.qty<=+i.min?' · LOW':''}</div></div><div class="q">${esc(i.qty)}<div class="sub" style="margin:0;font-size:12px">${esc(i.unit)} (min ${esc(i.min)})</div></div></div>`).join(''):'<div class="card sub">No items yet.</div>'}</div>`}`;
   $('#app').onclick=e=>{const v=e.target.closest('[data-wv]');if(v){WTAB.view=v.dataset.wv;return viewWH()}const st=e.target.closest('[data-st]');if(st){WTAB.store=st.dataset.st;return viewWH()}
     const rf=e.target.closest('[data-rf]');if(rf){WTAB.rf=rf.dataset.rf;return viewWH()}const sr=e.target.closest('[data-sr]');if(sr)return viewSR(sr.dataset.sr);
+    const slf=e.target.closest('[data-slf]');if(slf){WTAB.slf=slf.dataset.slf;return viewWH()}const sx=e.target.closest('[data-slx]');if(sx)return viewSL(sx.dataset.slx);
     const nf=e.target.closest('[data-nf]');if(nf){WTAB.nf=nf.dataset.nf;return viewWH()}const nd=e.target.closest('[data-nd]');if(nd)return viewND(nd.dataset.nd);
     const a=e.target.closest('[data-cat]');if(a){WTAB.cat=a.dataset.cat;return viewWH()}const it=e.target.closest('[data-code]');if(it)viewItem(it.dataset.code)};
   if($('#sq'))$('#sq').oninput=e=>{WTAB.q=e.target.value;clearTimeout(viewWH.t);viewWH.t=setTimeout(()=>{if($('#ws').classList.contains('split'))return deskRefresh();viewWH();const s=$('#sq');s.focus();s.setSelectionRange(s.value.length,s.value.length)},400)};
-  if($('#ad'))$('#ad').onclick=()=>itemForm();if($('#srn'))$('#srn').onclick=()=>srNewForm()}
+  if($('#ad'))$('#ad').onclick=()=>itemForm();if($('#srn'))$('#srn').onclick=()=>srNewForm();if($('#sln'))$('#sln').onclick=()=>slForm()}
 function itemForm(it){const c=D.cfg;const opt=(a,v)=>(a||[]).map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('');it=it||{category:WTAB.cat,trade:WTAB.store==='All'?'':STORES[WTAB.store][0]};
   $('#app').innerHTML=`<p style="margin:12px 0 0"><button class="btn sec sm" id="bk">← Back</button></p><h1>${it.code?'Edit item':'Add item'}</h1><div class="card">
   <label class="f">Item name *</label><input id="nm" value="${esc(it.name||'')}">
@@ -1305,6 +1308,41 @@ function srNewForm(){const c=D.cfg,tr0=(c.trades||[]).find(t=>tradesOf(ME).inclu
   $('#srs').onclick=async()=>{if(!lines.length)return $('#msg').innerHTML='<div class="err">Add at least one item with a quantity.</div>';
     const r=await api({action:'sr_create',trade,kind,items:lines,wo:$('#srw').value,oracle_no:$('#sro').value.trim(),note:$('#srnt').value.trim()});
     if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(r.error)}</div>`;viewSR(r.res.no)}};draw()}
+/* ---------- the site's own list (owner, 27 Dec 2026): what the site needs, written down by the admin or the site manager until it
+   can be asked for in Oracle; kept apart from the Oracle follow-up. The admin moves a line to an Oracle request when he can ---------- */
+const slMgr=()=>!!ME&&(!!ME.admin||ME.role==='site_manager'),slOwn=x=>!!ME&&(!!ME.admin||ME.role==='site_manager'&&x.by_id===ME.id);
+const SLST={open:'Waiting to be ordered',oracle:'Moved to Oracle',cancelled:'Removed'};
+function slCard(x){return `<div class="wo" data-slx="${esc(x.no)}" style="border-inline-start-color:${x.status==='open'?'var(--red)':'var(--green)'}"><div class="h"><span>${esc(x.no)} · ${esc(KIND(x.kind))}</span><span class="badge ${x.status==='open'?'b-hold':'b-closed'}">${esc(SLST[x.status]||x.status)}${x.sr?' · '+esc(x.sr):''}</span></div>
+  <div class="d" data-raw>${esc(srLine(x))}</div><div class="m">${esc(x.store)} · ${esc(x.trade)} · <bdi>${esc(x.by)}</bdi></div></div>`}
+function viewSLList(){const A=(D.slist||[]).filter(x=>WTAB.store==='All'||x.store===WTAB.store),sets={open:A.filter(x=>x.status==='open'),oracle:A.filter(x=>x.status==='oracle'),all:A},L=sets[WTAB.slf]||sets.open;
+  return `<p class="sub" style="margin:6px 0">Items the site needs, written here until they can be requested in Oracle. Only you and the site manager see this list.</p>
+  <div class="chips">${[['open','Waiting to be ordered'],['oracle','Moved to Oracle'],['all','All']].map(c=>`<button class="chip ${(WTAB.slf||'open')===c[0]?'on':''}" data-slf="${c[0]}">${c[1]} (${sets[c[0]].length})</button>`).join('')}</div>
+  <button class="btn" id="sln">＋ Add to the site list</button>
+  <div id="sll">${L.length?L.map(slCard).join(''):'<div class="card sub">Nothing here.</div>'}</div>`}
+function viewSL(no){const x=(D.slist||[]).find(r=>r.no===no);if(!x){WTAB.view='sl';return viewWH()}const own=slOwn(x)&&x.status==='open',mv=!!ME.admin&&x.status==='open';
+  $('#app').innerHTML=`<p style="margin:12px 0 0"><button class="btn sec sm" id="bk">← Back</button></p><h1>${esc(x.no)}</h1>
+  <div class="card"><div class="kv"><b>Status</b><span>${esc(SLST[x.status]||x.status)}${x.sr?` · <a href="#" id="slsr">${esc(x.sr)}</a>`:''}</span><b>Store</b><span>${esc(x.store)} · ${esc(x.trade)}</span><b>Kind</b><span>${esc(KIND(x.kind))}</span><b>Added by</b><span><bdi>${esc(x.by)}</bdi></span>${x.note?`<b>Note</b><span data-raw>${esc(x.note)}</span>`:''}</div>
+  <table class="t" style="margin-top:8px"><tr><th>Item</th><th>Qty</th></tr>${(x.items||[]).map(i=>`<tr><td data-raw>${esc(i.name)}</td><td>${esc(i.qty)} ${esc(i.unit)}</td></tr>`).join('')}</table></div>
+  ${mv?`<div class="card"><b>Move to Oracle</b><p class="sub" style="margin:4px 0">When it can be ordered, this makes a warehouse request with these items and keeps following it there.</p><label class="f">Oracle request no. (if already sent)</label><input id="slo" dir="ltr"><button class="btn grn" id="slm" style="margin-top:8px">Move to Oracle request</button></div>`:''}
+  <div id="msg"></div>${own?`<div class="row" style="margin-top:8px"><button class="btn sec" id="sle">Edit</button><button class="btn red" id="slx">Remove</button></div>`:''}
+  <h2>History</h2>${(x.history||[]).slice().reverse().map(h=>`<p class="sub" style="margin:2px 0"><span dir="ltr">${esc(h.at)}</span> · <bdi>${esc(h.by)}</bdi> · <span data-raw>${esc(h.act)}</span></p>`).join('')}`;
+  $('#app').onclick=null;$('#bk').onclick=()=>{WTAB.view='sl';viewWH()};
+  const go=async(q,next)=>{const r=await api(q);if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(trText(r.error))}</div>`;next(r)};
+  if($('#slsr'))$('#slsr').onclick=e=>{e.preventDefault();viewSR(x.sr)};
+  if(mv)$('#slm').onclick=()=>{if(!confirm('Move '+x.no+' to an Oracle request?'))return;go({action:'sl_move',no:x.no,oracle_no:$('#slo').value.trim()},r=>viewSR(r.res.sr))};
+  if(own){$('#sle').onclick=()=>slForm(x);$('#slx').onclick=()=>{if(!confirm('Remove '+x.no+' from the site list?'))return;go({action:'sl_off',no:x.no},()=>{WTAB.view='sl';viewWH()})}}}
+function slForm(x){const c=D.cfg;let kind=x?x.kind:'Spare Part',trade=x?x.trade:((c.trades||[]).find(t=>tradesOf(ME).includes(t))||(c.trades||[])[0]||'');const lines=x?(x.items||[]).map(i=>Object.assign({},i)):[];
+  const draw=()=>{$('#app').innerHTML=`<p style="margin:12px 0 0"><button class="btn sec sm" id="bk">← Back</button></p><h1>${x?'Edit '+esc(x.no):'Add to the site list'}</h1><div class="card">
+  <div class="chips">${['Consumable','Spare Part'].map(k=>`<button class="chip ${kind===k?'on':''}" data-k="${k}">${KIND(k)}</button>`).join('')}</div>
+  <div class="row"><div><label class="f">Trade</label><select id="slt">${(c.trades||[]).map(t=>`<option value="${esc(t)}"${t===trade?' selected':''}>${esc(t)}${TAR[t]?' · '+TAR[t]:''}</option>`).join('')}</select></div><div><label class="f">Store</label><input value="${esc(storeOf(trade))}" disabled></div></div>
+  ${srLinesHTML('sx',kind,trade)}
+  <label class="f">Note</label><input id="slnt" value="${esc(x?x.note||'':'')}" maxlength="500">
+  <div id="msg"></div><button class="btn" id="sls" style="margin-top:12px">Save</button></div>`;
+  $('#app').onclick=e=>{const k=e.target.closest('[data-k]');if(k&&k.dataset.k!==kind){kind=k.dataset.k;draw()}};
+  $('#bk').onclick=()=>x?viewSL(x.no):(WTAB.view='sl',viewWH());$('#slt').onchange=()=>{trade=$('#slt').value;draw()};bindSRLines('sx',lines);
+  $('#sls').onclick=async()=>{if(!lines.length)return $('#msg').innerHTML='<div class="err">Add at least one item with a quantity.</div>';
+    const r=await api({action:'sl_save',no:x?x.no:'',trade,kind,items:lines,note:$('#slnt').value.trim()});
+    if(!r.ok)return $('#msg').innerHTML=`<div class="err">${esc(trText(r.error))}</div>`;viewSL(r.res.no)}};draw()}
 /* ---------- technicians' own needs (owner, 13 Dec 2026): tools, safety gear, uniform for the technician himself, not for a
    work order. He asks under "My requests"; the engineer approves, orders and hands it over from Warehouse > Technicians' needs ---------- */
 const ND_TYPES={tool:'Tool',ppe:'Safety gear (PPE)',uniform:'Uniform',other:'Other'},ND_IC={tool:'🛠️',ppe:'🦺',uniform:'👕',other:'📦'};
@@ -3205,6 +3243,8 @@ function planWho(k){const W=D.staff.filter(s=>planCan(k,s)),row=(D.tasks||[]).fi
 const taskMan=s=>WORKER(s)||!!s&&(s.role==='engineer'||s.role==='site_manager'),taskMgr=()=>!!ME&&(ME.admin||ME.role==='site_manager');
 /* technicians always have the card, the others only when they were given a task */
 const dayMe=()=>!!ME&&!ME.must_change&&(WORKER(ME)||taskMan(ME)&&ownTasks().some(x=>x.who==='all'||x.who.split('|').includes(ME.id))),dayIso=w=>ppmDate(w).toISOString().slice(0,10),doneRec=id=>(D.pdone||[]).find(x=>x.id===id),ownTasks=()=>(D.tasks||[]).filter(x=>!/^P-/.test(x.id));
+/* the admin changes every task, the site manager only the tasks he added (owner, 27 Dec 2026) */
+const taskOwn=x=>!!ME&&(!!ME.admin||ME.role==='site_manager'&&(x.by_id?x.by_id===ME.id:x.by===ME.name));
 /* the latest day up to td on which an added task is due ('' = none yet) */
 function taskOcc(x,td){const end=x.to&&x.to<td?x.to:td;if(x.from>td)return'';if(x.repeat==='once')return x.from;if(x.repeat==='daily')return x.to&&x.to<td?'':td;
   const D7=x.days.split('|').map(Number);for(let d=end,i=0;i<32&&d>=x.from;i++,d=washNext(d,-1)){const t=new Date(d+'T12:00:00Z');
@@ -3274,7 +3314,14 @@ function dayBind(again){const L=dayMe()&&$('.dt1')?dayTasks(ME):[];
     if(x.done)return x.v?viewCheck(x.v.no):hcList(x.form);
     TAB=x.form==='daily'?'hcd':x.form==='monthly'?'hcm':'hchvac';nav();hcForm(x.v||null,x.form,x.per)});
   document.querySelectorAll('[data-pt1],[data-pt0]').forEach(el=>el.onclick=async e=>{e.stopPropagation();const undo=el.dataset.pt0!==undefined;el.disabled=true;
-    const r=await api({action:'pt_done',task:undo?el.dataset.pt0:el.dataset.pt1,day:el.dataset.day,undo});if(r.ok){nav();return again()}
+    /* a technician marking a task of the plan for a day that has passed sends a photo of the work as proof (owner, 27 Dec 2026) */
+    const task=undo?el.dataset.pt0:el.dataset.pt1,day=el.dataset.day;let ph='';
+    if(!undo&&['flt','ref','fan','hepa'].includes(task)&&day<today()&&WORKER(ME)&&!ME.admin){const T=washT;
+      alert(T('هذا يوم فات: صوّر الشغل كدليل عشان ينحسب.','This day has passed: take a photo of the work as proof.'));
+      const blob=await exCam(task.toUpperCase()+' · '+day+' · '+ME.name);if(!blob){el.disabled=false;return}
+      let data='';try{data=await new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.onerror=ko;f.readAsDataURL(blob)})}catch(e){}
+      const p=await api({action:'pt_photo',task,day,data});if(!p.ok){el.disabled=false;const m=$('#dmsg');if(m)m.innerHTML=`<div class="err">${esc(trText(p.error))}</div>`;return}ph=p.res.ph}
+    const r=await api(Object.assign({action:'pt_done',task,day,undo},ph?{ph}:{}));if(r.ok){nav();return again()}
     el.disabled=false;const m=$('#dmsg');if(m)m.innerHTML=`<div class="err">${esc(trText(r.error))}</div>`})}
 /* the admin's page: the tasks he added, and who does each task of the plan */
 const whoNames=w=>w==='all'?washT('كل الستاف','All staff'):D.staff.filter(s=>w.split('|').includes(s.id)).map(s=>s.name).join(washT('، ',', '))||washT('ما أحد','Nobody');
@@ -3283,7 +3330,7 @@ function viewTasks(){const T=washT;DLIST=null;$('#app').onclick=null;const L=own
   const info=x=>{const d=taskOcc(x,today());if(!d)return T('ما بدأت','Not started yet');const P=W.filter(s=>x.who==='all'||x.who.split('|').includes(s.id));return T('آخر موعد ','Last due ')+washShort(d)+': '+T('أنجزها','done by')+` ${P.filter(s=>doneRec(x.id+'|'+d+'|'+s.id)).length}/${P.length}`};
   $('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">${T('→ المهام وأوامر العمل','← Tasks & work orders')}</button></p><div class="hero"><b>📋 ${T('إدارة المهام','Manage tasks')}</b><span>${T('أضف مهمة لأي واحد من الستاف، مرة واحدة أو مجدولة','Add a task for anyone on the staff, once or repeating')}</span></div><div id="msg"></div>
    <button type="button" class="btn" id="tkn">＋ ${T('مهمة جديدة','New task')}</button><h2 style="margin:16px 0 4px">${T('المهام المضافة','Added tasks')} (${L.length})</h2>
-   ${L.map(x=>`<div class="fc" data-te="${esc(x.id)}" style="cursor:pointer"><div><b><bdi>${esc(x.title)}</bdi></b><small>${esc(taskWhen(x))}${x.to?' · '+T('لين ','until ')+washShort(x.to):''}</small><small><bdi>${esc(whoNames(x.who))}</bdi></small><small>${info(x)}</small></div><span>✎</span></div>`).join('')||`<p class="sub">${T('ما فيه مهام مضافة للحين.','No tasks added yet.')}</p>`}
+   ${L.map(x=>`<div class="fc" ${taskOwn(x)?`data-te="${esc(x.id)}" style="cursor:pointer"`:''}><div><b><bdi>${esc(x.title)}</bdi></b><small>${esc(taskWhen(x))}${x.to?' · '+T('لين ','until ')+washShort(x.to):''}</small><small><bdi>${esc(whoNames(x.who))}</bdi></small><small>${info(x)}</small>${taskOwn(x)?'':`<small>${T('أضافها','Added by')} <bdi>${esc(x.by)}</bdi></small>`}</div>${taskOwn(x)?'<span>✎</span>':''}</div>`).join('')||`<p class="sub">${T('ما فيه مهام مضافة للحين.','No tasks added yet.')}</p>`}
    ${ME.admin?`<h2 style="margin:18px 0 4px">${T('مين يسوي كل مهمة في الخطة','Who does each task of the plan')}</h2><p class="sub" style="margin:0 0 6px">${T('اضغط على المهمة عشان تغيّر الفني.','Tap a task to change the technician.')}</p>
    ${Object.keys(PLAN_K).map(k=>`<details class="u" data-pk="${k}"><summary><div class="uh"><span>${T(PLAN_K[k][1],PLAN_K[k][2])}</span><small><bdi>${esc(whoNames(planWho(k).join('|')))}</bdi></small></div></summary>${whoChips(W.filter(s=>planCan(k,s)),planWho(k))}<button type="button" class="btn sm" data-ps>💾 ${T('حفظ','Save')}</button></details>`).join('')}`:''}</div>`;
   $('#bk').onclick=()=>{TAB='orders';render()};$('#tkn').onclick=()=>taskForm();document.querySelectorAll('[data-te]').forEach(b=>b.onclick=()=>taskForm(L.find(x=>x.id===b.dataset.te)));
