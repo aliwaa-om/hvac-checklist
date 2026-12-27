@@ -380,7 +380,7 @@ const AR_RX=[[/^Write the quantity of (.+) first$/,m=>'اكتب كمية '+m[1]+
  [/^Reject (TN-\S+)\?$/,m=>'رفض '+m[1]+'؟'],[/^Only (.+) can cancel this request$/,m=>'بس '+m[1]+' يقدر يلغي هالطلب'],[/^(TN-\S+) is already (\w+)\. Ask the engineer\.$/,m=>m[1]+' صار '+(AR[NDST[m[2]]]||m[2])+'. كلم المهندس.'],
  [/^Approved: (.+)$/,m=>'تمت الموافقة: '+m[1]],[/^Ordered( \(Oracle (.+?)\))?(: (.+))?$/,m=>'انطلب'+(m[2]?' (Oracle '+m[2]+')':'')+(m[4]?': '+m[4]:'')],[/^Delivered to (.+?)(: (.+))?$/,m=>'تم التسليم لـ '+m[1]+(m[3]?': '+m[3]:'')],[/^Rejected: (.+)$/,m=>'مرفوض: '+m[1]]];
 /* Arabic for parts that stayed English in Arabic mode (19 Dec 2026): checklist screens, team, history lines */
-Object.assign(AR,{'Write the quantities first.':'اكتب الكميات أول.','Tool shortages':'نواقص أدوات','Tools':'أدوات','＋ Add a tool shortage':'＋ أضف نقص أداة','Add a tool shortage':'أضف نقص أداة','Tools the site is short of, written here until they can be requested in Oracle. Only you and the site manager see this list.':'الأدوات الناقصة في الموقع، تنكتب هنا لين نقدر نطلبها من الأوراكل. القائمة تشوفها أنت ومدير الموقع بس.','Quantity not set':'الكمية ما تحددت','Items (the quantity can stay empty until it is known)':'البنود (الكمية تقدر تخليها فاضية لين تعرفها)','Item name and size':'اسم البند والمقاس','＋ Another item':'＋ بند ثاني','Add at least one item.':'أضف بند واحد على الأقل.','Add at least one item':'أضف بند واحد على الأقل',' Write the quantities first.':' اكتب الكميات أول.','＋ Add to the site list':'＋ أضف لطلبات الموقع','Site list':'طلبات داخل الموقع','Waiting to be ordered':'تنتظر الطلب','Moved to Oracle':'انتقلت للأوراكل','Removed':'محذوفة','Add to the site list':'أضف لطلبات الموقع','Items the site needs, written here until they can be requested in Oracle. Only you and the site manager see this list.':'احتياجات الموقع، تنكتب هنا لين نقدر نطلبها من الأوراكل. القائمة تشوفها أنت ومدير الموقع بس.','Move to Oracle':'انقلها للأوراكل','When it can be ordered, this makes a warehouse request with these items and keeps following it there.':'لما نقدر نطلبها، هذا يسوي طلب مستودع بنفس البنود ونتابعه هناك.','Move to Oracle request':'انقلها لطلب أوراكل','Added by':'أضافها','Only the admin and the site manager keep the site list':'قائمة طلبات الموقع للمدير ومدير الموقع بس','You can change only the lines you added':'تقدر تعدّل البنود اللي أضفتها أنت بس','Only the admin moves the site list to Oracle':'نقلها للأوراكل للمدير بس'});
+Object.assign(AR,{'Only the site manager or the engineer of this trade cancels a work order':'إلغاء أمر العمل لمدير الموقع أو مهندس التخصص بس','Write the quantities first.':'اكتب الكميات أول.','Tool shortages':'نواقص أدوات','Tools':'أدوات','＋ Add a tool shortage':'＋ أضف نقص أداة','Add a tool shortage':'أضف نقص أداة','Tools the site is short of, written here until they can be requested in Oracle. Only you and the site manager see this list.':'الأدوات الناقصة في الموقع، تنكتب هنا لين نقدر نطلبها من الأوراكل. القائمة تشوفها أنت ومدير الموقع بس.','Quantity not set':'الكمية ما تحددت','Items (the quantity can stay empty until it is known)':'البنود (الكمية تقدر تخليها فاضية لين تعرفها)','Item name and size':'اسم البند والمقاس','＋ Another item':'＋ بند ثاني','Add at least one item.':'أضف بند واحد على الأقل.','Add at least one item':'أضف بند واحد على الأقل',' Write the quantities first.':' اكتب الكميات أول.','＋ Add to the site list':'＋ أضف لطلبات الموقع','Site list':'طلبات داخل الموقع','Waiting to be ordered':'تنتظر الطلب','Moved to Oracle':'انتقلت للأوراكل','Removed':'محذوفة','Add to the site list':'أضف لطلبات الموقع','Items the site needs, written here until they can be requested in Oracle. Only you and the site manager see this list.':'احتياجات الموقع، تنكتب هنا لين نقدر نطلبها من الأوراكل. القائمة تشوفها أنت ومدير الموقع بس.','Move to Oracle':'انقلها للأوراكل','When it can be ordered, this makes a warehouse request with these items and keeps following it there.':'لما نقدر نطلبها، هذا يسوي طلب مستودع بنفس البنود ونتابعه هناك.','Move to Oracle request':'انقلها لطلب أوراكل','Added by':'أضافها','Only the admin and the site manager keep the site list':'قائمة طلبات الموقع للمدير ومدير الموقع بس','You can change only the lines you added':'تقدر تعدّل البنود اللي أضفتها أنت بس','Only the admin moves the site list to Oracle':'نقلها للأوراكل للمدير بس'});
 Object.assign(AR,{'Remarks':'ملاحظات','Remark':'ملاحظة','Yes':'نعم','No':'لا','ON':'تشغيل','OFF':'إطفاء','Status':'الحالة','Room':'الغرفة','Room No.':'رقم الغرفة','Night':'ليلي','Day':'نهاري','Working':'تعمل','Work':'عمل','Unit Power':'تشغيل الوحدة','Power':'الكهرباء',
  'Room Temp °C':'حرارة الغرفة °م','Set Temp °C':'الحرارة المضبوطة °م','Set':'مضبوطة','Temperature':'الحرارة','Temperature °C':'الحرارة °م','Humidity':'الرطوبة','Humidity %':'الرطوبة %','Noise':'ضجيج','Noise / Vibration':'ضجيج / اهتزاز','Water Leakage':'تسريب ماء','Leak':'تسريب',
  'Unit':'الوحدة','Ward':'القسم','Floor':'الدور','Days':'الأيام','Su':'أحد','Mo':'إثنين','Tu':'ثلاثاء','We':'أربعاء','Th':'خميس','Fr':'جمعة','Sa':'سبت','Load image':'تحميل صورة','Remember my signature on this phone':'احفظ توقيعي في هذا الجوال',
@@ -736,7 +736,7 @@ function menuHTML(){const W=WORKER(ME),isEng=ME.role==='engineer',qn=W?0:qWaitin
     +(ME.topic&&!W?it('notif','','My notifications · إشعاراتي'):'')+(isEng?it('qr','','Request link & QR · رابط البلاغات'):'')+it('lang','','Language · اللغة')
     +(isEng?'<a class="mi" href="import.html">Old checklists · إدخال التشيكات القديمة</a>':''))}
   ${out}`}
-function nav(){const n=$('#nav'),mb=$('#mb');n.style.display=ME?'flex':'none';mb.classList.toggle('off',!ME);bell();
+function nav(){if(TAB!=='wash')WASH1='';const n=$('#nav'),mb=$('#mb');n.style.display=ME?'flex':'none';mb.classList.toggle('off',!ME);bell();
   if(!ME){closeMenu();n.innerHTML='';mb.innerHTML=mb.innerHTML.replace(/<i class="cnt">.*?<\/i>/,'');return}
   /* no floating "New work order" button over every page (owner, 15 Dec 2026: it caused taps by mistake); it sits in the Work orders page only */
   n.innerHTML='';
@@ -897,7 +897,7 @@ function viewLang(){
   $('#app').onclick=null;$('#bk').onclick=openMenu;
   document.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{setLang(b.dataset.lg);TAB='orders';render()})}
 function render(){nav();closeMenu();window.scrollTo(0,0);document.body.classList.toggle('signin',!ME);if(!ME)return viewLogin();
-  const W=WORKER(ME);if((TAB==='td'||TAB==='new')&&!taskMgr()||W&&!['orders','new','mn','ro','mw','hc','hcmech','hcelec','hccivil','hchvac','hcd','hcm','sq','wash'].includes(TAB)||(TAB==='team'||TAB==='voids')&&!ME.admin||TAB==='qr'&&ME.role!=='engineer'||TAB==='pin'&&!ME.admin||TAB==='notif'&&W||TAB==='more')TAB='orders';
+  const W=WORKER(ME);if(TAB==='td'&&!taskMgr()||TAB==='new'&&VIEWER(ME)||W&&!['orders','new','mn','ro','mw','hc','hcmech','hcelec','hccivil','hchvac','hcd','hcm','sq','wash'].includes(TAB)||(TAB==='team'||TAB==='voids')&&!ME.admin||TAB==='qr'&&ME.role!=='engineer'||TAB==='pin'&&!ME.admin||TAB==='notif'&&W||TAB==='more')TAB='orders';
   if(APPR(ME)&&!['appr','hchvac','hcd','sq','lang'].includes(TAB))TAB='appr';
   if(VIEWER(ME)&&!['orders','ro','hc','hcmech','hcelec','hccivil','hchvac','hcd','hcm','wash','rep','an','sq','lang'].includes(TAB))TAB='orders';
   if(ME.must_change)TAB='pin';
@@ -1008,7 +1008,7 @@ function viewOrders(){
   const open=sets.open.length,rev=W.filter(w=>/review/.test(w.status)).length,low=D.items.filter(i=>+i.qty<=+i.min).length;
   const phone=!isDesk(),dash=phone&&!WORKER(ME);
   $('#app').innerHTML=`${phone?homeHTML(open,rev,cnt('closed'),low):dayMe()?dayHTML():''}${taskMgr()?teamHTML():''}<h1 id="ordh">Work orders</h1><p class="sub">Signed in as <b>${esc(ME.name)}</b> · ${esc(RN(ME))}</p>${ME.has_sq?'':`<div class="card" id="sqb" style="border-color:#e0a800;background:#fff8e1;cursor:pointer;padding:10px 12px;font-size:14px">🔐 <b>Set your security question</b> <span>so you can reset your PIN yourself if you forget it.</span> ←</div>`}
-  ${!taskMgr()?'':`<button class="btn" data-tab="new" id="nwo" style="margin:10px 0 4px">＋ <span>New work order</span></button>`}
+  ${VIEWER(ME)?'':`<button class="btn" data-tab="new" id="nwo" style="margin:10px 0 4px">＋ <span>New work order</span></button>`}
   ${dash?'':`<div class="stat"><div><b>${open}</b><span>Open</span></div><div><b>${rev}</b><span>In approval</span></div><div><b>${cnt('closed')}</b><span>Closed</span></div>${VIEWER(ME)?'':`<div><b style="color:${low?'var(--red)':''}">${low}</b><span>Low stock</span></div>`}</div>`}
   <div class="chips" style="margin-top:8px">${[['mine','Needs my action'],['open','All open'],['closed','Closed'],['all','All'],...(FIL==='late'?[['late','Late']]:[])].map(c=>`<button class="chip ${FIL===c[0]?'on':''}" data-f="${c[0]}">${c[1]} (${cnt(c[0])})</button>`).join('')}</div>
   <button class="btn sec sm" id="rf" style="margin:4px 0">↻ Refresh</button>${deskBar(sets[FIL])}
@@ -1025,10 +1025,10 @@ function viewWO(no){
   const w=D.wos.find(x=>x.no===no);if(!w)return viewOrders();
   /* a closed or cancelled order comes in the list without its signatures (23 Dec 2026): fetch it whole once, then show it */
   if(w.sigs_off){$('#app').onclick=null;$('#app').innerHTML=SPIN;api({action:'wo_get',no}).then(r=>{if(r.ok&&r.res&&r.res.wo){const i=D.wos.findIndex(x=>x.no===no);if(i>=0)D.wos[i]=r.res.wo;viewWO(no)}else{$('#app').innerHTML=`<div class="err">${esc(r.error||NET_ERR)}</div><button class="btn sec" id="bk2" style="margin-top:8px">Back</button>`;$('#bk2').onclick=()=>TAB==='mw'?viewMyWOs():viewOrders()}});return}if(!DAUTO)markSeen([no]);bell();
-  const isTech=w.tech===ME.name,isEng=ME.role==='engineer';
+  const isTech=w.tech===ME.name||mayWork(w),isEng=ME.role==='engineer';
   let act='';
   if(isEng&&['new','assigned','in_progress'].includes(w.status))act+=`<div class="card"><b>${CIVIL_WO(w)?'Assign craftsman':'Assign technician'}</b><div class="row" style="margin-top:6px"><select id="as">${w.tech?'':`<option value="">${CIVIL_WO(w)?'— Choose craftsman —':'— Choose technician —'}</option>`}${techOpts(w.tech,w)}</select><button class="btn sm" id="asb">Assign</button></div><label class="f">Priority · الأولوية</label><select id="apr">${['Emergency','High','Medium','Low'].map(p=>`<option value="${p}" ${w.priority===p?'selected':''}>${p}</option>`).join('')}</select></div>`;
-  if((isTech||isEng)&&w.status==='assigned')act+=`<button class="btn" id="stb">▶ Start work</button>`;
+  if((isTech||isEng)&&w.status==='assigned'||mayWork(w)&&w.status==='new')act+=`<button class="btn" id="stb">▶ Start work</button>`;
   const canHold=(isTech||isEng)&&['new','assigned','in_progress'].includes(w.status);
   act+=holdHTML(w,canHold&&w.status!=='new'||isEng&&canHold);
   if((isTech||isEng)&&w.status==='in_progress')act+=completeForm(w);
@@ -1036,7 +1036,7 @@ function viewWO(no){
     <label class="f">Problem description *</label>${fpBox('ed','wo:'+w.trade,w.desc,true)}<label class="f">Work performed *</label><textarea id="ewd">${esc(w.work_done||'')}</textarea><label class="f">Root cause</label>${fpBox('erc','rc:'+w.trade,w.root_cause,false)}
     <div id="edm"></div><div class="row" style="margin-top:10px"><button class="btn sec" id="edx" style="flex:0 0 110px">Close</button><button class="btn" id="esb">Save changes</button></div></div>`;
   if(NEXT[w.status]===ME.role)act+=`${sigBlock('ap','Approve as '+RN(ME))}<label class="f">Comment (required to return)</label><input id="apn"><div id="msg"></div><div class="row" style="margin-top:8px"><button class="btn red" id="rtb" style="flex:0 0 110px">Return</button><button class="btn" id="apb">Approve</button></div>`;
-  if(taskMgr()&&!['closed','cancelled'].includes(w.status))act+=`<button class="btn sec" id="cnb" style="margin-top:10px">Cancel work order</button><div id="cnf" class="card" style="display:none"><b>Cancel ${esc(w.no)}?</b><p class="sub" style="margin:4px 0 6px">Any parts used go back to the warehouse.</p><label class="f">Reason</label><input type="text" id="cnr" placeholder="e.g. created by mistake"><div class="row" style="margin-top:10px"><button class="btn sec" id="cnx">Keep it</button><button class="btn red" id="cny">Cancel order</button></div></div>`;
+  if(mayCancel(w)&&!['closed','cancelled'].includes(w.status))act+=`<button class="btn sec" id="cnb" style="margin-top:10px">Cancel work order</button><div id="cnf" class="card" style="display:none"><b>Cancel ${esc(w.no)}?</b><p class="sub" style="margin:4px 0 6px">Any parts used go back to the warehouse.</p><label class="f">Reason</label><input type="text" id="cnr" placeholder="e.g. created by mistake"><div class="row" style="margin-top:10px"><button class="btn sec" id="cnx">Keep it</button><button class="btn red" id="cny">Cancel order</button></div></div>`;
   $('#app').innerHTML=`<p style="margin:12px 0 0"><button class="btn sec sm" id="bk">← Back</button></p>
   <h1>${esc(w.no)} <span class="badge b-${esc(w.status)}">${esc(ST[w.status])}</span></h1>
   <div class="card"><div style="font-size:17px;margin-bottom:8px">${esc(w.desc)}</div><div class="kv">
@@ -1078,6 +1078,11 @@ function viewWO(no){
    every other trade to technicians, and only people whose own trade in Team is the order's trade; engineers never.
    If nobody in Team has that trade yet, everyone of the right kind is listed. Same rule on the server. */
 const CIVIL_T=['Civil','Plumbing','Carpentry','Painting'],CIVIL_WO=w=>CIVIL_T.includes(w&&w.trade);
+/* who does and who cancels a work order (owner, 27 Dec 2026); the same rules as Code.gs mayWork_ / mayCancel_ */
+const WO_GROUPS=[['HVAC','Mechanical'],['Electrical','Low Current']];
+const sameGroup=(s,t)=>tradesOf(s).includes(t)||WO_GROUPS.some(g=>g.includes(t)&&g.some(x=>tradesOf(s).includes(x)));
+const mayWork=w=>ME.role==='craftsman'?CIVIL_WO(w):ME.role==='technician'&&!CIVIL_WO(w)&&sameGroup(ME,w.trade);
+const mayCancel=w=>taskMgr()||ME.role==='engineer'&&sameGroup(ME,w.trade);
 const OWN_TRADE=(s,w)=>String(s.trade||'').split(',').map(x=>x.trim()).includes(w&&w.trade);
 function techOpts(cur,w){if(typeof w==='string')w={trade:w};const role=CIVIL_WO(w)?'craftsman':'technician',all=D.staff.filter(s=>s.role===role&&String(s.active).toUpperCase()!=='FALSE'),mine=all.filter(s=>OWN_TRADE(s,w)),L=mine.length?mine:all;
   const t=L.concat(cur&&!L.some(s=>s.name===cur)?D.staff.filter(s=>s.name===cur):[]);return t.map(s=>`<option value="${esc(s.name)}" ${s.name===cur?'selected':''}>${esc(s.name)}${isDesk()?` (${openCount(s.name)})`:''}</option>`).join('')}
@@ -1736,9 +1741,9 @@ const roNm=v=>String(v||'').trim().toLowerCase().replace(/\s+/g,' ');
 const roHvac=w=>{const s=D.staff.find(x=>roNm(x.name)===roNm(w.name));return s?tradesOf(s).includes('HVAC'):/hvac|a\/c|تكييف/i.test(w.pos||'')};
 const hvacOff=m=>{const r=(D.rosters||[]).filter(x=>x.dept==='Mechanical'&&x.month===m&&x.status!=='cancelled').sort((a,b)=>(b.status==='approved')-(a.status==='approved')||String(b.updated).localeCompare(String(a.updated)))[0];
   /* the technician's day off never counts as a missed check (owner, 26 Dec 2026). With no duty schedule for the month, or none of
-     its names matching the HVAC technician, the weekly day off is Friday (technicians work Saturday to Thursday) */
+     its names matching the HVAC technician, no day is taken as off (owner, 27 Dec 2026) */
   const H=r?(r.rows||[]).filter(w=>!w.support&&roHvac(w)):[],off=new Set();
-  for(let d=1;d<=roDays(m);d++)if(H.length?H.every(w=>String(w.days||'').charAt(d-1).toUpperCase()==='O'):roDow(m,d)===5)off.add(d);return off};
+  for(let d=1;d<=roDays(m);d++)if(H.length&&H.every(w=>String(w.days||'').charAt(d-1).toUpperCase()==='O'))off.add(d);return off};
 function anData(){const X=ANL.x,dep=ANL.dept,inD=t=>dep==='All'||anStore(t)===dep;
   const W=X.wos.filter(w=>inD(w[1])).map(w=>({m:w[0],tr:w[1],st:w[2],b:anB(w[2]),days:w[3],late:w[4],holds:w[5],now:w[6]}));
   const live=W.filter(w=>w.b!=='cancelled'),done=live.filter(w=>w.days!=null&&w.days>=0);
@@ -1787,6 +1792,7 @@ function anCk(f){const X=ANL.x,M=X.more,[k,,,,per]=f,R=M.ck.filter(c=>c[0]===k),
   const cur=anKey(X.today,per);if(per==='year')return{done:have.size,miss:null,cur:have.has(cur),appr,last};
   const from=M.start>X.months[0]+'-01'?M.start:X.months[0]+'-01',want=new Set(),off={};
   for(let t=new Date(from+'T12:00:00Z');;t.setUTCDate(t.getUTCDate()+1)){const d=t.toISOString().slice(0,10);if(d>X.today)break;
+    if(['monthly','ext','spr','fhc'].includes(k)&&d<'2027-01-01')continue;
     if(k==='daily'){const m=d.slice(0,7);if(!(m in off))off[m]=hvacOff(m);if(off[m]&&off[m].has(+d.slice(8,10))&&!have.has(d))continue}
     if(k!=='daily'&&per==='day'&&!have.has(d)&&[5,6].includes(new Date(d+'T12:00:00Z').getUTCDay()))continue;
     want.add(anKey(d,per))}
@@ -2610,13 +2616,13 @@ function hcCard(v){const fl=+v.issues;return `<div class="it" data-hc="${esc(v.n
   <span class="badge ${v.status==='approved'?'b-closed':v.status==='returned'?'b-cancelled':v.status==='draft'?'b-new':'b-sm_review'}">${esc(HC_ST[v.status]||v.status)}</span></div>`}
 
 /* fill (new, draft or returned) */
-async function hcForm(old,form,per){if(old&&!old.data){old=await hcGet(old.no);if(!old)return}form=old?old.form:form;
+async function hcForm(old,form,per,one){if(old&&!old.data){old=await hcGet(old.no);if(!old)return}form=old?old.form:form;
   if(form==='np')return npForm(old);if(HC_F[form]&&HC_F[form].fx)return fxForm(old,form);
   const t=new Date(),ym=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0');
   /* unsaved monthly check: one copy a month (the old single key is moved to its month) */
   if(form==='monthly'&&!old){per=per||ym;try{const o=JSON.parse(store.get('om_hc_new_monthly')||'null');if(o&&o.period){const nk='om_hc_new_monthly_'+o.period;if(!store.get(nk))store.set(nk,JSON.stringify(o));store.del('om_hc_new_monthly')}}catch(e){}}
   let lk='om_hc_'+(old?old.no:'new_'+form+(form==='monthly'||form==='daily'&&per&&per!==today()?'_'+per:''));let loc=null;try{loc=JSON.parse(store.get(lk)||'null')}catch(e){}
-  const S={no:old?old.no:'',form,period:old?old.period:per||(form==='daily'?today():ym),shift:old?old.shift:(t.getHours()>=7&&t.getHours()<19?'Day':'Night'),data:hcFull(form,old?old.data:null),open:''};
+  const S={no:old?old.no:'',form,period:old?old.period:per||(form==='daily'?today():ym),shift:old?old.shift:(t.getHours()>=7&&t.getHours()<19?'Day':'Night'),data:hcFull(form,old?old.data:null),open:one||''};
   /* unsaved changes kept on this phone since the last save win (same checklist only) */
   if(loc&&loc.form===form&&(!old||loc.base===old.updated)){S.data=hcFull(form,loc.data);if(!old){S.period=loc.period||S.period;S.shift=loc.shift||S.shift}}
   const keep=()=>store.set(lk,JSON.stringify({form,base:old?old.updated:'',period:S.period,shift:S.shift,data:S.data}));
@@ -2634,7 +2640,7 @@ async function hcForm(old,form,per){if(old&&!old.data){old=await hcGet(old.no);i
     ${HC_TASKS.map((tk,j)=>`<div class="tk"><b>${j+1}. ${esc(tk)}</b><div style="margin:6px 0">${seg(P+'.t.'+j+'.s',['OK','NO','N/A'])}</div>${hcNote(P,u.t[j],j)}</div>`).join('')}
     <input data-hi="${P}.rm" placeholder="Remarks · ملاحظات" value="${esc(u.rm)}" style="margin-top:6px"></details>`};
   /* the plan's days (owner, 26 Dec 2026): late units first, then today's, then the coming days; finished ones at the end */
-  const splitBody=()=>{const D1=ppmSplitDay(S.period),u=a=>unitHTML(a,HC_SPLIT.indexOf(a)),td=today(),T=washT;if(!Object.keys(D1).length)return HC_SPLIT.map(u).join('');
+  const splitBody=()=>{if(one)return unitHTML(HC_SPLIT.find(a=>a.c===one),HC_SPLIT.findIndex(a=>a.c===one));const D1=ppmSplitDay(S.period),u=a=>unitHTML(a,HC_SPLIT.indexOf(a)),td=today(),T=washT;if(!Object.keys(D1).length)return HC_SPLIT.map(u).join('');
     const left=HC_SPLIT.filter(a=>!hcUnitDone(S.data.units[a.c])).sort((a,b)=>D1[a.c].localeCompare(D1[b.c])),fin=HC_SPLIT.filter(a=>!left.includes(a)),sec=(k,t,L)=>L.length?`<div class="gh" data-sd="${k}"><span>${t} · ${L.length}</span></div>${L.map(u).join('')}`:'';
     return sec('late',T('🔴 متأخرة من أيام قبل','🔴 Late from earlier days'),left.filter(a=>D1[a.c]<td))+sec('today',T('📋 وحدات اليوم','📋 Units of today'),left.filter(a=>D1[a.c]===td))
       +[...new Set(left.map(a=>D1[a.c]).filter(d=>d>td))].map(d=>sec(d,washDay(d),left.filter(a=>D1[a.c]===d))).join('')+sec('done',T('✓ خلصت','✓ Finished'),fin)};
@@ -2653,10 +2659,12 @@ async function hcForm(old,form,per){if(old&&!old.data){old=await hcGet(old.no);i
   <div class="row" style="margin-top:10px"><button class="btn sec" id="hsv">💾 حفظ مسودة</button><button class="btn" id="hsb">${hcEngMe()?'✓ توقيع وإرسال لمدير الموقع':'إرسال للمهندس ✓'}</button></div>
   ${old&&['draft','returned'].includes(old.status)&&(old.by===ME.name||ME.role==='engineer')?'<button class="btn red sm" id="hdel" style="margin-top:12px">حذف المسودة</button>':''}</div>`;
   bindPad('hc');
+  /* one unit: only its questions, and one button that saves and goes back */
+  if(one){$('#hd').closest('.card').style.display='none';$('#sgc').style.display='none';$('#pgi').closest('.bar').style.display='none';$('#hsb').style.display='none';if($('#hdel'))$('#hdel').style.display='none';$('#hsv').textContent=washT('💾 احفظ وارجع','💾 Save and go back')}
   const upd=()=>{const[d,n,fl]=prog();$('#pgi').style.width=(n?d/n*100:0)+'%';$('#pgt').innerHTML=`${d}/${n}${fl?` · <span class="bad">${fl} ⚠</span>`:''}`};
   const redraw=c=>{const a=HC_ASSETS.find(x=>x.c===c),el=$('#u_'+c);if(!a||!el)return;const tmp=document.createElement('div');S.open=form==='monthly'?c:'';tmp.innerHTML=form==='daily'?rowHTML(a):unitHTML(a,HC_SPLIT.indexOf(a));el.replaceWith(tmp.firstChild);upd()};
   upd();
-  $('#bk').onclick=()=>old?viewCheck(old.no):hcList(form);
+  $('#bk').onclick=()=>one?unitBack(one):old?viewCheck(old.no):hcList(form);
   $('#hd').onchange=e=>{const v=e.target.value;if(form!=='monthly'){S.period=v;return keep()}
     /* each month has its own unsaved copy on the phone: changing the month moves this one, or opens the one already there */
     if(!old&&v){const nk='om_hc_new_monthly_'+v;if(v!==S.period&&store.get(nk))return hcForm(null,form,v);store.del(lk);lk=nk}
@@ -2682,6 +2690,8 @@ async function hcForm(old,form,per){if(old&&!old.data){old=await hcGet(old.no);i
     if(!r.ok)return alertMsg(r.error);store.del(lk);delete HCD[r.res.no];
     if(submit)return afterCheck(r.res.no);
     const s=D.checks.find(x=>x.no===r.res.no);if(!S.no){S.no=r.res.no;store.del(lk)}
+    /* one unit saved: back to the unit, unless it was the last one, then the whole form to sign and send */
+    if(one&&!HC_SPLIT.every(a=>hcUnitDone(S.data.units[a.c]))){HCD[r.res.no]=Object.assign({},s,{data:S.data,history:old?old.history:[]});return unitBack(one)}
     hcForm(Object.assign({},s,{data:S.data,history:old?old.history:[]}));
     $('#app').insertAdjacentHTML('afterbegin','<div class="ok" style="margin-top:10px">تم حفظ المسودة. تقدر تكمّلها من أي جوال بنفس الحساب.</div>')};
   $('#hsv').onclick=()=>send(false);$('#hsb').onclick=()=>send(true);
@@ -2694,7 +2704,7 @@ async function viewCheck(no){const s=(D.checks||[]).find(x=>x.no===no);if(!s)ret
   const v=await hcGet(no);if(!v)return viewChecks();if(v.form==='np'||HC_F[v.form]&&HC_F[v.form].fx)return fxView(v);const S=v.sigs||{},data=hcFull(v.form,v.data),daily=v.form==='daily';
   const step=hcMine(v),ned=v.status==='eng_review'&&hcEngMe(),edit=['draft','returned'].includes(v.status)&&hcCan(ME);
   const iss=hcIssues(v,data);
-  const woOk=taskMgr()&&iss.length&&['sm_review','moh_review','approved','eng_review'].includes(v.status);
+  const woOk=(taskMgr()||ME.role==='engineer')&&iss.length&&['sm_review','moh_review','approved','eng_review'].includes(v.status);
   const ref=v.no+' '+(daily?'Daily HVAC '+v.period+' '+v.shift:'Monthly split '+v.period);
   const tbl=daily?HC_GROUPS.map(g=>{const L=hcGrp(g);return `<details class="card" style="padding:8px" ${L.some(a=>hcRowFlag(data.rows[a.c]))?'open':''}><summary><b style="color:var(--navy)" dir="ltr">${esc(g[2])}</b> <small>· ${L.length}${L.filter(a=>hcRowFlag(data.rows[a.c])).length?' · <span class="bad">'+L.filter(a=>hcRowFlag(data.rows[a.c])).length+' ⚠</span>':''}</small></summary>
      <div class="scroll"><table class="rv" style="margin-top:6px"><tr><th>Unit</th><th>Power</th><th>Room</th><th>Set</th><th>Noise</th><th>Leak</th><th>Status</th><th>Remarks</th></tr>${L.map(a=>{const r=data.rows[a.c];return `<tr style="${hcRowFlag(r)?'background:#fdecea':''}"><td class="l">${esc(a.l)}<br><small>${esc(a.c.replace('ASSET-',''))}</small></td><td>${esc(r.p)}</td><td>${r.p==='ON'?esc(r.rt):'—'}</td><td>${r.p==='ON'?esc(r.st):'—'}</td><td class="${r.nz==='Yes'?'bad':''}">${esc(r.nz)}</td><td class="${r.lk==='Yes'?'bad':''}">${esc(r.lk)}</td><td class="${r.s==='NO'?'bad':''}">${esc(r.s)}</td><td class="l">${esc(r.rm)}</td></tr>`}).join('')}</table></div></details>`}).join('')
@@ -2856,10 +2866,10 @@ const exCmp=(a,b)=>String(a||'').localeCompare(String(b||''),undefined,{numeric:
 const exSort=(a,b)=>(!a.zone-!b.zone)||exCmp(a.zone,b.zone)||exCmp(a.id,b.id);
 const exLeft=to=>to?Math.round((new Date(to+'T12:00')-new Date(today()+'T12:00'))/864e5):null;
 const exOver=x=>{const n=exLeft(x.to);return n!==null&&n<0},exSoon=x=>{const n=exLeft(x.to);return n!==null&&n>=0&&n<=EX_DAYS};
-/* the check of a month may be done on the last day of the month before when day 1 is a Friday (everybody) or his day off; Code.gs exEarly_ */
+/* the check of a month may be done on the last day of the month before when day 1 is his day off on the schedule; Code.gs exEarly_ */
 const exNext=()=>{const t=new Date(),n=new Date(t.getFullYear(),t.getMonth()+1,1);return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')};
 const exEarlyOk=per=>{if(!ME)return false;const p=new Date(+per.slice(0,4),+per.slice(5,7)-1,1);p.setDate(0);const L=p.getFullYear()+'-'+String(p.getMonth()+1).padStart(2,'0')+'-'+String(p.getDate()).padStart(2,'0');
-  return today()===L&&(new Date(per+'-01T12:00:00Z').getUTCDay()===5||exOff(ME.name,per+'-01'))};
+  return today()===L&&exOff(ME.name,per+'-01')};
 const exEarlyDone=()=>{const A=exAll();return A.length>0&&A.every(x=>x.early===exStart())};
 const exChecked=x=>String(x.last||'')>=hcMonthNow()||x.early===hcMonthNow();
 const exTag=to=>{const n=exLeft(to);return n===null||n>EX_DAYS?'':`<b class="bad" style="font-size:12px">${n<0?'⚠ منتهية · Expired':`⚠ باقي ${n} يوم · ${n} days left`}</b>`};
@@ -2876,7 +2886,7 @@ const exStart=()=>{const x=String((D.cfg.ext_start||[])[0]||'').slice(0,7);retur
 const exOff=(name,day)=>{if(ME&&name===ME.name&&ME.days&&ME.days[day.slice(0,7)]!=null)return String(ME.days[day.slice(0,7)]).charAt(+day.slice(8,10)-1).toUpperCase()==='O';
   const r=(D.rosters||[]).filter(x=>x.dept==='Mechanical'&&String(x.month).slice(0,7)===day.slice(0,7)&&x.status!=='cancelled').sort((a,b)=>(b.status==='approved')-(a.status==='approved')||String(b.updated).localeCompare(String(a.updated)))[0];
   const p=((r&&r.rows)||[]).find(x=>String(x.name||'').trim().toLowerCase()===String(name).trim().toLowerCase());
-  if(!p){const w=new Date(day+'T12:00:00Z').getUTCDay();return w===5||w===6}/* no schedule for him this month: Friday and Saturday off, like the server */
+  if(!p)return false;/* days off come only from the schedule, never from the weekday; Code.gs evShift_ */
   return String(p.days||'').charAt(+day.slice(8,10)-1).toUpperCase()==='O'};
 const exMine=()=>!!ME&&(!WORKER(ME)||planWho('ext').includes(ME.id)); /* the technician who does the check, and everyone above */
 function exState(){const no={late:false,due:false};if(!ME||!hcCan(ME)||!exMine()||!exAll().length)return no;const m=hcMonthNow(),t=today();if(m<exStart())return no;
@@ -3130,7 +3140,7 @@ function fxView(v){const np=v.form==='np',S=v.sigs||{},no=v.no;
   const sigs=np?[['tech','الفني'],['eng','المهندس · Check by Engineer'],['ipc','مكافحة العدوى · Infection Control'],['dir','مدير المركز · Center Director']].filter(([k])=>k==='eng'||S[k]||k==='ipc'&&(v.status==='ipc_review'||person('ipc'))||k==='dir'&&(v.status==='dir_review'||person('director'))):HC_SIG.map(([k,,ar])=>[k,ar]);
   const issTxt=np?iss.map(r=>`<b dir="ltr">${esc(r.g)} Room ${esc(r.no)}</b> · ${r.f==='N'?'لا تعمل: ':''}<span dir="ltr">${esc(r.prob||npWhy(r))}</span>${r.ac?' · AC: '+npAc(r):''}${r.wo?' · 🔧 '+washT('تحت الصيانة','Under maintenance')+' <span dir="ltr">'+esc(r.wo)+(r.woAt?' · '+esc(r.woAt):'')+'</span>':''}`)
     :iss.map(u=>`<b>${esc(fhcName(u.loc))}</b> <small dir="ltr">${esc(u.id)}</small><br>${u.t.map((x,j)=>x.s==='NO'?esc(F.tasks[j][1])+(x.d?' ('+esc(x.d)+')':''):'').filter(Boolean).join(' · ')}`);
-  const woOk=!np&&taskMgr()&&iss.length&&['sm_review','moh_review','approved','eng_review'].includes(v.status),ref=np?'':no+' '+HC_F[v.form].t+' '+v.period;
+  const woOk=!np&&(taskMgr()||ME.role==='engineer')&&iss.length&&['sm_review','moh_review','approved','eng_review'].includes(v.status),ref=np?'':no+' '+HC_F[v.form].t+' '+v.period;
   const woKey=u=>String(u.id||u.loc||'').slice(0,30),woAsset=u=>data.items.filter(x=>woKey(x)===woKey(u)).length>1?String(u.id||u.loc||'').slice(0,24)+' #'+(data.items.indexOf(u)+1):u.id||u.loc;
   const woL=woOk?iss.map(u=>({asset:woAsset(u),building:'',loc:[u.zone,u.loc].filter(Boolean).join(' · '),problem:HC_F[v.form].t+': '+u.t.map((x,j)=>x.s==='NO'?F.tasks[j][0]+(x.d?' ('+x.d+')':''):'').filter(Boolean).join('; ')+(u.rm?' - '+u.rm:'')})):[];
   const tbl=np?`<div class="scroll" data-keep style="background:#fff;border-radius:12px;padding:8px;direction:ltr;text-align:left">${npBody(v,data,'logos/jazan-health-cluster.jpg')}</div>`
@@ -3280,15 +3290,18 @@ function dayTasks(who){const T=washT,td=today(),ym=td.slice(0,7),R=[],cw=ppmWeek
   for(const k of ['elec_daily','lc_daily'])if(has(k))add({k,c:PPM_C.d,t:nm(k),s:T('ارفعه PDF أو صورة بعد ما تخلص','Upload it as a PDF or photo when it is done'),done:(D.ups||[]).some(u=>u.box===k&&u.status!=='cancelled'&&String(u.period).slice(0,10)===td),up:k});
   if(has('np')){const n=find('np',p=>ppmWeek(p)===cw);if(!n.sent||String(n.v&&n.v.period).slice(0,10)===td)add({k:'np',c:PPM_C.w,t:nm('np'),s:back(n)||T('مرة هذا الأسبوع · 5 غرف','Once this week · 5 rooms'),done:n.sent,form:'np',v:n.v})}
   /* washing: today's units, then what is late from this round and the one before */
+  const U=new Map(),unit=c=>U.get(c)||U.set(c,{sides:[],check:null,cy:''}).get(c);
   const cur=washQ(td);if(has('wash'))for(const cy of [cur,washPrevOf(cur)]){if(cy<WASH_FIRST)continue;const M=washMap(cy),P=washSched(cy,M),ok=(g,u)=>washOk(M.get(u.c+'|'+g.side));
-    for(const g of P)if(g.day===td&&g.units.length){const z=g.units.filter(u=>ok(g,u)).length;add({k:'wash',c:g.side==='out'?PPM_C.o:PPM_C.i,t:g.side==='out'?T('غسيل الوحدات الخارجية','Outdoor units washing'):T('غسيل الكويل الداخلي','Indoor coil cleaning'),s:washBn(g.b),u:units(g.units.map(u=>u.c)),n:z,of:g.units.length,done:z===g.units.length,cy})}
+    for(const g of P)if(g.day===td)for(const u of g.units){const x=unit(u.c);x.cy=cy;x.sides.push({side:g.side,ok:ok(g,u)})}
     const L=P.filter(g=>g.day<td).flatMap(g=>g.units.filter(u=>!ok(g,u)));if(L.length)add({k:'wash',c:PPM_C.o,t:T('غسيل متأخر من أيام قبل','Late washing from earlier days'),s:'',u:units(L.map(u=>u.c),8),n:0,of:L.length,late:true,cy})}
   /* the monthly split check: last month's if it was never sent, then today's units */
   const mo=m=>new Date(m+'-15T12:00:00Z').toLocaleDateString(LANG==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{month:'long',timeZone:'UTC'}),pm=washNext(ym+'-01',-1).slice(0,7);
   if(has('monthly')&&pm>='2027-01'&&pm<='2027-12'){const f=find('monthly',p=>p.slice(0,7)===pm);if(!f.sent)add({k:'monthly',c:PPM_C.m,t:nm('monthly')+' · '+mo(pm),s:back(f)||T('ما انرسل للمهندس','Not sent to the engineer'),late:true,form:'monthly',v:f.v,per:pm})}
   if(has('monthly')&&ym.slice(0,4)==='2027'){const f=find('monthly',p=>p.slice(0,7)===ym);if(!f.sent){const x=daySplit(ym,f.v),L=x.all.filter(c=>x.map[c]===td),B=x.all.filter(c=>x.map[c]<td&&!x.ok.has(c)),z=L.filter(c=>x.ok.has(c)).length,full=x.ok.size===x.all.length,o={k:'monthly',c:PPM_C.m,t:nm('monthly'),form:'monthly',v:f.v,per:ym},sv=x.loc?' · '+T('اضغط «حفظ مسودة» لما تخلص','tap "Save draft" when you finish'):'';
       if(back(f)||full)add({...o,s:back(f)||T('خلصت كل الوحدات، وقّع وأرسل','All units are finished: sign and send')});
-      else{if(L.length)add({...o,s:T('وحدات اليوم','Units of today')+sv,u:units(L),n:z,of:L.length,done:z===L.length});if(B.length)add({...o,s:T('وحدات من أيام قبل','Units from earlier days'),u:units(B,8),n:0,of:B.length,late:true})}}}
+      else{for(const c of L)Object.assign(unit(c),{check:x.ok.has(c),loc:x.loc});if(B.length)add({...o,s:T('وحدات من أيام قبل','Units from earlier days'),u:units(B,8),n:0,of:B.length,late:true})}}}
+  for(const [c,x] of U){const a=HC_ASSETS.find(y=>y.c===c),steps=x.sides.map(s=>({ok:s.ok,t:s.side==='out'?T('غسيل الخارجية','Outdoor wash'):T('غسيل الكويل','Coil cleaning')})).concat(x.check===null?[]:[{ok:x.check,t:T('التشيك الشهري','Monthly check')}]),n=steps.filter(s=>s.ok).length;
+    add({k:'unit',c:x.sides.length?PPM_C.o:PPM_C.m,unit:c,cy:x.cy,wash:x.sides.length>0,t:(LANG==='ar'&&AR[a.l]||a.l)+' · '+washBn(a.b),s:steps.map(s=>(s.ok?'✓ ':'○ ')+s.t).join('  ·  ')+(x.loc?'  ·  '+T('التشيك محفوظ بالجوال بس: افتحه واضغط حفظ','The check is on this phone only: open it and tap Save'):''),u:units([c]),n,of:steps.length,done:n===steps.length})}
   /* fire: once a month from day 1 */
   if(ym>=exStart())for(const k of ['ext','spr','fhc']){if(!has(k)||k==='ext'&&!exAll().length)continue;
     const f=find(k,p=>p.slice(0,7)===ym);if(f.sent)continue;let e=ym+'-01',i=0;while(i<5){if(ppmOpen(e))i++;if(i<5)e=washNext(e,1)}
@@ -3322,6 +3335,7 @@ function dayBind(again){const L=dayMe()&&$('.dt1')?dayTasks(ME):[];
   if($('#tkn'))$('#tkn').onclick=e=>{e.stopPropagation();TAB='td';nav();taskForm()};if($('#tkm'))$('#tkm').onclick=e=>{e.stopPropagation();TAB='td';render()};
   document.querySelectorAll('[data-tk]').forEach(el=>el.onclick=e=>{e.stopPropagation();const x=L[+el.dataset.tk];if(!x)return again();window.scrollTo(0,0);
     if(x.k==='wash'){WASHC=x.cy;WASHP='';TAB='wash';return render()}
+    if(x.k==='unit'){if(x.wash){WASHC=x.cy;WASHP='';WASH1=x.unit;TAB='wash';return render()}return unitCheck(x.unit)}
     if(x.up){const dp=HC_DEPTS.find(d=>d.sys.some(s=>(s.ups||[]).includes(x.up))),sy=dp.sys.find(s=>(s.ups||[]).includes(x.up));TAB='hc'+dp.k;nav();return viewUpBox(x.up,sy.k)}
     if(x.done)return x.v?viewCheck(x.v.no):hcList(x.form);
     TAB=x.form==='daily'?'hcd':x.form==='monthly'?'hcm':'hchvac';nav();hcForm(x.v||null,x.form,x.per)});
@@ -3330,11 +3344,18 @@ function dayBind(again){const L=dayMe()&&$('.dt1')?dayTasks(ME):[];
     const task=undo?el.dataset.pt0:el.dataset.pt1,day=el.dataset.day;let ph='';
     if(!undo&&['flt','ref','fan','hepa'].includes(task)&&day<today()&&WORKER(ME)&&!ME.admin){const T=washT;
       alert(T('هذا يوم فات: صوّر الشغل كدليل عشان ينحسب.','This day has passed: take a photo of the work as proof.'));
-      const blob=await exCam(task.toUpperCase()+' · '+day+' · '+ME.name);if(!blob){el.disabled=false;return}
+      const blob=await exCam(T(PLAN_K[task][1],PLAN_K[task][2])+' · '+day+' · '+ME.name);if(!blob){el.disabled=false;return}
       let data='';try{data=await new Promise((ok,ko)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.onerror=ko;f.readAsDataURL(blob)})}catch(e){}
       const p=await api({action:'pt_photo',task,day,data});if(!p.ok){el.disabled=false;const m=$('#dmsg');if(m)m.innerHTML=`<div class="err">${esc(trText(p.error))}</div>`;return}ph=p.res.ph}
     const r=await api(Object.assign({action:'pt_done',task,day,undo},ph?{ph}:{}));if(r.ok){nav();return again()}
     el.disabled=false;const m=$('#dmsg');if(m)m.innerHTML=`<div class="err">${esc(trText(r.error))}</div>`})}
+/* the monthly split check of one unit this month: its checklist and whether this unit is filled in; null = not his, not this year or already sent */
+function unitMonth(c){const td=today(),ym=td.slice(0,7);if(!planWho('monthly').includes(ME.id)||ym.slice(0,4)!=='2027'||!HC_SPLIT.some(a=>a.c===c))return null;
+  const L=(D.checks||[]).filter(v=>v.form==='monthly'&&v.status!=='cancelled'&&String(v.period).slice(0,7)===ym);if(L.some(v=>!['draft','returned'].includes(v.status))||outMine().some(x=>x.q.action==='hc_save'&&x.q.submit&&x.q.form==='monthly'&&String(x.q.period)===ym))return null;
+  const v=L.find(v=>v.status==='returned')||L.find(v=>v.status==='draft')||null,x=daySplit(ym,v);return{v,ym,done:x.ok.has(c),loc:x.loc}}
+function unitCheck(c){const m=unitMonth(c);if(!m)return;TAB='hcm';nav();hcForm(m.v,'monthly',m.ym,c)}
+/* after saving one unit: back to its washing screen if it is washed today, else to the tasks */
+function unitBack(c){const x=dayTasks(ME).find(y=>y.k==='unit'&&y.unit===c);if(x&&x.wash){WASHC=x.cy;WASHP='';WASH1=c;TAB='wash'}else TAB='orders';render()}
 /* the admin's page: the tasks he added, and who does each task of the plan */
 const whoNames=w=>w==='all'?washT('كل الستاف','All staff'):D.staff.filter(s=>w.split('|').includes(s.id)).map(s=>s.name).join(washT('، ',', '))||washT('ما أحد','Nobody');
 const whoChips=(L,on)=>`<div class="chips" style="margin:6px 0;flex-wrap:wrap">${L.map(s=>`<button type="button" class="chip ${on.includes(s.id)?'on':''}" data-w1="${esc(s.id)}"><bdi>${esc(s.name)}</bdi></button>`).join('')}</div>`;
@@ -3408,7 +3429,7 @@ function washSched(cycle,M){const P=washPlan(cycle).map(g=>({...g,units:[...g.un
 const washSkips=x=>x.skip&&x.skip.length?x.skip:x.status==='skipped'?[{d:x.date,n:x.note,by:x.by}]:[];
 const washT=(ar,en)=>LANG==='ar'?ar:en,washSide=s=>s==='out'?washT('الخارجية','Outdoor'):washT('الداخلية','Indoor'),washBn=b=>washT(WASH_BAR[b]||b,b);
 const washDay=d=>new Date(d+'T12:00:00').toLocaleDateString(LANG==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{weekday:'long',day:'numeric',month:'long'});
-let WASHC='',WASHV='cal',WASHP='';
+let WASHC='',WASHV='cal',WASHP='',WASH1=''; /* WASH1 = the one unit opened from today's tasks */
 const WASH_CLR={'Shelter Center':'#0B5E5A','Services Building':'#2563A8','Shariyan':'#A8456B','Hospitality Building':'#B7791F'};
 const WASH_TYPE={'Split A/C':['سبليت','Split'],'Concealed A/C':['كونسيلد','Concealed'],'Inverter Package A/C':['باكج','Package']};
 const washShort=d=>new Date(d+'T12:00:00').toLocaleDateString(LANG==='ar'?'ar-SA-u-ca-gregory-nu-latn':'en-GB',{day:'numeric',month:'long'});
@@ -3505,6 +3526,13 @@ function viewWash(){if(!washSee())return viewOrders();TAB='wash';nav();const td=
       if(r.ok||r.error!==NET_ERR||!confirm(T('الصورة ما انرسلت (الاتصال ضعيف). نعيد إرسال نفس الصورة؟','The photo was not sent (weak connection). Send the same photo again?')))break}
     /* the message at the top of a long page is not seen, and our list may be old: say it on the screen and read again */
     if(!r.ok){alert(LANG==='ar'?trText(r.error):r.error);await quietLoad()}viewWash()});};
+  /* one unit from today's tasks: its washing photos, then its monthly check, and nothing else on the screen */
+  if(WASH1){const u=HC_ASSETS.find(a=>a.c===WASH1),G=P.filter(g=>g.units.includes(u)&&(g.day===td||g.day<td&&!ok(rec(u,g.side)))),m=unitMonth(u.c);
+    $('#app').innerHTML=hcCSS+washCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ ${T('مهام اليوم',"Today's tasks")}</button></p>
+    <div class="hero"><b dir="ltr">${esc(u.l)}</b><span>${washBn(u.b)} · <bdi dir="ltr">${esc(u.c.replace('ASSET-',''))}</bdi></span></div>
+    <div class="card">${G.map(g=>`<div class="sub" style="margin:6px 0 0"><b>${washSide(g.side)}</b></div>${unit(u,g)}`).join('')}</div>
+    ${m?`<div class="card"><b>${T('التشيك الشهري لهذي الوحدة','Monthly check of this unit')}</b>${m.done?`<p class="ok" style="margin:8px 0 0">✓ ${T('معبّى','Filled in')}</p>`:''}${m.loc?`<div class="err" style="margin-top:8px">${T('التشيك محفوظ بالجوال بس: افتحه واضغط «احفظ وارجع»','The check is on this phone only: open it and tap "Save and go back"')}</div>`:''}<button type="button" class="btn ${m.done?'sec':''}" id="u1c" style="margin-top:8px">${m.done?T('افتح التشيك','Open the check'):T('عبّي التشيك','Fill in the check')}</button></div>`:''}<div id="msg"></div></div>`;
+    bind($('#app'));bindFiles();$('#bk').onclick=()=>{TAB='orders';render()};if($('#u1c'))$('#u1c').onclick=()=>unitCheck(u.c);window.scrollTo(0,0);return}
   /* a unit tapped in the calendar or the register opens under its week (or building) with its photos and buttons */
   const pick=()=>{document.querySelectorAll('.wpick').forEach(x=>x.remove());document.querySelectorAll('[data-wu]').forEach(x=>x.classList.toggle('sel',x.dataset.wu===WASHP));
     const el=WASHP&&[...document.querySelectorAll('[data-wu]')].find(x=>x.dataset.wu===WASHP);if(!el)return;const [c,side]=WASHP.split('|'),u=HC_ASSETS.find(a=>a.c===c),g=when(u,side);
@@ -3639,8 +3667,11 @@ function langPaper(root){const en=LANG==='en';
    paper in the phone (html2canvas + jsPDF from cdnjs, loaded on first use) and offers Share / Print (the phone's own
    share sheet, which has Print), Open PDF and Save, with the browser's own print kept as the last choice.
    Pages break where the paper asks (page-break-after) and otherwise under a table row, never through one. */
-const PV_LIB={h:'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',p:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'},PV_JS={};
-const PV_SRI={'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js':'sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H','https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js':'sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk'};
+/* jsPDF (27 Dec 2026, owner chose it from the launch security checklist): 2.5.1 had known flaws (fixed in 3.x), so 4.2.1 is kept
+   in this site's own lib/ folder (exact npm file, MIT licence header inside) instead of cdnjs: no outside server to trust for it,
+   and CSP 'self' already allows it. A new version gets a new file name, so phones never keep an old copy. */
+const PV_LIB={h:'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',p:'lib/jspdf-4.2.1.umd.min.js'},PV_JS={};
+const PV_SRI={'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js':'sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H'};
 function loadJS(u,have){if(have())return Promise.resolve();return PV_JS[u]||(PV_JS[u]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.async=true;if(PV_SRI[u]){s.integrity=PV_SRI[u];s.crossOrigin='anonymous'}
   const t=setTimeout(()=>{delete PV_JS[u];no(new Error('timeout'))},25000);s.onload=()=>{clearTimeout(t);have()?ok():(delete PV_JS[u],no(new Error('lib')))};s.onerror=()=>{clearTimeout(t);delete PV_JS[u];s.remove();no(new Error('load'))};document.head.appendChild(s)}))}
 function pvName(){const t=$('#print').textContent,m=t.match(/\b(?:WO|HC|EV|QT|Q|RS|NP|FX)-[\w-]*\d{3,}(?!\d)/)||t.match(/\b[A-Z]{1,5}-\d{4}-\d{2,5}\b/);return 'AL-Iwaa '+(m?m[0]:new Date().toISOString().slice(0,10))+'.pdf'}

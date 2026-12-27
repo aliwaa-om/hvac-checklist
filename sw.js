@@ -2,7 +2,7 @@
    - Pages (.html): the site is asked first and given 2 seconds; its answer is shown and kept, so a new version is seen
      on the very next open. With no signal or a slow one, the phone's copy is shown at once and, when the answer comes
      late and differs, the open page gets {type:'updated'} and offers a reload.
-   - Fonts, logos, icons: kept on the phone and used as they are. When one of them changes, bump VERSION below so
+   - Fonts, logos, icons, lib (the PDF library, versioned file name): kept on the phone and used as they are. When one of them changes, bump VERSION below so
      every phone drops its copies and fetches them again.
    - Only GET requests to this site. Calls to the Apps Script server (another site) are never touched, so data is
      always live from the server.
@@ -47,5 +47,5 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || u.origin !== self.location.origin) return;
   if (u.pathname.endsWith('/sw.js')) return;
   if (req.mode === 'navigate' || PAGE.test(u.pathname)) return e.respondWith(page(req));
-  if (/\/(fonts|logos|icons)\//.test(u.pathname) || u.pathname.endsWith('.webmanifest')) return e.respondWith(asset(req));
+  if (/\/(fonts|logos|icons|lib)\//.test(u.pathname) || u.pathname.endsWith('.webmanifest')) return e.respondWith(asset(req));
 });
