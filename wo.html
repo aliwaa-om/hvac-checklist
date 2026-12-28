@@ -402,7 +402,7 @@ AR_RX.push([/^(\d+) people will choose a new PIN at their next sign-in\.$/,m=>m[
  [/^Pressure (-?[\d.]+)$/,m=>'الضغط '+m[1]],[/^(\d+) pcs$/,m=>m[1]+' حبة'],
  [/^([^:]{2,40}): (.+)$/,m=>AR[m[2]]!=null?m[1]+': '+AR[m[2]]:null]);
 /* paper words in Arabic, for printing in Arabic (19 Dec 2026) */
-Object.assign(AR,{'SRACO Company':'شركة سراكو','AL-Iwaa Project · Mechanical Department':'مشروع الإيواء · القسم الميكانيكي','Day off':'إجازة','From':'من','To':'إلى','Key':'المفتاح','Shift':'الشفت','Signature:':'التوقيع:','Signature':'التوقيع',
+Object.assign(AR,{'SRACO Company':'شركة سراكو','ELECTRICAL ENGINEER':'مهندس الكهرباء','AL-Iwaa Project · Electrical Department · Elevators':'مشروع الإيواء · قسم الكهرباء · المصاعد','AL-Iwaa Project · Electrical Department · Electrical Panels & Lighting':'مشروع الإيواء · قسم الكهرباء · اللوحات والإنارة','AL-Iwaa Project · Electrical Department · Fire Alarm (Low Current)':'مشروع الإيواء · قسم الكهرباء · إنذار الحريق (تيار خفيف)','Monthly Electrical Panels & Lighting PPM':'الصيانة الوقائية الشهرية للوحات الكهرباء والإنارة','Monthly Elevator PPM':'الصيانة الوقائية الشهرية للمصاعد','Weekly Fire Alarm Panel Inspection':'التشييك الأسبوعي للوحة إنذار الحريق','Monthly Smoke Detector Inspection':'التشييك الشهري لكواشف الدخان','3-Monthly Fire Alarm Service':'صيانة إنذار الحريق كل 3 شهور','6-Monthly Detector Sensitivity Test':'اختبار حساسية الكواشف كل 6 شهور','Annual Fire Alarm System Test':'اختبار نظام إنذار الحريق السنوي','Panel name':'اسم اللوحة','Incoming volts':'الجهد الداخل','Elevator No.':'رقم المصعد','Serial No.':'الرقم التسلسلي','Shaft door gap mm':'فتحة باب الشافت مم','Cabin door gap mm':'فتحة باب الكابينة مم','Floor level mm':'مستوى الأرضية مم','Panel':'اللوحة','Call point tested':'نقطة الإنذار المختبرة','Loop':'Loop','Detector No.':'رقم الكاشف','System':'النظام','Fire alarm system':'نظام إنذار الحريق','Mimic / repeater panels':'لوحات Mimic / Repeater','Ground floor':'الدور الأرضي','MONTHLY ELECTRICAL PANELS & LIGHTING PPM':'الصيانة الوقائية الشهرية للوحات الكهرباء والإنارة','MONTHLY ELEVATOR PPM':'الصيانة الوقائية الشهرية للمصاعد','WEEKLY FIRE ALARM PANEL INSPECTION':'التشييك الأسبوعي للوحة إنذار الحريق','MONTHLY SMOKE DETECTOR INSPECTION':'التشييك الشهري لكواشف الدخان','3-MONTHLY FIRE ALARM SERVICE':'صيانة إنذار الحريق كل 3 شهور','6-MONTHLY DETECTOR SENSITIVITY TEST':'اختبار حساسية الكواشف كل 6 شهور','ANNUAL FIRE ALARM SYSTEM TEST':'اختبار نظام إنذار الحريق السنوي','AL-Iwaa Project · Mechanical Department':'مشروع الإيواء · القسم الميكانيكي','Day off':'إجازة','From':'من','To':'إلى','Key':'المفتاح','Shift':'الشفت','Signature:':'التوقيع:','Signature':'التوقيع',
  'MECHANICAL ENGINEER':'المهندس الميكانيكي','MOH ENGINEER':'مهندس الوزارة','SITE MANAGER':'مدير الموقع','ENGINEER':'المهندس','TECHNICIAN':'الفني','ENGINEERING AFFAIRS MANAGER':'مدير الشؤون الهندسية',
  'Mechanical Systems — Staff Duty Schedule':'الأنظمة الميكانيكية — جدول دوام الموظفين','Electrical Systems — Staff Duty Schedule':'الأنظمة الكهربائية — جدول دوام الموظفين','Shift Timings — Saudi Staff':'أوقات الشفتات — الموظفين السعوديين','Shift Timings — Non-Saudi Staff':'أوقات الشفتات — الموظفين غير السعوديين',
  'Working day (Shift A)':'يوم عمل (شفت A)','Working day (Shift C)':'يوم عمل (شفت C)'});
@@ -418,7 +418,7 @@ function arCI(x){if(AR[x]!=null)return AR[x];const t=x.charAt(0)+x.slice(1).toLo
 Object.assign(AR,{'Daily':AR['Daily']||'يومي','Monthly':AR['Monthly']||'شهري','ALL DEPARTMENTS':'كل الأقسام','MECHANICAL':'الميكانيكا','ELECTRICAL':'الكهرباء','CIVIL':'المدني'});
 /* EN_DICT_START */
 /* Arabic -> English for the parts of the page written in Arabic (19 Dec 2026) */
-const EN={
+const EN={'Emergency ساعة · High 4 ساعات · Medium يوم · Low يومين':'Emergency 1 h · High 4 h · Medium 1 day · Low 2 days','التشييكات':'Checks','سرعة الاستجابة':'Response speed','بسرعة':'Fast','متأخر شوي':'A bit late','ما بدأ':'Not started','ساعة':'1 hour','يومين':'2 days','أبلغت الموجودين في الموقع قبل البدء':'Persons at the work location informed before starting','جهّزت العدة ومعدات السلامة':'Proper tools and PPE ready','راجعت إجراءات السلامة قبل الشغل في غرفة الكهرباء':'Safety procedures checked before work in the electrical room','نظّفت اللوحة بالمنفاخ والقماش':'Panel cleaned with air blower and cloth','شدّيت كل التوصيلات':'All terminal connections checked and tightened','الملصقات في مكانها':'Info labels in place','ما فيه توصيلة سايبة (بالنظر)':'No loose connection (visual)','ما فيه سخونة في التوصيلات أو الأطراف (إذا فيه، تتغير)':'No heat or hot spot in connections, thimbles or terminals (replace if any)','الجهد الداخل طبيعي':'Incoming voltage normal','توصيل الأرضي سليم':'Body earth connection OK','ما فيه صوت غريب':'No abnormal sound','الحمل ضمن سعة اللوحة':'Load within the panel\'s capacity','إنارة الطوارئ تشتغل':'Emergency lights working','قراءات غرف العمليات والعناية المركزة سليمة':'OR / ICU rooms parameters OK','حمل لوحة توزيع الإنارة سليم':'Lighting distribution panel load OK','قواطع الإنارة MCB / MCCB سليمة (بالنظر)':'Lighting MCB / MCCB OK (visual)','الرطوبة والحرارة في غرفة الكهرباء طبيعية':'Electrical room moisture and temperature OK','أبلغت المعنيين بإيقاف المصعد وسجّلتها':'Persons informed of the elevator stop, noted in the log','جهّزت العدة ومعدات السلامة':'Proper tools and PPE ready','فيه إنارة في الدور الأساسي':'Light on the basic level','علّقت لوحة «المصعد متوقف» مع وقت البداية والنهاية':'"Elevator out of order" label hung with start and finish time','الملصقات في مكانها':'Info labels in place','أزرار الطلب موصولة وسليمة وتستجيب':'Call buttons connected, not damaged and responding','أبواب الشافت ما فيها تلف ظاهر':'Shaft doors: no visible damage','الفتحة بين أبواب الشافت والإطار من 2 إلى 5 مم':'Gap between shaft doors and frames 2 to 5 mm','الشاشة سليمة':'Display: no damage','الكابينة: الجدران والأبواب والإنارة والمسكات والأرضية والزجاج ولوحة الأزرار سليمة':'Cabin: walls, doors, lights, handrails, floor, glass and COP panel OK','الفتحة تحت باب الكابينة 5 مم (±1)':'Gap between cabin door bottom and floor 5 +/- 1 mm','الاتصال بغرفة التحكم يشتغل':'Call contact to the dispatcher works','حساس رجوع الباب يشتغل (الباب يفتح على طول)':'Door reverse device works (doors open at once)','الكابينة تروح لكل دور بدون رجّة أو صوت':'Cabin answers every floor, no jerks or noise','مستوى أرضية الكابينة مع كل دور ±5 مم':'Cabin floor level with each floor +/- 5 mm','أقفال باب الكابينة ماسكة وهي تمشي':'Cabin door locks hold while moving','أبواب الشافت وأزرار الطلب والفتحات سليمة في كل دور':'Shaft door leads, call posts and gaps OK on each floor','لوحة الطوارئ والفحص واختبار الليد سليم':'Emergency / inspection panel status and LED test OK','وقّفت الكابينة في الدور العلوي للوصول للسقف':'Cabin placed on the upper floor for roof access','فصلت الكهرباء مع Lockout / Tag out':'Power cut with Lockout / Tag out','نظّفت الكنترولر ولوحة التحكم من الغبار':'Controller and control panel cleaned of dust','فحصت حمل موتور المصعد':'Elevator motor load checked','شغّلته تجربة في الاتجاهين من غرفة المكائن':'Trial run in both directions from the machine room','الونش يشتغل بنعومة بدون اهتزاز أو ضرب':'Winch works smoothly, no vibration or strikes','الإشارات تشتغل على كهرباء AC':'Signals operate on AC power','النظام يشتغل على الطاقة الاحتياطية':'System operates on standby power','البطارية سليمة وجاهزة':'Battery status OK, power ready','لوحة التحكم الرئيسية سليمة':'Main fire control panel OK','أجهزة الإنذار ومؤشرات الأعطال سليمة (بالنظر)':'Alarm devices and trouble indicators OK (visual)','التمديدات وأسلاك اللوحة الرئيسية سليمة':'Wiring system and main panel wiring OK','تعليمات التشغيل موجودة عند اللوحة':'Operating instructions at the panel','الأجراس والسرينات والإنذار الصوتي سليمة':'Bells, horns and voice alarms OK','الأقفال سليمة':'Locks OK','نظّفت اللوحة الرئيسية من الغبار':'Main panel cleaned of dust','أبواب الطوارئ سليمة':'Exit doors OK','ما فيه أعطال على الشاشة (أو انحلت)':'No fault on the monitor screen (faults fixed)','اختبرت نقطة إنذار يدوية (بالدور): اللوحة استقبلت والإنذار اشتغل':'Manual call point tested (rota): panel received it and the alarm worked','السرينات والفلاشات واضحة وسليمة':'Sounders / strobes clear and in good condition','أبواب التحكم بالدخول تنفتح مع إنذار الحريق':'Access control doors release on fire alarm','نظيف وسليم وما عليه عائق':'Clean, no damage or obstruction','الليد والمؤشرات تشتغل':'LED / indicators working','اختبار الإنذار يشتغل':'Alarm test works','اختبار كامل للـ Loops: كل الزونات ونقاط الإنذار والكواشف':'Complete loop check: all zones, call points and detectors tested','اختبار البطاريات على حمل (فصل الكهرباء الرئيسية)':'Standby batteries tested under load (mains failure)','اختبار حساسية الكواشف بالبخاخ أو جهاز الاختبار المعاير':'Detector sensitivity tested with calibrated aerosol / test equipment','اختبار النظام كامل من البداية للنهاية والتأكد من الـ Cause and Effect':'Full end-to-end system test and cause-and-effect verified','فحص التمديدات وعلب التوصيل وشد الأطراف':'Visual audit of field wiring, junction boxes and terminal tightness','تشييك لوحات الكهرباء والإنارة الشهري':'Electrical panels and lighting monthly check','تشييك المصاعد الشهري':'Elevators monthly check','تشييك لوحة إنذار الحريق الأسبوعي':'Fire alarm panel weekly check','تشييك كواشف الدخان الشهري':'Smoke detectors monthly check','صيانة إنذار الحريق كل 3 شهور':'Fire alarm 3-monthly service','اختبار حساسية الكواشف كل 6 شهور':'Detector sensitivity 6-monthly test','اختبار نظام إنذار الحريق السنوي':'Fire alarm annual system test','كل 3 شهور':'Every 3 months','كل 6 شهور':'Every 6 months','لوحة':'Panel','＋ لوحة':'＋ Panel','مصعد':'Elevator','＋ مصعد':'＋ Elevator','كاشف':'Detector','＋ كاشف':'＋ Detector','النظام':'The system','اللوحات والإنارة':'Panels & lighting','المصاعد':'Elevators','إنذار الحريق (تيار خفيف)':'Fire alarm (Low Current)','التعبئة لفنيي ومهندسي الكهرباء والتيار الخفيف فقط.':'Filled by the Electrical and Low Current technicians and engineers only.','مهندس الكهرباء':'Electrical engineer','اختر التاريخ.':'Choose the date.','يعبّي OK في كل بند فاضي، وأنت علّم الخربان بس.':'Fills OK where empty; mark only the faulty ones.',
 'تكييف':'HVAC','ميكانيكا':'Mechanical','سباكة':'Plumbing','كهرباء':'Electrical','تيار خفيف / إلكترونيات':'Low current / electronics','مدني':'Civil','نجارة':'Carpentry','دهان':'Painting',
 'التكييف':'HVAC','الكهرباء':'Electrical','التيار الخفيف':'Low current','السباكة':'Plumbing','النجارة':'Carpentry','البناء':'Building','الدهان':'Painting','نظام الحريق':'Fire system','السنوي':'Annual check','خطة الصيانة الوقائية':'PPM plan',
 'مكيف، تبريد، تهوية':'AC, cooling, ventilation','مضخات، أبواب أوتوماتيك، معدات':'Pumps, automatic doors, equipment','تسريب، انسداد، مياه':'Leak, blockage, water','إنارة، أفياش، فصل كهرباء':'Lights, sockets, power cut','نداء التمريض، كاميرات، شبكة':'Nurse call, cameras, network','جدران، أرضيات، أسقف، بلاط':'Walls, floors, ceilings, tiles','أبواب، خزائن، أثاث':'Doors, cabinets, furniture','دهان الجدران والأسقف':'Walls and ceilings paint',
@@ -493,7 +493,7 @@ const EN_RX=[
  [/^بيانات المركز · (.+)$/,m=>'Center details · '+m[1]],[/^ليلي \((Night)\)$/,()=>'Night'],[/^نهاري \((Day)\)$/,()=>'Day'],
  [/^(يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر) (\d{4})$/,m=>MON_EN[['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'].indexOf(m[1])]+' '+m[2]],
  [/^⏳ جاري الإرسال \((\d+)\)$/,m=>'⏳ Sending ('+m[1]+')'],[/^⚠ ما انرسل بعد \((\d+)\)$/,m=>'⚠ Not sent yet ('+m[1]+')'],
- [/^التشييك اليومي: (\d+) من 10$/,m=>'Daily checks: '+m[1]+' of 10'],
+ [/^التشييك اليومي: (\d+) من 10$/,m=>'Daily checks: '+m[1]+' of 10'],[/^التشييكات: (\d+) من 10$/,m=>'Checks: '+m[1]+' of 10'],[/^سرعة الاستجابة: (\d+)% = (\d+) من (\d+)$/,m=>'Response speed: '+m[1]+'% = '+m[2]+' of '+m[3]],
  [/^🔴 تشييك الطفايات متأخر (\d+) يوم عمل من يوم موعده: هذا البند ما يزيد عن (\d+)\.$/,m=>'🔴 The extinguisher check was late '+m[1]+' working day(s) since its due day: this item can not be more than '+m[2]+'.'],
  [/^(.+) (\d+)$/,m=>{if(!hasAr(m[1]))return null;const x=enText(m[1],1);return hasAr(x)?null:x+' '+m[2]}]
 ];
@@ -763,7 +763,7 @@ function bell(){exBar();const b=$('#bl');if(!b)return;b.classList.toggle('off',!
     t.classList.add('show');clearTimeout(bell.t);bell.t=setTimeout(()=>t.classList.remove('show'),8000);
     t.onclick=()=>{t.classList.remove('show');markSeen([hcKey(v)]);closeMenu();$('#bp').classList.remove('open');viewCheck(v.no);bell()}}}
 bell.shown=new Set();
-const hcBell=()=>ME&&D.checks?(D.checks||[]).filter(v=>hcMine(v)||(v.status==='returned'&&hcCan(ME))):[];
+const hcBell=()=>ME&&D.checks?(D.checks||[]).filter(v=>hcMine(v)||(v.status==='returned'&&hcCan(ME,v.form))):[];
 const hcKey=v=>'hc:'+v.no+':'+v.status;
 /* the technician's own weekly result, once it is approved (owner, 23 Dec 2026): in the bell, not the form itself */
 const evKey=v=>'ev:'+v.no,evMine=()=>ME&&ME.evs||[],evNew=()=>{const S=new Set(seen());return evMine().filter(v=>!S.has(evKey(v)))};
@@ -1779,8 +1779,8 @@ const WHY_C={parts:'#0B5E5A',subcontractor:'#2F6FB0',approval:'#E0A800',other:'#
 /* the whole site in Analytics (owner, 24 Dec 2026). The labels are written in both languages here; paper is English. */
 const AN_CK=[['daily','HVAC daily','التكييف اليومي','Mechanical','day'],['np','Negative pressure rooms (weekly)','غرف الضغط السالب (أسبوعي)','Mechanical','week'],['monthly','Split A/C monthly','السبليت الشهري','Mechanical','month'],
   ['ext','Fire extinguishers','طفايات الحريق','Mechanical','month'],['spr','Sprinklers','الرشاشات','Mechanical','month'],['fhc','Hose cabinets','كبائن خراطيم الحريق','Mechanical','month'],
-  ['elec_daily','Electrical daily','الكهرباء اليومي','Electrical','day'],['elec_weekly','Electrical weekly','الكهرباء الأسبوعي','Electrical','week'],['elec_monthly','Electrical monthly','الكهرباء الشهري','Electrical','month'],['elec_annual','Electrical annual','الكهرباء السنوي','Electrical','year'],
-  ['lc_daily','Low Current daily','التيار الخفيف اليومي','Electrical','day'],['lc_weekly','Low Current weekly','التيار الخفيف الأسبوعي','Electrical','week'],['lc_monthly','Low Current monthly','التيار الخفيف الشهري','Electrical','month'],
+  ['epn','Electrical panels & lighting','لوحات الكهرباء والإنارة','Electrical','month'],['elv','Elevators','المصاعد','Electrical','month'],
+  ['faw','Fire alarm panel (weekly)','لوحة إنذار الحريق (أسبوعي)','Electrical','week'],['fam','Smoke detectors','كواشف الدخان','Electrical','month'],['fay','Fire alarm annual test','اختبار إنذار الحريق السنوي','Electrical','year'],
   ['civil_notes','Civil other notes','ملاحظات المدني','Civil','note']];
 const AN_CIVIL=['Civil','Carpentry','Painting','Plumbing'];
 const AN_DEP={Mechanical:'ميكانيكا',Electrical:'كهرباء',Civil:'مدني'};
@@ -1792,7 +1792,7 @@ function anCk(f){const X=ANL.x,M=X.more,[k,,,,per]=f,R=M.ck.filter(c=>c[0]===k),
   const cur=anKey(X.today,per);if(per==='year')return{done:have.size,miss:null,cur:have.has(cur),appr,last};
   const from=M.start>X.months[0]+'-01'?M.start:X.months[0]+'-01',want=new Set(),off={};
   for(let t=new Date(from+'T12:00:00Z');;t.setUTCDate(t.getUTCDate()+1)){const d=t.toISOString().slice(0,10);if(d>X.today)break;
-    if(['monthly','ext','spr','fhc'].includes(k)&&d<'2027-01-01')continue;
+    if(['monthly','ext','spr','fhc','epn','elv','faw','fam'].includes(k)&&d<'2027-01-01')continue;
     if(k==='daily'){const m=d.slice(0,7);if(!(m in off))off[m]=hvacOff(m);if(off[m]&&off[m].has(+d.slice(8,10))&&!have.has(d))continue}
     if(k!=='daily'&&per==='day'&&!have.has(d)&&[5,6].includes(new Date(d+'T12:00:00Z').getUTCDay()))continue;
     want.add(anKey(d,per))}
@@ -2141,15 +2141,19 @@ function evForm(old){const bySm=ME.role==='site_manager',techs=D.staff.filter(s=
   const setWeek=()=>{const w=evWeek($('#em').value||mo,S.wk);if(w){$('#ef').value=w[0];$('#eto').value=w[1]}exLt()};
   /* a late extinguisher check in this week holds item 2 (periodic checks) to half its points; the server checks it too */
   /* the daily checks' points for the week are put in item 2 by themselves (the sooner sent, the more); the engineer can change them */
-  let XL=0,XM=10,xq=0,XA=null,WA=null;
-  const exLt=async()=>{const me=++xq,tech=$('#et').value;XL=0;XM=10;let DY=null,WO=null;if(tech){const r=await api({action:'ev_auto',tech,from:$('#ef').value,to:$('#eto').value},true);if(me!==xq||!$('#crits'))return;if(r.ok){XL=r.res.days;XM=r.res.max;DY=r.res.daily;WO=r.res.wo}}
+  let XL=0,XM=10,xq=0,XA=null,WA=null,RA=null;
+  const exLt=async()=>{const me=++xq,tech=$('#et').value;XL=0;XM=10;let DY=null,WO=null,RS=null;if(tech){const r=await api({action:'ev_auto',tech,from:$('#ef').value,to:$('#eto').value},true);if(me!==xq||!$('#crits'))return;if(r.ok){XL=r.res.days;XM=r.res.max;DY=r.res.daily;WO=r.res.wo;RS=r.res.resp}}
     /* work orders: item 6 of the technician's form, item 7 (on time) of the craftsman's */
     const wi=F==='craft'?6:5,wmax=C[wi][3],wset=WO&&WO.rate!=null?Math.round(WO.rate*wmax):null,wd=$('#evwo');if(wd)wd.remove();
     if(!old&&(S.sc[wi]==null||S.sc[wi]===WA))S.sc[wi]=WA=wset;
     if(wset!=null&&$('#cr'+wi)){const WT={ontime:'في وقته',late:'متأخر',open:'ما خلص'};$('#cr'+wi).insertAdjacentHTML('beforeend',`<details id="evwo" open style="margin-top:8px;font-size:13px"><summary><b>أوامر العمل: ${Math.round(WO.rate*100)}% = ${wset} من ${wmax}</b></summary>${WO.orders.map(x=>`<div style="display:flex;justify-content:space-between;border-top:1px solid var(--soft);padding:4px 0"><span dir="ltr">${esc(x.no)}</span><span dir="rtl" class="${x.pts<1?'bad':''}">${WT[x.st]} · ${x.pts*100}%</span></div>`).join('')}</details>`)}
+    /* response speed (owner, 28 Dec 2026): item 9 of the technician's form, from the order given to him to "Started work" by priority */
+    const rd=$('#evrs');if(rd)rd.remove();const rmax=C[8]&&C[8][3],rset=F==='tech'&&RS&&RS.rate!=null?Math.round(RS.rate*rmax):null;
+    if(!old&&F==='tech'&&(S.sc[8]==null||S.sc[8]===RA))S.sc[8]=RA=rset;
+    if(rset!=null&&$('#cr8')){const RT={fast:'بسرعة',slow:'متأخر شوي',late:'متأخر',none:'ما بدأ'};$('#cr8').insertAdjacentHTML('beforeend',`<details id="evrs" open style="margin-top:8px;font-size:13px"><summary><b>سرعة الاستجابة: ${Math.round(RS.rate*100)}% = ${rset} من ${rmax}</b></summary><p class="sub" style="font-size:11px;margin:2px 0">Emergency ساعة · High 4 ساعات · Medium يوم · Low يومين</p>${RS.orders.map(x=>`<div style="display:flex;justify-content:space-between;border-top:1px solid var(--soft);padding:4px 0"><span dir="ltr">${esc(x.no)} · ${esc(x.priority)}</span><span dir="rtl" class="${x.pts<1?'bad':''}">${RT[x.st]}${x.h!=null?' · <span dir="ltr">'+x.h+' h</span>':''} · ${x.pts*100}%</span></div>`).join('')}</details>`)}
     const dl=$('#evdy');if(dl)dl.remove();const set=DY&&DY.score!=null?DY.score:null;
     if(!old&&(S.sc[1]==null||S.sc[1]===XA)&&F==='tech')S.sc[1]=XA=set==null?null:XL?Math.min(set,XM):set;
-    if(set!=null&&$('#cr1'))$('#cr1').insertAdjacentHTML('beforeend',`<details id="evdy" open style="margin-top:8px;font-size:13px"><summary><b>التشييك اليومي: ${set} من 10</b></summary>${DY.days.map(x=>`<div style="display:flex;justify-content:space-between;border-top:1px solid var(--soft);padding:4px 0"><span dir="ltr">${esc(x.day)} · ${esc(x.sys)}</span><span class="${x.pts<8?'bad':''}" dir="ltr">${x.at==='missing'?'✗':esc(x.at.slice(0,10)===x.day?x.at.slice(11,16):x.at.slice(5,16))} · ${x.pts}</span></div>`).join('')}</details>`);
+    if(set!=null&&$('#cr1'))$('#cr1').insertAdjacentHTML('beforeend',`<details id="evdy" open style="margin-top:8px;font-size:13px"><summary><b>التشييكات: ${set} من 10</b></summary>${DY.days.map(x=>`<div style="display:flex;justify-content:space-between;border-top:1px solid var(--soft);padding:4px 0"><span dir="ltr">${esc(x.day)} · ${esc(x.sys)}</span><span class="${x.pts<8?'bad':''}" dir="ltr">${x.at==='missing'?'✗':esc(x.at.slice(0,10)===x.day?x.at.slice(11,16):x.at.slice(5,16))} · ${x.pts}</span></div>`).join('')}</details>`);
     const el=$('#exlt');if(el)el.remove();if(XL&&$('#cr1')){$('#cr1').insertAdjacentHTML('beforeend',`<div class="err" id="exlt" style="margin-top:8px">🔴 تشييك الطفايات متأخر ${XL} يوم عمل من يوم موعده: هذا البند ما يزيد عن ${XM}.</div>`);if(!$('#cnt1').value)$('#cnt1').value='تأخر تشييك الطفايات '+XL+' يوم'}if($('#cn0'))draw()};
   if(old){$('#ef').value=old.from||'';$('#eto').value=old.to||''}else setWeek();
   const build=()=>{const craft=F==='craft';
@@ -2160,7 +2164,7 @@ function evForm(old){const bySm=ME.role==='site_manager',techs=D.staff.filter(s=
     document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c;S.sc[i]=Math.round(C[i][3]*EV_LV[+b.dataset.l][1]);draw()});
     C.forEach((c,i)=>{$('#cs'+i).oninput=()=>{const x=$('#cs'+i).value;S.sc[i]=x===''?null:Math.max(0,Math.min(c[3],Math.round(+x)));draw()};$('#cs'+i).onblur=draw})};
   $('#et').onchange=()=>{const s=D.staff.find(x=>x.name===$('#et').value);if(s){$('#ee').value=s.emp_no||'';$('#ej').value=s.title||'';if(tradesOf(s)[0])$('#es').value=tradesOf(s)[0];
-    const nf=evFormOf(s);if(nf!==F){WA=null;S.nt=C.map((c,i)=>$('#cnt'+i)?$('#cnt'+i).value:'');F=nf;C=evCrit(F);S.sc=C.map(()=>null);S.nt=C.map(()=>'');build();draw()}}exLt()};$('#ef').onchange=$('#eto').onchange=exLt;
+    const nf=evFormOf(s);if(nf!==F){WA=null;RA=null;S.nt=C.map((c,i)=>$('#cnt'+i)?$('#cnt'+i).value:'');F=nf;C=evCrit(F);S.sc=C.map(()=>null);S.nt=C.map(()=>'');build();draw()}}exLt()};$('#ef').onchange=$('#eto').onchange=exLt;
   build();
   if(!old)$('#et').onchange();else{const s=D.staff.find(x=>x.name===old.tech);if(s&&evFormOf(s)!==F)$('#et').onchange()}
   if(old)exLt();
@@ -2301,6 +2305,16 @@ const HC_F={daily:{no:'AIW-HVAC-F01',t:'Daily HVAC Operational Checklist & Log S
   spr:{no:'AIW-FIRE-F02',t:'Monthly Sprinkler System Inspection',ar:'تشييك المرشات الشهري',k:'شهري',m:1,fx:1},
   fhc:{no:'AIW-FIRE-F03',t:'Monthly Fire Hose Cabinet Inspection',ar:'تشييك صناديق الحريق الشهري',k:'شهري',m:1,fx:1},
   np:{no:'AIW-HVAC-F03',t:'Negative Pressure Isolation Rooms Weekly Monitoring Log',ar:'الضغط السالب لغرف العزل · أسبوعي',k:'أسبوعي'}};
+/* the Electrical department's checks (owner's six forms, 28 Dec 2026): el = Electrical / Low Current people fill and sign them,
+   wk = weekly (a date, like the negative pressure log), the others carry a month */
+Object.assign(HC_F,{epn:{no:'AIW-ELEC-F01',t:'Monthly Electrical Panels & Lighting PPM',ar:'تشييك لوحات الكهرباء والإنارة الشهري',k:'شهري',m:1,fx:1,el:1},
+  elv:{no:'AIW-ELEC-F02',t:'Monthly Elevator PPM',ar:'تشييك المصاعد الشهري',k:'شهري',m:1,fx:1,el:1},
+  faw:{no:'AIW-FA-F01',t:'Weekly Fire Alarm Panel Inspection',ar:'تشييك لوحة إنذار الحريق الأسبوعي',k:'أسبوعي',fx:1,el:1,wk:1},
+  fam:{no:'AIW-FA-F02',t:'Monthly Smoke Detector Inspection',ar:'تشييك كواشف الدخان الشهري',k:'شهري',m:1,fx:1,el:1},
+  faq:{no:'AIW-FA-F03',t:'3-Monthly Fire Alarm Service',ar:'صيانة إنذار الحريق كل 3 شهور',k:'كل 3 شهور',m:1,fx:1,el:1},
+  fas:{no:'AIW-FA-F04',t:'6-Monthly Detector Sensitivity Test',ar:'اختبار حساسية الكواشف كل 6 شهور',k:'كل 6 شهور',m:1,fx:1,el:1},
+  fay:{no:'AIW-FA-F05',t:'Annual Fire Alarm System Test',ar:'اختبار نظام إنذار الحريق السنوي',k:'سنوي',m:1,fx:1,el:1}});
+const HC_EL=f=>!!(f&&HC_F[f]&&HC_F[f].el),hcTrF=f=>HC_EL(f)?'Electrical':'HVAC';
 const HC_ST={draft:'مسودة',returned:'مُعاد للفني',eng_review:'بانتظار المهندس',sm_review:'بانتظار مدير الموقع',moh_review:'بانتظار مهندس الوزارة',ipc_review:'بانتظار مكافحة العدوى',dir_review:'بانتظار مدير المركز',approved:'معتمد نهائياً'};
 const HC_NEXT={eng_review:'engineer',sm_review:'site_manager',moh_review:'moh',ipc_review:'ipc',dir_review:'director'};
 const HC_SIG=[['tech','TECHNICIAN','الفني'],['eng','MECHANICAL ENGINEER','المهندس الميكانيكي'],['sm','SITE MANAGER','مدير الموقع'],['moh','MOH ENGINEER','مهندس الوزارة']];
@@ -2309,13 +2323,14 @@ const hcRowDone=r=>!!(r&&r.p&&r.nz&&r.lk&&r.s&&(r.p==='OFF'||(r.rt!==''&&r.st!==
 const hcRowFlag=r=>!!r&&(r.s==='NO'||r.nz==='Yes'||r.lk==='Yes');
 const hcUnitDone=u=>!!(u&&u.date&&u.t.every(x=>x.s));
 const hcUnitFlag=u=>!!u&&u.t.some(x=>x.s==='NO');
-const hcCan=s=>!!s&&(WORKER(s)||s.role==='engineer')&&tradesOf(s).some(t=>t==='HVAC'||t==='Mechanical');
+const hcCan=(s,f)=>!!s&&(WORKER(s)||s.role==='engineer')&&tradesOf(s).some(t=>HC_EL(f)?ELEC_T.includes(t):t==='HVAC'||t==='Mechanical');
 /* name printed when a checklist is not signed yet: looked up in the team by role (and the HVAC engineer for 'eng'); empty if nobody matches */
-const hcDefName=x=>{const r=x==='eng'?engsFor({trade:'HVAC'})[0]:D.staff.find(s=>s.role===(x==='sm'?'site_manager':'moh'));return r?r.name:''};
-const hcEngMe=()=>ME.role==='engineer'&&engsFor({trade:'HVAC'}).some(s=>s.id===ME.id);
-const hcMine=v=>!pending(v.no)&&HC_NEXT[v.status]===ME.role&&(v.status!=='eng_review'||hcEngMe());
-const hcWaiting=()=>(D.checks||[]).filter(v=>hcMine(v)||(['draft','returned'].includes(v.status)&&hcCan(ME)&&(v.status==='returned'||v.by===ME.name)));
-const hcPeriod=v=>v.form==='daily'?`${v.period} · ${v.shift==='Night'?'ليلي':'نهاري'} (${v.shift})`:v.form==='np'?`${v.period} · Week ${npWeek(v.period)}`:`${MON_AR[+String(v.period).slice(5,7)-1]||''} ${String(v.period).slice(0,4)}`;
+const hcDefName=(x,f)=>{const r=x==='eng'?engsFor({trade:hcTrF(f)})[0]:D.staff.find(s=>s.role===(x==='sm'?'site_manager':'moh'));return r?r.name:''};
+/* the Electrical checks' engineer step: an engineer with Electrical or Low Current; with no such engineer in the team, the admin (same rule as hcEngF_) */
+const hcEngMe=f=>ME.role==='engineer'&&(HC_EL(f)?tradesOf(ME).some(t=>ELEC_T.includes(t))||!!ME.admin&&!D.staff.some(s=>s.role==='engineer'&&tradesOf(s).some(t=>ELEC_T.includes(t))):engsFor({trade:hcTrF(f)}).some(s=>s.id===ME.id));
+const hcMine=v=>!pending(v.no)&&HC_NEXT[v.status]===ME.role&&(v.status!=='eng_review'||hcEngMe(v.form));
+const hcWaiting=()=>(D.checks||[]).filter(v=>hcMine(v)||(['draft','returned'].includes(v.status)&&hcCan(ME,v.form)&&(v.status==='returned'||v.by===ME.name)));
+const hcPeriod=v=>HC_EL(v.form)&&HC_F[v.form].wk?String(v.period).slice(0,10):v.form==='daily'?`${v.period} · ${v.shift==='Night'?'ليلي':'نهاري'} (${v.shift})`:v.form==='np'?`${v.period} · Week ${npWeek(v.period)}`:`${MON_AR[+String(v.period).slice(5,7)-1]||''} ${String(v.period).slice(0,4)}`;
 const hcEmpty=form=>{const d={};if(form==='daily'){d.rows={};HC_ASSETS.forEach(a=>d.rows[a.c]={p:'',rt:'',st:'',nz:'',lk:'',s:'',rm:''})}else{d.units={};HC_SPLIT.forEach(a=>d.units[a.c]={date:'',by:'',t:HC_TASKS.map(()=>({s:'',d:'',r:''})),rm:''})}return d};
 /* readings of a record, with every unit of the form present (a unit added to the list later starts empty) */
 const hcFull=(form,data)=>{const e=hcEmpty(form);if(form==='daily'){const R=(data&&data.rows)||{};for(const c in e.rows)if(R[c])e.rows[c]=Object.assign(e.rows[c],R[c])}else{const U=(data&&data.units)||{};for(const c in e.units)if(U[c]){const u=U[c];e.units[c]={date:u.date||'',by:u.by||'',rm:u.rm||'',t:HC_TASKS.map((_,i)=>Object.assign({s:'',d:'',r:''},(u.t||[])[i]||{}))}}}return e};
@@ -2327,7 +2342,7 @@ async function hcGet(no,quiet){const s=(D.checks||[]).find(x=>x.no===no);if(HCD[
   if(!r.ok){if(!quiet)alertMsg(r.error);return null}return HCD[no]=r.res.rec}
 /* Speed (17 Dec 2026): the checklists this person is likely to open next are fetched quietly ahead of the tap */
 async function prefetch(){if(prefetch.on||!ME||ME.must_change)return;prefetch.on=true;
-  try{for(const v of hcBell().concat((D.checks||[]).filter(v=>v.status==='draft'&&hcCan(ME)&&v.by===ME.name)).slice(0,4)){if(!ME)break;await hcGet(v.no,true)}}finally{prefetch.on=false}}
+  try{for(const v of hcBell().concat((D.checks||[]).filter(v=>v.status==='draft'&&hcCan(ME,v.form)&&v.by===ME.name)).slice(0,4)){if(!ME)break;await hcGet(v.no,true)}}finally{prefetch.on=false}}
 /* Send in the background (17 Dec 2026): submit and approve are kept on the phone (om_out) until the server has answered,
    so the person carries on at once. A lost connection is retried with the same request id; a refusal is shown in red. */
 const outAll=()=>{try{return JSON.parse(localStorage.getItem('om_out')||'[]')}catch(e){return[]}};
@@ -2390,8 +2405,9 @@ const HC_DEPTS=[
     {k:'fire',ar:'نظام الحريق',en:'Fire system',ic:'🧯',forms:['ext','spr','fhc'],wo:['Fire Fighting'],kw:/fire|extingu|sprinkl|hose|حريق|طفاي|مرش|رشاش/i,kwT:['Mechanical']},
     {k:'ppm',ar:'خطة الصيانة الوقائية',en:'PPM plan',ic:'🗓️',ppm:1}]},
   {k:'elec',ar:'كهرباء',en:'Electrical',ic:'⚡',sys:[
-    {k:'power',ar:'الكهرباء',en:'Electrical power',ic:'🔌',ups:['elec_daily','elec_weekly','elec_monthly','elec_annual'],wo:['Electrical']},
-    {k:'lc',ar:'التيار الخفيف',en:'Low Current',ic:'📡',ups:['lc_daily','lc_weekly','lc_monthly'],wo:['Low Current']}]},
+    {k:'power',ar:'اللوحات والإنارة',en:'Panels & lighting',ic:'🔌',forms:['epn'],wo:['Electrical']},
+    {k:'elv',ar:'المصاعد',en:'Elevators',ic:'🛗',forms:['elv'],wo:['Electrical'],kw:/elevator|lift|مصعد|مصاعد|اسانسير/i,kwT:['Electrical']},
+    {k:'fa',ar:'إنذار الحريق (تيار خفيف)',en:'Fire alarm (Low Current)',ic:'🚨',forms:['faw','fam','faq','fas','fay'],wo:['Low Current']}]},
   {k:'civil',ar:'مدني',en:'Civil',ic:'🏗️',sys:[
     {k:'carp',ar:'النجارة',en:'Carpentry',ic:'🪚',wo:['Carpentry']},
     {k:'plumb',ar:'السباكة',en:'Plumbing',ic:'🚰',wo:['Plumbing']},
@@ -2576,9 +2592,9 @@ function viewPPM(wk){const T=(e,a)=>LANG==='ar'?a:e;
   if(!PPM&&!viewPPM.busy&&D.ppm){viewPPM.busy=true;ppmLoad().then(ok=>{viewPPM.busy=false;if($('#ppa')){if(ok)viewPPM(wk);else $('#ppa').innerHTML=`<div class="err">${T('Could not load the approval','ما قدرنا نجيب الاعتماد')}</div>`}})}}
 /* level 3 is viewChecks with a system: one card per check type; a form's own list is viewChecks(.., form) */
 function viewHcSys(k){viewChecks(null,'',k)}
-function hcList(form,sk){TAB=form==='daily'?'hcd':form==='monthly'?'hcm':'hchvac';nav();viewChecks(null,form,sk)}
+function hcList(form,sk){TAB=form==='daily'?'hcd':form==='monthly'?'hcm':HC_EL(form)?'hcelec':'hchvac';nav();viewChecks(null,form,sk)}
 const hcSysFull=x=>(x.forms||[]).length||(x.ups||[]).length;
-function viewChecks(f,fm,sk){if(APPR(ME)){fm='np';sk=undefined}if(!fm&&!sk)return hcTop();const [hd,hs]=hcSysOf(fm?hcFormSys(fm):sk);const L=(D.checks||[]).filter(v=>!fm||v.form===fm),W=hcWaiting().filter(v=>!fm||v.form===fm);f=f||(W.length?'wait':'all');const show=f==='wait'?W:L;const can=hcCan(ME);if(fm)DLIST=()=>viewChecks(f,fm,sk);
+function viewChecks(f,fm,sk){if(APPR(ME)){fm='np';sk=undefined}if(!fm&&!sk)return hcTop();const [hd,hs]=hcSysOf(fm?hcFormSys(fm):sk);const L=(D.checks||[]).filter(v=>!fm||v.form===fm),W=hcWaiting().filter(v=>!fm||v.form===fm);f=f||(W.length?'wait':'all');const show=f==='wait'?W:L;const can=hcCan(ME,fm||(hs.forms||[])[0]);if(fm)DLIST=()=>viewChecks(f,fm,sk);
   const t=new Date(),ym=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0'),td=today();
   const cur=(form,per)=>(D.checks||[]).filter(v=>v.form===form&&String(v.period).startsWith(per));
   const mine=form=>hcWaiting().filter(v=>v.form===form).length,all=form=>(D.checks||[]).filter(v=>v.form===form).length;
@@ -2586,18 +2602,18 @@ function viewChecks(f,fm,sk){if(APPR(ME)){fm='np';sk=undefined}if(!fm&&!sk)retur
   const old=ME.role!=='technician'&&ME.role!=='craftsman'&&!VIEWER(ME)&&hs.k==='hvac'&&(!fm||!HC_F[fm].fx&&fm!=='np')?'<details style="margin-top:16px"><summary class="btn sec sm" style="display:inline-block">🗂 تشييكات الصفحة القديمة (روابط الواتساب)</summary><div id="hl"><p class="sub">جاري التحميل…</p></div></details>':'';
   $('#app').innerHTML=hcCSS+(fm?`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk" ${APPR(ME)?'style="display:none"':''}>→ ${hs.ar}</button></p>
   <div class="hero"><b>${HC_F[fm].ar}</b><span dir="ltr">${HC_F[fm].no} · ${HC_F[fm].t}</span></div>
-  ${can?`<button class="btn" data-new="${fm}" style="margin-top:10px">＋ ${fm==='np'?'سجل ضغط سالب جديد':'تشييك '+HC_F[fm].k+' جديد'}</button>`:APPR(ME)||VIEWER(ME)?'':'<p class="sub" style="font-size:12px">التعبئة لفنيي ومهندسي التكييف والميكانيكا فقط.</p>'}
+  ${can?`<button class="btn" data-new="${fm}" style="margin-top:10px">＋ ${fm==='np'?'سجل ضغط سالب جديد':'تشييك '+HC_F[fm].k+' جديد'}</button>`:APPR(ME)||VIEWER(ME)?'':'<p class="sub" style="font-size:12px">'+(HC_EL(fm)?'التعبئة لفنيي ومهندسي الكهرباء والتيار الخفيف فقط.':'التعبئة لفنيي ومهندسي التكييف والميكانيكا فقط.')+'</p>'}
   ${fm==='ext'?exCard():''}
   <div class="chips" style="margin-top:12px"><button class="chip ${f==='wait'?'on':''}" data-f="wait">بانتظاري (${W.length})</button><button class="chip ${f==='all'?'on':''}" data-f="all">الكل (${L.length})</button></div>
   ${show.map(hcCard).join('')||`<p class="sub" style="margin-top:14px">${f==='wait'?'ما فيه شي بانتظارك هنا.':'ما فيه شي هنا للحين.'}</p>`}
   ${old}</div>`:`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ ${hd.ar}</button></p>
   <div class="hero"><b>${hs.ic} ${hs.ar} · ${hs.en}</b><span>${hd.ar} · ${hd.en} · اختر نوع التشييك</span></div>
-  ${(hs.forms||[]).map(x=>x==='daily'?card('daily','يومي',HC_ASSETS.length+' units',td,'today'):x==='monthly'?card('monthly','شهري',HC_SPLIT.length+' split units',ym,'this month'):x==='np'?card('np','أسبوعي','5 rooms',ym,'this month'):card(x,'شهري',FX[x].unit,ym,'this month')).join('')}
+  ${(hs.forms||[]).map(x=>x==='daily'?card('daily','يومي',HC_ASSETS.length+' units',td,'today'):x==='monthly'?card('monthly','شهري',HC_SPLIT.length+' split units',ym,'this month'):x==='np'?card('np','أسبوعي','5 rooms',ym,'this month'):card(x,HC_F[x].k,FX[x].unit,ym,'this month')).join('')}
   ${hs.k==='hvac'&&washSee()?`<div class="fc" data-wash="1" style="cursor:pointer"><div><b>💧 الغسيل (السيرفس) · Washing</b><small>جدول غسيل الوحدات وصور قبل وبعد</small></div><span>←</span></div>`:''}
   ${(hs.ups||[]).map(upCard).join('')}
   ${hs.wo?`<div class="fc" data-wbox="${hs.k}" style="cursor:pointer"><div><b>🗂 أوامر العمل المقفلة · Closed work orders</b><small>${hcWos(hs).length} · تبقى هنا 180 يوم، ونسختها PDF في Google Drive</small></div><span>←</span></div>`:''}
   ${hs.soon?`<div class="fc soon"><div><b>التشييك السنوي</b><small>${hs.soon}</small></div></div>`:''}
-  ${can||!(hs.forms||[]).length?'':'<p class="sub" style="font-size:12px">التعبئة لفنيي ومهندسي التكييف والميكانيكا فقط.</p>'}
+  ${can||!(hs.forms||[]).length?'':'<p class="sub" style="font-size:12px">'+(HC_EL((hs.forms||[])[0])?'التعبئة لفنيي ومهندسي الكهرباء والتيار الخفيف فقط.':'التعبئة لفنيي ومهندسي التكييف والميكانيكا فقط.')+'</p>'}
   ${old}</div>`);
   $('#app').onclick=null;$('#bk').onclick=fm?()=>hcList('',hs.k):()=>{TAB='hc'+hd.k;nav();viewHcDept(hd.k)};
   document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>viewChecks(b.dataset.f,fm));
@@ -2829,15 +2845,96 @@ const FX={
     ['Coupling and gasket OK','الوصلة والجلدة سليمة'],
     ['Extinguisher in the cabinet OK (if any)','الطفاية اللي داخل الصندوق سليمة (إن وجدت)'],
     ['Clean, no rust, nothing stored inside','نظيف وبدون صدأ ومافيه أغراض']]}};
+/* the Electrical checks (owner's six forms, 28 Dec 2026): fixed = items always on the form (the system, the mimic panels), only = no other items */
+Object.assign(FX,{epn:{unit:'panels',one:'لوحة',add:'＋ لوحة',el:1,fields:[['loc','الموقع · Location'],['id','اسم اللوحة · Panel name'],['v','الجهد الداخل (V) · Incoming volts']],tasks:[
+    ['Persons at the work location informed before starting','أبلغت الموجودين في الموقع قبل البدء'],
+    ['Proper tools and PPE ready','جهّزت العدة ومعدات السلامة'],
+    ['Safety procedures checked before work in the electrical room','راجعت إجراءات السلامة قبل الشغل في غرفة الكهرباء'],
+    ['Panel cleaned with air blower and cloth','نظّفت اللوحة بالمنفاخ والقماش'],
+    ['All terminal connections checked and tightened','شدّيت كل التوصيلات'],
+    ['Info labels in place','الملصقات في مكانها'],
+    ['No loose connection (visual)','ما فيه توصيلة سايبة (بالنظر)'],
+    ['No heat or hot spot in connections, thimbles or terminals (replace if any)','ما فيه سخونة في التوصيلات أو الأطراف (إذا فيه، تتغير)'],
+    ['Incoming voltage normal','الجهد الداخل طبيعي'],
+    ['Body earth connection OK','توصيل الأرضي سليم'],
+    ['No abnormal sound','ما فيه صوت غريب'],
+    ['Load within the panel\'s capacity','الحمل ضمن سعة اللوحة'],
+    ['Emergency lights working','إنارة الطوارئ تشتغل'],
+    ['OR / ICU rooms parameters OK','قراءات غرف العمليات والعناية المركزة سليمة'],
+    ['Lighting distribution panel load OK','حمل لوحة توزيع الإنارة سليم'],
+    ['Lighting MCB / MCCB OK (visual)','قواطع الإنارة MCB / MCCB سليمة (بالنظر)'],
+    ['Electrical room moisture and temperature OK','الرطوبة والحرارة في غرفة الكهرباء طبيعية']]},
+  elv:{unit:'elevators',one:'مصعد',add:'＋ مصعد',el:1,fields:[['id','رقم المصعد · Elevator No.'],['loc','الموقع · Location'],['sn','الرقم التسلسلي · Serial No.'],['g1','فتحة باب الشافت مم (2 إلى 5) · Shaft door gap mm'],['g2','فتحة باب الكابينة مم (4 إلى 6) · Cabin door gap mm'],['g3','مستوى الأرضية مم (-5 إلى 5) · Floor level mm']],tasks:[
+    ['Persons informed of the elevator stop, noted in the log','أبلغت المعنيين بإيقاف المصعد وسجّلتها'],
+    ['Proper tools and PPE ready','جهّزت العدة ومعدات السلامة'],
+    ['Light on the basic level','فيه إنارة في الدور الأساسي'],
+    ['"Elevator out of order" label hung with start and finish time','علّقت لوحة «المصعد متوقف» مع وقت البداية والنهاية'],
+    ['Info labels in place','الملصقات في مكانها'],
+    ['Call buttons connected, not damaged and responding','أزرار الطلب موصولة وسليمة وتستجيب'],
+    ['Shaft doors: no visible damage','أبواب الشافت ما فيها تلف ظاهر'],
+    ['Gap between shaft doors and frames 2 to 5 mm','الفتحة بين أبواب الشافت والإطار من 2 إلى 5 مم'],
+    ['Display: no damage','الشاشة سليمة'],
+    ['Cabin: walls, doors, lights, handrails, floor, glass and COP panel OK','الكابينة: الجدران والأبواب والإنارة والمسكات والأرضية والزجاج ولوحة الأزرار سليمة'],
+    ['Gap between cabin door bottom and floor 5 +/- 1 mm','الفتحة تحت باب الكابينة 5 مم (±1)'],
+    ['Call contact to the dispatcher works','الاتصال بغرفة التحكم يشتغل'],
+    ['Door reverse device works (doors open at once)','حساس رجوع الباب يشتغل (الباب يفتح على طول)'],
+    ['Cabin answers every floor, no jerks or noise','الكابينة تروح لكل دور بدون رجّة أو صوت'],
+    ['Cabin floor level with each floor +/- 5 mm','مستوى أرضية الكابينة مع كل دور ±5 مم'],
+    ['Cabin door locks hold while moving','أقفال باب الكابينة ماسكة وهي تمشي'],
+    ['Shaft door leads, call posts and gaps OK on each floor','أبواب الشافت وأزرار الطلب والفتحات سليمة في كل دور'],
+    ['Emergency / inspection panel status and LED test OK','لوحة الطوارئ والفحص واختبار الليد سليم'],
+    ['Cabin placed on the upper floor for roof access','وقّفت الكابينة في الدور العلوي للوصول للسقف'],
+    ['Power cut with Lockout / Tag out','فصلت الكهرباء مع Lockout / Tag out'],
+    ['Controller and control panel cleaned of dust','نظّفت الكنترولر ولوحة التحكم من الغبار'],
+    ['Elevator motor load checked','فحصت حمل موتور المصعد'],
+    ['Trial run in both directions from the machine room','شغّلته تجربة في الاتجاهين من غرفة المكائن'],
+    ['Winch works smoothly, no vibration or strikes','الونش يشتغل بنعومة بدون اهتزاز أو ضرب']]},
+  faw:{unit:'panels',one:'لوحة',add:'＋ لوحة',el:1,fields:[['id','اللوحة · Panel'],['loc','الموقع · Location'],['mcp','نقطة الإنذار اللي اختبرتها · Call point tested']],tasks:[
+    ['Signals operate on AC power','الإشارات تشتغل على كهرباء AC'],
+    ['System operates on standby power','النظام يشتغل على الطاقة الاحتياطية'],
+    ['Battery status OK, power ready','البطارية سليمة وجاهزة'],
+    ['Main fire control panel OK','لوحة التحكم الرئيسية سليمة'],
+    ['Alarm devices and trouble indicators OK (visual)','أجهزة الإنذار ومؤشرات الأعطال سليمة (بالنظر)'],
+    ['Wiring system and main panel wiring OK','التمديدات وأسلاك اللوحة الرئيسية سليمة'],
+    ['Operating instructions at the panel','تعليمات التشغيل موجودة عند اللوحة'],
+    ['Bells, horns and voice alarms OK','الأجراس والسرينات والإنذار الصوتي سليمة'],
+    ['Locks OK','الأقفال سليمة'],
+    ['Main panel cleaned of dust','نظّفت اللوحة الرئيسية من الغبار'],
+    ['Exit doors OK','أبواب الطوارئ سليمة'],
+    ['No fault on the monitor screen (faults fixed)','ما فيه أعطال على الشاشة (أو انحلت)'],
+    ['Manual call point tested (rota): panel received it and the alarm worked','اختبرت نقطة إنذار يدوية (بالدور): اللوحة استقبلت والإنذار اشتغل'],
+    ['Sounders / strobes clear and in good condition','السرينات والفلاشات واضحة وسليمة'],
+    ['Access control doors release on fire alarm','أبواب التحكم بالدخول تنفتح مع إنذار الحريق']]},
+  fam:{unit:'detectors',one:'كاشف',add:'＋ كاشف',el:1,fixed:[{id:'MIMIC',loc:'Mimic / repeater panels'}],fields:[['loop','الـ Loop · Loop'],['id','رقم الكاشف · Detector No.'],['loc','الموقع · Location']],tasks:[
+    ['Clean, no damage or obstruction','نظيف وسليم وما عليه عائق'],
+    ['LED / indicators working','الليد والمؤشرات تشتغل'],
+    ['Alarm test works','اختبار الإنذار يشتغل']]},
+  faq:{unit:'system',one:'النظام',add:'',el:1,only:1,fixed:[{id:'FA',loc:'Fire alarm system'}],fields:[['loc','النظام · System']],tasks:[
+    ['Complete loop check: all zones, call points and detectors tested','اختبار كامل للـ Loops: كل الزونات ونقاط الإنذار والكواشف'],
+    ['Standby batteries tested under load (mains failure)','اختبار البطاريات على حمل (فصل الكهرباء الرئيسية)']]},
+  fas:{unit:'system',one:'النظام',add:'',el:1,only:1,fixed:[{id:'FA',loc:'Fire alarm system'}],fields:[['loc','النظام · System']],tasks:[
+    ['Detector sensitivity tested with calibrated aerosol / test equipment','اختبار حساسية الكواشف بالبخاخ أو جهاز الاختبار المعاير']]},
+  fay:{unit:'system',one:'النظام',add:'',el:1,only:1,fixed:[{id:'FA',loc:'Fire alarm system'}],fields:[['loc','النظام · System']],tasks:[
+    ['Full end-to-end system test and cause-and-effect verified','اختبار النظام كامل من البداية للنهاية والتأكد من الـ Cause and Effect'],
+    ['Visual audit of field wiring, junction boxes and terminal tightness','فحص التمديدات وعلب التوصيل وشد الأطراف']]}});
+/* weekly fire alarm test (owner's PPM schedule: one manual call point a week, on a rota): the next point after last week's, from
+   Settings fa_mcp (a comma list of call points); with no list the technician types the one he tested */
+const faNext=last=>{const L=(D.cfg&&D.cfg.fa_mcp)||[];if(!L.length)return'';const i=L.indexOf(String(last||'').trim());return L[(i+1)%L.length]};
+/* elevator readings in mm: the line each one decides and its range (same as ELV_RNG in Code.gs) */
+const ELV_R={g1:[7,2,5],g2:[10,4,6],g3:[14,-5,5]};
+/* a line decided by a reading that is filled in cannot be tapped (nawaf's review, 28 Dec 2026) */
+const elvLock=(u,j)=>Object.keys(ELV_R).some(g=>ELV_R[g][0]===j&&String(u[g]||'').trim()!=='');
+const toLatin=x=>String(x).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+const elvRead=u=>{for(const g in ELV_R){const[j,lo,hi]=ELV_R[g],x=String(u[g]||'').trim();if(x===''||isNaN(+x))continue;u.t[j]=+x<lo||+x>hi?{s:'NO',d:x+' mm ('+lo+' to '+hi+')'}:{s:'OK',d:''}}return u};
 /* the hose cabinets of the site (owner, 26 Dec 2026): fixed, the monthly check always has these seven */
 const FHC_LIST=['Shelter Center · Isolation ward','Shelter Center · GF, opposite Emergency','Shelter Center · 1F, General Ward 1','Shelter Center · 1F, General Ward 2','Services Building','Shariyan','Hospitality Building'].map((loc,i)=>({id:String(i+1),loc}));
 /* saved and printed in English; an Arabic screen shows these seven names in Arabic (any other name stays as typed) */
 const fhcName=l=>LANG==='ar'&&FHC_LIST.some(x=>x.loc===l)?l.split(' · ').map(p=>AR[p]||p).join(' · '):l;
-const fxEmpty=form=>({zone:'',from:'',to:'',ph:'',loc:'',id:'',type:'',size:'',pr:'',t:FX[form].tasks.map(()=>({s:'',d:''})),rm:''});
+const fxEmpty=form=>({zone:'',from:'',to:'',ph:'',loc:'',id:'',type:'',size:'',pr:'',loop:'',v:'',sn:'',mcp:'',g1:'',g2:'',g3:'',t:FX[form].tasks.map(()=>({s:'',d:''})),rm:''});
 /* a CO2 extinguisher has no pressure gauge (owner, 27 Dec 2026): its gauge line is always N/A, never a note, never a work order */
 const FX_GAUGE=1,fxNoGauge=(form,u)=>form==='ext'&&!!u&&u.type==='CO2';
 const fxGauge=(form,u)=>{if(fxNoGauge(form,u))u.t[FX_GAUGE]={s:'N/A',d:''};return u};
-const fxItem=(form,u)=>{const e=fxEmpty(form);u=u||{};return fxGauge(form,Object.assign(e,{zone:u.zone||'',from:u.from||'',to:u.to||'',ph:u.ph||'',loc:u.loc||'',id:u.id||'',type:u.type||'',size:u.size||'',pr:u.pr||'',rm:u.rm||'',t:e.t.map((x,i)=>Object.assign(x,(u.t||[])[i]||{}))}))};
+const fxItem=(form,u)=>{const e=fxEmpty(form);u=u||{};return fxGauge(form,Object.assign(e,{zone:u.zone||'',from:u.from||'',to:u.to||'',ph:u.ph||'',loc:u.loc||'',id:u.id||'',type:u.type||'',size:u.size||'',pr:u.pr||'',loop:u.loop||'',v:u.v||'',sn:u.sn||'',mcp:u.mcp||'',g1:u.g1||'',g2:u.g2||'',g3:u.g3||'',wo:u.wo||'',rm:u.rm||'',t:e.t.map((x,i)=>Object.assign(x,(u.t||[])[i]||{}))}))};
 const fxDone=(u,f)=>!!(u&&u.loc&&u.t.every(x=>x.s)&&(!f||!FX[f].photo||u.ph));
 const fxFlag=u=>!!u&&u.t.some(x=>x.s==='NO');
 /* negative pressure: the rooms on the paper form, and the limits printed at its foot */
@@ -2969,7 +3066,7 @@ async function exCam(label){const box=document.createElement('div');box.id='cam'
 
 /* fill a fire system check (new, draft or returned) */
 async function fxForm(old,form){const F=FX[form],lk='om_hc_'+(old?old.no:'new_'+form);let loc=null;try{loc=JSON.parse(store.get(lk)||'null')}catch(e){}
-  const S={no:old?old.no:'',period:old?old.period:hcMonthNow(),items:null,open:-1};
+  const S={no:old?old.no:'',period:old?old.period:HC_F[form].wk?today():hcMonthNow(),items:null,open:-1};
   /* on the early day the coming month is offered first, so a December check is not started by mistake */
   if(!old&&form==='ext'&&!(loc&&loc.period)&&exEarlyOk(exNext())){const n=exNext();S.period=await new Promise(ok=>{$('#app').innerHTML=`<div class="card" id="xpk"><h3>تشييك الطفايات · Extinguisher check</h3><p class="sub">اليوم آخر يوم في الشهر، وتقدر تسوي تشييك الشهر الجاي من الحين. · Today is the last day of the month: you can do next month's check now.</p>
       <button class="btn" id="xpn">تشييك الشهر الجاي · Next month's check <span dir="ltr">(${n})</span></button><button class="btn sec" id="xpc" style="margin-top:8px">تشييك هذا الشهر · This month's check <span dir="ltr">(${hcMonthNow()})</span></button></div>`;$('#xpn').onclick=()=>ok(n);$('#xpc').onclick=()=>ok(hcMonthNow())})}
@@ -2977,7 +3074,8 @@ async function fxForm(old,form){const F=FX[form],lk='om_hc_'+(old?old.no:'new_'+
   else{/* a new month starts with last month's items (place, number, type), the checks empty */
     const prev=(D.checks||[]).filter(x=>x.form===form&&x.status!=='cancelled').sort((a,b)=>String(b.period).localeCompare(String(a.period)))[0];
     let p=null;if(prev){$('#app').innerHTML=SPIN;p=await hcGet(prev.no)}
-    S.items=p&&p.data&&(p.data.items||[]).length?p.data.items.map(u=>fxItem(form,{loc:u.loc,id:u.id,type:u.type,size:u.size})):[fxEmpty(form)];
+    S.items=p&&p.data&&(p.data.items||[]).length?p.data.items.map(u=>fxItem(form,{loc:u.loc,id:u.id,type:u.type,size:u.size,loop:u.loop,sn:u.sn,mcp:form==='faw'?faNext(u.mcp):''})):[fxEmpty(form)];
+    if(form==='faw'&&!(p&&p.data&&(p.data.items||[]).length))S.items=[fxItem(form,{id:'Cooper CF3000',loc:'Ground floor',mcp:faNext('')})];
     if(form==='ext'&&exAll().length)S.items=[]}
   if(loc&&loc.form===form&&(!old||loc.base===old.updated)){S.items=(loc.items||[]).map(u=>fxItem(form,u));if(!old)S.period=loc.period||S.period}
   /* every extinguisher of the list is in the check, with the list's own place and dates; one that is missing is added */
@@ -2988,6 +3086,9 @@ async function fxForm(old,form){const F=FX[form],lk='om_hc_'+(old?old.no:'new_'+
     const M=new Map(S.items.filter(u=>u.id).map(u=>[String(u.id).trim(),u]));
     FHC_LIST.forEach(x=>{const u=M.get(x.id);if(u){u.reg=1;u.loc=x.loc}else S.items.push(Object.assign(fxItem(form,x),{reg:1}))});
     S.items=S.items.filter(u=>u.reg||u.loc||u.t.some(x=>x.s)).sort((a,b)=>(+a.id||99)-(+b.id||99))}
+  /* the Electrical checks' fixed items: always on the form with their own name (the system, the mimic / repeater panels) */
+  if(F.fixed){const M=new Map(S.items.filter(u=>u.id).map(u=>[String(u.id).trim(),u]));F.fixed.slice().reverse().forEach(x=>{const u=M.get(x.id);if(u){u.reg=1;u.loc=x.loc}else S.items.unshift(Object.assign(fxItem(form,x),{reg:1}))});
+    S.items=S.items.filter(u=>u.reg||!F.only&&(u.loc||u.id||u.t.some(x=>x.s)));if(!F.only&&S.items.length===F.fixed.length)S.items.push(fxEmpty(form))}
   if(!S.items.length)S.items=[fxEmpty(form)];
   const up=new Map();/* photos on their way: item -> {st:'up'|'bad', blob} */
   const pho=(u,i)=>{if(!F.photo)return'';const p=up.get(u);return `<div class="xph" style="margin-top:8px;padding:8px;border-radius:10px;background:${u.ph?'#E8F5EC':'#FFF6E0'}">${p&&p.st==='up'?'<i class="spin" style="width:18px;height:18px;display:inline-block;vertical-align:middle"></i> الصورة تنرفع · Uploading'
@@ -2996,8 +3097,8 @@ async function fxForm(old,form){const F=FX[form],lk='om_hc_'+(old?old.no:'new_'+
     :`<button type="button" class="btn sm" data-xcam="${i}">📷 صوّر الطفاية · Take photo</button> <small style="color:var(--mut)">لازم صورة لكل طفاية · Required</small>`}</div>`};
   const keep=()=>store.set(lk,JSON.stringify({form,base:old?old.updated:'',period:S.period,items:S.items.map(({reg,...u})=>u)}));
   const seg=(i,j,v)=>`<span class="sg2">${['OK','NO','N/A'].map(o=>`<button type="button" data-xi="${i}" data-xt="${j}" data-v="${o}" class="${v===o?'on':''}${v===o&&o==='NO'?' bad':''}">${o}</button>`).join('')}</span>`;
-  const item=(u,i)=>`<details class="u ${fxFlag(u)?'flag':fxDone(u,form)?'done':''}" id="x_${i}" ${S.open===i?'open':''}><summary><div class="uh"><span>${i+1}. ${esc(fhcName(u.loc)||F.one+' جديدة')}${u.id?' · <span dir="ltr">'+esc(u.id)+'</span>':''}</span><small>${F.photo?(u.ph?'📷 ':'')+(u.zone?esc(u.zone)+' · ':''):''}${u.t.filter(x=>x.s).length}/${u.t.length}${fxFlag(u)?' · <span class="bad">⚠</span>':''}</small></div></summary>
-    <div class="g">${F.fields.map(([k,l,o])=>`<div><span class="k">${l}</span>${o==='date'?`<input type="date" data-xf="${i}.${k}" value="${esc(u[k])}">${k==='to'?exTag(u.to):''}`:o?`<select data-xf="${i}.${k}"><option value=""></option>${o.map(x=>`<option ${u[k]===x?'selected':''}>${x}</option>`).join('')}</select>`:`<input data-xf="${i}.${k}" value="${esc(k==='loc'&&u.reg?fhcName(u[k]):u[k])}" ${k==='pr'||k==='size'?'inputmode="decimal" dir="ltr"':''}${u.reg&&(k==='id'||k==='loc'||k==='zone')?' readonly style="background:#F1F4F3"':''}>`}</div>`).join('')}</div>${pho(u,i)}
+  const item=(u,i)=>`<details class="u ${fxFlag(u)?'flag':fxDone(u,form)?'done':''}" id="x_${i}" ${S.open===i?'open':''}><summary><div class="uh"><span>${i+1}. ${esc(fhcName(u.loc)||F.one+(['طفاية','منطقة','لوحة'].includes(F.one)?' جديدة':' جديد'))}${u.id?' · <span dir="ltr">'+esc(u.id)+'</span>':''}</span><small>${F.photo?(u.ph?'📷 ':'')+(u.zone?esc(u.zone)+' · ':''):''}${u.t.filter(x=>x.s).length}/${u.t.length}${fxFlag(u)?' · <span class="bad">⚠</span>':''}</small></div></summary>
+    <div class="g">${F.fields.map(([k,l,o])=>`<div><span class="k">${l}</span>${o==='date'?`<input type="date" data-xf="${i}.${k}" value="${esc(u[k])}">${k==='to'?exTag(u.to):''}`:o?`<select data-xf="${i}.${k}"><option value=""></option>${o.map(x=>`<option ${u[k]===x?'selected':''}>${x}</option>`).join('')}</select>`:`<input data-xf="${i}.${k}" value="${esc(k==='loc'&&u.reg?fhcName(u[k]):u[k])}" ${['pr','size','v','g1','g2','g3'].includes(k)?'inputmode="decimal" dir="ltr"':''}${u.reg&&(k==='id'||k==='loc'||k==='zone')?' readonly style="background:#F1F4F3"':''}>`}</div>`).join('')}</div>${pho(u,i)}
     <button type="button" class="btn sec sm" data-xok="${i}" style="margin-top:8px">✓ كل البنود OK</button>
     ${F.tasks.map((tk,j)=>`<div class="tk"><b>${j+1}. ${esc(tk[1])}</b><small dir="ltr" style="display:block;color:var(--mut);font-size:11px;text-align:start">${esc(tk[0])}</small><div style="margin:6px 0">${j===FX_GAUGE&&fxNoGauge(form,u)?'<small style="color:var(--mut)">N/A · لا يوجد مقياس ضغط في طفاية CO2</small>':seg(i,j,u.t[j].s)}</div>${u.t[j].s==='NO'?`<input data-xf="${i}.t.${j}.d" placeholder="وش المشكلة؟ · Finding" value="${esc(u.t[j].d)}">`:''}</div>`).join('')}
     <input data-xf="${i}.rm" placeholder="ملاحظات · Remarks" value="${esc(u.rm)}" style="margin-top:6px">
@@ -3006,13 +3107,14 @@ async function fxForm(old,form){const F=FX[form],lk='om_hc_'+(old?old.no:'new_'+
   $('#app').innerHTML=hcCSS+`<div class="hc" data-raw><p style="margin:12px 0 0"><button class="btn sec sm" id="bk">→ رجوع</button></p>
   <h1>${HC_F[form].ar}${old?' · <span dir="ltr">'+esc(old.no)+'</span>':''}</h1><p class="sub" dir="ltr" style="text-align:start">${HC_F[form].no} · ${esc(HC_F[form].t)}</p>
   ${ret?`<div class="err">رجّعه ${esc(ret.by)}: ${esc(ret.act.replace(/^Returned:\s*/,''))}</div>`:''}
-  <div class="card"><label class="f">Month · الشهر</label><input type="month" id="hd" value="${esc(S.period)}">
-   <p class="sub" style="margin:8px 0 0;font-size:12px">الفني: ${esc(ME.name)} · المهندس: ${esc((engsFor({trade:'HVAC'})[0]||{}).name||'')}</p></div>
+  <div class="card">${HC_F[form].wk?'<label class="f">Date · التاريخ</label><input type="date" id="hd" value="'+esc(S.period)+'">':'<label class="f">Month · الشهر</label><input type="month" id="hd" value="'+esc(S.period)+'">'}
+   <p class="sub" style="margin:8px 0 0;font-size:12px">الفني: ${esc(ME.name)} · المهندس: ${esc((engsFor({trade:hcTrF(form)})[0]||{}).name||'')}</p></div>
+  ${form==='fam'?'<button type="button" class="btn sec sm" id="xallok" style="margin:6px 0">✓ كل الكواشف سليمة · All OK</button><p class="sub" style="font-size:12px;margin:0 0 6px">يعبّي OK في كل بند فاضي، وأنت علّم الخربان بس. · Fills OK where empty; mark only the faulty ones.</p>':''}
   <div id="xb">${S.items.map(item).join('')}</div>
-  ${form==='fhc'?'':`<button type="button" class="btn sec" id="xadd" style="margin-top:6px">${F.add}</button>`}
-  <div class="card" id="sgc"><b>${hcEngMe()?'توقيع المهندس · Engineer signature':'توقيع الفني · Technician signature'}</b><div dir="ltr">${padHTML('hc')}</div></div><div id="msg"></div>
+  ${form==='fhc'||F.only?'':`<button type="button" class="btn sec" id="xadd" style="margin-top:6px">${F.add}</button>`}
+  <div class="card" id="sgc"><b>${hcEngMe(form)?'توقيع المهندس · Engineer signature':'توقيع الفني · Technician signature'}</b><div dir="ltr">${padHTML('hc')}</div></div><div id="msg"></div>
   <div class="bar"><div class="pg"><i id="pgi"></i></div><b id="pgt" dir="ltr" style="font-size:14px"></b></div>
-  <div class="row" style="margin-top:10px"><button class="btn sec" id="hsv">💾 حفظ مسودة</button><button class="btn" id="hsb">${hcEngMe()?'✓ توقيع وإرسال لمدير الموقع':'إرسال للمهندس ✓'}</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn sec" id="hsv">💾 حفظ مسودة</button><button class="btn" id="hsb">${hcEngMe(form)?'✓ توقيع وإرسال لمدير الموقع':'إرسال للمهندس ✓'}</button></div>
   ${old&&['draft','returned'].includes(old.status)&&(old.by===ME.name||ME.role==='engineer')?'<button class="btn red sm" id="hdel" style="margin-top:12px">حذف المسودة</button>':''}</div>`;
   bindPad('hc');
   const upd=()=>{const L=S.items,d=L.filter(u=>fxDone(u,form)).length,fl=L.filter(fxFlag).length;$('#pgi').style.width=(L.length?d/L.length*100:0)+'%';$('#pgt').innerHTML=`${d}/${L.length}${fl?` · <span class="bad">${fl} ⚠</span>`:''}`};
@@ -3030,14 +3132,16 @@ async function fxForm(old,form){const F=FX[form],lk='om_hc_'+(old?old.no:'new_'+
   xb.onclick=e=>{const b=e.target.closest('button');if(!b)return;
     if(b.dataset.xcam!=null){const u=S.items[+b.dataset.xcam];exCam([u.id,u.zone,u.loc].filter(Boolean).join(' · ')).then(bl=>{if(bl)sendPh(u,bl)});return}
     if(b.dataset.xre!=null){const u=S.items[+b.dataset.xre],p=up.get(u);if(p)sendPh(u,p.blob);return}
+    if(b.dataset.xi!=null&&form==='elv'&&elvLock(S.items[+b.dataset.xi],+b.dataset.xt))return alertMsg('هذا البند يتحدد من القراءة بالمليمتر، غيّر القراءة. · This line follows the mm reading: change the reading.');
     if(b.dataset.xi!=null){const u=S.items[+b.dataset.xi],x=u.t[+b.dataset.xt];if(+b.dataset.xt===FX_GAUGE&&fxNoGauge(form,u))return;x.s=x.s===b.dataset.v?'':b.dataset.v;keep();redraw(+b.dataset.xi);return}
     if(b.dataset.xok!=null){const u=S.items[+b.dataset.xok];u.t.forEach(x=>{if(!x.s)x.s='OK'});keep();redraw(+b.dataset.xok);return}
     if(b.dataset.xdel!=null){if(!confirm('حذف هذا البند؟'))return;S.items.splice(+b.dataset.xdel,1);if(!S.items.length)S.items.push(fxEmpty(form));S.open=-1;keep();all()}};
-  const inp=e=>{const i=e.target;if(!i.dataset.xf)return;const p=i.dataset.xf.split('.'),u=S.items[+p[0]];const co2=fxNoGauge(form,u);if(p[1]==='t')u.t[+p[2]].d=i.value.trim();else u[p[1]]=i.value.trim();if(p[1]==='type'){if(co2&&!fxNoGauge(form,u))u.t[FX_GAUGE]={s:'',d:''};fxGauge(form,u);keep();if(co2!==fxNoGauge(form,u))redraw(+p[0]);return}keep();
+  const inp=e=>{const i=e.target;if(!i.dataset.xf)return;const p=i.dataset.xf.split('.'),u=S.items[+p[0]];const co2=fxNoGauge(form,u);if(p[1]==='t')u.t[+p[2]].d=i.value.trim();else u[p[1]]=['v','g1','g2','g3'].includes(p[1])?toLatin(i.value.trim()):i.value.trim();if(form==='elv'&&ELV_R[p[1]]&&e.type==='change'){elvRead(u);keep();redraw(+p[0]);return}if(p[1]==='type'){if(co2&&!fxNoGauge(form,u))u.t[FX_GAUGE]={s:'',d:''};fxGauge(form,u);keep();if(co2!==fxNoGauge(form,u))redraw(+p[0]);return}keep();
     const el=$('#x_'+p[0]);el.classList.toggle('done',fxDone(u,form)&&!fxFlag(u));el.classList.toggle('flag',fxFlag(u));upd()};
   xb.oninput=inp;xb.onchange=inp;
+  if($('#xallok'))$('#xallok').onclick=()=>{S.items.forEach(u=>{if(u.loc||u.id||u.reg)u.t.forEach(x=>{if(!x.s)x.s='OK'})});keep();all()};
   xb.addEventListener('toggle',e=>{if(e.target.open)S.open=+e.target.id.slice(2)},true);
-  const send=async submit=>{if(!S.period)return alertMsg('اختر الشهر.');let sig=null;
+  const send=async submit=>{if(!S.period)return alertMsg(HC_F[form].wk?'اختر التاريخ.':'اختر الشهر.');let sig=null;
     if(up.size)return alertMsg([...up.values()].some(p=>p.st==='bad')?'فيه صورة ما انرفعت. اضغط «أعد الرفع» عندها أول. · A photo was not uploaded. Send it again first.':'فيه صورة تنرفع الحين، انتظر ثواني. · A photo is still uploading.');
     const L=S.items.filter(u=>u.loc||u.id||u.t.some(x=>x.s));
     if(submit){if(!L.length)return alertMsg('أضف بند واحد على الأقل.');const i=S.items.findIndex(u=>(u.loc||u.id||u.t.some(x=>x.s))&&!fxDone(u));
@@ -3138,16 +3242,16 @@ function npForm(old){const lk='om_hc_'+(old?old.no:'new_np');let loc=null;try{lo
 /* one fire check or negative pressure log: readings, signatures, approval, print */
 function fxView(v){const np=v.form==='np',S=v.sigs||{},no=v.no;
   const data=np?npData(v.data):{items:((v.data&&v.data.items)||[]).map(u=>fxItem(v.form,u))};
-  const step=hcMine(v),edit=['draft','returned'].includes(v.status)&&hcCan(ME),F=np?null:FX[v.form];
+  const step=hcMine(v),edit=['draft','returned'].includes(v.status)&&hcCan(ME,v.form),F=np?null:FX[v.form],el=HC_EL(v.form);
   const iss=np?data.rooms.filter(npDown):data.items.filter(fxFlag);
-  const sigs=np?[['tech','الفني'],['eng','المهندس · Check by Engineer'],['ipc','مكافحة العدوى · Infection Control'],['dir','مدير المركز · Center Director']].filter(([k])=>k==='eng'||S[k]||k==='ipc'&&(v.status==='ipc_review'||person('ipc'))||k==='dir'&&(v.status==='dir_review'||person('director'))):HC_SIG.map(([k,,ar])=>[k,ar]);
+  const sigs=np?[['tech','الفني'],['eng','المهندس · Check by Engineer'],['ipc','مكافحة العدوى · Infection Control'],['dir','مدير المركز · Center Director']].filter(([k])=>k==='eng'||S[k]||k==='ipc'&&(v.status==='ipc_review'||person('ipc'))||k==='dir'&&(v.status==='dir_review'||person('director'))):HC_SIG.map(([k,,ar])=>[k,k==='eng'&&el?'مهندس الكهرباء':ar]);
   const issTxt=np?iss.map(r=>`<b dir="ltr">${esc(r.g)} Room ${esc(r.no)}</b> · ${r.f==='N'?'لا تعمل: ':''}<span dir="ltr">${esc(r.prob||npWhy(r))}</span>${r.ac?' · AC: '+npAc(r):''}${r.wo?' · 🔧 '+washT('تحت الصيانة','Under maintenance')+' <span dir="ltr">'+esc(r.wo)+(r.woAt?' · '+esc(r.woAt):'')+'</span>':''}`)
-    :iss.map(u=>`<b>${esc(fhcName(u.loc))}</b> <small dir="ltr">${esc(u.id)}</small><br>${u.t.map((x,j)=>x.s==='NO'?esc(F.tasks[j][1])+(x.d?' ('+esc(x.d)+')':''):'').filter(Boolean).join(' · ')}`);
-  const woOk=!np&&(taskMgr()||ME.role==='engineer')&&iss.length&&['sm_review','moh_review','approved','eng_review'].includes(v.status),ref=np?'':no+' '+HC_F[v.form].t+' '+v.period;
+    :iss.map(u=>`<b>${esc(fhcName(u.loc))}</b> <small dir="ltr">${esc(u.id)}</small><br>${u.t.map((x,j)=>x.s==='NO'?esc(F.tasks[j][1])+(x.d?' ('+esc(x.d)+')':''):'').filter(Boolean).join(' · ')}${u.wo?' · 🔧 '+washT('تحت الصيانة','Under maintenance')+' <span dir="ltr">'+esc(u.wo)+'</span>':''}`);
+  const woOk=!np&&!el&&(taskMgr()||ME.role==='engineer')&&iss.length&&['sm_review','moh_review','approved','eng_review'].includes(v.status),ref=np?'':no+' '+HC_F[v.form].t+' '+v.period;
   const woKey=u=>String(u.id||u.loc||'').slice(0,30),woAsset=u=>data.items.filter(x=>woKey(x)===woKey(u)).length>1?String(u.id||u.loc||'').slice(0,24)+' #'+(data.items.indexOf(u)+1):u.id||u.loc;
   const woL=woOk?iss.map(u=>({asset:woAsset(u),building:'',loc:[u.zone,u.loc].filter(Boolean).join(' · '),problem:HC_F[v.form].t+': '+u.t.map((x,j)=>x.s==='NO'?F.tasks[j][0]+(x.d?' ('+x.d+')':''):'').filter(Boolean).join('; ')+(u.rm?' - '+u.rm:'')})):[];
   const tbl=np?`<div class="scroll" data-keep style="background:#fff;border-radius:12px;padding:8px;direction:ltr;text-align:left">${npBody(v,data,'logos/jazan-health-cluster.jpg')}</div>`
-    :data.items.map((u,i)=>`<details class="card" style="padding:8px" ${fxFlag(u)?'open':''}><summary><b style="color:var(--navy)">${i+1}. ${esc(fhcName(u.loc))}</b> <small dir="ltr">${esc([u.zone,u.id,u.type,u.size&&u.size+' kg',u.pr&&u.pr+' bar'].filter(Boolean).join(' · '))}${fxFlag(u)?' · <span class="bad">⚠</span>':''}</small></summary>
+    :data.items.map((u,i)=>`<details class="card" style="padding:8px" ${fxFlag(u)?'open':''}><summary><b style="color:var(--navy)">${i+1}. ${esc(fhcName(u.loc))}</b> <small dir="ltr">${esc((el?F.fields.filter(([k])=>k!=='loc').map(([k,l])=>u[k]?(['g1','g2','g3'].includes(k)?l.split(' · ')[1].replace(' mm','')+' '+u[k]+' mm':k==='v'?u[k]+' V':k==='loop'?'Loop '+u[k]:u[k]):''):[u.zone,u.id,u.type,u.size&&u.size+' kg',u.pr&&u.pr+' bar']).filter(Boolean).join(' · '))}${fxFlag(u)?' · <span class="bad">⚠</span>':''}</small></summary>
      ${F.photo?`<div style="font-size:13px;margin-top:6px"><span dir="ltr">${esc(u.from||'?')} → ${esc(u.to||'?')}</span> ${exTag(u.to)} ${u.ph?`<span><button class="btn sec sm" data-fid="${esc(u.ph)}">📷 عرض الصورة · Photo</button></span>`:'<small class="bad">بدون صورة · No photo</small>'}</div>`:''}
      <div class="scroll"><table class="rv" style="margin-top:6px"><tr><th>Check</th><th>State</th><th>Finding</th></tr>${u.t.map((x,j)=>`<tr style="${x.s==='NO'?'background:#fdecea':''}"><td class="l">${esc(F.tasks[j][0])}</td><td class="${x.s==='NO'?'bad':''}">${esc(x.s)}</td><td class="l">${esc(x.d)}</td></tr>`).join('')}</table></div>${u.rm?`<p class="sub" style="margin:6px 0 0">Remarks: ${esc(u.rm)}</p>`:''}</details>`).join('');
   const canPrint=true; /* preview and print before any signature too (owner, 19 Dec 2026) */
@@ -3160,14 +3264,14 @@ function fxView(v){const np=v.form==='np',S=v.sigs||{},no=v.no;
   <div class="card"><b style="color:var(--navy)">التواقيع</b>${sigs.map(([k,ar])=>`<div class="sgl"><span><b style="font-size:14px">${ar}</b><br><small>${S[k]?esc(S[k].name)+' · '+esc(S[k].at||''):'لم يوقّع بعد'}</small>${S[k]&&S[k].note?`<br><small>${esc(S[k].note)}</small>`:''}</span>${S[k]&&S[k].b?`<img class="sigimg" src="${sigURL(S[k])}">`:''}</div>`).join('')}
    ${np&&!sigs.some(([k])=>k==='ipc'||k==='dir')?`<p class="sub" style="font-size:12px;margin:6px 0 0">مكافحة العدوى (${esc(NP_NAMES.ipc)}) ومدير المركز (${esc(NP_NAMES.dir)}) يوقّعون على الورقة بعد الطباعة.</p>`:''}</div>
   ${v.pdf&&!APPR(ME)?`<div class="card"><b>🗄 الأرشيف</b>${filesHTML([{id:v.pdf,name:no+'.pdf'}])}</div>`:v.status==='approved'&&['engineer','moh'].includes(ME.role)?'<button class="btn sec sm" id="arb" style="margin:6px 0">🗄 إنشاء PDF في الأرشيف</button>':''}
-  ${step?`<div class="card"><b>اعتمادك · ${{engineer:'المهندس الميكانيكي',site_manager:'مدير الموقع',moh:'مهندس الوزارة',ipc:'مكافحة العدوى',director:'مدير المركز'}[ME.role]}</b>${np&&ME.role==='ipc'?data.rooms.map((r,i)=>npDown(r)?`<label class="f">${washT('إجراء مكافحة العدوى','Infection Control action')} · <bdi>${esc(r.g)} Room ${esc(r.no)}</bdi></label><input data-ipc="${i}" maxlength="200" value="${esc(r.ipc)}">`:'').join(''):''}<label class="f">ملاحظة (إلزامية عند الإعادة)</label><textarea id="qn"></textarea><div dir="ltr">${padHTML('hcd')}</div><div id="msg"></div>
+  ${step?`<div class="card"><b>اعتمادك · ${{engineer:el?'مهندس الكهرباء':'المهندس الميكانيكي',site_manager:'مدير الموقع',moh:'مهندس الوزارة',ipc:'مكافحة العدوى',director:'مدير المركز'}[ME.role]}</b>${np&&ME.role==='ipc'?data.rooms.map((r,i)=>npDown(r)?`<label class="f">${washT('إجراء مكافحة العدوى','Infection Control action')} · <bdi>${esc(r.g)} Room ${esc(r.no)}</bdi></label><input data-ipc="${i}" maxlength="200" value="${esc(r.ipc)}">`:'').join(''):''}<label class="f">ملاحظة (إلزامية عند الإعادة)</label><textarea id="qn"></textarea><div dir="ltr">${padHTML('hcd')}</div><div id="msg"></div>
    <button class="btn grn" id="hap" style="margin-top:10px">✓ اعتماد وتوقيع</button><button class="btn red" id="hrj" style="margin-top:8px">${np?'↩ إعادة للتعديل':'↩ إعادة للفني للتعديل'}</button></div>`:''}
   ${edit?'<div id="msg"></div><button class="btn" id="hed">✎ متابعة التعبئة</button>':''}
   ${canPrint?`<button class="btn ${np&&v.status==='approved'?'':'sec'}" id="hpr" style="margin-top:8px">🖨 ${np&&v.status==='approved'?'طباعة للتوقيع والاعتماد':'طباعة / PDF'}</button>`:''}
   <p class="sub" style="font-size:12px;margin-top:10px">${(v.history||[]).map(h=>esc(h.at+' · '+h.by+': '+h.act)).join('<br>')}</p></div>`;
   $('#app').onclick=null;bindFiles();
   $('#bk').onclick=()=>hcList(v.form);
-  if(v.form!=='np'&&!pending(v.no))retBtn(v.status,ME.role!=='engineer'||hcEngMe(),retSend('hc_decide',v.no,viewCheck));
+  if(v.form!=='np'&&!pending(v.no))retBtn(v.status,ME.role!=='engineer'||hcEngMe(v.form),retSend('hc_decide',v.no,viewCheck));
   voidBtn('hc',v.no,v.status);
   if(woOk)bindWoBtns(ref,woL,'Mechanical','High');
   const body=(la,lb)=>np?npBody(v,data,la):fxBody(v,data,la,lb);
@@ -3185,13 +3289,13 @@ function fxView(v){const np=v.form==='np',S=v.sigs||{},no=v.no;
 const hcTechName=(v,n)=>D.staff.some(s=>s.name===n&&s.role==='engineer')||((v.sigs||{}).eng||{}).name===n?'':n;
 
 /* print / archive of a fire system check: the tasks as numbered columns, a legend under the table */
-function fxBody(v,data,la,lb){const S=v.sigs||{},F=FX[v.form],H=HC_F[v.form],N='#1b3a5c',bd='border:1px solid #8d99a6;padding:3px 4px;font-size:8pt;text-align:center',k=bd+';background:#e9eef3;font-weight:bold;color:'+N,L=bd+';text-align:left';
-  const per=new Date(+String(v.period).slice(0,4),+String(v.period).slice(5,7)-1,15).toLocaleString('en-US',{month:'long',year:'numeric'});
-  const head=`<table width="100%" style="border-bottom:3px solid ${N};border-collapse:collapse"><tr><td style="width:20%">${la?`<img src="${la}" style="height:44px">`:''}</td><td style="text-align:center;font-size:9pt"><b style="color:${N};font-size:12pt">SRACO Company</b><br>AL-Iwaa Project · Mechanical Department · Fire Fighting System</td><td style="width:20%;text-align:right">${lb?`<img src="${lb}" style="height:44px">`:''}</td></tr></table>
+function fxBody(v,data,la,lb){const S=v.sigs||{},F=FX[v.form],H=HC_F[v.form],el=HC_EL(v.form),N='#1b3a5c',bd='border:1px solid #8d99a6;padding:3px 4px;font-size:8pt;text-align:center',k=bd+';background:#e9eef3;font-weight:bold;color:'+N,L=bd+';text-align:left';
+  const per=H.wk?String(v.period).slice(0,10):new Date(+String(v.period).slice(0,4),+String(v.period).slice(5,7)-1,15).toLocaleString('en-US',{month:'long',year:'numeric'});
+  const head=`<table width="100%" style="border-bottom:3px solid ${N};border-collapse:collapse"><tr><td style="width:20%">${la?`<img src="${la}" style="height:44px">`:''}</td><td style="text-align:center;font-size:9pt"><b style="color:${N};font-size:12pt">SRACO Company</b><br>AL-Iwaa Project · ${el?'Electrical Department · '+(['epn','elv'].includes(v.form)?v.form==='elv'?'Elevators':'Electrical Panels & Lighting':'Fire Alarm (Low Current)'):'Mechanical Department · Fire Fighting System'}</td><td style="width:20%;text-align:right">${lb?`<img src="${lb}" style="height:44px">`:''}</td></tr></table>
    <table width="100%" style="border-collapse:collapse;margin:6px 0"><tr><td style="font-size:12pt;color:${N}"><b>${esc(H.t.toUpperCase())}</b></td><td style="font-size:8.5pt;text-align:right">Form No: <b>${H.no}</b> · Rev: 00 · Period: <b>${esc(per)}</b> · Ref: ${esc(v.no)}</td></tr></table>`;
   const cols=F.fields.map(([f,l])=>l.split(' · ')[1]);
   const rows=data.items.map((u,i)=>`<tr><td style="${bd}">${i+1}</td>${F.fields.map(([f])=>`<td style="${f==='loc'?L:bd}">${esc(u[f])}</td>`).join('')}${F.photo?`<td style="${bd}">${u.ph?'Yes':''}</td>`:''}${u.t.map(x=>`<td style="${bd}${x.s==='NO'?';color:#b42318;font-weight:bold':''}">${esc(x.s)}</td>`).join('')}<td style="${L}">${esc([u.t.map((x,j)=>x.s==='NO'&&x.d?(j+1)+': '+x.d:'').filter(Boolean).join('; '),u.rm].filter(Boolean).join(' · '))}</td></tr>`).join('');
-  const sg=`<table width="100%" style="border-collapse:collapse;margin-top:8px"><tr>${HC_SIG.map(([x,t])=>{const s=S[x];return `<td style="${bd};width:25%;text-align:left;font-size:8.5pt"><b>${t}</b><br>Name: ${esc(s?s.name:x==='tech'?hcTechName(v,v.tech):hcDefName(x))}<br>Signature: ${s&&s.b?`<img src="${sigURL(s)}" style="height:34px;vertical-align:middle">`:''}<br>Date: ${esc(s?s.at:'')}</td>`}).join('')}</tr></table>`;
+  const sg=`<table width="100%" style="border-collapse:collapse;margin-top:8px"><tr>${HC_SIG.map(([x,t])=>{const s=S[x];return `<td style="${bd};width:25%;text-align:left;font-size:8.5pt"><b>${x==='eng'&&el?'ELECTRICAL ENGINEER':t}</b><br>Name: ${esc(s?s.name:x==='tech'?hcTechName(v,v.tech):hcDefName(x,v.form))}<br>Signature: ${s&&s.b?`<img src="${sigURL(s)}" style="height:34px;vertical-align:middle">`:''}<br>Date: ${esc(s?s.at:'')}</td>`}).join('')}</tr></table>`;
   return `<div style="font-family:Arial,sans-serif;color:#111">${head}<table width="100%" style="border-collapse:collapse"><tr><td style="${k}" bgcolor="#e9eef3">No.</td>${cols.map(c=>`<td style="${k}" bgcolor="#e9eef3">${esc(c)}</td>`).join('')}${F.photo?`<td style="${k}" bgcolor="#e9eef3">Photo</td>`:''}${F.tasks.map((_,j)=>`<td style="${k}" bgcolor="#e9eef3">${j+1}</td>`).join('')}<td style="${k}" bgcolor="#e9eef3">Findings / Remarks</td></tr>${rows}</table>
    <table width="100%" style="border-collapse:collapse;margin-top:6px"><tr><td style="${L};font-size:7.5pt">${F.tasks.map((t,j)=>`<b>${j+1}</b> ${esc(t[0])}`).join(' &nbsp;·&nbsp; ')}</td></tr></table>${sg}
    <p style="font-size:7pt;color:#666;margin-top:6px">${(v.history||[]).map(h=>esc(h.at+' '+h.by+': '+h.act)).join(' · ')}</p></div>`}
@@ -3260,7 +3364,7 @@ async function viewVoids(){if(!ME.admin)return viewOrders();const ar=LANG==='ar'
    Who does what in the plan: planWho, the same rule as planWho_ in Code.gs; the admin changes it on the tasks page. */
 const PLAN_K={daily:['hv','تشييك التكييف اليومي','Daily HVAC check'],np:['hv','سجل غرف الضغط السالب','Negative pressure rooms log'],wash:['hv','غسيل المكيفات','A/C washing'],monthly:['hv','التشيك الشهري للسبليت','Monthly split A/C check'],
   ref:['hv','ضغط الفريون وتيار الضاغط','Refrigerant pressure and compressor current'],fan:['hv','صيانة مراوح الشفط','Exhaust fans service'],hepa:['hv','تغيير فلاتر HEPA','HEPA filter replacement'],flt:['pump','تنظيف الفلاتر وفحص صرف الموية','Filter cleaning and drain check'],
-  ext:['pump','طفايات الحريق','Fire extinguishers'],spr:['pump','مرشات الحريق','Fire sprinklers'],fhc:['pump','صناديق الحريق','Fire hose cabinets'],elec_daily:['Electrical','التشييك اليومي للكهرباء','Electrical daily check'],lc_daily:['Low Current','التشييك اليومي للتيار الخفيف','Low current daily check']};
+  ext:['pump','طفايات الحريق','Fire extinguishers'],spr:['pump','مرشات الحريق','Fire sprinklers'],fhc:['pump','صناديق الحريق','Fire hose cabinets']};
 const planCan=(k,s)=>WORKER(s)&&(/^(elec|lc)_/.test(k)?tradesOf(s).some(t=>ELEC_T.includes(t)):hcCan(s));
 function planWho(k){const W=D.staff.filter(s=>planCan(k,s)),row=(D.tasks||[]).find(x=>x.id==='P-'+k),ids=L=>L.map(s=>s.id);if(row)return ids(W.filter(s=>row.who.split('|').includes(s.id)));
   let d=PLAN_K[k][0];if(d==='pump'){const p=W.filter(s=>/pump|مضخ/i.test(s.title||''));if(p.length)return ids(p);d='hv'}
@@ -3290,7 +3394,6 @@ function dayTasks(who){const T=washT,td=today(),ym=td.slice(0,7),R=[],cw=ppmWeek
   if(has('daily')){const d=find('daily',p=>p===td);add({k:'daily',c:PPM_C.d,t:nm('daily'),s:back(d)||nU(47),done:d.sent,form:'daily',v:d.v});
     /* a missed day stays two more days, as long as sending it still counts */
     const first=live.filter(v=>v.form==='daily').map(v=>String(v.period).slice(0,10)).sort()[0];for(const i of [1,2]){const y=washNext(td,-i);if(!first||y<first||exOff(who.name,y))continue;const f=find('daily',p=>p===y);if(!f.sent)add({k:'daily',c:PPM_C.d,t:nm('daily')+' · '+washDay(y),s:back(f),late:true,form:'daily',v:f.v,per:y})}}
-  for(const k of ['elec_daily','lc_daily'])if(has(k))add({k,c:PPM_C.d,t:nm(k),s:T('ارفعه PDF أو صورة بعد ما تخلص','Upload it as a PDF or photo when it is done'),done:(D.ups||[]).some(u=>u.box===k&&u.status!=='cancelled'&&String(u.period).slice(0,10)===td),up:k});
   if(has('np')){const n=find('np',p=>ppmWeek(p)===cw);if(!n.sent||String(n.v&&n.v.period).slice(0,10)===td)add({k:'np',c:PPM_C.w,t:nm('np'),s:back(n)||T('مرة هذا الأسبوع · 5 غرف','Once this week · 5 rooms'),done:n.sent,form:'np',v:n.v})}
   /* washing: today's units, then what is late from this round and the one before */
   const U=new Map(),unit=c=>U.get(c)||U.set(c,{sides:[],check:null,cy:''}).get(c);
