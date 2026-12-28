@@ -1902,7 +1902,7 @@ const roWork=d=>String(d).replace(/O/g,'').length;
 const toIntlPhone=p=>{const d=String(p||'').replace(/\D/g,'').replace(/^00/,'');if(/^05\d{8}$/.test(d))return '966'+d.slice(1);if(/^5\d{8}$/.test(d))return '966'+d;return d};
 const roLocal=p=>{p=String(p||'').replace(/\D/g,'');return p.startsWith('966')?'0'+p.slice(3):p};
 const roMonthName=m=>new Date(+m.slice(0,4),+m.slice(5,7)-1,1).toLocaleString('en-US',{month:'long',year:'numeric'});
-const roDepts=s=>Object.keys(RO_DEPTS).filter(d=>tradesOf(s).some(t=>RO_DEPTS[d].includes(t)));
+const roDepts=s=>Object.keys(RO_DEPTS).filter(d=>s.admin||tradesOf(s).some(t=>RO_DEPTS[d].includes(t)));
 const roWaiting=()=>(D.rosters||[]).filter(v=>RO_NEXT[v.status]===ME.role||(v.status==='returned'&&ME.role==='engineer'&&roDepts(ME).includes(v.dept)));
 /* a person's days from a weekly pattern: off = list of weekday numbers, sh = 'A' or 'C' */
 const roPattern=(m,off,sh)=>Array.from({length:roDays(m)},(_,i)=>off.includes(roDow(m,i+1))?'O':sh).join('');
