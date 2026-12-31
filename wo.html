@@ -499,7 +499,7 @@ const EN_RX=[
 ];
 /* evaluation paper and craftsman form (19 Dec 2026) */
 /* places typed in Arabic in the extinguisher list (owner, 25 Dec 2026: an English screen shows English) */
-Object.assign(EN,{'مبنى الخدمات':'Services Building','الإيواء - العزل':'Shelter - Isolation','الإيواء - الدور الأرضي':'Shelter - Ground floor','الإيواء - الدور الأول':'Shelter - First floor',
+Object.assign(EN,{'سنوي':'Annual','مبنى الخدمات':'Services Building','الإيواء - العزل':'Shelter - Isolation','الإيواء - الدور الأرضي':'Shelter - Ground floor','الإيواء - الدور الأول':'Shelter - First floor',
  'قسم العزل TB':'TB isolation ward','يمين المدخل':'Right of the entrance','يسار المدخل':'Left of the entrance','داخل صندوق الحريق':'Inside the hose cabinet','داخل المختبر':'Inside the laboratory',
  'جنب العيادة/المخزن 1':'Beside the clinic / store 1','جنب العيادة/المخزن 2':'Beside the clinic / store 2','جنب الجناح العام 1':'Beside General Ward 1','صندوق الجناح العام 1':'General Ward 1 cabinet',
  'جنب الجناح العام 2':'Beside General Ward 2','صندوق الجناح العام 2':'General Ward 2 cabinet','جنب السيرفرات':'Beside the servers','جنب عيادة الكوليرا':'Beside the cholera clinic','الصالة الرئيسية':'Main hall','بجانب استراحة النساء':"Beside the women's lounge"});
@@ -763,7 +763,7 @@ function bell(){exBar();const b=$('#bl');if(!b)return;b.classList.toggle('off',!
     t.classList.add('show');clearTimeout(bell.t);bell.t=setTimeout(()=>t.classList.remove('show'),8000);
     t.onclick=()=>{t.classList.remove('show');markSeen([hcKey(v)]);closeMenu();$('#bp').classList.remove('open');viewCheck(v.no);bell()}}}
 bell.shown=new Set();
-const hcBell=()=>ME&&D.checks?(D.checks||[]).filter(v=>hcMine(v)||(v.status==='returned'&&hcCan(ME,v.form))):[];
+const hcBell=()=>ME&&D.checks?(D.checks||[]).filter(v=>hcRing(v)).filter(v=>hcMine(v)||(v.status==='returned'&&hcCan(ME,v.form))):[];
 const hcKey=v=>'hc:'+v.no+':'+v.status;
 /* the technician's own weekly result, once it is approved (owner, 23 Dec 2026): in the bell, not the form itself */
 const evKey=v=>'ev:'+v.no,evMine=()=>ME&&ME.evs||[],evNew=()=>{const S=new Set(seen());return evMine().filter(v=>!S.has(evKey(v)))};
@@ -2324,13 +2324,15 @@ const hcRowDone=r=>!!(r&&r.p&&r.nz&&r.lk&&r.s&&(r.p==='OFF'||(r.rt!==''&&r.st!==
 const hcRowFlag=r=>!!r&&(r.s==='NO'||r.nz==='Yes'||r.lk==='Yes');
 const hcUnitDone=u=>!!(u&&u.date&&u.t.every(x=>x.s));
 const hcUnitFlag=u=>!!u&&u.t.some(x=>x.s==='NO');
-const hcCan=(s,f)=>!!s&&(WORKER(s)||s.role==='engineer')&&tradesOf(s).some(t=>HC_EL(f)?ELEC_T.includes(t):t==='HVAC'||t==='Mechanical');
+const hcCan=(s,f)=>!!s&&(s.admin&&HC_EL(f)||WORKER(s)||s.role==='engineer')&&(s.admin&&HC_EL(f)||tradesOf(s).some(t=>HC_EL(f)?ELEC_T.includes(t):t==='HVAC'||t==='Mechanical'));
 /* name printed when a checklist is not signed yet: looked up in the team by role (and the HVAC engineer for 'eng'); empty if nobody matches */
 const hcDefName=(x,f)=>{const r=x==='eng'?engsFor({trade:hcTrF(f)})[0]:D.staff.find(s=>s.role===(x==='sm'?'site_manager':'moh'));return r?r.name:''};
-/* the Electrical checks' engineer step: an engineer with Electrical or Low Current; with no such engineer in the team, the admin (same rule as hcEngF_) */
-const hcEngMe=f=>ME.role==='engineer'&&(HC_EL(f)?tradesOf(ME).some(t=>ELEC_T.includes(t))||!!ME.admin&&!D.staff.some(s=>s.role==='engineer'&&tradesOf(s).some(t=>ELEC_T.includes(t))):engsFor({trade:hcTrF(f)}).some(s=>s.id===ME.id));
+/* the Electrical checks' engineer step: an engineer with Electrical or Low Current, and the owner (same rule as hcEngF_) */
+const hcEngMe=f=>ME.role==='engineer'&&(HC_EL(f)?tradesOf(ME).some(t=>ELEC_T.includes(t))||!!ME.admin:engsFor({trade:hcTrF(f)}).some(s=>s.id===ME.id));
 const hcMine=v=>!pending(v.no)&&HC_NEXT[v.status]===ME.role&&(v.status!=='eng_review'||hcEngMe(v.form));
-const hcWaiting=()=>(D.checks||[]).filter(v=>hcMine(v)||(['draft','returned'].includes(v.status)&&hcCan(ME,v.form)&&(v.status==='returned'||v.by===ME.name)));
+/* the bell: the owner may do any Electrical check, but it rings for him only when the team has no Electrical engineer */
+const hcRing=v=>!HC_EL(v.form)||v.by===ME.name||tradesOf(ME).some(t=>ELEC_T.includes(t))||!ME.admin||HC_NEXT[v.status]!=='engineer'&&v.status!=='returned'||!D.staff.some(s=>s.role==='engineer'&&tradesOf(s).some(t=>ELEC_T.includes(t)));
+const hcWaiting=()=>(D.checks||[]).filter(v=>hcRing(v)).filter(v=>hcMine(v)||(['draft','returned'].includes(v.status)&&hcCan(ME,v.form)&&(v.status==='returned'||v.by===ME.name)));
 const hcPeriod=v=>HC_EL(v.form)&&HC_F[v.form].wk?String(v.period).slice(0,10):v.form==='daily'?`${v.period} · ${v.shift==='Night'?'ليلي':'نهاري'} (${v.shift})`:v.form==='np'?`${v.period} · Week ${npWeek(v.period)}`:`${MON_AR[+String(v.period).slice(5,7)-1]||''} ${String(v.period).slice(0,4)}`;
 const hcEmpty=form=>{const d={};if(form==='daily'){d.rows={};HC_ASSETS.forEach(a=>d.rows[a.c]={p:'',rt:'',st:'',nz:'',lk:'',s:'',rm:''})}else{d.units={};HC_SPLIT.forEach(a=>d.units[a.c]={date:'',by:'',t:HC_TASKS.map(()=>({s:'',d:'',r:''})),rm:''})}return d};
 /* readings of a record, with every unit of the form present (a unit added to the list later starts empty) */
